@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import 'booking_style_calendar_picker.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -39,7 +40,7 @@ class IosDateFieldRow extends StatelessWidget {
     final valueColor = isDark ? Colors.white : AppTheme.textPrimary;
 
     return Material(
-      color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+      color: isDark ? const Color(0xFF1C1C1E) : BrandTokens.paper,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -93,10 +94,12 @@ Future<MiniCalendarResult?> showMiniCalendarSheet({
   return showModalBottomSheet<MiniCalendarResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: BrandTokens.paper,
     constraints: const BoxConstraints(maxWidth: 420),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(BrandTokens.radius),
+      ),
     ),
     builder: (context) {
       return _MiniCalendarSheet(
@@ -426,7 +429,7 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
 
     Color? background;
     Color textColor = AppTheme.textPrimary;
-    BorderRadius radius = BorderRadius.circular(8);
+    BorderRadius radius = BorderRadius.circular(BrandTokens.radius);
 
     if (widget.mode == BookingCalendarMode.range && inRange && !isEndpoint) {
       background = widget.accentColor.withValues(alpha: 0.14);
@@ -435,15 +438,15 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
 
     if (selected || isEndpoint) {
       background = widget.colorForDay?.call(day) ?? widget.accentColor;
-      textColor = Colors.white;
-      radius = BorderRadius.circular(8);
+      textColor = BrandTokens.creamLight;
+      radius = BorderRadius.circular(BrandTokens.radius);
     }
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _handleDayTap(day),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
           height: 40,
           margin: const EdgeInsets.symmetric(horizontal: 1),
@@ -451,7 +454,7 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
             color: background,
             borderRadius: radius,
             border: isToday && !selected
-                ? Border.all(color: widget.accentColor, width: 1.5)
+                ? Border.all(color: BrandTokens.olive, width: 1.5)
                 : null,
           ),
           alignment: Alignment.center,

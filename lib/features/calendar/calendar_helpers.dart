@@ -1,10 +1,66 @@
 import '../../../data/api/app_api_client.dart';
 import '../../../models/models.dart';
+import '../../../utils/custody_schedule_utils.dart';
 
 String formatSwapDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}.'
       '${date.month.toString().padLeft(2, '0')}.'
       '${date.year}';
+}
+
+/// Counts in-month custody days for the legend (presentation only).
+({int parentA, int parentB}) countCustodyDaysInMonth({
+  required DateTime focusedMonth,
+  required List<CustodySlot> Function(DateTime day) getSlotsForDay,
+}) {
+  final year = focusedMonth.year;
+  final month = focusedMonth.month;
+  final daysInMonth = DateTime(year, month + 1, 0).day;
+  var parentA = 0;
+  var parentB = 0;
+  for (var day = 1; day <= daysInMonth; day++) {
+    final date = DateTime(year, month, day);
+    final slots = getSlotsForDay(date);
+    if (slots.isEmpty) {
+      continue;
+    }
+    switch (slots.first.custodian) {
+      case UserRole.parentA:
+        parentA++;
+      case UserRole.parentB:
+        parentB++;
+      case UserRole.child:
+      case UserRole.observer:
+        break;
+    }
+  }
+  return (parentA: parentA, parentB: parentB);
+}
+
+/// Monday-start week containing [day] (local calendar dates).
+List<DateTime> weekDaysContaining(DateTime day) {
+  final monday = mondayOfCalendarWeek(
+    DateTime(day.year, day.month, day.day),
+  );
+  return List<DateTime>.generate(
+    7,
+    (i) => DateTime(monday.year, monday.month, monday.day + i),
+  );
+}
+
+String weekdayShortLabel(DateTime day) {
+  const labels = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+  return labels[day.weekday - 1];
+}
+
+String eventCountTagLabel(int count) {
+  if (count <= 0) {
+    return '';
+  }
+  if (count == 1) {
+    return '1 termin';
+  }
+  return '$count terminy';
 }
 
 String formatScheduleRange(CustodySchedule schedule) {

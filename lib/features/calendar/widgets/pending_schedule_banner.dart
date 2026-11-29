@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../models/models.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../widgets/common_widgets.dart';
 
 import '../calendar_helpers.dart';
@@ -25,52 +26,77 @@ class PendingScheduleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space8,
+        BrandTokens.gutter,
+        0,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: BrandTokens.solaceSoft,
+          border: Border.all(color: BrandTokens.olive),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(BrandTokens.space12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 canRespond
-                    ? context.tr('Propozycja grafiku do akceptacji') : context.tr('Grafik oczekuje na akceptację'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
+                    ? context.tr('Propozycja grafiku do akceptacji')
+                    : context.tr('Grafik oczekuje na akceptację'),
+                style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: BrandTokens.space4),
               Text(
                 schedule.endDate != null
                     ? '${schedule.patternLabel} · ${formatScheduleRange(schedule)}'
                     : '${schedule.patternLabel} · start ${schedule.startDate.day}.${schedule.startDate.month}.${schedule.startDate.year}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textSecondary,
-                ),
+                style: BrandText.small.copyWith(color: BrandTokens.muted),
               ),
               if (canRespond) ...[
-                SizedBox(height: 12),
+                const SizedBox(height: BrandTokens.space12),
                 EnterAcceptScope(
                   onAccept: onAccept,
                   autofocus: keyboardAcceptAutofocus,
                   child: Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: onReject,
-                          child: Text(context.tr('Odrzuć')),
+                        child: SizedBox(
+                          height: BrandTokens.tap,
+                          child: OutlinedButton(
+                            onPressed: onReject,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: BrandTokens.olive,
+                              side: BrandTokens.line,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(BrandTokens.radius),
+                                ),
+                              ),
+                            ),
+                            child: Text(context.tr('Odrzuć')),
+                          ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: BrandTokens.space12),
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed: onAccept,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.successColor,
+                        child: SizedBox(
+                          height: BrandTokens.tap,
+                          child: FilledButton(
+                            onPressed: onAccept,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: BrandTokens.action,
+                              foregroundColor: BrandTokens.creamLight,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(BrandTokens.radius),
+                                ),
+                              ),
+                            ),
+                            child: Text(context.tr('Akceptuj')),
                           ),
-                          child: Text(context.tr('Akceptuj')),
                         ),
                       ),
                     ],
