@@ -8,11 +8,27 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: write
+
 jobs:
   update-goldens:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate branch input
+        shell: bash
+        run: |
+          BRANCH="${{ inputs.branch }}"
+          if [[ ! "$BRANCH" =~ ^rebrand/stage- ]]; then
+            echo "Only rebrand/stage-* branches are allowed. Got: $BRANCH"
+            exit 1
+          fi
+          if [[ "$BRANCH" == "main" || "$BRANCH" == "mobile/main" || "$BRANCH" == "rebrand/integration" ]]; then
+            echo "Branch is blocked for golden updates: $BRANCH"
+            exit 1
+          fi
+
       - name: Checkout target branch
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -37,9 +53,13 @@ jobs:
             echo "No golden changes to commit."
             exit 0
           fi
+          git add 'test/**/goldens/**' 'test/**/*.png'
+          if git diff --cached --quiet; then
+            echo "No golden files changed to commit."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
           git commit -m "test: update goldens for ${INPUT_BRANCH}"
           git push origin "${INPUT_BRANCH}"
         env:

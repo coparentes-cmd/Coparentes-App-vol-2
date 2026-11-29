@@ -6,6 +6,9 @@ on:
       - rebrand/integration
       - mobile/main
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -55,6 +58,7 @@ jobs:
           suites = {}
           tests = {}
           failed = set()
+          executed = 0
 
           for raw in report_path.read_text(encoding="utf-8", errors="ignore").splitlines():
               raw = raw.strip()
@@ -90,6 +94,9 @@ jobs:
               if etype != "testDone":
                   continue
 
+              if not event.get("hidden") and not event.get("skipped"):
+                  executed += 1
+
               result = event.get("result")
               if result not in {"error", "failure"}:
                   continue
@@ -103,16 +110,20 @@ jobs:
               test_name = test.get("name", "")
               if not test_name:
                   continue
-              if test_name.startswith("loading "):
-                  continue
               identifier = f"{suite_path}: {test_name}" if suite_path else test_name
               failed.add(identifier.strip())
 
           unexpected = sorted(failed - known)
           missing = sorted(known - failed)
 
-          if unexpected or missing:
+          minimum_executed = 224
+
+          if executed < minimum_executed or unexpected or missing:
               print("Known failures gate failed.")
+              if executed < minimum_executed:
+                  print(
+                      f"\\nExecuted tests below minimum: {executed} < {minimum_executed}"
+                  )
               if unexpected:
                   print("\\nUnexpected failing tests:")
                   for item in unexpected:
