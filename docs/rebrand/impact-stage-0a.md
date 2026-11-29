@@ -73,8 +73,22 @@ flutter test → All tests passed! (+203)
 backend npm test → NOT RUN
 ```
 
-### Turn B (paste after re-run)
-See PR / end-of-Turn-B reply.
+### Turn B (on `rebrand/stage-0a` = base `104250bb` + docs)
+```
+flutter analyze --no-fatal-infos --no-fatal-warnings
+502 issues found. (ran in 4.1s)
+```
+```
+flutter test
++222 -2: Some tests failed.
+```
+Pre-existing on mobile/main tip (not introduced by 0a docs/rules):
+1. `recovery_code_onboarding_test.dart` — tour step Expected 2, Actual null
+2. `cookie_consent_controller_test.dart` — first visit banner Expected true, Actual false
+
+Backend npm test: NOT RUN  
+Screenshots/goldens: NOT RUN  
+PR: https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/8
 
 ---
 
