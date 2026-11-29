@@ -1,31 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
+
+import '../../../../l10n/app_strings.dart';
 import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
-import '../../../../providers/finance_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../../utils/calendar_date_utils.dart';
-import '../../../../config/messaging_categories.dart';
-import '../../../../utils/messaging_helpers.dart';
-import '../../../../utils/layout_utils.dart';
-import '../../../../utils/app_browser_back.dart';
-import '../../../../widgets/brand_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-import '../../../screens/messaging/messaging_screen.dart';
-import '../../../screens/calendar/calendar_screen.dart';
-import '../../../screens/finance/finance_screen.dart';
-import '../../../screens/exports/exports_screen.dart';
-import '../../../screens/documents/documents_screen.dart';
-import '../../../screens/settings/settings_screen.dart';
-
-import 'dashboard_home.dart';
-import 'today_card.dart';
-import 'stat_card.dart';
-import 'message_thread_preview.dart';
-import 'child_chip.dart';
-import 'package:coparentes/l10n/app_strings.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 
 class FinanceSnapshotCard extends StatelessWidget {
   final FinanceProvider finance;
@@ -34,6 +14,7 @@ class FinanceSnapshotCard extends StatelessWidget {
   final AppUser? parentB;
 
   const FinanceSnapshotCard({
+    super.key,
     required this.finance,
     this.user,
     this.parentA,
@@ -62,19 +43,12 @@ class FinanceSnapshotCard extends StatelessWidget {
         : finance.totalPending;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
       child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        padding: const EdgeInsets.all(BrandTokens.space16),
+        decoration: const BoxDecoration(
+          color: BrandTokens.paper,
+          border: Border.fromBorderSide(BrandTokens.hairline),
         ),
         child: Column(
           children: [
@@ -84,18 +58,15 @@ class FinanceSnapshotCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.tr('Wydatki w tym miesiącu'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
+                    Text(
+                      context.tr('Wydatki w tym miesiącu'),
+                      style: BrandText.small.copyWith(color: BrandTokens.muted),
                     ),
                     Text(
                       '${finance.totalThisMonth.toStringAsFixed(0)} $currencyCode',
-                      style: const TextStyle(
+                      style: BrandText.h2.copyWith(
+                        color: BrandTokens.olive,
                         fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
                       ),
                     ),
                   ],
@@ -105,10 +76,7 @@ class FinanceSnapshotCard extends StatelessWidget {
                   children: [
                     Text(
                       context.tr('Saldo netto'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
+                      style: BrandText.small.copyWith(color: BrandTokens.muted),
                     ),
                     Text(
                       context.tr(balanceHeadline).replaceAll(
@@ -116,50 +84,45 @@ class FinanceSnapshotCard extends StatelessWidget {
                             ' ${context.tr('winien')} ',
                           ),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.warningColor,
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.warn,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: BrandTokens.space4),
                     Text(
                       '${context.tr('Oczekujące')}: ${pendingRefund.toStringAsFixed(0)} $currencyCode',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textSecondary,
-                      ),
+                      style: BrandText.small.copyWith(color: BrandTokens.muted),
                     ),
                   ],
                 ),
               ],
             ),
             if (pending.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
+              const SizedBox(height: BrandTokens.space12),
+              const ColoredBox(
+                color: BrandTokens.hair,
+                child: SizedBox(height: 1, width: double.infinity),
+              ),
+              const SizedBox(height: BrandTokens.space12),
               ...pending.take(2).map(
                 (e) => Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: BrandTokens.space8),
                   child: Row(
                     children: [
                       Icon(e.categoryIcon, size: 16, color: e.statusColor),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: BrandTokens.space8),
                       Expanded(
                         child: Text(
                           e.title,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.textPrimary,
+                          style: BrandText.body.copyWith(
+                            color: BrandTokens.olive,
                           ),
                         ),
                       ),
                       Text(
                         '${e.amountDue.toStringAsFixed(0)} $currencyCode',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.warningColor,
+                        style: BrandText.bodyStrong.copyWith(
+                          color: BrandTokens.warn,
                         ),
                       ),
                     ],
