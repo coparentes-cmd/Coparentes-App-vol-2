@@ -396,21 +396,28 @@ class FinanceScreenState extends State<FinanceScreen> {
                 setState(() => _detailExpenseId = e.id);
                 _pushPane(_FinancePane.detail);
               },
+              onAccept: isReadOnly
+                  ? null
+                  : () => unawaited(_acceptExpense(context, e)),
+              onDispute: isReadOnly
+                  ? null
+                  : () => _showDisputeSheet(context, e),
             ),
           ),
-          if (pendingMine.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: BrandTokens.space12),
-              child: Text(
-                pendingMine.length == 1
-                    ? context.tr('1 Twój wydatek czeka na akceptację')
-                    : '${pendingMine.length} ${context.tr('Twoje wydatki czekają na akceptację')}',
-                style: BrandText.item.copyWith(
-                  color: BrandTokens.ink,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
+          ...pendingMine.map(
+            (e) => FinanceExpenseRow(
+              expense: e,
+              viewerId: user?.id,
+              childLabel: _childLabel(e, children),
+              payerLabel: _payerLabel(e, user?.id, members),
+              waitingLabel:
+                  '${context.tr('Oczekuje na akceptację od')} $otherName',
+              onTap: () {
+                setState(() => _detailExpenseId = e.id);
+                _pushPane(_FinancePane.detail);
+              },
             ),
+          ),
         ],
         const SizedBox(height: BrandTokens.space32),
         _SectionHeader(
@@ -455,7 +462,9 @@ class FinanceScreenState extends State<FinanceScreen> {
           const SizedBox(height: 8),
           _WhoPaidBar(paidByA: paid.paidByA, paidByB: paid.paidByB),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 24,
+            runSpacing: 8,
             children: [
               _DotLegend(
                 color: BrandTokens.parentA,
@@ -464,7 +473,6 @@ class FinanceScreenState extends State<FinanceScreen> {
                     : _firstName(parentA),
                 amount: paid.paidByA,
               ),
-              const SizedBox(width: 24),
               _DotLegend(
                 color: BrandTokens.parentB,
                 label: parentB != null && user?.id == parentB.id
@@ -839,40 +847,7 @@ class FinanceScreenState extends State<FinanceScreen> {
       children: children,
       onBack: () => handleBack(),
       onDispute: () => _showDisputeSheet(context, resolved),
-      onAccept: () async {
-        try {
-          await context.read<FinanceProvider>().updateExpenseStatus(
-                resolved.id,
-                ExpenseStatus.accepted,
-              );
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showTopSnackBar(
-            SnackBar(
-              content: Text(
-                context.tr(
-                  'Wydatek zaakceptowany. Saldo zostało zaktualizowane.',
-                ),
-              ),
-              backgroundColor: BrandTokens.plus,
-            ),
-          );
-        } catch (error) {
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showTopSnackBar(
-            SnackBar(
-              content: Text(
-                context.tr(
-                  financeStatusErrorMessage(
-                    error,
-                    fallback: 'Nie udało się zaakceptować wydatku.',
-                  ),
-                ),
-              ),
-              backgroundColor: BrandTokens.action,
-            ),
-          );
-        }
-      },
+      onAccept: () => _acceptExpense(context, resolved),
       onSettled: () async {
         try {
           await context.read<FinanceProvider>().updateExpenseStatus(
@@ -977,6 +952,41 @@ class FinanceScreenState extends State<FinanceScreen> {
       shape: const RoundedRectangleBorder(),
       builder: (_) => DisputeExpenseSheet(expense: expense),
     );
+  }
+
+  Future<void> _acceptExpense(BuildContext context, Expense expense) async {
+    try {
+      await context.read<FinanceProvider>().updateExpenseStatus(
+            expense.id,
+            ExpenseStatus.accepted,
+          );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Wydatek zaakceptowany. Saldo zostało zaktualizowane.',
+            ),
+          ),
+          backgroundColor: BrandTokens.plus,
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              financeStatusErrorMessage(
+                error,
+                fallback: 'Nie udało się zaakceptować wydatku.',
+              ),
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+    }
   }
 
   Future<void> _exportFinances(BuildContext context) async {
