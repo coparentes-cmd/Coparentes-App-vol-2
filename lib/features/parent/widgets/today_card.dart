@@ -3,9 +3,11 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/app_strings.dart';
 import '../../../l10n/locale_policy.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 
-/// Compact Today header: date and custody — handover has its own bar below.
+/// Compact Today header: date and custody — kept for reuse; Start band owns the
+/// F-v3 eyebrow/heading in [DashboardHome].
 class TodayCard extends StatelessWidget {
   final DateTime date;
   final Color roleColor;
@@ -29,46 +31,31 @@ class TodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: roleColor.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+    return Material(
+      color: BrandTokens.paper,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(BrandTokens.space16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Icon(Icons.event, color: roleColor, size: 20),
-                    SizedBox(width: 8),
+                    const SizedBox(width: BrandTokens.space8),
                     Flexible(
                       child: Text(
                         '${context.tr('Dziś')} · ${_dateLabel(context)}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: roleColor,
-                        ),
+                        style: BrandText.bodyStrong.copyWith(color: roleColor),
                       ),
                     ),
                   ],
                 ),
                 if (custodyLabel != null) ...[
-                  SizedBox(height: 8),
+                  const SizedBox(height: BrandTokens.space8),
                   Row(
                     children: [
                       Icon(
@@ -76,12 +63,11 @@ class TodayCard extends StatelessWidget {
                         color: roleColor.withValues(alpha: 0.7),
                         size: 16,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: BrandTokens.space8),
                       Text(
                         '${context.tr('Opieka')}: ${context.tr(custodyLabel!)}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textSecondary,
+                        style: BrandText.small.copyWith(
+                          color: BrandTokens.muted,
                         ),
                       ),
                     ],

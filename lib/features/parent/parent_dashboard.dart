@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
-import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
 import '../../../providers/offline_sync_provider.dart';
 import '../../../theme/app_theme.dart';
@@ -93,6 +92,19 @@ class _ParentDashboardState extends State<ParentDashboard> {
     });
   }
 
+  void _openMessagingTab() {
+    _pendingOpenThreadId = null;
+    _pendingOpenCategory = null;
+    _navigateToTab(1);
+    context.read<OfflineSyncProvider>().pollMessagingNow();
+  }
+
+  void _openFinanceTab() {
+    _pendingOpenExpenseId = null;
+    _navigateToTab(3);
+    _refreshFinanceNow();
+  }
+
   void _returnFromChatThread() {
     final previous = _tabHistory.pop() ?? 0;
     setState(() {
@@ -177,6 +189,8 @@ class _ParentDashboardState extends State<ParentDashboard> {
         onOpenChatThread: _openChatThread,
         onOpenFinanceExpense: _openFinanceExpense,
         onOpenChatCategory: _openChatCategory,
+        onOpenMessagingTab: _openMessagingTab,
+        onOpenFinanceTab: _openFinanceTab,
       ),
       MessagingScreen(
         key: _messagingKey,
