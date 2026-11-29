@@ -1,0 +1,15 @@
+---
+description: Coparentes brand — tokens and decisions for rebrand stages
+alwaysApply: true
+---
+
+# Brand rules (rebrand)
+
+Follow `docs/rebrand/coparentes-brand-guidelines.md` including **§14 Decisions log**.
+
+- **Tokens only** — no new hard-coded colours, fonts, radii or gradients in screens (from Stage 1a on).
+- **Terracotta** (`#963417`) only for actions (primary buttons, "+", Accept, active Month/Week toggle, confirm).
+- **Parent A** = `#3F6A62` (dark acqua). **Parent B** = `#A8C6C0` (light acqua).
+- **Radius** = `0` (square corners), except the small allowed exceptions in the guidelines (dots, child-panel stones).
+
+Precedence when sources disagree: **(1) §14 Decisions log → (2) brand guidelines → (3) mock-ups.**
