@@ -77,7 +77,7 @@ Uwaga: rollback **aplikacji** ≠ rollback **bazy**. Jeśli migracja zdążyła 
 
 ---
 
-## (d) Flaga settle-batch ON / OFF (dopiero po Stage 5e)
+## (d) Flaga settle_batch ON / OFF (dopiero po Stage 5e)
 
 Flagi **nie** edytujemy w bazie (ani Railway UI SQL, ani Prisma Studio). Tylko komenda Terminal z tokenem z Keychain.
 
@@ -95,7 +95,7 @@ Przykład (token czytany z Keychain — **nie** hardcoduj w pliku):
 ```bash
 # Włączenie flagi tylko dla rodziny testowej (workspace ID z tabeli wyżej)
 TOKEN=$(security find-generic-password -a "$USER" -s "coparentes-admin-flag-token" -w) && \
-curl -sS -X PUT "https://coparentes-backend-production.up.railway.app/api/admin/flags/settle-batch" \
+curl -sS -X PUT "https://coparentes-backend-production.up.railway.app/api/admin/flags/settle_batch" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"state":"workspace_ids","workspaceIds":["WSTAW_WORKSPACE_ID"]}'
@@ -104,13 +104,13 @@ curl -sS -X PUT "https://coparentes-backend-production.up.railway.app/api/admin/
 ```bash
 # Wyłączenie dla wszystkich (kill switch)
 TOKEN=$(security find-generic-password -a "$USER" -s "coparentes-admin-flag-token" -w) && \
-curl -sS -X PUT "https://coparentes-backend-production.up.railway.app/api/admin/flags/settle-batch" \
+curl -sS -X PUT "https://coparentes-backend-production.up.railway.app/api/admin/flags/settle_batch" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"state":"off"}'
 ```
 
-Dokładną nazwę flagi i kształt JSON potwierdza Stage 5e — powyżej jest szablon.
+Nazwa flagi (Stage 5e, Kinga): **`settle_batch`** (underscore). Kształt JSON: `state` = `off` | `workspace_ids` | `everyone`; przy `workspace_ids` pole `workspaceIds` (tablica).
 
 `[SCREENSHOT: Terminal — wynik curl z "ok" / state]`
 

@@ -274,6 +274,46 @@ class FinanceRepository {
     await _offlineStore.savePendingActions(rewrittenQueue);
   }
 
+  /// Stage 5e: list settlements. Returns null when flag OFF (404).
+  Future<List<Settlement>?> listSettlements() async {
+    try {
+      final payload = await _apiClient.getJson('/finances/settlements');
+      final raw = payload['settlements'] as List<dynamic>? ?? const [];
+      return raw
+          .map(
+            (item) =>
+                settlementFromJson(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList();
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Stage 5e batch settle. Not queued offline — caller must be online.
+  Future<Settlement> settleBatch({
+    required List<String> expenseIds,
+    required String idempotencyKey,
+  }) async {
+    final payload = await _apiClient.postJson(
+      '/finances/settle-batch',
+      {'expenseIds': expenseIds},
+      extraHeaders: {'Idempotency-Key': idempotencyKey},
+    );
+    return settlementFromJson(payload);
+  }
+
+  Future<Settlement> undoSettlement(String settlementId) async {
+    final payload = await _apiClient.postJson(
+      '/finances/settlements/$settlementId/undo',
+      const {},
+    );
+    return settlementFromJson(payload);
+  }
+
   List<Expense> _getCachedExpenses() {
     return _offlineStore
         .getFinancesExpenses()

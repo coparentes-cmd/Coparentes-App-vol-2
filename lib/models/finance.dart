@@ -82,3 +82,43 @@ class Expense {
     }
   }
 }
+
+/// Stage 5e batch settle record (server). Undo window = 60 minutes from [createdAt].
+class Settlement {
+  final String id;
+  final String workspaceId;
+  final String createdById;
+  final DateTime createdAt;
+  final List<String> expenseIds;
+  final double total;
+  final String currency;
+  final DateTime? undoneAt;
+  final String? undoneById;
+  final DateTime undoExpiresAt;
+
+  const Settlement({
+    required this.id,
+    required this.workspaceId,
+    required this.createdById,
+    required this.createdAt,
+    required this.expenseIds,
+    required this.total,
+    this.currency = 'PLN',
+    this.undoneAt,
+    this.undoneById,
+    required this.undoExpiresAt,
+  });
+
+  bool get isUndone => undoneAt != null;
+
+  bool isUndoAvailableAt(DateTime now) {
+    if (isUndone) return false;
+    return !now.isAfter(undoExpiresAt);
+  }
+
+  int minutesLeftAt(DateTime now) {
+    if (!isUndoAvailableAt(now)) return 0;
+    final ms = undoExpiresAt.difference(now).inMilliseconds;
+    return (ms / 60000).ceil().clamp(0, 60);
+  }
+}

@@ -5,6 +5,7 @@ import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
@@ -360,28 +361,37 @@ class FinanceScreenState extends State<FinanceScreen> {
           style: BrandText.small.copyWith(color: BrandTokens.muted),
         ),
         const SizedBox(height: BrandTokens.space24),
-        _QuickActions(
-          showSettle: signed.abs() >= 0.01,
-          isReadOnly: isReadOnly,
-          onAdd: () => _addExpense(context, ocrMode: false),
-          onScan: () => _addExpense(
-            context,
-            ocrMode: true,
-            autoLaunchSource: kIsWeb
-                ? ReceiptImageSource.gallery
-                : ReceiptImageSource.camera,
-          ),
-          onSettle: () {
-            setState(() {
-              _listStatusFilter = ExpenseStatus.accepted;
-              _settleFocus = true;
-              _listChildId = null;
-              _listCategory = null;
-              _listPaidBy = user?.id;
-            });
-            _pushPane(_FinancePane.list);
+        Builder(
+          builder: (context) {
+            // Missing provider (unit/golden shells) → treat as online.
+            final online = _financeIsOnline(context);
+            // Batch settle: disabled while offline (not queued). Legacy list OK offline.
+            final settleEnabled = settleBatchActionEnabled(
+              settleBatchEnabled: finance.settleBatchEnabled,
+              isOnline: online,
+            );
+            return _QuickActions(
+              showSettle: signed.abs() >= 0.01,
+              settleEnabled: settleEnabled,
+              isReadOnly: isReadOnly,
+              onAdd: () => _addExpense(context, ocrMode: false),
+              onScan: () => _addExpense(
+                context,
+                ocrMode: true,
+                autoLaunchSource: kIsWeb
+                    ? ReceiptImageSource.gallery
+                    : ReceiptImageSource.camera,
+              ),
+              onSettle: settleEnabled
+                  ? () {
+                      unawaited(
+                        _onRozliczPressed(context, finance, user?.id),
+                      );
+                    }
+                  : null,
+              onExport: () => _pushPane(_FinancePane.export),
+            );
           },
-          onExport: () => _pushPane(_FinancePane.export),
         ),
         if (pendingToMe.isNotEmpty || pendingMine.isNotEmpty) ...[
           const SizedBox(height: BrandTokens.space32),
@@ -575,6 +585,15 @@ class FinanceScreenState extends State<FinanceScreen> {
             ),
           ),
         ),
+        if (finance.settleBatchEnabled)
+          ...finance.undoableSettlements().map(
+            (s) => _SettlementUndoRow(
+              settlement: s,
+              onUndo: isReadOnly
+                  ? null
+                  : () => unawaited(_undoSettlement(context, s)),
+            ),
+          ),
         for (final entry in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -989,6 +1008,158 @@ class FinanceScreenState extends State<FinanceScreen> {
     }
   }
 
+  Future<void> _onRozliczPressed(
+    BuildContext context,
+    FinanceProvider finance,
+    String? userId,
+  ) async {
+    if (userId == null) return;
+
+    // Flag OFF / unknown → legacy list filter for per-expense settle.
+    if (!finance.settleBatchEnabled) {
+      setState(() {
+        _listStatusFilter = ExpenseStatus.accepted;
+        _settleFocus = true;
+        _listChildId = null;
+        _listCategory = null;
+        _listPaidBy = userId;
+      });
+      _pushPane(_FinancePane.list);
+      return;
+    }
+
+    final offline = context.read<OfflineSyncProvider>();
+    if (!offline.isOnline) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Rozliczenie wymaga połączenia z internetem. Spróbuj ponownie online.',
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+      return;
+    }
+
+    final candidates = finance.acceptedUnsettledPaidBy(userId);
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Brak wydatków do rozliczenia.')),
+          backgroundColor: BrandTokens.muted,
+        ),
+      );
+      return;
+    }
+
+    final total = candidates.fold<double>(0, (sum, e) => sum + e.amount);
+    final currency = candidates.first.currency;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: BrandTokens.paper,
+        shape: const RoundedRectangleBorder(),
+        title: Text(context.tr('Rozlicz'), style: BrandText.h2),
+        content: Text(
+          '${context.tr('Liczba wydatków')}: ${candidates.length}\n'
+          '${context.tr('Suma')}: ${formatZloty(total, currency: currency)}\n\n'
+          '${context.tr('Możesz to cofnąć przez 1 godzinę. Potem rozliczenie jest ostateczne.')}\n\n'
+          '${context.tr('To tylko zapis w aplikacji — bez przelewu pieniędzy.')}',
+          style: BrandText.body.copyWith(color: BrandTokens.ink),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(context.tr('Anuluj')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: BrandTokens.action),
+            child: Text(context.tr('Rozlicz')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      final ids = candidates.map((e) => e.id).toList();
+      await context.read<FinanceProvider>().settleBatch(
+            expenseIds: ids,
+            idempotencyKey: const Uuid().v4(),
+          );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Rozliczenie zapisane.')),
+          backgroundColor: BrandTokens.plus,
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await context.read<FinanceProvider>().load(silent: true);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(_settleBatchErrorMessage(error, finance.expenses)),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+    }
+  }
+
+  Future<void> _undoSettlement(
+    BuildContext context,
+    Settlement settlement,
+  ) async {
+    final offline = context.read<OfflineSyncProvider>();
+    if (!offline.isOnline) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Cofnięcie rozliczenia wymaga połączenia z internetem.',
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await context.read<FinanceProvider>().undoSettlement(settlement.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Rozliczenie cofnięte.')),
+          backgroundColor: BrandTokens.plus,
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await context.read<FinanceProvider>().load(silent: true);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              _settleBatchErrorMessage(
+                error,
+                context.read<FinanceProvider>().expenses,
+              ),
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+    }
+  }
+
   Future<void> _exportFinances(BuildContext context) async {
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, 1);
@@ -1079,16 +1250,105 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+String _settleBatchErrorMessage(Object error, List<Expense> expenses) {
+  return settleBatchErrorMessage(
+    error,
+    expenses,
+    fallbackMapper: financeStatusErrorMessage,
+  );
+}
+
+bool _financeIsOnline(BuildContext context) {
+  try {
+    return context.watch<OfflineSyncProvider>().isOnline;
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+class _SettlementUndoRow extends StatefulWidget {
+  final Settlement settlement;
+  final VoidCallback? onUndo;
+
+  const _SettlementUndoRow({
+    required this.settlement,
+    required this.onUndo,
+  });
+
+  @override
+  State<_SettlementUndoRow> createState() => _SettlementUndoRowState();
+}
+
+class _SettlementUndoRowState extends State<_SettlementUndoRow> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    if (!widget.settlement.isUndoAvailableAt(now)) {
+      return const SizedBox.shrink();
+    }
+    final minutes = widget.settlement.minutesLeftAt(now);
+    final label =
+        '${context.tr('Rozliczenie z')} ${shortDatePl(widget.settlement.createdAt)} · ${formatZloty(widget.settlement.total, currency: widget.settlement.currency)}';
+    final undoLabel =
+        '${context.tr('Cofnij')} (${context.tr('zostało')} $minutes ${context.tr('min')})';
+
+    return Semantics(
+      label: '$label. $undoLabel',
+      button: widget.onUndo != null,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: BrandText.item.copyWith(color: BrandTokens.ink),
+              ),
+            ),
+            if (widget.onUndo != null)
+              TextButton(
+                onPressed: widget.onUndo,
+                style: TextButton.styleFrom(
+                  foregroundColor: BrandTokens.action,
+                  minimumSize: const Size(44, 44),
+                ),
+                child: Text(undoLabel, style: BrandText.small),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _QuickActions extends StatelessWidget {
   final bool showSettle;
+  final bool settleEnabled;
   final bool isReadOnly;
   final VoidCallback onAdd;
   final VoidCallback onScan;
-  final VoidCallback onSettle;
+  final VoidCallback? onSettle;
   final VoidCallback onExport;
 
   const _QuickActions({
     required this.showSettle,
+    this.settleEnabled = true,
     required this.isReadOnly,
     required this.onAdd,
     required this.onScan,
@@ -1098,12 +1358,18 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <({String label, VoidCallback? onTap, bool action})>[
-      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true),
-      if (!isReadOnly) (label: 'Skanuj paragon', onTap: onScan, action: false),
+    final rows = <({String label, VoidCallback? onTap, bool action, bool enabled})>[
+      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true, enabled: true),
+      if (!isReadOnly)
+        (label: 'Skanuj paragon', onTap: onScan, action: false, enabled: true),
       if (!isReadOnly && showSettle)
-        (label: 'Rozlicz', onTap: onSettle, action: false),
-      (label: 'Eksport PDF', onTap: onExport, action: false),
+        (
+          label: 'Rozlicz',
+          onTap: settleEnabled ? onSettle : null,
+          action: false,
+          enabled: settleEnabled,
+        ),
+      (label: 'Eksport PDF', onTap: onExport, action: false, enabled: true),
     ];
     return Column(
       children: [
@@ -1125,7 +1391,11 @@ class _QuickActions extends StatelessWidget {
                     child: Text(
                       context.tr(row.label),
                       style: BrandText.h2.copyWith(
-                        color: row.action ? BrandTokens.action : BrandTokens.ink,
+                        color: !row.enabled
+                            ? BrandTokens.muted
+                            : (row.action
+                                ? BrandTokens.action
+                                : BrandTokens.ink),
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1134,7 +1404,9 @@ class _QuickActions extends StatelessWidget {
                   Icon(
                     Icons.arrow_forward,
                     size: 18,
-                    color: row.action ? BrandTokens.action : BrandTokens.ink,
+                    color: !row.enabled
+                        ? BrandTokens.muted
+                        : (row.action ? BrandTokens.action : BrandTokens.ink),
                   ),
                 ],
               ),

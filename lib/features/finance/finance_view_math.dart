@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/api/app_api_client.dart';
 import '../../models/models.dart';
 import '../../theme/brand_tokens.dart';
 
@@ -230,7 +231,11 @@ Color childDotColor(String bucketId, int indexAmongNamedChildren) {
   return cycle[indexAmongNamedChildren.abs() % cycle.length];
 }
 
-String formatZloty(double amount, {bool withCurrency = true}) {
+String formatZloty(
+  double amount, {
+  bool withCurrency = true,
+  String currency = 'PLN',
+}) {
   final rounded = roundToGrosze(amount);
   final negative = rounded < 0;
   final abs = rounded.abs();
@@ -240,7 +245,9 @@ String formatZloty(double amount, {bool withCurrency = true}) {
   final fracStr = frac.toString().padLeft(2, '0');
   final body = '$wholeStr,$fracStr';
   final signed = negative ? '−$body' : body;
-  return withCurrency ? '$signed zł' : signed;
+  if (!withCurrency) return signed;
+  final code = currency.trim().isEmpty ? 'PLN' : currency.trim().toUpperCase();
+  return code == 'PLN' ? '$signed zł' : '$signed $code';
 }
 
 String _groupThousands(int value) {
@@ -305,4 +312,50 @@ String shortDatePl(DateTime date) {
     'gru',
   ];
   return '${date.day} ${months[date.month - 1]}';
+}
+
+/// Batch "Rozlicz" is enabled only when online (never queued). Legacy path
+/// (flag OFF) stays available offline via the list filter.
+bool settleBatchActionEnabled({
+  required bool settleBatchEnabled,
+  required bool isOnline,
+}) {
+  return !settleBatchEnabled || isOnline;
+}
+
+/// User-facing copy for settle-batch / undo API errors (404/409/410).
+String settleBatchErrorMessage(
+  Object error,
+  List<Expense> expenses, {
+  required String Function(Object error, {required String fallback})
+      fallbackMapper,
+}) {
+  if (error is ApiException) {
+    if (error.statusCode == 410) {
+      return 'Rozliczenie jest ostateczne (minęła 1 godzina).';
+    }
+    if (error.statusCode == 409) {
+      final ids = (error.data?['conflictingIds'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [];
+      if (ids.isNotEmpty) {
+        final names = ids.map((id) {
+          for (final e in expenses) {
+            if (e.id == id) return e.title;
+          }
+          return id;
+        }).toList();
+        return 'Nie można cofnąć: wydatek ${names.first} został zmieniony';
+      }
+      return 'Nie można dokończyć rozliczenia — któryś wydatek się zmienił. Odświeżono listę.';
+    }
+    if (error.statusCode == 404) {
+      return 'Rozliczenie zbiorcze jest wyłączone. Użyj oznaczenia pojedynczego wydatku.';
+    }
+  }
+  return fallbackMapper(
+    error,
+    fallback: 'Nie udało się dokończyć rozliczenia.',
+  );
 }
