@@ -30,6 +30,9 @@ config/api.env
 # Misc
 *.log
 
+# Golden test failure dumps (local only)
+test/goldens/failures/
+
 # Screenshot tooling (scripts/)
 scripts/node_modules/
 
