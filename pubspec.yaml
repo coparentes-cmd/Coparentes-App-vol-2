@@ -60,6 +60,7 @@ flutter:
     - assets/lottie/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
+    - assets/fonts/licenses/
   fonts:
     - family: DMSans
       fonts:
@@ -69,3 +70,26 @@ flutter:
           weight: 500
         - asset: assets/fonts/DMSans-SemiBold.ttf
           weight: 600
+    # Stage 1a brand faces (unused by screens yet). Variable Newsreader
+    # keeps optical size 6..72 per guidelines §5.
+    - family: Newsreader
+      fonts:
+        - asset: "assets/fonts/Newsreader[opsz,wght].ttf"
+        - asset: "assets/fonts/Newsreader-Italic[opsz,wght].ttf"
+          style: italic
+    - family: HankenGrotesk
+      fonts:
+        - asset: "assets/fonts/HankenGrotesk[wght].ttf"
+    # Login historically named Poppins/Inter; LIVE login uses DMSans.
+    # Bundled for Stage 1a so Stage 9 can drop them once unused.
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: "assets/fonts/Inter[opsz,wght].ttf"
