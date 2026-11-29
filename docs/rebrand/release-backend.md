@@ -12,12 +12,13 @@ Dlatego przed merge 5e: backup DB + próba rollbacku (sekcja e poniżej).
 
 ## Staging
 
-Status z Stage 0a: **nie potwierdzony w GO** (Kinga zostawiła placeholder).  
-Uzupełnij jedną linię:
+Status (Kinga, 29 Nov 2026): **NIE WIEM / traktujemy jako BRAK osobnego stagingu.**
 
-- Staging backend: `________________` (JEST / NIE MA / NIE WIEM)
+**To nie jest to samo co TestFlight.**
+- **TestFlight** = beta **aplikacji iPhone** (Apple). Działa u Kingi — OK.
+- **Staging backend** = osobny **serwer API** (nie produkcyjny Railway), na którym można bezpiecznie testować zmiany bazy/flag bez ryzyka dla prawdziwych rodzin.
 
-Jeśli **NIE MA** — wszystkie testy na żywym serwerze tylko na rodzinie `test-rebrand-*` (poniżej).
+Skoro nie ma potwierdzonego drugiego backendu, live testy idą na **produkcyjny** Railway, **tylko** z rodziną `test-rebrand-*` (poniżej).
 
 ## Rodzina testowa `test-rebrand-*`
 
@@ -133,4 +134,4 @@ Bez tej próby **nie merguj** backendowego PR Stage 5e.
 ## Apple / signing (notatka z 0a)
 
 - `DEVELOPMENT_TEAM` **nie jest** ustawione w `ios/Runner.xcodeproj/project.pbxproj` — tylko zanotowane; **nie zmieniamy** w 0a.
-- Dostęp Apple Developer / App Store Connect: **nie potwierdzony w GO** (uzupełnij: TAK / NIE WIEM): `________________`
+- Dostęp Apple Developer / App Store Connect: **TAK** (Kinga, 29 Nov 2026).
