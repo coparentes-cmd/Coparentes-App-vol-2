@@ -967,6 +967,8 @@ const enOverlay = <String, String>{
   'Podział': 'Split',
   'Twoja część': 'Your share',
   'Część drugiego rodzica': 'Other parent’s share',
+  'część': 'share',
+  'drugi rodzic': 'other parent',
   'Oznacz jako sporny': 'Mark as disputed',
   'Przygotuj PDF': 'Prepare PDF',
   'Wszystkie kategorie': 'All categories',
