@@ -987,6 +987,8 @@ const enOverlay = <String, String>{
       'Could not complete the settlement — an expense changed. List refreshed.',
   'Rozliczenie zbiorcze jest wyłączone. Użyj oznaczenia pojedynczego wydatku.':
       'Batch settle is off. Mark individual expenses as settled instead.',
+  'Nie można cofnąć: wydatek': 'Cannot undo: expense',
+  'został zmieniony': 'was changed',
   'Nie udało się dokończyć rozliczenia.': 'Could not complete the settlement.',
   'Brak zaakceptowanych wydatków w tym miesiącu.':
       'No accepted expenses this month.',

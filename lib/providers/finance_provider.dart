@@ -360,6 +360,17 @@ class FinanceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  @visibleForTesting
+  void debugReplaceSettlements(List<Settlement> items, {bool? batchEnabled}) {
+    _settlements
+      ..clear()
+      ..addAll(items);
+    if (batchEnabled != null) {
+      _settleBatchEnabled = batchEnabled;
+    }
+    notifyListeners();
+  }
+
   void initializeSampleData() {
     _expenses.clear();
     _loadedFromApi = false;

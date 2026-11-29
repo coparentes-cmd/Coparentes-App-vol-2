@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../data/api/app_api_client.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/exports_provider.dart';
@@ -362,21 +361,37 @@ class FinanceScreenState extends State<FinanceScreen> {
           style: BrandText.small.copyWith(color: BrandTokens.muted),
         ),
         const SizedBox(height: BrandTokens.space24),
-        _QuickActions(
-          showSettle: signed.abs() >= 0.01,
-          isReadOnly: isReadOnly,
-          onAdd: () => _addExpense(context, ocrMode: false),
-          onScan: () => _addExpense(
-            context,
-            ocrMode: true,
-            autoLaunchSource: kIsWeb
-                ? ReceiptImageSource.gallery
-                : ReceiptImageSource.camera,
-          ),
-          onSettle: () {
-            unawaited(_onRozliczPressed(context, finance, user?.id));
+        Builder(
+          builder: (context) {
+            // Missing provider (unit/golden shells) → treat as online.
+            final online = _financeIsOnline(context);
+            // Batch settle: disabled while offline (not queued). Legacy list OK offline.
+            final settleEnabled = settleBatchActionEnabled(
+              settleBatchEnabled: finance.settleBatchEnabled,
+              isOnline: online,
+            );
+            return _QuickActions(
+              showSettle: signed.abs() >= 0.01,
+              settleEnabled: settleEnabled,
+              isReadOnly: isReadOnly,
+              onAdd: () => _addExpense(context, ocrMode: false),
+              onScan: () => _addExpense(
+                context,
+                ocrMode: true,
+                autoLaunchSource: kIsWeb
+                    ? ReceiptImageSource.gallery
+                    : ReceiptImageSource.camera,
+              ),
+              onSettle: settleEnabled
+                  ? () {
+                      unawaited(
+                        _onRozliczPressed(context, finance, user?.id),
+                      );
+                    }
+                  : null,
+              onExport: () => _pushPane(_FinancePane.export),
+            );
           },
-          onExport: () => _pushPane(_FinancePane.export),
         ),
         if (pendingToMe.isNotEmpty || pendingMine.isNotEmpty) ...[
           const SizedBox(height: BrandTokens.space32),
@@ -1235,37 +1250,22 @@ class _SectionHeader extends StatelessWidget {
 }
 
 String _settleBatchErrorMessage(Object error, List<Expense> expenses) {
-  if (error is ApiException) {
-    if (error.statusCode == 410) {
-      return 'Rozliczenie jest ostateczne (minęła 1 godzina).';
-    }
-    if (error.statusCode == 409) {
-      final ids = (error.data?['conflictingIds'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          const [];
-      if (ids.isNotEmpty) {
-        final names = ids.map((id) {
-          for (final e in expenses) {
-            if (e.id == id) return e.title;
-          }
-          return id;
-        }).toList();
-        return 'Nie można cofnąć: wydatek ${names.first} został zmieniony';
-      }
-      return 'Nie można dokończyć rozliczenia — któryś wydatek się zmienił. Odświeżono listę.';
-    }
-    if (error.statusCode == 404) {
-      return 'Rozliczenie zbiorcze jest wyłączone. Użyj oznaczenia pojedynczego wydatku.';
-    }
-  }
-  return financeStatusErrorMessage(
+  return settleBatchErrorMessage(
     error,
-    fallback: 'Nie udało się dokończyć rozliczenia.',
+    expenses,
+    fallbackMapper: financeStatusErrorMessage,
   );
 }
 
-class _SettlementUndoRow extends StatelessWidget {
+bool _financeIsOnline(BuildContext context) {
+  try {
+    return context.watch<OfflineSyncProvider>().isOnline;
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+class _SettlementUndoRow extends StatefulWidget {
   final Settlement settlement;
   final VoidCallback? onUndo;
 
@@ -1275,16 +1275,41 @@ class _SettlementUndoRow extends StatelessWidget {
   });
 
   @override
+  State<_SettlementUndoRow> createState() => _SettlementUndoRowState();
+}
+
+class _SettlementUndoRowState extends State<_SettlementUndoRow> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final minutes = settlement.minutesLeftAt(DateTime.now());
+    final now = DateTime.now();
+    if (!widget.settlement.isUndoAvailableAt(now)) {
+      return const SizedBox.shrink();
+    }
+    final minutes = widget.settlement.minutesLeftAt(now);
     final label =
-        '${context.tr('Rozliczenie z')} ${shortDatePl(settlement.createdAt)} · ${formatZloty(settlement.total)}';
+        '${context.tr('Rozliczenie z')} ${shortDatePl(widget.settlement.createdAt)} · ${formatZloty(widget.settlement.total)}';
     final undoLabel =
         '${context.tr('Cofnij')} (${context.tr('zostało')} $minutes ${context.tr('min')})';
 
     return Semantics(
       label: '$label. $undoLabel',
-      button: onUndo != null,
+      button: widget.onUndo != null,
       child: Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 4),
         child: Row(
@@ -1295,9 +1320,9 @@ class _SettlementUndoRow extends StatelessWidget {
                 style: BrandText.item.copyWith(color: BrandTokens.ink),
               ),
             ),
-            if (onUndo != null)
+            if (widget.onUndo != null)
               TextButton(
-                onPressed: onUndo,
+                onPressed: widget.onUndo,
                 style: TextButton.styleFrom(
                   foregroundColor: BrandTokens.action,
                   minimumSize: const Size(44, 44),
@@ -1313,14 +1338,16 @@ class _SettlementUndoRow extends StatelessWidget {
 
 class _QuickActions extends StatelessWidget {
   final bool showSettle;
+  final bool settleEnabled;
   final bool isReadOnly;
   final VoidCallback onAdd;
   final VoidCallback onScan;
-  final VoidCallback onSettle;
+  final VoidCallback? onSettle;
   final VoidCallback onExport;
 
   const _QuickActions({
     required this.showSettle,
+    this.settleEnabled = true,
     required this.isReadOnly,
     required this.onAdd,
     required this.onScan,
@@ -1330,12 +1357,18 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <({String label, VoidCallback? onTap, bool action})>[
-      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true),
-      if (!isReadOnly) (label: 'Skanuj paragon', onTap: onScan, action: false),
+    final rows = <({String label, VoidCallback? onTap, bool action, bool enabled})>[
+      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true, enabled: true),
+      if (!isReadOnly)
+        (label: 'Skanuj paragon', onTap: onScan, action: false, enabled: true),
       if (!isReadOnly && showSettle)
-        (label: 'Rozlicz', onTap: onSettle, action: false),
-      (label: 'Eksport PDF', onTap: onExport, action: false),
+        (
+          label: 'Rozlicz',
+          onTap: settleEnabled ? onSettle : null,
+          action: false,
+          enabled: settleEnabled,
+        ),
+      (label: 'Eksport PDF', onTap: onExport, action: false, enabled: true),
     ];
     return Column(
       children: [
@@ -1357,7 +1390,11 @@ class _QuickActions extends StatelessWidget {
                     child: Text(
                       context.tr(row.label),
                       style: BrandText.h2.copyWith(
-                        color: row.action ? BrandTokens.action : BrandTokens.ink,
+                        color: !row.enabled
+                            ? BrandTokens.muted
+                            : (row.action
+                                ? BrandTokens.action
+                                : BrandTokens.ink),
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1366,7 +1403,9 @@ class _QuickActions extends StatelessWidget {
                   Icon(
                     Icons.arrow_forward,
                     size: 18,
-                    color: row.action ? BrandTokens.action : BrandTokens.ink,
+                    color: !row.enabled
+                        ? BrandTokens.muted
+                        : (row.action ? BrandTokens.action : BrandTokens.ink),
                   ),
                 ],
               ),
