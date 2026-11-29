@@ -203,7 +203,7 @@ Decyzje Kingi zastosowane:
 2. `main`: tylko `no force-push` + `no deletion` (w `ci.md`), bez require-PR i bez approvals.
 3. Dodany workflow `update-goldens.yml` i dodany do ALLOWED LIST.
 4. `gh auth` odświeżone przez Kingę.
-5. Backend `test.yml` zostaje bez zmian; ponieważ nie ma `services.postgres`, dodano osobny `backend-ci.yml`.
+5. Backend `test.yml` zostaje bez zmian i jest workflowem referencyjnym dla backend `main` w Stage 0b (check `Backend tests`).
 6. Dwa znane failing testy zostały wpisane do `test/known_failures.txt` i są bramkowane przez parser JSON reportera.
 7. `flutter analyze` w CI pozostaje w trybie errors-only (`--no-fatal-infos --no-fatal-warnings`).
 
@@ -213,7 +213,7 @@ Decyzje Kingi zastosowane:
 - `.github/workflows/update-goldens.yml` (new)
 - `test/known_failures.txt` (new)
 - `docs/rebrand/**`
-- backend repo: `.github/workflows/backend-ci.yml` (new, separate PR)
+- backend repo: brak nowych plików workflow w finalnym Stage 0b (PR z `backend-ci.yml` został zamknięty bez merge)
 
 ### Local verification after changes
 
@@ -230,3 +230,9 @@ flutter test
 Failing tests (exactly expected):
 - `test/recovery_code_onboarding_test.dart: registerWorkspace: no client E2E setup, tour starts at step 2`
 - `test/services/cookie_consent_controller_test.dart: first visit shows collapsed banner`
+
+### Backend correction after PR review
+
+- PR backend z `.github/workflows/backend-ci.yml` został **zamknięty bez merge**.
+- Powód: wyjątek merge dotyczył tylko starego `test.yml`; weryfikacja runów wykazała, że `Backend tests` na bazowym commicie backend `main` (`84b9b24d`) był **zielony**, więc nie był to fail pre-existing.
+- Finalna decyzja Stage 0b: backend zostaje na istniejącym checku `Backend tests`; rozszerzenie o testy postgres/race/migration przeniesione do etapu 5e.

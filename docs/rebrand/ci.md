@@ -80,12 +80,17 @@ Repo `coparentes-cmd/Coparentes-App-vol-2`:
 
 ### Backend Stage 0b
 
-Obecny backendowy `.github/workflows/test.yml` nie ma `services.postgres`, więc nie spełnia wymogu Stage 0b.
-Dodajemy osobny `.github/workflows/backend-ci.yml` (osobny PR do backend repo). `test.yml` zostaje bez zmian.
+W Stage 0b **nie dodajemy** nowego workflow backendowego.
+Automatyczna kontrola backendu pozostaje na istniejącym workflow:
+- `.github/workflows/test.yml` (check name: **Backend tests**)
+- ten check jest wymagany na backend `main`.
 
-Backend `main` protection włączamy dopiero po merge backend-ci PR:
+Notatka na później:
+- testy na „prawdziwym” Postgresie (wyścigi, migracje) dokładamy w **etapie 5e** w PR tego etapu.
+
+Backend `main` protection:
 - Require a pull request before merging: ON
-- Require status checks to pass before merging: ON (`Backend CI / test`)
+- Require status checks to pass before merging: ON (`Backend tests`)
 - Do not allow bypassing the above settings: ON
 - Block force pushes: ON
 - Do not allow deletions: ON
