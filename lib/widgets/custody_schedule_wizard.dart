@@ -8,6 +8,7 @@ import '../data/api/app_api_client.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/custom_week_recurrence.dart';
 import 'booking_style_calendar_picker.dart';
 import 'mini_calendar_date_sheet.dart';
@@ -377,11 +378,18 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                 child: FilledButton(
                   onPressed: _isSubmitting ? null : _submitProposal,
                   style: FilledButton.styleFrom(
-                    backgroundColor: creatorColor,
-                    foregroundColor: Colors.white,
+                    backgroundColor: BrandTokens.action,
+                    foregroundColor: BrandTokens.creamLight,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(BrandTokens.radius),
+                      ),
+                    ),
                   ),
                   child: Text(
-                    _isSubmitting ? context.tr('Wysyłam…') : context.tr('Wyślij propozycję'),
+                    _isSubmitting
+                        ? context.tr('Wysyłam…')
+                        : context.tr('+ Zatwierdź'),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

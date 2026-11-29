@@ -4,10 +4,21 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../l10n/locale_policy.dart';
 import '../models/models.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_text.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/calendar_date_utils.dart';
 import '../utils/demo_time.dart';
 import 'package:coparentes/l10n/app_strings.dart';
+
+String _eventCountTagLabel(int count) {
+  if (count <= 0) {
+    return '';
+  }
+  if (count == 1) {
+    return '1 termin';
+  }
+  return '$count terminy';
+}
 
 const _maxVisibleEventsDesktop = 3;
 
@@ -138,10 +149,10 @@ class _GoogleStyleMonthCalendarState extends State<GoogleStyleMonthCalendar> {
         Expanded(
           child: DecoratedBox(
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: BrandTokens.paper,
               border: Border(
-                top: BorderSide(color: AppTheme.dividerColor),
-                bottom: BorderSide(color: AppTheme.dividerColor),
+                top: BrandTokens.hairline,
+                bottom: BrandTokens.hairline,
               ),
             ),
             child: PageView.builder(
@@ -273,22 +284,26 @@ class _MonthGrid extends StatelessWidget {
         cellMargin: EdgeInsets.zero,
         cellPadding: EdgeInsets.zero,
         tablePadding: EdgeInsets.zero,
-        tableBorder: const TableBorder(
-          horizontalInside: BorderSide(color: AppTheme.dividerColor, width: 0.5),
-          verticalInside: BorderSide(color: AppTheme.dividerColor, width: 0.5),
+        tableBorder: TableBorder(
+          horizontalInside: BorderSide(
+            color: BrandTokens.hair,
+            width: BrandTokens.hairlineWidth,
+          ),
+          verticalInside: BorderSide(
+            color: BrandTokens.hair,
+            width: BrandTokens.hairlineWidth,
+          ),
         ),
         outsideDaysVisible: true,
       ),
-      daysOfWeekStyle: const DaysOfWeekStyle(
-        weekdayStyle: TextStyle(
-          fontSize: 11,
+      daysOfWeekStyle: DaysOfWeekStyle(
+        weekdayStyle: BrandText.small.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondary,
+          color: BrandTokens.muted,
         ),
-        weekendStyle: TextStyle(
-          fontSize: 11,
+        weekendStyle: BrandText.small.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondary,
+          color: BrandTokens.muted,
         ),
       ),
     );
@@ -313,7 +328,7 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: BrandTokens.paper,
       padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
       child: Row(
         children: [
@@ -321,33 +336,31 @@ class _MonthHeader extends StatelessWidget {
             icon: const Icon(Icons.keyboard_arrow_up),
             tooltip: context.tr('Poprzedni miesiąc'),
             onPressed: onPrevious,
+            color: BrandTokens.olive,
           ),
           Expanded(
             child: Text(
               _formatMonthYear(context, focusedDay),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-                letterSpacing: -0.2,
-              ),
+              style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.keyboard_arrow_down),
             tooltip: context.tr('Następny miesiąc'),
             onPressed: onNext,
+            color: BrandTokens.olive,
           ),
           TextButton(
             onPressed: onTodayPressed,
             style: TextButton.styleFrom(
-              foregroundColor: AppTheme.accentColor,
+              foregroundColor: BrandTokens.action,
               padding: const EdgeInsets.symmetric(horizontal: 12),
+              minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
             ),
             child: Text(
               context.tr('Dziś'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: BrandText.button.copyWith(color: BrandTokens.action),
             ),
           ),
         ],
@@ -403,136 +416,138 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final custodyColor = _custodyColor();
     final sortedEvents = List<CalendarEvent>.from(events)
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
     final visibleEvents = sortedEvents.take(maxVisibleEvents).toList();
     final hiddenCount = sortedEvents.length - visibleEvents.length;
+    final tagLabel = maxVisibleEvents == 0 && sortedEvents.isNotEmpty
+        ? _eventCountTagLabel(sortedEvents.length)
+        : null;
 
-    return GestureDetector(
-      onTap: _handleDayTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: _cellBackground(custodyColor),
-        borderRadius: BorderRadius.circular(12),
-        border: isSelected
-            ? Border.all(color: AppTheme.brandHeaderBlue, width: 2)
-            : null,
-      ),
-      child: Opacity(
-        opacity: isOutside ? 0.4 : 1,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: [
+        '${day.day}',
+        if (isToday) context.tr('Dziś'),
+        if (slots.isNotEmpty)
+          slots.first.custodian == UserRole.parentA
+              ? context.tr('U Mamy')
+              : context.tr('U Taty'),
+        if (sortedEvents.isNotEmpty)
+          _eventCountTagLabel(sortedEvents.length),
+      ].join(', '),
+      child: GestureDetector(
+        onTap: _handleDayTap,
+        behavior: HitTestBehavior.opaque,
         child: Padding(
-        padding: const EdgeInsets.fromLTRB(3, 3, 3, 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isException)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 2, top: 1),
-                      child: Icon(
-                        Icons.star,
-                        size: 10,
-                        color: isOutside
-                            ? AppTheme.textHint
-                            : AppTheme.warningColor,
-                      ),
-                    ),
-                  if (hasPending)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 2, top: 1),
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: isOutside
-                              ? AppTheme.textHint
-                              : AppTheme.warningColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  _DayNumber(
-                    day: day.day,
-                    isToday: isToday,
-                    isOutside: isOutside,
-                  ),
-                ],
-              ),
+          padding: const EdgeInsets.all(1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _cellBackground(),
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              border: isSelected
+                  ? Border.all(color: BrandTokens.olive, width: 2)
+                  : Border.all(color: BrandTokens.hair, width: 0.5),
             ),
-            Expanded(
-              child: ClipRect(
-                // ListView clips instead of throwing RenderFlex overflow when
-                // chips do not fit a short phone row.
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  physics: const NeverScrollableScrollPhysics(),
+            child: Opacity(
+              opacity: isOutside ? 0.45 : 1,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(3, 3, 3, 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ...visibleEvents.map(
-                      (event) => _EventChip(
-                        event: event,
-                        onDoubleTap: onEventDoubleTap == null
-                            ? null
-                            : () => onEventDoubleTap!(event),
-                      ),
-                    ),
-                    if (hiddenCount > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 2, top: 1),
-                        child: Text(
-                          '+$hiddenCount więcej',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: isOutside
-                                ? AppTheme.textHint
-                                : AppTheme.textSecondary,
-                          ),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isException)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 2, top: 1),
+                                child: Icon(
+                                  Icons.star,
+                                  size: 10,
+                                  color: isOutside
+                                      ? BrandTokens.muted
+                                      : BrandTokens.warn,
+                                ),
+                              ),
+                            if (hasPending)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 2, top: 1),
+                                child: Container(
+                                  width: 6,
+                                  height: 6,
+                                  color: isOutside
+                                      ? BrandTokens.muted
+                                      : BrandTokens.warn,
+                                ),
+                              ),
+                            _DayNumber(
+                              day: day.day,
+                              isToday: isToday,
+                              isOutside: isOutside,
+                            ),
+                          ],
                         ),
                       ),
+                    ),
+                    Expanded(
+                      child: ClipRect(
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            if (tagLabel != null)
+                              _EventTag(label: tagLabel)
+                            else ...[
+                              ...visibleEvents.map(
+                                (event) => _EventChip(
+                                  event: event,
+                                  onDoubleTap: onEventDoubleTap == null
+                                      ? null
+                                      : () => onEventDoubleTap!(event),
+                                ),
+                              ),
+                              if (hiddenCount > 0)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 2, top: 1),
+                                  child: Text(
+                                    '+$hiddenCount',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: BrandText.tag.copyWith(
+                                      color: isOutside
+                                          ? BrandTokens.muted
+                                          : BrandTokens.ink,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-          ],
-        ),
-        ),
-        ),
+          ),
         ),
       ),
     );
   }
 
-  Color? _custodyColor() {
+  Color _cellBackground() {
     if (slots.isEmpty) {
-      return null;
+      return BrandTokens.paper;
     }
-    return slots.first.custodian == UserRole.parentA
-        ? AppTheme.parentAColor
-        : AppTheme.parentBColor;
-  }
-
-  Color _cellBackground(Color? custodyColor) {
-    if (isSelected) {
-      return Colors.white;
-    }
-    if (custodyColor == null) {
-      return Colors.white;
-    }
-
     final isParentA = slots.first.custodian == UserRole.parentA;
-    return isParentA
-        ? AppTheme.parentAColor.withValues(alpha: 0.28)
-        : AppTheme.parentBColor.withValues(alpha: 0.28);
+    return isParentA ? BrandTokens.parentASoft : BrandTokens.parentBSoft;
   }
 }
 
@@ -549,14 +564,11 @@ class _DayNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isOutside
-        ? AppTheme.textHint
-        : (isToday ? Colors.white : AppTheme.textPrimary);
+    final textColor = isOutside ? BrandTokens.muted : BrandTokens.olive;
 
     Widget child = Text(
       '$day',
-      style: TextStyle(
-        fontSize: 12,
+      style: BrandText.small.copyWith(
         fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
         color: textColor,
       ),
@@ -567,15 +579,36 @@ class _DayNumber extends StatelessWidget {
         width: 22,
         height: 22,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AppTheme.accentColor,
-          shape: BoxShape.circle,
+        decoration: BoxDecoration(
+          border: Border.all(color: BrandTokens.olive, width: 2),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
         ),
         child: child,
       );
     }
 
     return child;
+  }
+}
+
+class _EventTag extends StatelessWidget {
+  final String label;
+
+  const _EventTag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      color: BrandTokens.paper,
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: BrandText.tag.copyWith(color: BrandTokens.ink),
+      ),
+    );
   }
 }
 
@@ -596,20 +629,12 @@ class _EventChip extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 2),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: event.typeColor,
-          borderRadius: BorderRadius.circular(3),
-        ),
+        color: BrandTokens.paper,
         child: Text(
           _label(event),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 10,
-            height: 1.2,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
+          style: BrandText.tag.copyWith(color: BrandTokens.ink),
         ),
       ),
     );
