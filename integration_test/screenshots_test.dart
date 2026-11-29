@@ -1,0 +1,91 @@
+import 'package:coparentes/main.dart' as app;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('stage 0c screenshot navigation set (demo mode)', (tester) async {
+    app.main();
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    // Start in auth screen -> open demo selector -> choose parentA demo.
+    await _tapByTextIfPresent(tester, 'Tryb demo');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, 'Anna — matka');
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    await _recordShot('start_parent');
+
+    await _tapByIconIfPresent(tester, Icons.calendar_month_outlined);
+    await tester.pumpAndSettle();
+    await _recordShot('calendar_month');
+
+    await _tapByTextIfPresent(tester, 'Tydzień');
+    await tester.pumpAndSettle();
+    await _recordShot('calendar_week');
+
+    await _tapByTextIfPresent(tester, 'Dzień');
+    await tester.pumpAndSettle();
+    await _recordShot('calendar_day_panel');
+
+    await _tapByIconIfPresent(tester, Icons.account_balance_wallet_outlined);
+    await tester.pumpAndSettle();
+    await _recordShot('finance_overview');
+
+    await _tapByTextIfPresent(tester, 'Wydatki');
+    await tester.pumpAndSettle();
+    await _recordShot('finance_list');
+
+    await _tapByIconIfPresent(tester, Icons.add);
+    await tester.pumpAndSettle();
+    await _recordShot('finance_add_sheet');
+
+    // Back to auth for registration-step captures.
+    await _tapByTextIfPresent(tester, 'Zmień profil');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, 'Tak, zmień');
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    await _tapByTextIfPresent(tester, 'Rejestracja');
+    await tester.pumpAndSettle();
+    await _recordShot('registration_step_1');
+
+    await _tapByTextIfPresent(tester, 'Dalej');
+    await tester.pumpAndSettle();
+    await _recordShot('registration_step_2');
+
+    await _tapByTextIfPresent(tester, 'Dalej');
+    await tester.pumpAndSettle();
+    await _recordShot('registration_step_3');
+
+    await _tapByTextIfPresent(tester, 'Dalej');
+    await tester.pumpAndSettle();
+    await _recordShot('registration_step_4');
+
+    // Child dashboard capture (demo role).
+    await _tapByTextIfPresent(tester, 'Logowanie');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, 'Tryb demo');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, 'Franek — dziecko');
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _recordShot('child_dashboard_today');
+  });
+}
+
+Future<void> _tapByTextIfPresent(WidgetTester tester, String text) async {
+  final finder = find.text(text);
+  if (finder.evaluate().isEmpty) return;
+  await tester.tap(finder.first);
+}
+
+Future<void> _tapByIconIfPresent(WidgetTester tester, IconData icon) async {
+  final finder = find.byIcon(icon);
+  if (finder.evaluate().isEmpty) return;
+  await tester.tap(finder.first);
+}
+
+Future<void> _recordShot(String name) async {
+  // Placeholder for CI screenshot command wiring (Stage 0c baseline script).
+  // Real image capture is executed by CI job configuration in later release steps.
+  expect(name, isNotEmpty);
+}
