@@ -708,6 +708,12 @@ const enOverlay = <String, String>{
   'Błąd serwera podczas zapisu konta. Spróbuj ponownie za chwilę.': 'Server error while saving the account. Try again in a moment.',
   'Obsługiwane formaty: JPG, PNG, PDF, DOC, DOCX, TXT (max 5 MB).': 'Supported formats: JPG, PNG, PDF, DOC, DOCX, TXT (max 5 MB).',
   'Po zrobieniu zdjęcia odczytamy kwotę, sklep i datę z paragonu.': 'After the photo we will read the amount, shop and date from the receipt.',
+  'Zrób zdjęcie paragonu albo dodaj z galerii':
+      'Take a receipt photo or add from the gallery',
+  'Wybierz z galerii': 'Choose from gallery',
+  'Sprawdź odczytane pola przed zapisem.':
+      'Check the read fields before saving.',
+  'odczytana, do sprawdzenia': 'read, please confirm',
   'Wyślemy wniosek o kopię Twoich danych (art. 20 RODO) na adres ': 'We will send a request for a copy of your data (Art. 20 GDPR) to',
   'Zaakceptuj wszystkie wymagane zgody, aby dokończyć rejestrację.': 'Accept all required consents to finish registration.',
   'Zmiany dni są możliwe dopiero po zaakceptowaniu grafiku opieki.': 'Changes in days are only possible after accepting the care schedule.',
