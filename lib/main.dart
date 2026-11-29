@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -47,6 +48,7 @@ import 'widgets/cookie_consent_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _registerBrandFontLicenses();
   // Path URLs (no /#/) so in-app Safari ← can use #cp=N history without
   // fighting Flutter's default HashUrlStrategy router.
   configureAppUrlStrategy();
@@ -483,4 +485,27 @@ class _AppGateState extends State<_AppGate> {
     });
   }
 
+}
+
+/// Registers OFL texts for Stage 1a bundled faces (Newsreader, Hanken, Poppins, Inter).
+/// GoogleFonts runtime fetch is not used in this app (Kinga decision 2B) — no config needed.
+void _registerBrandFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Newsreader'],
+      await rootBundle.loadString('assets/fonts/licenses/OFL-Newsreader.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(
+      const ['HankenGrotesk'],
+      await rootBundle.loadString('assets/fonts/licenses/OFL-HankenGrotesk.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(
+      const ['Poppins'],
+      await rootBundle.loadString('assets/fonts/licenses/OFL-Poppins.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(
+      const ['Inter'],
+      await rootBundle.loadString('assets/fonts/licenses/OFL-Inter.txt'),
+    );
+  });
 }
