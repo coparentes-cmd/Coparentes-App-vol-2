@@ -28,53 +28,55 @@ class BrandLogo extends StatelessWidget {
     this.onDarkBackground = false,
   });
 
+  /// Horizontal logo (sign + wordmark). Recoloured Stage 1c per guidelines §2.
+  static const String _assetPath = 'assets/branding/logo_poziome.png';
+
+  /// Cream pill on dark grounds — guidelines §2 (only allowed rounded container).
+  static const EdgeInsets _pillPadding =
+      EdgeInsets.symmetric(horizontal: 30, vertical: 16);
+
   @override
   Widget build(BuildContext context) {
-    final textColor =
+    final fallbackColor =
         onDarkBackground ? BrandTokens.creamLight : BrandTokens.ink;
-    final markSize = height.clamp(24.0, 96.0);
-    final spacing = height * 0.14;
-    final fontSize = (height * 0.52).clamp(14.0, 34.0);
 
-    final logo = Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/branding/coparentes-logo.png',
-          width: markSize,
-          height: markSize,
-          fit: fit,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.family_restroom,
-            size: markSize * 0.82,
-            color: textColor,
-          ),
-        ),
-        SizedBox(width: spacing),
-        Text(
-          'Coparentes',
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w800,
-            color: textColor,
-            letterSpacing: -0.8,
-            height: 1,
-          ),
-        ),
-      ],
-    );
-
-    return SizedBox(
+    final image = SizedBox(
       width: width,
       height: height,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: logo,
+      child: Image.asset(
+        _assetPath,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.family_restroom,
+          size: height.clamp(24.0, 96.0) * 0.82,
+          color: fallbackColor,
         ),
+      ),
+    );
+
+    Widget child = image;
+
+    if (onDarkBackground) {
+      // Fully rounded ends (§2 logo pill); BrandTokens.radius stays 0 elsewhere.
+      child = DecoratedBox(
+        decoration: BoxDecoration(
+          color: BrandTokens.creamLight,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: _pillPadding,
+          child: child,
+        ),
+      );
+    }
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: child,
       ),
     );
   }
