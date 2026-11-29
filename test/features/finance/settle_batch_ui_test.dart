@@ -12,7 +12,6 @@ import 'package:coparentes/features/finance/finance_screen.dart';
 import 'package:coparentes/features/finance/finance_view_math.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
-import 'package:coparentes/providers/finance_provider.dart';
 import 'package:coparentes/providers/offline_sync_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
