@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 
 class BrandBackdrop extends StatelessWidget {
   final Widget child;
@@ -8,44 +8,9 @@ class BrandBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppTheme.surfaceColor,
-        gradient: LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFFBFBFD)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: -80,
-            left: -40,
-            child: _GlowOrb(
-              color: AppTheme.primaryTeal.withValues(alpha: 0.12),
-              size: 220,
-            ),
-          ),
-          Positioned(
-            top: -40,
-            right: -30,
-            child: _GlowOrb(
-              color: AppTheme.accentColor.withValues(alpha: 0.12),
-              size: 180,
-            ),
-          ),
-          Positioned(
-            bottom: -60,
-            right: -10,
-            child: _GlowOrb(
-              color: AppTheme.coralColor.withValues(alpha: 0.08),
-              size: 220,
-            ),
-          ),
-          child,
-        ],
-      ),
+    return ColoredBox(
+      color: BrandTokens.bg,
+      child: child,
     );
   }
 }
@@ -66,7 +31,7 @@ class BrandLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor =
-        onDarkBackground ? Colors.white : AppTheme.textPrimary;
+        onDarkBackground ? BrandTokens.creamLight : BrandTokens.ink;
     final markSize = height.clamp(24.0, 96.0);
     final spacing = height * 0.14;
     final fontSize = (height * 0.52).clamp(14.0, 34.0);
@@ -137,16 +102,17 @@ class BrandCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
-        borderRadius: BorderRadius.circular(borderRadius ?? AppTheme.radiusLg),
-        border: border,
-        boxShadow: boxShadow ?? AppTheme.softShadow,
+        color: color ?? BrandTokens.paper,
+        borderRadius: BorderRadius.circular(borderRadius ?? BrandTokens.radius),
+        border: border ?? const Border.fromBorderSide(BrandTokens.hairline),
+        boxShadow: boxShadow ?? const <BoxShadow>[],
       ),
       child: child,
     );
   }
 }
 
+/// Solid brand accent pill (gradient removed in Stage 1b).
 class BrandGradientPill extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -159,33 +125,11 @@ class BrandGradientPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: AppTheme.brandGradient,
-        borderRadius: BorderRadius.circular(999),
+      decoration: const BoxDecoration(
+        color: BrandTokens.action,
+        borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
       ),
       child: Padding(padding: padding, child: child),
-    );
-  }
-}
-
-class _GlowOrb extends StatelessWidget {
-  final Color color;
-  final double size;
-  const _GlowOrb({required this.color, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ),
-        ),
-      ),
     );
   }
 }

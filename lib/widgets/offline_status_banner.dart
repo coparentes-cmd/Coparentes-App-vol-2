@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/offline_sync_provider.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 
 class OfflineStatusBanner extends StatelessWidget {
   const OfflineStatusBanner({super.key});
@@ -15,8 +15,9 @@ class OfflineStatusBanner extends StatelessWidget {
     }
 
     final background = offline.isOnline
-        ? AppTheme.primaryTeal.withValues(alpha: 0.96)
-        : AppTheme.textPrimary.withValues(alpha: 0.96);
+        ? BrandTokens.plus.withValues(alpha: 0.96)
+        : BrandTokens.olive.withValues(alpha: 0.96);
+    final foreground = BrandTokens.creamLight;
 
     return SafeArea(
       bottom: false,
@@ -28,22 +29,22 @@ class OfflineStatusBanner extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: background,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: AppTheme.softShadow,
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              border: const Border.fromBorderSide(BrandTokens.hairline),
             ),
             child: Row(
               children: [
                 Icon(
                   offline.isOnline ? Icons.cloud_done : Icons.cloud_off,
-                  color: Colors.white,
+                  color: foreground,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     offline.statusLabel,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: foreground,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -54,7 +55,7 @@ class OfflineStatusBanner extends StatelessWidget {
                       ? null
                       : () => context.read<OfflineSyncProvider>().syncNow(),
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: foreground,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
                   child: Text(offline.isSyncing ? 'Trwa…' : 'Synchronizuj'),

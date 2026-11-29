@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -13,21 +13,21 @@ class ImmutableBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppTheme.immutableBadge.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
+        color: BrandTokens.acqua.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         border: Border.all(
-          color: AppTheme.immutableBadge.withValues(alpha: 0.3),
+          color: BrandTokens.acqua.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.lock, size: 10, color: AppTheme.immutableBadge),
+          Icon(Icons.lock, size: 10, color: BrandTokens.acqua),
           SizedBox(width: 3),
           Text(context.tr('Niezmienialny'),
             style: TextStyle(
               fontSize: 9,
-              color: AppTheme.immutableBadge,
+              color: BrandTokens.acqua,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -61,7 +61,7 @@ class SectionHeader extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: BrandTokens.ink,
             ),
           ),
           if (actionLabel != null)
@@ -70,7 +70,7 @@ class SectionHeader extends StatelessWidget {
               child: Text(
                 actionLabel!,
                 style: const TextStyle(
-                  color: AppTheme.accentColor,
+                  color: BrandTokens.olive,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -94,7 +94,7 @@ class StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
@@ -118,20 +118,21 @@ class HashIntegrityFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+      decoration: const BoxDecoration(
+        color: BrandTokens.paper,
+        borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+        border: Border.fromBorderSide(BrandTokens.hairline),
       ),
       child: Row(
         children: [
-          const Icon(Icons.fingerprint, size: 12, color: AppTheme.textHint),
+          const Icon(Icons.fingerprint, size: 12, color: BrandTokens.muted),
           const SizedBox(width: 4),
           Expanded(
             child: Text(
               'SHA-256: ${hash.substring(0, hash.length > 20 ? 20 : hash.length)}...',
               style: const TextStyle(
                 fontSize: 9,
-                color: AppTheme.textHint,
+                color: BrandTokens.muted,
                 fontFamily: 'monospace',
               ),
             ),
@@ -220,19 +221,9 @@ class _AiContextualTipState extends State<AiContextualTip>
           compact ? 7 : 10,
         ),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppTheme.primaryTeal, AppTheme.accentColor, AppTheme.coralColor],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(compact ? 12 : 14),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.accentColor.withValues(alpha: compact ? 0.16 : 0.22),
-              blurRadius: compact ? 6 : 8,
-              offset: Offset(0, compact ? 2 : 3),
-            ),
-          ],
+          color: BrandTokens.solaceSoft,
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          border: const Border.fromBorderSide(BrandTokens.hairline),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,14 +241,14 @@ class _AiContextualTipState extends State<AiContextualTip>
                     children: [
                       Icon(
                         Icons.lightbulb_outline,
-                        color: Colors.white70,
+                        color: BrandTokens.warn,
                         size: compact ? 10 : 11,
                       ),
                       SizedBox(width: compact ? 3 : 4),
                       Text(
                         context.tr('Wskazówka'),
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: BrandTokens.muted,
                           fontSize: compact ? 9 : 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.3,
@@ -275,9 +266,11 @@ class _AiContextualTipState extends State<AiContextualTip>
                               height: 5,
                               decoration: BoxDecoration(
                                 color: i == _index
-                                    ? Colors.white
-                                    : Colors.white38,
-                                borderRadius: BorderRadius.circular(3),
+                                    ? BrandTokens.solace
+                                    : BrandTokens.hair,
+                                borderRadius: BorderRadius.circular(
+                                  BrandTokens.radius,
+                                ),
                               ),
                             );
                           }),
@@ -287,7 +280,7 @@ class _AiContextualTipState extends State<AiContextualTip>
                   SizedBox(height: compact ? 2 : 3),
                   Text(context.tr(tip['title'] ?? ''),
                     style: TextStyle(
-                      color: Colors.white,
+                      color: BrandTokens.ink,
                       fontSize: compact ? 11 : 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -295,7 +288,7 @@ class _AiContextualTipState extends State<AiContextualTip>
                   SizedBox(height: compact ? 1 : 2),
                   Text(context.tr(tip['body'] ?? ''),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: BrandTokens.muted,
                       fontSize: compact ? 10 : 11,
                       height: 1.3,
                     ),
@@ -312,7 +305,7 @@ class _AiContextualTipState extends State<AiContextualTip>
                   padding: EdgeInsets.only(left: compact ? 4 : 6, top: 2),
                   child: Icon(
                     Icons.close,
-                    color: Colors.white54,
+                    color: BrandTokens.muted,
                     size: compact ? 14 : 16,
                   ),
                 ),
@@ -479,14 +472,14 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 64, color: AppTheme.textHint),
+            Icon(icon, size: 64, color: BrandTokens.muted),
             const SizedBox(height: 16),
             Text(
               title,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: BrandTokens.ink,
               ),
               textAlign: TextAlign.center,
             ),
@@ -495,7 +488,7 @@ class EmptyState extends StatelessWidget {
               subtitle,
               style: const TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: BrandTokens.muted,
               ),
               textAlign: TextAlign.center,
             ),
