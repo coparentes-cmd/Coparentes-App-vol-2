@@ -36,5 +36,60 @@ Instrukcja dla Kingi (panel Netlify, bez kodu):
 
 ## Mobile release
 
+## Stage 0b — CI i ochrona gałęzi (kliknięcia dla Kingi)
+
+Cel: mobilne PR-y mają automatyczny quality gate, a web `main` nie zostaje zablokowany.
+
+### Co jest w repo po Stage 0b
+
+- `.github/workflows/mobile-ci.yml`:
+  - trigger: PR do `rebrand/integration` i `mobile/main`
+  - Flutter pinned: `3.47.9`
+  - kroki: `flutter pub get` -> `flutter analyze --no-fatal-infos --no-fatal-warnings` -> `flutter test --reporter json`
+  - known-failures gate z `test/known_failures.txt`
+- `.github/workflows/update-goldens.yml`:
+  - trigger: `workflow_dispatch` z inputem `branch`
+  - uruchomienie: `gh workflow run update-goldens -f branch=<branch>`
+- `test/known_failures.txt`:
+  - CI ma failować, gdy padnie test spoza listy lub gdy test z listy przestanie failować.
+
+### Frontend branch protection (kliknięcia)
+
+Repo `coparentes-cmd/Coparentes-App-vol-2`:
+1. Settings -> Branches -> Add branch protection rule
+2. Reguła `rebrand/integration`:
+   - Require a pull request before merging: ON
+   - Require status checks to pass before merging: ON (`Mobile CI / test`)
+   - Do not allow bypassing the above settings: ON
+   - Block force pushes: ON
+   - Do not allow deletions: ON
+3. Reguła `mobile/main`:
+   - Require a pull request before merging: ON
+   - Require status checks to pass before merging: ON (`Mobile CI / test`)
+   - Do not allow bypassing the above settings: ON
+   - Block force pushes: ON
+   - Do not allow deletions: ON
+4. Reguła `main` (web; bez blokowania hotfixów):
+   - Require a pull request before merging: OFF
+   - Require approvals: OFF
+   - Do not allow bypassing the above settings: ON
+   - Block force pushes: ON
+   - Do not allow deletions: ON
+
+`main` today (wymagane przed propozycją ochrony): były direct pushe i były merge PR-y; dlatego require-PR/approval na `main` odkładamy.
+
+### Backend Stage 0b
+
+Obecny backendowy `.github/workflows/test.yml` nie ma `services.postgres`, więc nie spełnia wymogu Stage 0b.
+Dodajemy osobny `.github/workflows/backend-ci.yml` (osobny PR do backend repo). `test.yml` zostaje bez zmian.
+
+Backend `main` protection włączamy dopiero po merge backend-ci PR:
+- Require a pull request before merging: ON
+- Require status checks to pass before merging: ON (`Backend CI / test`)
+- Do not allow bypassing the above settings: ON
+- Block force pushes: ON
+- Do not allow deletions: ON
+- dodatkowe wymaganie approvals count: OFF
+
 - Gałąź store / TestFlight: **`mobile/main`**
 - Tag punktu wyjścia rebrandu: **`pre-rebrand`** (= commit `104250bb` z `origin/main` w dniu Stage 0a)

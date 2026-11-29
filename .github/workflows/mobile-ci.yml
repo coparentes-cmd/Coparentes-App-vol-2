@@ -1,0 +1,126 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    branches:
+      - rebrand/integration
+      - mobile/main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze (errors only)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run tests (JSON reporter)
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test --reporter json 2>&1 | tee flutter-test-report.jsonl
+
+      - name: Validate known failures only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          known_path = Path("test/known_failures.txt")
+          report_path = Path("flutter-test-report.jsonl")
+
+          known = {
+              line.strip()
+              for line in known_path.read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.strip().startswith("#")
+          }
+
+          workspace = Path.cwd().resolve()
+          suites = {}
+          tests = {}
+          failed = set()
+
+          for raw in report_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+              raw = raw.strip()
+              if not raw.startswith("{"):
+                  continue
+              try:
+                  event = json.loads(raw)
+              except json.JSONDecodeError:
+                  continue
+
+              etype = event.get("type")
+              if etype == "suite":
+                  suite = event.get("suite", {})
+                  sid = suite.get("id")
+                  path = suite.get("path")
+                  if sid is not None and path:
+                      suite_path = Path(path)
+                      if suite_path.is_absolute():
+                          try:
+                              suite_path = suite_path.resolve().relative_to(workspace)
+                          except ValueError:
+                              suite_path = suite_path.resolve()
+                      suites[sid] = suite_path.as_posix()
+                  continue
+
+              if etype == "testStart":
+                  test = event.get("test", {})
+                  tid = test.get("id")
+                  if tid is not None:
+                      tests[tid] = test
+                  continue
+
+              if etype != "testDone":
+                  continue
+
+              result = event.get("result")
+              if result not in {"error", "failure"}:
+                  continue
+
+              test = tests.get(event.get("testID"), {})
+              if test.get("hidden") or event.get("hidden"):
+                  continue
+
+              suite_id = test.get("suiteID")
+              suite_path = suites.get(suite_id, "")
+              test_name = test.get("name", "")
+              if not test_name:
+                  continue
+              if test_name.startswith("loading "):
+                  continue
+              identifier = f"{suite_path}: {test_name}" if suite_path else test_name
+              failed.add(identifier.strip())
+
+          unexpected = sorted(failed - known)
+          missing = sorted(known - failed)
+
+          if unexpected or missing:
+              print("Known failures gate failed.")
+              if unexpected:
+                  print("\\nUnexpected failing tests:")
+                  for item in unexpected:
+                      print(f" - {item}")
+              if missing:
+                  print("\\nKnown failures that now pass or were not reported:")
+                  for item in missing:
+                      print(f" - {item}")
+              raise SystemExit(1)
+
+          print("Known failures gate passed: only expected failing tests are failing.")
+          PY
