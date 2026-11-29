@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
+
+/// Stored appearance profile (server `colorScheme` name). Enum values and
+/// wire names are stable; Stage 1b resolves every option to the brand palette.
 enum AppColorScheme {
   teal,
   blue,
@@ -27,54 +31,10 @@ extension AppColorSchemeExt on AppColorScheme {
     }
   }
 
-  Color get primary {
-    switch (this) {
-      case AppColorScheme.teal:
-        return const Color(0xFF00C896);
-      case AppColorScheme.blue:
-        return const Color(0xFF0080FF);
-      case AppColorScheme.purple:
-        return const Color(0xFF9C27B0);
-      case AppColorScheme.rose:
-        return const Color(0xFFFF6B68);
-      case AppColorScheme.amber:
-        return const Color(0xFFF4B400);
-      case AppColorScheme.green:
-        return const Color(0xFF63E0BC);
-    }
-  }
+  /// All schemes resolve to brand action (C7 — picker hidden).
+  Color get primary => BrandTokens.action;
 
-  Color get light {
-    switch (this) {
-      case AppColorScheme.teal:
-        return const Color(0xFF63E0BC);
-      case AppColorScheme.blue:
-        return const Color(0xFF5EA8FF);
-      case AppColorScheme.purple:
-        return const Color(0xFFC77DFF);
-      case AppColorScheme.rose:
-        return const Color(0xFFFF9D9B);
-      case AppColorScheme.amber:
-        return const Color(0xFFFDE47A);
-      case AppColorScheme.green:
-        return const Color(0xFFA8F0D3);
-    }
-  }
+  Color get light => BrandTokens.creamLight;
 
-  Color get swatch {
-    switch (this) {
-      case AppColorScheme.teal:
-        return const Color(0xFF00C896);
-      case AppColorScheme.blue:
-        return const Color(0xFF0080FF);
-      case AppColorScheme.purple:
-        return const Color(0xFF9C27B0);
-      case AppColorScheme.rose:
-        return const Color(0xFFFF6B68);
-      case AppColorScheme.amber:
-        return const Color(0xFFF4B400);
-      case AppColorScheme.green:
-        return const Color(0xFF63E0BC);
-    }
-  }
+  Color get swatch => BrandTokens.action;
 }

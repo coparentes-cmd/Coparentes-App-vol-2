@@ -241,7 +241,9 @@ class CoparentesApp extends StatelessWidget {
             key: ValueKey('app-locale-${ap.locale.languageCode}'),
             title: 'Coparentes',
             debugShowCheckedModeBanner: false,
-            themeMode: ap.themeMode,
+            // Stage 1b / C8: force light until a dark brand spec exists.
+            // Stored preference (ap.themeMode) is left unchanged on the server.
+            themeMode: ThemeMode.light,
             locale: ap.locale,
             supportedLocales: const [
               Locale('pl'),
