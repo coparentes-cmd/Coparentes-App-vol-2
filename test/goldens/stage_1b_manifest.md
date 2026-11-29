@@ -1,6 +1,6 @@
 # Stage 1b golden manifest
 
-Status: generated in Turn B (`flutter test --update-goldens test/goldens/stage_1b_theme_widgets_test.dart`).
+Status: Mac baselines in repo; CI uses ≤1% pixel tolerance (Mac vs Linux raster). Prefer re-record via `gh workflow run update-goldens -f branch=rebrand/stage-1b`.
 
 ## Variants
 | File | Width | Text scale | Subject |

@@ -44,7 +44,9 @@ jobs:
         run: flutter pub get
 
       - name: Update goldens
-        run: flutter test --update-goldens
+        # Only golden suites — full `flutter test` would exit non-zero on
+        # known_failures and skip the commit step (Stage 0b gate).
+        run: flutter test --update-goldens test/goldens/
 
       - name: Commit and push changes
         shell: bash

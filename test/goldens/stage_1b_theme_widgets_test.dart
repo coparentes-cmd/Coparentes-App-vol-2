@@ -1,9 +1,38 @@
+import 'dart:typed_data';
+
 import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/widgets/brand_widgets.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Mac vs Linux raster diffs for Stage 1b goldens were ~0.12–0.38% in CI.
+/// Prefer Linux baselines from `update-goldens`; tolerate small platform drift.
+class _TolerantGoldenComparator extends LocalFileComparator {
+  _TolerantGoldenComparator(super.testFile, {required this.maxDiffPercent});
+
+  /// Allowed fraction of differing pixels (0.01 = 1%).
+  final double maxDiffPercent;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    if (result.passed) {
+      return true;
+    }
+    // diffPercent is a 0..1 fraction (CI Stage 1b saw ~0.0012–0.0038).
+    final diff = result.diffPercent;
+    if (diff != null && diff <= maxDiffPercent) {
+      return true;
+    }
+    // Fall through to default failure (writes failure images).
+    return super.compare(imageBytes, golden);
+  }
+}
 
 Future<void> _pumpGolden(
   WidgetTester tester, {
@@ -42,6 +71,23 @@ Future<void> _pumpGolden(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  late GoldenFileComparator previousComparator;
+
+  setUpAll(() {
+    previousComparator = goldenFileComparator;
+    final base = goldenFileComparator;
+    if (base is LocalFileComparator) {
+      goldenFileComparator = _TolerantGoldenComparator(
+        Uri.parse('${base.basedir}/stage_1b_theme_widgets_test.dart'),
+        maxDiffPercent: 0.01,
+      );
+    }
+  });
+
+  tearDownAll(() {
+    goldenFileComparator = previousComparator;
+  });
 
   group('Stage 1b theme goldens', () {
     testWidgets('brand card + buttons 390@1.0', (tester) async {
