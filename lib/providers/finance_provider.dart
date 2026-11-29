@@ -48,14 +48,18 @@ class FinanceProvider extends ChangeNotifier {
   DateTime? get lastSyncedAt => _lastSyncedAt;
 
   /// Accepted expenses the viewer paid — candidates for settle-batch (payer-only).
+  /// Single-currency only (backend rejects mixed currencies with 409).
   List<Expense> acceptedUnsettledPaidBy(String userId) {
-    return _expenses
+    final all = _expenses
         .where(
           (e) =>
               e.status == ExpenseStatus.accepted && e.paidBy.trim() == userId.trim(),
         )
         .toList()
       ..sort((a, b) => b.date.compareTo(a.date));
+    if (all.isEmpty) return all;
+    final currency = all.first.currency;
+    return all.where((e) => e.currency == currency).toList();
   }
 
   /// Settlements still within the 1-hour undo window (server expiry).
