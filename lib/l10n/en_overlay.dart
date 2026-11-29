@@ -941,4 +941,45 @@ const enOverlay = <String, String>{
   'Skopiuj kod zaproszenia do schowka': 'Copy the invite code to the clipboard',
   'Gdy dziecko dołączy, wyślemy Wam e-mailem kod odzyskiwania jego czatu - zachowajcie go.':
       'When the child joins, we’ll email you their chat recovery code — keep it safe.',
+  // Stage 4 — Finance visual (direction E)
+  'Saldo rozliczeń': 'Settlement balance',
+  'Jesteście rozliczeni': 'You are settled up',
+  'ma Ci oddać': 'owes you',
+  'Masz oddać': 'You owe',
+  'Do akceptacji': 'Awaiting approval',
+  'Oddane': 'Settled',
+  'Do decyzji': 'To decide',
+  'Ostatnie operacje': 'Recent activity',
+  'Skanuj paragon': 'Scan receipt',
+  'Rozlicz': 'Settle',
+  'po akceptacji': 'after approval',
+  'nie liczy się do salda': 'does not count toward the balance',
+  'rozliczone': 'settled',
+  'Z zaakceptowanych wydatków od': 'From accepted expenses since',
+  'jeszcze nie oddanych.': 'not yet repaid.',
+  'Brak wydatków do rozliczenia.': 'No expenses to settle.',
+  'Brak zaakceptowanych wydatków w tym miesiącu.':
+      'No accepted expenses this month.',
+  'Kto zapłacił': 'Who paid',
+  'Na dziecko': 'By child',
+  'Według kategorii': 'By category',
+  'Zapłacił(a)': 'Paid by',
+  'Podział': 'Split',
+  'Twoja część': 'Your share',
+  'Część drugiego rodzica': 'Other parent’s share',
+  'Oznacz jako sporny': 'Mark as disputed',
+  'Przygotuj PDF': 'Prepare PDF',
+  'Wszystkie kategorie': 'All categories',
+  'Każdy status': 'Any status',
+  'Oboje rodzice': 'Both parents',
+  'Brak wydatków dla tych filtrów.': 'No expenses for these filters.',
+  '1 Twój wydatek czeka na akceptację':
+      '1 of your expenses is waiting for approval',
+  'Twoje wydatki czekają na akceptację':
+      'of your expenses are waiting for approval',
+  'Kwota po prawej to wpływ na Twoje saldo. Plus oznacza, że drugi rodzic ma Ci oddać, a minus, że Ty oddajesz.':
+      'The amount on the right is the effect on your balance. Plus means the other parent owes you; minus means you owe them.',
+  'Plik przyda się np. mediatorowi albo w rozmowie z drugim rodzicem.':
+      'Useful e.g. for a mediator or a conversation with the other parent.',
+  'Komentarz': 'Comment',
 };

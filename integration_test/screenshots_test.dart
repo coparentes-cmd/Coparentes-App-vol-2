@@ -31,11 +31,14 @@ void main() {
     await tester.pumpAndSettle();
     await _recordShot('finance_overview');
 
-    await _tapByTextIfPresent(tester, 'Wydatki');
+    // Stage 4 overview: "Wszystkie" opens the expense list (no Saldo/Wydatki tabs).
+    await _tapByTextIfPresent(tester, 'Wszystkie');
     await tester.pumpAndSettle();
     await _recordShot('finance_list');
 
-    await _tapByIconIfPresent(tester, Icons.add);
+    await _tapByTextIfPresent(tester, 'Przegląd');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, 'Dodaj');
     await tester.pumpAndSettle();
     await _recordShot('finance_add_sheet');
 

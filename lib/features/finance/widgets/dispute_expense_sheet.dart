@@ -1,24 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
+
 import '../../../../data/api/app_api_client.dart';
 import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
-import '../../../../providers/exports_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../../services/receipt_attachment_service.dart';
-import '../../../../widgets/common_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-
-import 'status_count_chip.dart';
-import 'period_chip.dart';
-import 'summary_card.dart';
-import 'category_bar.dart';
-import 'split_overview_card.dart';
-import 'expense_card.dart';
-import 'add_expense_sheet.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
@@ -103,34 +91,41 @@ class DisputeExpenseSheetState extends State<DisputeExpenseSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.tr('Zgłoś spór'),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
+          Text(
+            context.tr('Zgłoś spór'),
+            style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             widget.expense.title,
-            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: BrandText.small.copyWith(color: BrandTokens.muted),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           TextField(
             controller: _noteController,
             maxLines: 3,
             decoration: InputDecoration(
               labelText: context.tr('Powód sporu'),
               hintText: context.tr('Np. kwota przekracza uzgodniony limit'),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: BrandTokens.olive),
+              ),
             ),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(44, 48),
+                backgroundColor: BrandTokens.action,
+                foregroundColor: BrandTokens.actionFg,
+                shape: const RoundedRectangleBorder(),
+              ),
               child: _submitting
-                  ? SizedBox(
+                  ? const SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
