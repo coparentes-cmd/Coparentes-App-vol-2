@@ -1055,6 +1055,7 @@ class FinanceScreenState extends State<FinanceScreen> {
     }
 
     final total = candidates.fold<double>(0, (sum, e) => sum + e.amount);
+    final currency = candidates.first.currency;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1063,7 +1064,7 @@ class FinanceScreenState extends State<FinanceScreen> {
         title: Text(context.tr('Rozlicz'), style: BrandText.h2),
         content: Text(
           '${context.tr('Liczba wydatków')}: ${candidates.length}\n'
-          '${context.tr('Suma')}: ${formatZloty(total)}\n\n'
+          '${context.tr('Suma')}: ${formatZloty(total, currency: currency)}\n\n'
           '${context.tr('Możesz to cofnąć przez 1 godzinę. Potem rozliczenie jest ostateczne.')}\n\n'
           '${context.tr('To tylko zapis w aplikacji — bez przelewu pieniędzy.')}',
           style: BrandText.body.copyWith(color: BrandTokens.ink),
@@ -1303,7 +1304,7 @@ class _SettlementUndoRowState extends State<_SettlementUndoRow> {
     }
     final minutes = widget.settlement.minutesLeftAt(now);
     final label =
-        '${context.tr('Rozliczenie z')} ${shortDatePl(widget.settlement.createdAt)} · ${formatZloty(widget.settlement.total)}';
+        '${context.tr('Rozliczenie z')} ${shortDatePl(widget.settlement.createdAt)} · ${formatZloty(widget.settlement.total, currency: widget.settlement.currency)}';
     final undoLabel =
         '${context.tr('Cofnij')} (${context.tr('zostało')} $minutes ${context.tr('min')})';
 

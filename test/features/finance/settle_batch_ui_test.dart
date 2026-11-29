@@ -215,6 +215,11 @@ void main() {
     });
   });
 
+  test('formatZloty uses currency code when not PLN', () {
+    expect(formatZloty(10, currency: 'EUR'), '10,00 EUR');
+    expect(formatZloty(10, currency: 'PLN'), '10,00 zł');
+  });
+
   test('acceptedUnsettledPaidBy keeps a single currency', () {
     finance.debugReplaceExpenses([
       Expense(

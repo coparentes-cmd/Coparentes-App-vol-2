@@ -231,7 +231,11 @@ Color childDotColor(String bucketId, int indexAmongNamedChildren) {
   return cycle[indexAmongNamedChildren.abs() % cycle.length];
 }
 
-String formatZloty(double amount, {bool withCurrency = true}) {
+String formatZloty(
+  double amount, {
+  bool withCurrency = true,
+  String currency = 'PLN',
+}) {
   final rounded = roundToGrosze(amount);
   final negative = rounded < 0;
   final abs = rounded.abs();
@@ -241,7 +245,9 @@ String formatZloty(double amount, {bool withCurrency = true}) {
   final fracStr = frac.toString().padLeft(2, '0');
   final body = '$wholeStr,$fracStr';
   final signed = negative ? '−$body' : body;
-  return withCurrency ? '$signed zł' : signed;
+  if (!withCurrency) return signed;
+  final code = currency.trim().isEmpty ? 'PLN' : currency.trim().toUpperCase();
+  return code == 'PLN' ? '$signed zł' : '$signed $code';
 }
 
 String _groupThousands(int value) {
