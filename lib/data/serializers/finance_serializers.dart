@@ -71,3 +71,21 @@ Map<String, dynamic> expenseToJson(Expense expense) {
     'hash': expense.hash,
   };
 }
+
+Settlement settlementFromJson(Map<String, dynamic> json) {
+  return Settlement(
+    id: json['id'] as String,
+    workspaceId: json['workspaceId'] as String? ?? '',
+    createdById: json['createdById'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    expenseIds: (json['expenseIds'] as List?)?.map((e) => e as String).toList() ??
+        const [],
+    total: (json['total'] as num).toDouble(),
+    currency: json['currency'] as String? ?? 'PLN',
+    undoneAt: json['undoneAt'] != null
+        ? DateTime.parse(json['undoneAt'] as String)
+        : null,
+    undoneById: json['undoneById'] as String?,
+    undoExpiresAt: DateTime.parse(json['undoExpiresAt'] as String),
+  );
+}

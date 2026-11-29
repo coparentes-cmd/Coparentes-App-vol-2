@@ -5,7 +5,9 @@ import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../data/api/app_api_client.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/exports_provider.dart';
@@ -372,14 +374,7 @@ class FinanceScreenState extends State<FinanceScreen> {
                 : ReceiptImageSource.camera,
           ),
           onSettle: () {
-            setState(() {
-              _listStatusFilter = ExpenseStatus.accepted;
-              _settleFocus = true;
-              _listChildId = null;
-              _listCategory = null;
-              _listPaidBy = user?.id;
-            });
-            _pushPane(_FinancePane.list);
+            unawaited(_onRozliczPressed(context, finance, user?.id));
           },
           onExport: () => _pushPane(_FinancePane.export),
         ),
@@ -575,6 +570,15 @@ class FinanceScreenState extends State<FinanceScreen> {
             ),
           ),
         ),
+        if (finance.settleBatchEnabled)
+          ...finance.undoableSettlements().map(
+            (s) => _SettlementUndoRow(
+              settlement: s,
+              onUndo: isReadOnly
+                  ? null
+                  : () => unawaited(_undoSettlement(context, s)),
+            ),
+          ),
         for (final entry in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -989,6 +993,157 @@ class FinanceScreenState extends State<FinanceScreen> {
     }
   }
 
+  Future<void> _onRozliczPressed(
+    BuildContext context,
+    FinanceProvider finance,
+    String? userId,
+  ) async {
+    if (userId == null) return;
+
+    // Flag OFF / unknown → legacy list filter for per-expense settle.
+    if (!finance.settleBatchEnabled) {
+      setState(() {
+        _listStatusFilter = ExpenseStatus.accepted;
+        _settleFocus = true;
+        _listChildId = null;
+        _listCategory = null;
+        _listPaidBy = userId;
+      });
+      _pushPane(_FinancePane.list);
+      return;
+    }
+
+    final offline = context.read<OfflineSyncProvider>();
+    if (!offline.isOnline) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Rozliczenie wymaga połączenia z internetem. Spróbuj ponownie online.',
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+      return;
+    }
+
+    final candidates = finance.acceptedUnsettledPaidBy(userId);
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Brak wydatków do rozliczenia.')),
+          backgroundColor: BrandTokens.muted,
+        ),
+      );
+      return;
+    }
+
+    final total = candidates.fold<double>(0, (sum, e) => sum + e.amount);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: BrandTokens.paper,
+        shape: const RoundedRectangleBorder(),
+        title: Text(context.tr('Rozlicz'), style: BrandText.h2),
+        content: Text(
+          '${context.tr('Liczba wydatków')}: ${candidates.length}\n'
+          '${context.tr('Suma')}: ${formatZloty(total)}\n\n'
+          '${context.tr('Możesz to cofnąć przez 1 godzinę. Potem rozliczenie jest ostateczne.')}\n\n'
+          '${context.tr('To tylko zapis w aplikacji — bez przelewu pieniędzy.')}',
+          style: BrandText.body.copyWith(color: BrandTokens.ink),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(context.tr('Anuluj')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: BrandTokens.action),
+            child: Text(context.tr('Rozlicz')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      final ids = candidates.map((e) => e.id).toList();
+      await context.read<FinanceProvider>().settleBatch(
+            expenseIds: ids,
+            idempotencyKey: const Uuid().v4(),
+          );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Rozliczenie zapisane.')),
+          backgroundColor: BrandTokens.plus,
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await context.read<FinanceProvider>().load(silent: true);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(_settleBatchErrorMessage(error, finance.expenses)),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+    }
+  }
+
+  Future<void> _undoSettlement(
+    BuildContext context,
+    Settlement settlement,
+  ) async {
+    final offline = context.read<OfflineSyncProvider>();
+    if (!offline.isOnline) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Cofnięcie rozliczenia wymaga połączenia z internetem.',
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await context.read<FinanceProvider>().undoSettlement(settlement.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Rozliczenie cofnięte.')),
+          backgroundColor: BrandTokens.plus,
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      await context.read<FinanceProvider>().load(silent: true);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              _settleBatchErrorMessage(
+                error,
+                context.read<FinanceProvider>().expenses,
+              ),
+            ),
+          ),
+          backgroundColor: BrandTokens.action,
+        ),
+      );
+    }
+  }
+
   Future<void> _exportFinances(BuildContext context) async {
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, 1);
@@ -1075,6 +1230,83 @@ class _SectionHeader extends StatelessWidget {
         const SizedBox(height: 8),
         const Divider(height: 1, color: BrandTokens.olive),
       ],
+    );
+  }
+}
+
+String _settleBatchErrorMessage(Object error, List<Expense> expenses) {
+  if (error is ApiException) {
+    if (error.statusCode == 410) {
+      return 'Rozliczenie jest ostateczne (minęła 1 godzina).';
+    }
+    if (error.statusCode == 409) {
+      final ids = (error.data?['conflictingIds'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [];
+      if (ids.isNotEmpty) {
+        final names = ids.map((id) {
+          for (final e in expenses) {
+            if (e.id == id) return e.title;
+          }
+          return id;
+        }).toList();
+        return 'Nie można cofnąć: wydatek ${names.first} został zmieniony';
+      }
+      return 'Nie można dokończyć rozliczenia — któryś wydatek się zmienił. Odświeżono listę.';
+    }
+    if (error.statusCode == 404) {
+      return 'Rozliczenie zbiorcze jest wyłączone. Użyj oznaczenia pojedynczego wydatku.';
+    }
+  }
+  return financeStatusErrorMessage(
+    error,
+    fallback: 'Nie udało się dokończyć rozliczenia.',
+  );
+}
+
+class _SettlementUndoRow extends StatelessWidget {
+  final Settlement settlement;
+  final VoidCallback? onUndo;
+
+  const _SettlementUndoRow({
+    required this.settlement,
+    required this.onUndo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = settlement.minutesLeftAt(DateTime.now());
+    final label =
+        '${context.tr('Rozliczenie z')} ${shortDatePl(settlement.createdAt)} · ${formatZloty(settlement.total)}';
+    final undoLabel =
+        '${context.tr('Cofnij')} (${context.tr('zostało')} $minutes ${context.tr('min')})';
+
+    return Semantics(
+      label: '$label. $undoLabel',
+      button: onUndo != null,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: BrandText.item.copyWith(color: BrandTokens.ink),
+              ),
+            ),
+            if (onUndo != null)
+              TextButton(
+                onPressed: onUndo,
+                style: TextButton.styleFrom(
+                  foregroundColor: BrandTokens.action,
+                  minimumSize: const Size(44, 44),
+                ),
+                child: Text(undoLabel, style: BrandText.small),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

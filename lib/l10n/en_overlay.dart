@@ -964,6 +964,30 @@ const enOverlay = <String, String>{
   'Z zaakceptowanych wydatków od': 'From accepted expenses since',
   'jeszcze nie oddanych.': 'not yet repaid.',
   'Brak wydatków do rozliczenia.': 'No expenses to settle.',
+  // Stage 5e — settle-batch + 1h undo
+  'Liczba wydatków': 'Number of expenses',
+  'Suma': 'Total',
+  'Możesz to cofnąć przez 1 godzinę. Potem rozliczenie jest ostateczne.':
+      'You can undo this for 1 hour. After that the settlement is final.',
+  'To tylko zapis w aplikacji — bez przelewu pieniędzy.':
+      'This only records the settlement in the app — no money transfer.',
+  'Rozliczenie zapisane.': 'Settlement saved.',
+  'Rozliczenie cofnięte.': 'Settlement undone.',
+  'Rozliczenie z': 'Settlement of',
+  'Cofnij': 'Undo',
+  'zostało': 'left',
+  'min': 'min',
+  'Rozliczenie wymaga połączenia z internetem. Spróbuj ponownie online.':
+      'Settling requires an internet connection. Try again when online.',
+  'Cofnięcie rozliczenia wymaga połączenia z internetem.':
+      'Undoing a settlement requires an internet connection.',
+  'Rozliczenie jest ostateczne (minęła 1 godzina).':
+      'This settlement is final (1 hour has passed).',
+  'Nie można dokończyć rozliczenia — któryś wydatek się zmienił. Odświeżono listę.':
+      'Could not complete the settlement — an expense changed. List refreshed.',
+  'Rozliczenie zbiorcze jest wyłączone. Użyj oznaczenia pojedynczego wydatku.':
+      'Batch settle is off. Mark individual expenses as settled instead.',
+  'Nie udało się dokończyć rozliczenia.': 'Could not complete the settlement.',
   'Brak zaakceptowanych wydatków w tym miesiącu.':
       'No accepted expenses this month.',
   'Kto zapłacił': 'Who paid',
