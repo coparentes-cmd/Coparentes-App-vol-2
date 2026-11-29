@@ -13,6 +13,8 @@ import '../../../../services/receipt_attachment_service.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
+import 'expense_split_selector.dart';
+
 class AddExpenseSheet extends StatefulWidget {
   final bool initialOcrMode;
   final ReceiptImageSource? autoLaunchSource;
@@ -59,6 +61,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
   void initState() {
     super.initState();
     _ocrMode = widget.initialOcrMode;
+    _amountController.addListener(_onAmountEdited);
     if (widget.autoLaunchSource != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -68,12 +71,38 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
     }
   }
 
+  void _onAmountEdited() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _amountController.removeListener(_onAmountEdited);
     _titleController.dispose();
     _amountController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  /// First name of the other parent (payer on create is always current user).
+  /// Empty → [ExpenseSplitSelector] falls back to translated „drugi rodzic”.
+  String _otherParentFirstName(AppProvider app) {
+    final myId = app.currentUser?.id;
+    final members = app.currentWorkspace?.members ?? const <AppUser>[];
+    for (final member in members) {
+      if (myId != null && member.id == myId) continue;
+      if (member.role == UserRole.parentA || member.role == UserRole.parentB) {
+        final first = member.name.split(' ').first.trim();
+        if (first.isNotEmpty) return first;
+      }
+    }
+    return '';
+  }
+
+  double? _parsedAmount() {
+    final raw = _amountController.text.trim().replaceAll(',', '.');
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw);
   }
 
   Future<void> _pickDate() async {
@@ -435,32 +464,17 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                     .toList(),
               ),
               SizedBox(height: 12),
-              Text(context.tr('Podział kosztów (udział drugiego rodzica)'),
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: _splitPresets
-                    .map(
-                      (preset) => ChoiceChip(
-                        label: Text(
-                          preset.label,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                        selected: _splitRatio == preset.ratio,
-                        onSelected: (_) =>
-                            setState(() => _splitRatio = preset.ratio),
-                        selectedColor:
-                            AppTheme.primaryTeal.withValues(alpha: 0.15),
-                        checkmarkColor: AppTheme.primaryTeal,
-                      ),
-                    )
-                    .toList(),
+              Builder(
+                builder: (context) {
+                  final app = context.watch<AppProvider>();
+                  return ExpenseSplitSelector(
+                    splitRatio: _splitRatio,
+                    onChanged: (ratio) => setState(() => _splitRatio = ratio),
+                    amount: _parsedAmount(),
+                    otherParentFirstName: _otherParentFirstName(app),
+                    presets: _splitPresets,
+                  );
+                },
               ),
               SizedBox(height: 12),
               TextField(
