@@ -1,24 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'dart:async';
-import '../../../../data/api/app_api_client.dart';
-import '../../../../models/models.dart';
-import '../../../../providers/app_provider.dart';
-import '../../../../providers/exports_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../../services/receipt_attachment_service.dart';
-import '../../../../widgets/common_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
 
-import 'period_chip.dart';
-import 'summary_card.dart';
-import 'category_bar.dart';
-import 'split_overview_card.dart';
-import 'expense_card.dart';
-import 'dispute_expense_sheet.dart';
-import 'add_expense_sheet.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 
 class StatusCountChip extends StatelessWidget {
   final String label;
@@ -27,6 +10,7 @@ class StatusCountChip extends StatelessWidget {
   final VoidCallback? onTap;
 
   const StatusCountChip({
+    super.key,
     required this.label,
     required this.count,
     required this.color,
@@ -36,33 +20,24 @@ class StatusCountChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: BrandTokens.paper,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: BrandTokens.hair)),
           ),
           child: Column(
             children: [
               Text(
                 '$count',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: color,
-                ),
+                style: BrandText.item.copyWith(color: color),
               ),
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppTheme.textSecondary,
-                ),
+                style: BrandText.small.copyWith(color: BrandTokens.muted),
               ),
             ],
           ),

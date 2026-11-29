@@ -1,24 +1,15 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
+
 import '../../../../data/api/app_api_client.dart';
 import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
-import '../../../../providers/exports_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../services/receipt_attachment_service.dart';
-import '../../../../widgets/common_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-
-import 'status_count_chip.dart';
-import 'period_chip.dart';
-import 'summary_card.dart';
-import 'category_bar.dart';
-import 'split_overview_card.dart';
-import 'expense_card.dart';
-import 'dispute_expense_sheet.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
@@ -216,19 +207,17 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _ocrMode ? 'Wydatek z paragonu' : context.tr('Nowy wydatek'),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
+              _ocrMode
+                  ? context.tr('Wydatek z paragonu')
+                  : context.tr('Nowy wydatek'),
+              style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             if (_ocrMode) ...[
               if (_pendingReceipt != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(BrandTokens.radius),
                   child: Image.memory(
                     _pendingReceipt!.bytes,
                     height: 140,
@@ -245,11 +234,9 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                     children: [
                       CircularProgressIndicator(strokeWidth: 2),
                       SizedBox(height: 12),
-                      Text(context.tr('Odczytuję paragon…'),
-                        style: TextStyle(
-                          color: AppTheme.primaryTeal,
-                          fontSize: 13,
-                        ),
+                      Text(
+                        context.tr('Odczytuję paragon…'),
+                        style: BrandText.small.copyWith(color: BrandTokens.acqua),
                       ),
                     ],
                   ),
@@ -262,9 +249,15 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                         _pickAndParseReceipt(ReceiptImageSource.camera),
                     icon: const Icon(Icons.camera_alt),
                     label: Text(context.tr('Zrób zdjęcie aparatem')),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                      backgroundColor: BrandTokens.action,
+                      foregroundColor: BrandTokens.actionFg,
+                      shape: const RoundedRectangleBorder(),
+                    ),
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
@@ -272,20 +265,26 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                         _pickAndParseReceipt(ReceiptImageSource.gallery),
                     icon: const Icon(Icons.photo_library_outlined),
                     label: Text(context.tr('Dodaj załącznik')),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                      foregroundColor: BrandTokens.ink,
+                      side: const BorderSide(color: BrandTokens.ink),
+                      shape: const RoundedRectangleBorder(),
+                    ),
                   ),
                 ),
-                SizedBox(height: 8),
-                Text(context.tr('Po zrobieniu zdjęcia odczytamy kwotę, sklep i datę z paragonu.'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
+                const SizedBox(height: 8),
+                Text(
+                  context.tr(
+                    'Po zrobieniu zdjęcia odczytamy kwotę, sklep i datę z paragonu.',
                   ),
+                  style: BrandText.small.copyWith(color: BrandTokens.muted),
                 ),
               ],
             ] else ...[
               if (_pendingReceipt != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(BrandTokens.radius),
                   child: Image.memory(
                     _pendingReceipt!.bytes,
                     height: 120,
@@ -479,6 +478,12 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _saveExpense,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(44, 48),
+                    backgroundColor: BrandTokens.action,
+                    foregroundColor: BrandTokens.actionFg,
+                    shape: const RoundedRectangleBorder(),
+                  ),
                   child: Text(context.tr('Zapisz wydatek')),
                 ),
               ),

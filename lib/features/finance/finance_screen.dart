@@ -1,34 +1,27 @@
+import 'dart:async';
+
+import 'package:coparentes/l10n/app_strings.dart';
+import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
-import '../../../data/api/app_api_client.dart';
-import '../../../models/models.dart';
-import '../../../providers/app_provider.dart';
-import '../../../providers/exports_provider.dart';
-import '../../../providers/offline_sync_provider.dart';
-import '../../../theme/app_theme.dart';
-import '../../../services/receipt_attachment_service.dart';
-import '../../../utils/app_browser_back.dart';
-import '../../../utils/calendar_date_utils.dart';
-import '../../../utils/layout_utils.dart';
-import '../../../utils/tab_history_stack.dart';
-import '../../../widgets/common_widgets.dart';
-import '../../../widgets/parent_tab_scaffold.dart';
-import 'widgets/status_count_chip.dart';
-import 'widgets/period_chip.dart';
-import 'widgets/summary_card.dart';
-import 'widgets/category_bar.dart';
-import 'widgets/split_overview_card.dart';
-import 'widgets/expense_card.dart';
-import 'widgets/dispute_expense_sheet.dart';
+
+import '../../models/models.dart';
+import '../../providers/app_provider.dart';
+import '../../providers/exports_provider.dart';
+import '../../providers/offline_sync_provider.dart';
+import '../../services/receipt_attachment_service.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
+import '../../utils/app_browser_back.dart';
+import '../../widgets/parent_tab_scaffold.dart';
+import 'finance_view_math.dart';
 import 'widgets/add_expense_sheet.dart';
-import 'package:coparentes/l10n/app_strings.dart';
-import 'package:coparentes/utils/app_snackbar.dart';
+import 'widgets/dispute_expense_sheet.dart';
+import 'widgets/expense_detail_view.dart';
+import 'widgets/finance_expense_row.dart';
 
-enum _ReportPeriod { thisMonth, quarter, year, custom }
-
-enum _FinanceReportType { chronological, statistical, balance }
+enum _FinancePane { overview, list, detail, export }
 
 class FinanceScreen extends StatefulWidget {
   final String? openExpenseId;
@@ -44,28 +37,21 @@ class FinanceScreen extends StatefulWidget {
   FinanceScreenState createState() => FinanceScreenState();
 }
 
-class FinanceScreenState extends State<FinanceScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  final TabHistoryStack _financeTabHistory = TabHistoryStack();
-  int _lastFinanceTab = 0;
-  bool _suppressFinanceTabHistory = false;
-  ExpenseStatus? _expenseFilter;
-  bool _expenseThisMonthOnly = false;
+class FinanceScreenState extends State<FinanceScreen> {
+  _FinancePane _pane = _FinancePane.overview;
+  final List<_FinancePane> _paneHistory = [];
+  String? _detailExpenseId;
   String? _highlightExpenseId;
-  final Map<String, GlobalKey> _expenseItemKeys = {};
-  _ReportPeriod _reportPeriod = _ReportPeriod.thisMonth;
-  _FinanceReportType _reportType = _FinanceReportType.chronological;
-  DateTime? _customReportFrom;
-  DateTime? _customReportTo;
-  /// `null` = wszystkie dzieci w rodzinie.
-  String? _reportChildId;
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  ExpenseStatus? _listStatusFilter;
+  String? _listChildId;
+  String? _listCategory;
+  String? _listPaidBy;
+  bool _settleFocus = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(_onFinanceTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final app = context.read<AppProvider>();
@@ -93,7 +79,6 @@ class FinanceScreenState extends State<FinanceScreen>
     }
   }
 
-  /// Opens the Wydatki tab and scrolls to [expenseId] (e.g. from Start dashboard).
   Future<void> openExpense(String expenseId) => _openExpenseById(expenseId);
 
   void _scheduleOpenExpense(String expenseId) {
@@ -104,179 +89,79 @@ class FinanceScreenState extends State<FinanceScreen>
 
   Future<void> _openExpenseById(String expenseId) async {
     if (!mounted) return;
-
     final finance = context.read<FinanceProvider>();
-    if (!finance.expenses.any((expense) => expense.id == expenseId)) {
+    if (!finance.expenses.any((e) => e.id == expenseId)) {
       final app = context.read<AppProvider>();
       if (!app.isDemoMode) {
         await finance.load(silent: true);
       }
     }
-
     if (!mounted) return;
-
+    _pushPane(_FinancePane.detail);
     setState(() {
-      _expenseFilter = null;
-      _expenseThisMonthOnly = false;
+      _detailExpenseId = expenseId;
       _highlightExpenseId = expenseId;
-    });
-
-    if (_tabController.index != 1) {
-      _tabController.animateTo(1);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
-    }
-
-    if (!mounted) return;
-    await _scrollExpenseIntoView(expenseId);
-  }
-
-  Future<void> _scrollExpenseIntoView(
-    String expenseId, {
-    int attempt = 0,
-  }) async {
-    if (!mounted || attempt > 12) return;
-
-    if (attempt > 0) {
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      if (!mounted) return;
-    }
-
-    final targetContext = _expenseItemKeys[expenseId]?.currentContext;
-    if (targetContext != null) {
-      await Scrollable.ensureVisible(
-        targetContext,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        alignment: 0.08,
-      );
-      return;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_scrollExpenseIntoView(expenseId, attempt: attempt + 1));
+      _listStatusFilter = null;
+      _settleFocus = false;
     });
   }
 
-  @override
-  void dispose() {
-    _tabController.removeListener(_onFinanceTabChanged);
-    _tabController.dispose();
-    super.dispose();
+  void _pushPane(_FinancePane pane) {
+    if (_pane == pane) return;
+    _paneHistory.add(_pane);
+    markBrowserHistoryForward();
+    setState(() => _pane = pane);
   }
 
-  void _onFinanceTabChanged() {
-    if (_tabController.indexIsChanging) {
-      return;
-    }
-    final index = _tabController.index;
-    if (index == _lastFinanceTab) {
-      return;
-    }
-    if (!_suppressFinanceTabHistory) {
-      _financeTabHistory.push(_lastFinanceTab);
-      markBrowserHistoryForward();
-    }
-    _lastFinanceTab = index;
-    _suppressFinanceTabHistory = false;
+  void _goPane(_FinancePane pane) {
+    setState(() {
+      _pane = pane;
+      if (pane == _FinancePane.overview) {
+        _paneHistory.clear();
+        _detailExpenseId = null;
+        _settleFocus = false;
+      }
+    });
   }
 
-  /// Handles in-tab back (filters / Saldo→Wydatki→Raporty). Returns true when consumed.
+  /// Handles in-pane back. Returns true when consumed.
   bool handleBack() {
-    if (_expenseThisMonthOnly || _expenseFilter != null) {
+    if (_pane == _FinancePane.detail) {
       setState(() {
-        _expenseThisMonthOnly = false;
-        _expenseFilter = null;
+        _detailExpenseId = null;
+        _pane = _paneHistory.isNotEmpty
+            ? _paneHistory.removeLast()
+            : _FinancePane.overview;
       });
       return true;
     }
-
-    final previous = _financeTabHistory.pop();
-    if (previous != null) {
-      _suppressFinanceTabHistory = true;
-      _lastFinanceTab = previous;
-      _tabController.animateTo(previous);
+    if (_pane == _FinancePane.list) {
+      if (_listStatusFilter != null ||
+          _listChildId != null ||
+          _listCategory != null ||
+          _listPaidBy != null ||
+          _settleFocus) {
+        setState(() {
+          _listStatusFilter = null;
+          _listChildId = null;
+          _listCategory = null;
+          _listPaidBy = null;
+          _settleFocus = false;
+        });
+        return true;
+      }
+      _goPane(_FinancePane.overview);
       return true;
     }
-
-    if (_tabController.index != 0) {
-      _suppressFinanceTabHistory = true;
-      _lastFinanceTab = 0;
-      _tabController.animateTo(0);
+    if (_pane == _FinancePane.export) {
+      _goPane(_FinancePane.overview);
       return true;
     }
-
+    if (_paneHistory.isNotEmpty) {
+      setState(() => _pane = _paneHistory.removeLast());
+      return true;
+    }
     return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final finance = context.watch<FinanceProvider>();
-    final user = context.watch<AppProvider>().currentUser;
-    final isReadOnly = user?.role == UserRole.observer;
-
-    return ParentTabScaffold(
-      title: context.tr('Finanse'),
-      actions: [
-        if (!isReadOnly) ...[
-          ParentHeaderActionButton(
-            label: context.tr('Nowy wydatek'),
-            icon: Icons.add,
-            backgroundColor: AppTheme.purpleColor,
-            prominent: true,
-            onPressed: () => _addExpense(context, ocrMode: false),
-          ),
-          ParentHeaderActionButton(
-            label: context.tr('Z paragonu'),
-            icon: Icons.camera_alt,
-            backgroundColor: AppTheme.purpleColor,
-            prominent: true,
-            onPressed: () => _addExpense(
-              context,
-              ocrMode: true,
-              autoLaunchSource: kIsWeb
-                  ? ReceiptImageSource.gallery
-                  : ReceiptImageSource.camera,
-            ),
-          ),
-        ],
-        IconButton(
-          icon: const Icon(Icons.picture_as_pdf_outlined),
-          tooltip: context.tr('Eksport PDF'),
-          onPressed: () => _exportFinances(context),
-        ),
-      ],
-      tabBar: TabBar(
-        controller: _tabController,
-        // Theme: white selected pill + navy label on frosted track.
-        unselectedLabelColor: Colors.white70,
-        tabs: [
-          Tab(text: context.tr('Saldo')),
-          Tab(
-            child: Consumer<FinanceProvider>(
-              builder: (context, fp, _) {
-                return ListenableBuilder(
-                  listenable: _tabController,
-                  builder: (_, __) => ParentHeaderTabLabel(
-                    label: context.tr('Wydatki'),
-                    selected: _tabController.index == 1,
-                    badgeCount: fp.pendingCount,
-                  ),
-                );
-              },
-            ),
-          ),
-          Tab(text: context.tr('Raporty')),
-        ],
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildBalanceTab(context, finance),
-          _buildExpensesTab(context, finance, isReadOnly),
-          _buildReportsTab(context, finance),
-        ],
-      ),
-    );
   }
 
   (AppUser?, AppUser?) _resolveParents(AppProvider app) {
@@ -292,563 +177,626 @@ class FinanceScreenState extends State<FinanceScreen>
     return (parentA, parentB);
   }
 
-  String _formatSyncTime(DateTime syncedAt) {
-    final diff = DateTime.now().difference(syncedAt);
-    if (diff.inSeconds < 15) return 'przed chwilą';
-    if (diff.inMinutes < 1) return '${diff.inSeconds} s temu';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min temu';
-    return formatClockTime(syncedAt);
-  }
+  String _firstName(AppUser? user) =>
+      user?.name.split(' ').first ?? 'Rodzic';
 
-  String _formatReportDate(DateTime date) {
-    final local = date.toLocal();
-    return '${local.day.toString().padLeft(2, '0')}.'
-        '${local.month.toString().padLeft(2, '0')}.'
-        '${local.year}';
-  }
-
-  (DateTime, DateTime) _reportDateRange() {
-    final now = DateTime.now();
-    switch (_reportPeriod) {
-      case _ReportPeriod.thisMonth:
-        return (DateTime(now.year, now.month, 1), now);
-      case _ReportPeriod.quarter:
-        final quarterStartMonth = ((now.month - 1) ~/ 3) * 3 + 1;
-        return (DateTime(now.year, quarterStartMonth, 1), now);
-      case _ReportPeriod.year:
-        return (DateTime(now.year, 1, 1), now);
-      case _ReportPeriod.custom:
-        final from = _customReportFrom ?? DateTime(now.year, now.month, 1);
-        final to = _customReportTo ?? now;
-        if (from.isAfter(to)) {
-          return (to, from);
-        }
-        return (from, to);
+  String _childLabel(Expense e, List<ChildProfile> children) {
+    if (e.childIds.isEmpty || e.childIds.length > 1) {
+      return 'Wszystkie';
     }
+    final id = e.childIds.first;
+    for (final c in children) {
+      if (c.id == id) return c.name.split(' ').first;
+    }
+    return 'Wszystkie';
   }
 
-  Future<void> _selectCustomReportRange() async {
-    final now = DateTime.now();
-    var from = _customReportFrom ?? DateTime(now.year, now.month, 1);
-    var to = _customReportTo ?? now;
+  String _payerLabel(Expense e, String? viewerId, List<AppUser> members) {
+    final name = () {
+      for (final m in members) {
+        if (m.id == e.paidBy) return m.name.split(' ').first;
+      }
+      return 'Rodzic';
+    }();
+    if (viewerId != null && e.paidBy == viewerId) {
+      return 'Ty';
+    }
+    return name;
+  }
 
-    final applied = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final invalidRange = from.isAfter(to);
-            return AlertDialog(
-              title: Text(context.tr('Wybierz daty')),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.tr('Od')),
-                    subtitle: Text(_formatReportDate(from)),
-                    trailing: const Icon(Icons.calendar_today_outlined),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: from,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(now.year + 1, 12, 31),
-                      );
-                      if (picked != null) {
-                        setDialogState(() => from = picked);
-                      }
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.tr('Do')),
-                    subtitle: Text(_formatReportDate(to)),
-                    trailing: const Icon(Icons.calendar_today_outlined),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: to,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(now.year + 1, 12, 31),
-                      );
-                      if (picked != null) {
-                        setDialogState(() => to = picked);
-                      }
-                    },
-                  ),
-                  if (invalidRange)
-                    Text(context.tr('Data „Od” nie może być późniejsza niż „Do”.'),
-                      style: TextStyle(
-                        color: AppTheme.errorColor,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(context.tr('Anuluj')),
-                ),
-                ElevatedButton(
-                  onPressed: invalidRange
-                      ? null
-                      : () => Navigator.pop(dialogContext, true),
-                  child: Text(context.tr('Zastosuj')),
-                ),
-              ],
-            );
-          },
-        );
+  @override
+  Widget build(BuildContext context) {
+    final finance = context.watch<FinanceProvider>();
+    final app = context.watch<AppProvider>();
+    final user = app.currentUser;
+    final isReadOnly = user?.role == UserRole.observer;
+    final title = switch (_pane) {
+      _FinancePane.overview => context.tr('Finanse'),
+      _FinancePane.list => context.tr('Wydatki'),
+      _FinancePane.detail => context.tr('Wydatek'),
+      _FinancePane.export => context.tr('Eksport PDF'),
+    };
+
+    return ParentTabScaffold(
+      title: title,
+      actions: [
+        if (_pane == _FinancePane.overview && !isReadOnly)
+          IconButton(
+            tooltip: context.tr('Dodaj'),
+            icon: const Icon(Icons.add, color: BrandTokens.ink),
+            onPressed: () => _addExpense(context, ocrMode: false),
+          ),
+      ],
+      body: switch (_pane) {
+        _FinancePane.overview => _buildOverview(context, finance, isReadOnly),
+        _FinancePane.list => _buildList(context, finance, isReadOnly),
+        _FinancePane.detail => _buildDetail(context, finance, isReadOnly),
+        _FinancePane.export => _buildExport(context),
       },
     );
-
-    if (applied == true && mounted) {
-      setState(() {
-        _reportPeriod = _ReportPeriod.custom;
-        _customReportFrom = from;
-        _customReportTo = to;
-      });
-    }
   }
 
-  Widget _buildBalanceTab(BuildContext context, FinanceProvider finance) {
-    final app = context.watch<AppProvider>();
-    final (parentA, parentB) = _resolveParents(app);
-    final user = app.currentUser;
-    final currencyCode = app.currencyCode;
-    final categoryTotals = finance.categoryTotals;
-
-    // Headline from the same paid totals as „Kto zapłacił” (full amounts).
-    final String balanceHeadline;
-    final double signedBalance;
-    if (parentA != null && parentB != null) {
-      final totals = finance.paidTotalsForParents(
-        parentAId: parentA.id,
-        parentBId: parentB.id,
-      );
-      final net = totals.paidByA - totals.paidByB;
-      if (net.abs() < 0.01) {
-        balanceHeadline = 'Saldo';
-      } else if (net > 0) {
-        final debtor = parentB.name.split(' ').first;
-        final creditor = parentA.name.split(' ').first;
-        balanceHeadline =
-            '$debtor winien $creditor: ${net.toStringAsFixed(0)} $currencyCode';
-      } else {
-        final debtor = parentA.name.split(' ').first;
-        final creditor = parentB.name.split(' ').first;
-        balanceHeadline =
-            '$debtor winien $creditor: ${(-net).toStringAsFixed(0)} $currencyCode';
-      }
-      if (user == null) {
-        signedBalance = 0.0;
-      } else if (user.id == parentA.id) {
-        signedBalance = net;
-      } else if (user.id == parentB.id) {
-        signedBalance = -net;
-      } else {
-        signedBalance = 0.0;
-      }
-    } else {
-      balanceHeadline = context.tr('Saldo niedostępne');
-      signedBalance = 0.0;
-    }
-
-    final pendingRefund = user != null
-        ? finance.pendingRefundForUser(user.id)
-        : finance.totalPending;
-
-    final expanded = isExpandedBreakpoint(context);
-    final balanceCard = Align(
-            alignment: Alignment.centerLeft,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: LayoutTokens.financeBalanceCardMax,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment(-0.7, -1),
-                      end: Alignment(0.7, 1),
-                      colors: [
-                        AppTheme.primaryTeal,
-                        Color(0xFF00A57C),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryTeal.withValues(alpha: 0.35),
-                        blurRadius: 28,
-                        offset: const Offset(0, 14),
-                        spreadRadius: -14,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.tr(balanceHeadline).replaceAll(
-                              ' winien ',
-                              ' ${context.tr('winien')} ',
-                            ),
-                        style: const TextStyle(
-                          color: Color(0xFF08352A),
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        signedBalance.abs() < 0.01
-                            ? context.tr('Po zaakceptowanych wydatkach oboje jesteście na zero.')
-                            : signedBalance > 0
-                            ? context.tr('Drugi rodzic winien Tobie po akceptacji wydatków.') : context.tr('Ty winien/winna drugiemu rodzicowi po akceptacji wydatków.'),
-                        style: TextStyle(
-                          color: const Color(0xFF08352A).withValues(alpha: 0.75),
-                          fontSize: 13,
-                        ),
-                      ),
-                      if (finance.lastSyncedAt != null && !app.isDemoMode) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Ostatnia synchronizacja: ${context.tr(_formatSyncTime(finance.lastSyncedAt!))}',
-                          style: TextStyle(
-                            color: const Color(0xFF08352A).withValues(alpha: 0.55),
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-
-    final statusRow = Row(
-            children: [
-              Expanded(
-                child: StatusCountChip(
-                  label: context.tr('Zaakceptowane'),
-                  count: finance.acceptedCount,
-                  color: AppTheme.successColor,
-                  onTap: () => _openExpensesFiltered(ExpenseStatus.accepted),
-                ),
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: StatusCountChip(
-                  label: context.tr('Oczekujące'),
-                  count: finance.pendingCount,
-                  color: AppTheme.warningColor,
-                  onTap: () => _openExpensesFiltered(ExpenseStatus.pending),
-                ),
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: StatusCountChip(
-                  label: context.tr('Sporne'),
-                  count: finance.disputedCount,
-                  color: AppTheme.errorColor,
-                  onTap: () => _openExpensesFiltered(ExpenseStatus.disputed),
-                ),
-              ),
-            ],
-          );
-
-    final summaryRow = Row(
-            children: [
-              Expanded(
-                child: SummaryCard(
-                  title: context.tr('Ten miesiąc'),
-                  amount: finance.totalThisMonth,
-                  color: AppTheme.primaryTeal,
-                  icon: Icons.calendar_month,
-                  currencyCode: currencyCode,
-                  onTap: _openThisMonthExpenses,
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: SummaryCard(
-                  title: context.tr('Do zwrotu (oczekujące)'),
-                  amount: pendingRefund,
-                  color: AppTheme.warningColor,
-                  icon: Icons.account_balance_wallet,
-                  currencyCode: currencyCode,
-                  onTap: () => _openExpensesFiltered(ExpenseStatus.pending),
-                ),
-              ),
-            ],
-          );
-
-    final categorySection = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-          Text(context.tr('Podział po kategoriach'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (categoryTotals.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: categoryTotals.entries.map((entry) {
-                  final max = categoryTotals.values.reduce(
-                    (a, b) => a > b ? a : b,
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: CategoryBar(
-                      category: entry.key,
-                      amount: entry.value,
-                      maxAmount: max,
-                      currencyCode: currencyCode,
-                    ),
-                  );
-                }).toList(),
-              ),
-            )
-          else
-            Text(context.tr('Brak wydatków do podsumowania.'),
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-            ),
-          SizedBox(height: 20),
-          Text(context.tr('Kto zapłacił (zaakceptowane)'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SplitOverviewCard(finance: finance),
-        ],
-    );
-
-    final summaryColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        balanceCard,
-        const SizedBox(height: 16),
-        statusRow,
-        const SizedBox(height: 16),
-        summaryRow,
-      ],
-    );
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: expanded
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: summaryColumn),
-                const SizedBox(width: 20),
-                Expanded(child: categorySection),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                summaryColumn,
-                const SizedBox(height: 20),
-                categorySection,
-              ],
-            ),
-    );
-  }
-
-  Widget _buildExpensesTab(
+  Widget _buildOverview(
     BuildContext context,
     FinanceProvider finance,
     bool isReadOnly,
   ) {
-    final filtered = _visibleExpenses(finance);
     final app = context.watch<AppProvider>();
+    final (parentA, parentB) = _resolveParents(app);
     final user = app.currentUser;
-    final members = app.currentWorkspace?.members ?? [];
-    final children = app.currentWorkspace?.children ?? [];
+    final members = app.currentWorkspace?.members ?? const <AppUser>[];
+    final children = app.currentWorkspace?.children ?? const <ChildProfile>[];
 
-    final filters = <({ExpenseStatus? status, String label})>[
-      (status: null, label: context.tr('Wszystkie')),
-      (status: ExpenseStatus.pending, label: context.tr('Oczekujące')),
-      (status: ExpenseStatus.accepted, label: context.tr('Zaakceptowane')),
-      (status: ExpenseStatus.disputed, label: context.tr('Sporne')),
-      (status: ExpenseStatus.settled, label: context.tr('Rozliczone')),
-    ];
+    final signed = (parentA != null && parentB != null && user != null)
+        ? finance.signedBalanceForUser(
+            userId: user.id,
+            parentAId: parentA.id,
+            parentBId: parentB.id,
+          )
+        : 0.0;
+    final other = (parentA != null && parentB != null && user != null)
+        ? (user.id == parentA.id ? parentB : parentA)
+        : null;
+    final otherName = _firstName(other);
+    final String sentence;
+    if (signed.abs() < 0.01) {
+      sentence = context.tr('Jesteście rozliczeni');
+    } else if (signed > 0) {
+      sentence = '$otherName ${context.tr('ma Ci oddać')}';
+    } else {
+      sentence = '${context.tr('Masz oddać')} $otherName';
+    }
+    final since = earliestAcceptedUnsettledDate(finance.expenses);
 
-    return Column(
+    final monthCounting = expensesInMonth(
+      finance.expenses,
+      _month,
+      onlyCountingStatuses: true,
+    );
+    final total = monthTotalAmount(monthCounting);
+    final paid = (parentA != null && parentB != null)
+        ? whoPaidSplit(
+            monthCountingExpenses: monthCounting,
+            parentAId: parentA.id,
+            parentBId: parentB.id,
+          )
+        : (paidByA: 0.0, paidByB: 0.0);
+    final childTotals = perChildTotals(monthCountingExpenses: monthCounting);
+    final cats = categoryShares(monthCounting);
+
+    final pendingToMe = user == null
+        ? const <Expense>[]
+        : finance.expenses
+            .where((e) => finance.canRespondToExpense(e, user.id))
+            .toList();
+    final pendingMine = user == null
+        ? const <Expense>[]
+        : finance.expenses
+            .where((e) => finance.isAwaitingOtherParent(e, user.id))
+            .toList();
+
+    final recent = List<Expense>.from(finance.expenses)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    final recentSlice = recent.take(8).toList();
+    final groups = <String, List<Expense>>{};
+    for (final e in recentSlice) {
+      final key = '${e.date.year}-${e.date.month}-${e.date.day}';
+      groups.putIfAbsent(key, () => []).add(e);
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space16,
+        BrandTokens.gutter,
+        BrandTokens.space48,
+      ),
       children: [
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+        Text(
+          context.tr('Saldo rozliczeń').toUpperCase(),
+          style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+        ),
+        const Divider(height: 24, color: BrandTokens.olive),
+        Text(
+          sentence,
+          style: BrandText.h2.copyWith(
+            color: BrandTokens.ink,
+            fontStyle: FontStyle.italic,
+            fontSize: 22,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        const SizedBox(height: BrandTokens.space8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text.rich(
+            TextSpan(
               children: [
-                const Text(
-                  'Filtruj:',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
+                TextSpan(
+                  text: formatZloty(signed.abs(), withCurrency: false),
+                  style: BrandText.displayXl.copyWith(
+                    color: BrandTokens.ink,
+                    fontSize: 64,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: FilterChip(
-                    label: Text(
-                      context.tr('Ten miesiąc'),
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                    selected: _expenseThisMonthOnly,
-                    onSelected: (selected) {
-                      setState(() => _expenseThisMonthOnly = selected);
-                    },
-                    selectedColor: AppTheme.primaryTeal.withValues(alpha: 0.15),
-                    checkmarkColor: AppTheme.primaryTeal,
-                    padding: EdgeInsets.zero,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                ...filters.map(
-                  (filter) => Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: FilterChip(
-                      label: Text(
-                        filter.label,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      selected: _expenseFilter == filter.status,
-                      onSelected: (_) {
-                        setState(() => _expenseFilter = filter.status);
-                      },
-                      selectedColor: AppTheme.primaryTeal.withValues(alpha: 0.15),
-                      checkmarkColor: AppTheme.primaryTeal,
-                      padding: EdgeInsets.zero,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+                TextSpan(
+                  text: ' zł',
+                  style: BrandText.amountL.copyWith(
+                    color: BrandTokens.gold,
+                    fontStyle: FontStyle.italic,
+                    fontSize: 28,
                   ),
                 ),
               ],
             ),
           ),
         ),
+        const SizedBox(height: BrandTokens.space8),
+        Text(
+          since == null
+              ? context.tr('Brak wydatków do rozliczenia.')
+              : '${context.tr('Z zaakceptowanych wydatków od')} ${shortDatePl(since)}, ${context.tr('jeszcze nie oddanych.')}',
+          style: BrandText.small.copyWith(color: BrandTokens.muted),
+        ),
+        const SizedBox(height: BrandTokens.space24),
+        _QuickActions(
+          showSettle: signed.abs() >= 0.01,
+          isReadOnly: isReadOnly,
+          onAdd: () => _addExpense(context, ocrMode: false),
+          onScan: () => _addExpense(
+            context,
+            ocrMode: true,
+            autoLaunchSource: kIsWeb
+                ? ReceiptImageSource.gallery
+                : ReceiptImageSource.camera,
+          ),
+          onSettle: () {
+            setState(() {
+              _listStatusFilter = ExpenseStatus.accepted;
+              _settleFocus = true;
+              _listChildId = null;
+              _listCategory = null;
+              _listPaidBy = user?.id;
+            });
+            _pushPane(_FinancePane.list);
+          },
+          onExport: () => _pushPane(_FinancePane.export),
+        ),
+        if (pendingToMe.isNotEmpty || pendingMine.isNotEmpty) ...[
+          const SizedBox(height: BrandTokens.space32),
+          _SectionHeader(title: context.tr('Do decyzji'), roman: 'I'),
+          ...pendingToMe.map(
+            (e) => FinanceExpenseRow(
+              expense: e,
+              viewerId: user?.id,
+              childLabel: _childLabel(e, children),
+              payerLabel: _payerLabel(e, user?.id, members),
+              onTap: () {
+                setState(() => _detailExpenseId = e.id);
+                _pushPane(_FinancePane.detail);
+              },
+            ),
+          ),
+          if (pendingMine.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: BrandTokens.space12),
+              child: Text(
+                pendingMine.length == 1
+                    ? context.tr('1 Twój wydatek czeka na akceptację')
+                    : '${pendingMine.length} ${context.tr('Twoje wydatki czekają na akceptację')}',
+                style: BrandText.item.copyWith(
+                  color: BrandTokens.ink,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ),
+        ],
+        const SizedBox(height: BrandTokens.space32),
+        _SectionHeader(
+          title: monthTitleLocative(_month),
+          roman: 'II',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: context.tr('Poprzedni miesiąc'),
+                onPressed: () => setState(() {
+                  _month = DateTime(_month.year, _month.month - 1);
+                }),
+                icon: const Icon(Icons.chevron_left, color: BrandTokens.ink),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              ),
+              IconButton(
+                tooltip: context.tr('Następny miesiąc'),
+                onPressed: () => setState(() {
+                  _month = DateTime(_month.year, _month.month + 1);
+                }),
+                icon: const Icon(Icons.chevron_right, color: BrandTokens.ink),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              ),
+            ],
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            formatZloty(total),
+            style: BrandText.amountL.copyWith(color: BrandTokens.ink),
+          ),
+        ),
+        if (total > 0) ...[
+          const SizedBox(height: BrandTokens.space16),
+          Text(
+            context.tr('Kto zapłacił').toUpperCase(),
+            style: BrandText.eyebrow.copyWith(color: BrandTokens.ink),
+          ),
+          const SizedBox(height: 8),
+          _WhoPaidBar(paidByA: paid.paidByA, paidByB: paid.paidByB),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _DotLegend(
+                color: BrandTokens.parentA,
+                label: parentA != null && user?.id == parentA.id
+                    ? context.tr('Ty')
+                    : _firstName(parentA),
+                amount: paid.paidByA,
+              ),
+              const SizedBox(width: 24),
+              _DotLegend(
+                color: BrandTokens.parentB,
+                label: parentB != null && user?.id == parentB.id
+                    ? context.tr('Ty')
+                    : _firstName(parentB),
+                amount: paid.paidByB,
+              ),
+            ],
+          ),
+          const SizedBox(height: BrandTokens.space16),
+          Text(
+            context.tr('Na dziecko').toUpperCase(),
+            style: BrandText.eyebrow.copyWith(color: BrandTokens.ink),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < children.length; i++)
+                if ((childTotals[children[i].id] ?? 0) > 0 ||
+                    childTotals.containsKey(children[i].id))
+                  _DotLegend(
+                    color: childDotColor(children[i].id, i),
+                    label: children[i].name.split(' ').first,
+                    amount: childTotals[children[i].id] ?? 0,
+                  ),
+              if ((childTotals[kAllChildrenBucketId] ?? 0) > 0)
+                _DotLegend(
+                  color: childDotColor(kAllChildrenBucketId, 0),
+                  label: context.tr('Wszystkie'),
+                  amount: childTotals[kAllChildrenBucketId] ?? 0,
+                ),
+            ],
+          ),
+          const SizedBox(height: BrandTokens.space16),
+          Text(
+            context.tr('Według kategorii').toUpperCase(),
+            style: BrandText.eyebrow.copyWith(color: BrandTokens.ink),
+          ),
+          ...cats.map(
+            (c) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: categoryDotColor(c.category),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      context.tr(c.category),
+                      style: BrandText.item.copyWith(color: BrandTokens.ink),
+                    ),
+                  ),
+                  Text(
+                    '${c.percent.round()}%',
+                    style: BrandText.small.copyWith(color: BrandTokens.muted),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    formatZloty(c.amount),
+                    style: BrandText.item.copyWith(color: BrandTokens.ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              context.tr('Brak zaakceptowanych wydatków w tym miesiącu.'),
+              style: BrandText.small.copyWith(color: BrandTokens.muted),
+            ),
+          ),
+        const SizedBox(height: BrandTokens.space32),
+        _SectionHeader(
+          title: context.tr('Ostatnie operacje'),
+          roman: 'III',
+          trailing: TextButton(
+            onPressed: () {
+              setState(() {
+                _listStatusFilter = null;
+                _settleFocus = false;
+              });
+              _pushPane(_FinancePane.list);
+            },
+            child: Text(
+              context.tr('Wszystkie'),
+              style: BrandText.item.copyWith(
+                color: BrandTokens.ink,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+        ),
+        for (final entry in groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 4),
+            child: Text(
+              shortDatePl(entry.value.first.date),
+              style: BrandText.dateL.copyWith(
+                color: BrandTokens.ink,
+                fontSize: 22,
+              ),
+            ),
+          ),
+          ...entry.value.map(
+            (e) => FinanceExpenseRow(
+              expense: e,
+              viewerId: user?.id,
+              childLabel: _childLabel(e, children),
+              payerLabel: _payerLabel(e, user?.id, members),
+              showBalanceEffect: true,
+              onTap: () {
+                setState(() => _detailExpenseId = e.id);
+                _pushPane(_FinancePane.detail);
+              },
+            ),
+          ),
+        ],
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(
+            context.tr(
+              'Kwota po prawej to wpływ na Twoje saldo. Plus oznacza, że drugi rodzic ma Ci oddać, a minus, że Ty oddajesz.',
+            ),
+            style: BrandText.small.copyWith(color: BrandTokens.muted),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildList(
+    BuildContext context,
+    FinanceProvider finance,
+    bool isReadOnly,
+  ) {
+    final app = context.watch<AppProvider>();
+    final user = app.currentUser;
+    final members = app.currentWorkspace?.members ?? const <AppUser>[];
+    final children = app.currentWorkspace?.children ?? const <ChildProfile>[];
+    final categories = finance.expenses.map((e) => e.category).toSet().toList()
+      ..sort();
+
+    var list = finance.expenses.where((e) {
+      if (e.date.year != _month.year || e.date.month != _month.month) {
+        return false;
+      }
+      if (_listStatusFilter != null && e.status != _listStatusFilter) {
+        return false;
+      }
+      if (_listCategory != null && e.category != _listCategory) return false;
+      if (_listPaidBy != null && e.paidBy != _listPaidBy) return false;
+      if (_listChildId != null) {
+        if (_listChildId == kAllChildrenBucketId) {
+          if (e.childIds.length == 1) return false;
+        } else if (!(e.childIds.isEmpty || e.childIds.contains(_listChildId))) {
+          return false;
+        }
+      }
+      if (_settleFocus &&
+          user != null &&
+          !(e.status == ExpenseStatus.accepted && e.paidBy == user.id)) {
+        return false;
+      }
+      return true;
+    }).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            BrandTokens.gutter,
+            BrandTokens.space8,
+            BrandTokens.gutter,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextButton.icon(
+                onPressed: () => _goPane(_FinancePane.overview),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(context.tr('Przegląd')),
+                style: TextButton.styleFrom(
+                  foregroundColor: BrandTokens.ink,
+                  minimumSize: const Size(44, 44),
+                ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () => setState(() {
+                      _month = DateTime(_month.year, _month.month - 1);
+                    }),
+                    icon: const Icon(Icons.chevron_left),
+                    constraints:
+                        const BoxConstraints(minWidth: 44, minHeight: 44),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${kMonthNamesNominative[_month.month - 1]} ${_month.year}',
+                      textAlign: TextAlign.center,
+                      style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => setState(() {
+                      _month = DateTime(_month.year, _month.month + 1);
+                    }),
+                    icon: const Icon(Icons.chevron_right),
+                    constraints:
+                        const BoxConstraints(minWidth: 44, minHeight: 44),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _FilterDropdown<String?>(
+                    label: context.tr('Dziecko'),
+                    value: _listChildId,
+                    items: [
+                      (null, context.tr('Wszystkie dzieci')),
+                      ...children.map(
+                        (c) => (c.id, c.name.split(' ').first),
+                      ),
+                      (kAllChildrenBucketId, context.tr('Wszystkie')),
+                    ],
+                    onChanged: (v) => setState(() => _listChildId = v),
+                  ),
+                  _FilterDropdown<String?>(
+                    label: context.tr('Kategoria'),
+                    value: _listCategory,
+                    items: [
+                      (null, context.tr('Wszystkie kategorie')),
+                      ...categories.map((c) => (c, context.tr(c))),
+                    ],
+                    onChanged: (v) => setState(() => _listCategory = v),
+                  ),
+                  _FilterDropdown<ExpenseStatus?>(
+                    label: context.tr('Status'),
+                    value: _listStatusFilter,
+                    items: [
+                      (null, context.tr('Każdy status')),
+                      ...ExpenseStatus.values.map(
+                        (s) => (s, context.tr(financeStatusDisplayLabel(s))),
+                      ),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _listStatusFilter = v;
+                      _settleFocus = false;
+                    }),
+                  ),
+                  _FilterDropdown<String?>(
+                    label: context.tr('Kto zapłacił'),
+                    value: _listPaidBy,
+                    items: [
+                      (null, context.tr('Oboje rodzice')),
+                      if (user != null) (user.id, context.tr('Ty')),
+                      for (final m in members)
+                        if ((m.role == UserRole.parentA ||
+                                m.role == UserRole.parentB) &&
+                            m.id != user?.id)
+                          (m.id, m.name.split(' ').first),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _listPaidBy = v;
+                      _settleFocus = false;
+                    }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text(
+                    '${list.length}',
+                    style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+                  ),
+                  const Spacer(),
+                  Text(
+                    formatZloty(
+                      list.fold<double>(0, (s, e) => s + e.amount),
+                    ),
+                    style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: BrandTokens.olive),
         Expanded(
-          child: filtered.isEmpty
-              ? EmptyState(
-                  icon: Icons.receipt_long,
-                  title: _expenseFilter == null && !_expenseThisMonthOnly
-                      ? context.tr('Brak wydatków') : context.tr('Brak wydatków w tym filtrze'),
-                  subtitle: _expenseFilter == null && !_expenseThisMonthOnly
-                      ? context.tr('Dodaj pierwszy wydatek ręcznie lub z paragonu') : context.tr('Spróbuj innego filtra statusu'),
+          child: list.isEmpty
+              ? Center(
+                  child: Text(
+                    context.tr('Brak wydatków dla tych filtrów.'),
+                    style: BrandText.body.copyWith(color: BrandTokens.muted),
+                  ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: filtered.length,
-                  itemBuilder: (ctx, i) {
-                    final expense = filtered[i];
-                    final itemKey =
-                        _expenseItemKeys.putIfAbsent(expense.id, GlobalKey.new);
-                    return KeyedSubtree(
-                      key: itemKey,
-                      child: ExpenseCard(
-                      expense: expense,
-                      isReadOnly: isReadOnly,
-                      currentUserId: user?.id,
-                      finance: finance,
-                      members: members,
-                      children: children,
-                      highlightExpanded: expense.id == _highlightExpenseId,
-                      onDispute: () => _showDisputeSheet(context, expense),
-                      onAccept: () async {
-                        try {
-                          await context
-                              .read<FinanceProvider>()
-                              .updateExpenseStatus(
-                            expense.id,
-                            ExpenseStatus.accepted,
-                          );
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr('Wydatek zaakceptowany. Saldo zostało zaktualizowane.'),
-                                ),
-                                backgroundColor: AppTheme.successColor,
-                              ),
-                            );
-                          }
-                        } catch (error) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr(
-                                  _financeStatusErrorMessage(
-                                    error,
-                                    fallback:
-                                        'Nie udało się zaakceptować wydatku.',
-                                  ),
-                                )),
-                                backgroundColor: AppTheme.errorColor,
-                              ),
-                            );
-                          }
-                        }
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.gutter,
+                    vertical: BrandTokens.space8,
+                  ),
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final e = list[i];
+                    return FinanceExpenseRow(
+                      expense: e,
+                      viewerId: user?.id,
+                      childLabel: _childLabel(e, children),
+                      payerLabel: _payerLabel(e, user?.id, members),
+                      onTap: () {
+                        setState(() {
+                          _detailExpenseId = e.id;
+                          _highlightExpenseId = e.id;
+                        });
+                        _pushPane(_FinancePane.detail);
                       },
-                      onSettled: () async {
-                        try {
-                          await context.read<FinanceProvider>().updateExpenseStatus(
-                            expense.id,
-                            ExpenseStatus.settled,
-                          );
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr('Oznaczono jako rozliczone poza aplikacją.'),
-                                ),
-                                backgroundColor: AppTheme.successColor,
-                              ),
-                            );
-                          }
-                        } catch (error) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr(
-                                  _financeStatusErrorMessage(
-                                    error,
-                                    fallback:
-                                        'Nie udało się oznaczyć wydatku jako rozliczonego.',
-                                  ),
-                                )),
-                                backgroundColor: AppTheme.errorColor,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
                     );
                   },
                 ),
@@ -857,396 +805,151 @@ class FinanceScreenState extends State<FinanceScreen>
     );
   }
 
-  Widget _buildReportsTab(BuildContext context, FinanceProvider finance) {
+  Widget _buildDetail(
+    BuildContext context,
+    FinanceProvider finance,
+    bool isReadOnly,
+  ) {
     final app = context.watch<AppProvider>();
-    final exports = context.watch<ExportsProvider>();
-    final (parentA, parentB) = _resolveParents(app);
+    final user = app.currentUser;
+    final members = app.currentWorkspace?.members ?? const <AppUser>[];
     final children = app.currentWorkspace?.children ?? const <ChildProfile>[];
-    final currencyCode = app.currencyCode;
-    final (from, to) = _reportDateRange();
-    final rangeExpenses = finance.expensesInRange(
-      from,
-      to,
-      childId: _reportChildId,
-    );
-
-    Widget reportContent;
-    switch (_reportType) {
-      case _FinanceReportType.chronological:
-        reportContent = rangeExpenses.isEmpty
-            ? Text(context.tr('Brak wydatków w wybranym okresie.'),
-                style: TextStyle(color: AppTheme.textSecondary),
-              )
-            : Column(
-                children: rangeExpenses
-                    .map(
-                      (e) => ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(e.categoryIcon, color: e.statusColor),
-                        title: Text(
-                          e.title,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          '${e.date.day}.${e.date.month}.${e.date.year} · ${e.statusLabel}',
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                        trailing: Text(
-                          '${e.amount.toStringAsFixed(0)} $currencyCode',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              );
+    final id = _detailExpenseId ?? _highlightExpenseId;
+    Expense? expense;
+    for (final e in finance.expenses) {
+      if (e.id == id) {
+        expense = e;
         break;
-      case _FinanceReportType.statistical:
-        final totals = finance.categoryTotalsInRange(
-          from,
-          to,
-          childId: _reportChildId,
-        );
-        reportContent = totals.isEmpty
-            ? Text(context.tr('Brak danych statystycznych w tym okresie.'),
-                style: TextStyle(color: AppTheme.textSecondary),
-              )
-            : Column(
-                children: totals.entries
-                    .map(
-                      (e) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(context.tr(e.key)),
-                            Text(
-                              '${e.value.toStringAsFixed(0)} $currencyCode',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                    .toList(),
-              );
-        break;
-      case _FinanceReportType.balance:
-        final headline = parentA != null && parentB != null
-            ? finance.balanceHeadline(
-                parentAId: parentA.id,
-                parentBId: parentB.id,
-                parentAName: parentA.name,
-                parentBName: parentB.name,
-                currencyCode: currencyCode,
-                from: from,
-                to: to,
-                childId: _reportChildId,
-              )
-            : 'Saldo niedostępne';
-        reportContent = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.tr(headline).replaceAll(
-                    ' winien ',
-                    ' ${context.tr('winien')} ',
-                  ),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(context.tr('Saldo liczone tylko z zaakceptowanych wydatków w wybranym okresie.'),
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            ),
-          ],
-        );
-        break;
+      }
     }
-
-    final financeExports = exports.jobs
-        .where((j) => j.type == ExportType.finances)
-        .take(5)
-        .toList();
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.tr('Okres raportu'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: [
-              PeriodChip(
-                label: context.tr('Ten miesiąc'),
-                selected: _reportPeriod == _ReportPeriod.thisMonth,
-                onSelected: () =>
-                    setState(() => _reportPeriod = _ReportPeriod.thisMonth),
-              ),
-              PeriodChip(
-                label: context.tr('Kwartał'),
-                selected: _reportPeriod == _ReportPeriod.quarter,
-                onSelected: () =>
-                    setState(() => _reportPeriod = _ReportPeriod.quarter),
-              ),
-              PeriodChip(
-                label: context.tr('Rok'),
-                selected: _reportPeriod == _ReportPeriod.year,
-                onSelected: () =>
-                    setState(() => _reportPeriod = _ReportPeriod.year),
-              ),
-              PeriodChip(
-                label: _reportPeriod == _ReportPeriod.custom &&
-                        _customReportFrom != null &&
-                        _customReportTo != null
-                    ? '${context.tr('Wybierz daty')} · ${_formatReportDate(_customReportFrom!)} – ${_formatReportDate(_customReportTo!)}'
-                    : context.tr('Wybierz daty'),
-                selected: _reportPeriod == _ReportPeriod.custom,
-                onSelected: _selectCustomReportRange,
-              ),
-            ],
-          ),
-          SizedBox(height: 8),
-          Text(
-            '${context.tr('Zakres')}: ${_formatReportDate(from)} – ${_formatReportDate(to)}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textSecondary,
-            ),
-          ),
-          SizedBox(height: 20),
-          Text(
-            context.tr('Typ raportu'),
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: [
-              PeriodChip(
-                label: context.tr('Chronologiczny'),
-                selected: _reportType == _FinanceReportType.chronological,
-                onSelected: () => setState(
-                  () => _reportType = _FinanceReportType.chronological,
-                ),
-              ),
-              PeriodChip(
-                label: context.tr('Statystyczny'),
-                selected: _reportType == _FinanceReportType.statistical,
-                onSelected: () => setState(
-                  () => _reportType = _FinanceReportType.statistical,
-                ),
-              ),
-              PeriodChip(
-                label: context.tr('Saldo'),
-                selected: _reportType == _FinanceReportType.balance,
-                onSelected: () => setState(
-                  () => _reportType = _FinanceReportType.balance,
-                ),
-              ),
-            ],
-          ),
-          if (children.isNotEmpty) ...[
-            SizedBox(height: 20),
-            Text(
-              context.tr('Dzieci'),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                PeriodChip(
-                  label: context.tr('Wszystkie dzieci'),
-                  selected: _reportChildId == null,
-                  onSelected: () => setState(() => _reportChildId = null),
-                ),
-                ...children.map(
-                  (child) => PeriodChip(
-                    label: child.name.split(' ').first,
-                    selected: _reportChildId == child.id,
-                    onSelected: () =>
-                        setState(() => _reportChildId = child.id),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: reportContent,
-          ),
-          SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: Text(context.tr('Generuj eksport PDF')),
-              onPressed: exports.isLoading
-                  ? null
-                  : () => _createFinanceExport(context),
-            ),
-          ),
-          if (exports.error != null) ...[
-            SizedBox(height: 8),
-            Text(
-              exports.error!,
-              style: const TextStyle(color: AppTheme.errorColor, fontSize: 12),
-            ),
-          ],
-          if (financeExports.isNotEmpty) ...[
-            SizedBox(height: 24),
-            Text(context.tr('Ostatnie eksporty finansów'),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ...financeExports.map(
-              (job) => Card(
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.receipt_long,
-                    color: AppTheme.successColor,
-                  ),
-                  title: Text(
-                    '${job.fromDate.day}.${job.fromDate.month}.${job.fromDate.year}'
-                    ' – ${job.toDate.day}.${job.toDate.month}.${job.toDate.year}',
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  subtitle: Text(
-                    job.status == 'completed' ? 'Gotowy' : 'W kolejce',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  trailing: job.status == 'completed'
-                      ? IconButton(
-                          icon: const Icon(Icons.picture_as_pdf_outlined),
-                          onPressed: () async {
-                            final saved = await context
-                                .read<ExportsProvider>()
-                                .saveExportAsPdf(
-                                  job,
-                                  languageCode: Localizations.localeOf(context)
-                                      .languageCode,
-                                );
-                            if (!context.mounted) {
-                              return;
-                            }
-                            final provider = context.read<ExportsProvider>();
-                            ScaffoldMessenger.of(context).showTopSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  saved
-                                      ? context.tr('PDF zapisany na urządzeniu.')
-                                      : provider.error ??
-                                          context.tr('Nie udało się zapisać PDF.'),
-                                ),
-                                backgroundColor: saved
-                                    ? AppTheme.successColor
-                                    : AppTheme.errorColor,
-                              ),
-                            );
-                          },
-                        )
-                      : null,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Future<void> _createFinanceExport(BuildContext context) async {
-    final (from, to) = _reportDateRange();
-    final job = await context.read<ExportsProvider>().createExport(
-      type: ExportType.finances,
-      fromDate: from,
-      toDate: to,
-    );
-    if (!context.mounted) return;
-    if (job != null) {
-      final saved = job.status == 'completed'
-          ? await context.read<ExportsProvider>().saveExportAsPdf(
-              job,
-              languageCode: Localizations.localeOf(context).languageCode,
-            )
-          : false;
-      if (!context.mounted) return;
-      final provider = context.read<ExportsProvider>();
-      ScaffoldMessenger.of(context).showTopSnackBar(
-        SnackBar(
-          content: Text(
-            saved
-                ? context.tr('Raport finansowy zapisany jako PDF.')
-                : job.status == 'completed'
-                    ? provider.error ?? context.tr('Nie udało się zapisać PDF.')
-                    : context.tr('Eksport finansów dodany do kolejki.'),
-          ),
-          backgroundColor: saved || job.status != 'completed'
-              ? AppTheme.successColor
-              : AppTheme.errorColor,
+    final resolved = expense;
+    if (resolved == null) {
+      return Center(
+        child: TextButton(
+          onPressed: () => handleBack(),
+          child: Text(context.tr('Wróć')),
         ),
       );
     }
+    return ExpenseDetailView(
+      expense: resolved,
+      isReadOnly: isReadOnly,
+      currentUserId: user?.id,
+      members: members,
+      children: children,
+      onBack: () => handleBack(),
+      onDispute: () => _showDisputeSheet(context, resolved),
+      onAccept: () async {
+        try {
+          await context.read<FinanceProvider>().updateExpenseStatus(
+                resolved.id,
+                ExpenseStatus.accepted,
+              );
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showTopSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr(
+                  'Wydatek zaakceptowany. Saldo zostało zaktualizowane.',
+                ),
+              ),
+              backgroundColor: BrandTokens.plus,
+            ),
+          );
+        } catch (error) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showTopSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr(
+                  financeStatusErrorMessage(
+                    error,
+                    fallback: 'Nie udało się zaakceptować wydatku.',
+                  ),
+                ),
+              ),
+              backgroundColor: BrandTokens.action,
+            ),
+          );
+        }
+      },
+      onSettled: () async {
+        try {
+          await context.read<FinanceProvider>().updateExpenseStatus(
+                resolved.id,
+                ExpenseStatus.settled,
+              );
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showTopSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr('Oznaczono jako rozliczone poza aplikacją.'),
+              ),
+              backgroundColor: BrandTokens.plus,
+            ),
+          );
+        } catch (error) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showTopSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr(
+                  financeStatusErrorMessage(
+                    error,
+                    fallback:
+                        'Nie udało się oznaczyć wydatku jako rozliczonego.',
+                  ),
+                ),
+              ),
+              backgroundColor: BrandTokens.action,
+            ),
+          );
+        }
+      },
+    );
   }
 
-  List<Expense> _visibleExpenses(FinanceProvider finance) {
-    var list = finance.filteredExpenses(_expenseFilter);
-    if (_expenseThisMonthOnly) {
-      final now = DateTime.now();
-      list = list
-          .where(
-            (e) => e.date.year == now.year && e.date.month == now.month,
-          )
-          .toList();
-    }
-    return list;
-  }
-
-  void _openExpensesFiltered(ExpenseStatus? status) {
-    setState(() {
-      _expenseFilter = status;
-      _expenseThisMonthOnly = false;
-      _tabController.index = 1;
-    });
-  }
-
-  void _openThisMonthExpenses() {
-    setState(() {
-      _expenseFilter = null;
-      _expenseThisMonthOnly = true;
-      _tabController.index = 1;
-    });
+  Widget _buildExport(BuildContext context) {
+    final exports = context.watch<ExportsProvider>();
+    return ListView(
+      padding: const EdgeInsets.all(BrandTokens.gutter),
+      children: [
+        TextButton.icon(
+          onPressed: () => _goPane(_FinancePane.overview),
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: Text(context.tr('Przegląd')),
+          style: TextButton.styleFrom(
+            foregroundColor: BrandTokens.ink,
+            minimumSize: const Size(44, 44),
+          ),
+        ),
+        Text(
+          context.tr('Eksport PDF').toUpperCase(),
+          style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+        ),
+        const SizedBox(height: BrandTokens.space16),
+        Text(
+          context.tr(
+            'Plik przyda się np. mediatorowi albo w rozmowie z drugim rodzicem.',
+          ),
+          style: BrandText.small.copyWith(color: BrandTokens.muted),
+        ),
+        const SizedBox(height: BrandTokens.space24),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: exports.isLoading ? null : () => _exportFinances(context),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(44, 48),
+              backgroundColor: BrandTokens.action,
+              foregroundColor: BrandTokens.actionFg,
+              shape: const RoundedRectangleBorder(),
+            ),
+            child: Text(context.tr('Przygotuj PDF')),
+          ),
+        ),
+      ],
+    );
   }
 
   void _addExpense(
@@ -1257,9 +960,8 @@ class FinanceScreenState extends State<FinanceScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: BrandTokens.paper,
+      shape: const RoundedRectangleBorder(),
       builder: (_) => AddExpenseSheet(
         initialOcrMode: ocrMode,
         autoLaunchSource: autoLaunchSource,
@@ -1271,9 +973,8 @@ class FinanceScreenState extends State<FinanceScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: BrandTokens.paper,
+      shape: const RoundedRectangleBorder(),
       builder: (_) => DisputeExpenseSheet(expense: expense),
     );
   }
@@ -1282,17 +983,17 @@ class FinanceScreenState extends State<FinanceScreen>
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, 1);
     final job = await context.read<ExportsProvider>().createExport(
-      type: ExportType.finances,
-      fromDate: from,
-      toDate: now,
-    );
+          type: ExportType.finances,
+          fromDate: from,
+          toDate: now,
+        );
     if (!context.mounted) return;
     if (job != null) {
       final saved = job.status == 'completed'
           ? await context.read<ExportsProvider>().saveExportAsPdf(
-              job,
-              languageCode: Localizations.localeOf(context).languageCode,
-            )
+                job,
+                languageCode: Localizations.localeOf(context).languageCode,
+              )
           : false;
       if (!context.mounted) return;
       final provider = context.read<ExportsProvider>();
@@ -1300,34 +1001,244 @@ class FinanceScreenState extends State<FinanceScreen>
         SnackBar(
           content: Text(
             saved
-                ? 'Raport finansowy zapisany jako PDF.'
+                ? context.tr('Raport finansowy zapisany jako PDF.')
                 : job.status == 'completed'
-                    ? provider.error ?? context.tr('Nie udało się zapisać PDF.') : context.tr('Raport finansowy dodany do kolejki eksportów.'),
+                    ? provider.error ??
+                        context.tr('Nie udało się zapisać PDF.')
+                    : context.tr(
+                        'Raport finansowy dodany do kolejki eksportów.',
+                      ),
           ),
           backgroundColor: saved || job.status != 'completed'
-              ? AppTheme.successColor
-              : AppTheme.errorColor,
+              ? BrandTokens.plus
+              : BrandTokens.action,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(
           content: Text(context.tr('Nie udało się wygenerować eksportu.')),
-          backgroundColor: AppTheme.errorColor,
+          backgroundColor: BrandTokens.action,
         ),
       );
     }
   }
 }
 
-String _financeStatusErrorMessage(
-  Object error, {
-  required String fallback,
-}) {
-  if (error is ApiException &&
-      error.statusCode == 403 &&
-      error.message == 'forbidden_status_transition') {
-    return 'Ta zmiana statusu wydatku nie jest dozwolona.';
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final String roman;
+  final Widget? trailing;
+
+  const _SectionHeader({
+    required this.title,
+    required this.roman,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$roman.',
+                    style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+                  ),
+                  Text(
+                    title,
+                    style: BrandText.h2.copyWith(color: BrandTokens.ink),
+                  ),
+                ],
+              ),
+            ),
+            if (trailing != null) trailing!,
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Divider(height: 1, color: BrandTokens.olive),
+      ],
+    );
   }
-  return fallback;
+}
+
+class _QuickActions extends StatelessWidget {
+  final bool showSettle;
+  final bool isReadOnly;
+  final VoidCallback onAdd;
+  final VoidCallback onScan;
+  final VoidCallback onSettle;
+  final VoidCallback onExport;
+
+  const _QuickActions({
+    required this.showSettle,
+    required this.isReadOnly,
+    required this.onAdd,
+    required this.onScan,
+    required this.onSettle,
+    required this.onExport,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <({String label, VoidCallback? onTap, bool action})>[
+      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true),
+      if (!isReadOnly) (label: 'Skanuj paragon', onTap: onScan, action: false),
+      if (!isReadOnly && showSettle)
+        (label: 'Rozlicz', onTap: onSettle, action: false),
+      (label: 'Eksport PDF', onTap: onExport, action: false),
+    ];
+    return Column(
+      children: [
+        const Divider(height: 1, color: BrandTokens.olive),
+        for (final row in rows)
+          InkWell(
+            onTap: row.onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: BrandTokens.hair),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr(row.label),
+                      style: BrandText.h2.copyWith(
+                        color: row.action ? BrandTokens.action : BrandTokens.ink,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward,
+                    size: 18,
+                    color: row.action ? BrandTokens.action : BrandTokens.ink,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _WhoPaidBar extends StatelessWidget {
+  final double paidByA;
+  final double paidByB;
+
+  const _WhoPaidBar({required this.paidByA, required this.paidByB});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = paidByA + paidByB;
+    if (total <= 0) return const SizedBox.shrink();
+    return SizedBox(
+      height: 3,
+      child: Row(
+        children: [
+          Expanded(
+            flex: (paidByA * 1000).round().clamp(1, 100000),
+            child: const ColoredBox(color: BrandTokens.parentA),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            flex: (paidByB * 1000).round().clamp(1, 100000),
+            child: const ColoredBox(color: BrandTokens.parentB),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DotLegend extends StatelessWidget {
+  final Color color;
+  final String label;
+  final double amount;
+
+  const _DotLegend({
+    required this.color,
+    required this.label,
+    required this.amount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: BrandText.small.copyWith(color: BrandTokens.ink)),
+        const SizedBox(width: 6),
+        Text(
+          formatZloty(amount),
+          style: BrandText.item.copyWith(color: BrandTokens.ink, fontSize: 16),
+        ),
+      ],
+    );
+  }
+}
+
+class _FilterDropdown<T> extends StatelessWidget {
+  final String label;
+  final T value;
+  final List<(T, String)> items;
+  final ValueChanged<T> onChanged;
+
+  const _FilterDropdown({
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: BrandTokens.olive),
+          color: BrandTokens.paper,
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<T>(
+            value: value,
+            isDense: true,
+            items: [
+              for (final item in items)
+                DropdownMenuItem<T>(
+                  value: item.$1,
+                  child: Text(item.$2, style: BrandText.small),
+                ),
+            ],
+            onChanged: (v) {
+              if (v != null || items.any((e) => e.$1 == null)) {
+                onChanged(v as T);
+              }
+            },
+          ),
+        ),
+      ),
+    );
+  }
 }
