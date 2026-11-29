@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/consent_config.dart';
 import '../data/models/user_consent.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/open_url.dart';
 import 'mobile_onboarding_chrome.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -105,15 +105,15 @@ class _ConsentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: filled ? MobileOnboarding.blue : Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(BrandTokens.radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
             border: Border.all(
               color: filled ? MobileOnboarding.blue : const Color(0xFFD7DEE8),
             ),
@@ -126,7 +126,7 @@ class _ConsentTile extends StatelessWidget {
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               height: 1.2,
-              color: filled ? Colors.white : AppTheme.textPrimary,
+              color: filled ? Colors.white : BrandTokens.ink,
             ),
           ),
         ),
@@ -181,7 +181,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: BrandTokens.ink,
                       ),
                     ),
                     Container(
@@ -191,9 +191,9 @@ class _ConsentCheckboxRow extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: required
-                            ? AppTheme.errorColor.withValues(alpha: 0.12)
+                            ? BrandTokens.action.withValues(alpha: 0.12)
                             : MobileOnboarding.greenSoft,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(BrandTokens.radius),
                       ),
                       child: Text(
                         context.tr(required ? 'Wymagane' : 'Opcjonalne'),
@@ -201,7 +201,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: required
-                              ? AppTheme.errorColor
+                              ? BrandTokens.action
                               : MobileOnboarding.greenFg,
                         ),
                       ),
@@ -214,7 +214,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     height: 1.4,
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                   ),
                 ),
                 ...definition.expandBlocks.where((b) => b.linkUrl != null).map(

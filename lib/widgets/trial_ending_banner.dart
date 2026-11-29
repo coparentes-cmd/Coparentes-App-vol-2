@@ -6,7 +6,7 @@ import '../l10n/app_strings.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/auth/paywall_screen.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/client_platform.dart';
 import '../utils/open_url.dart';
 import 'mobile_onboarding_chrome.dart';
@@ -117,7 +117,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                         fontSize: 14,
                         height: 1.35,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: BrandTokens.ink,
                       ),
                     ),
                   ),
@@ -125,7 +125,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                     tooltip: context.tr('Zamknij'),
                     onPressed: () => setState(() => _dismissed = true),
                     icon: const Icon(Icons.close, size: 18),
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                     visualDensity: VisualDensity.compact,
                   ),
                 ],
@@ -141,7 +141,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                       elevation: 0,
                       minimumSize: const Size(96, 40),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(BrandTokens.radius),
                       ),
                     ),
                     child: _loading

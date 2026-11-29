@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../config/consent_config.dart';
 import '../data/models/user_consent.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/open_url.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -37,7 +37,7 @@ class _ConsentRowState extends State<ConsentRow> {
     final switchWidget = Switch(
       value: widget.value,
       onChanged: widget.onChanged,
-      activeColor: AppTheme.primaryTeal,
+      activeThumbColor: BrandTokens.action,
     );
 
     return Padding(
@@ -69,7 +69,7 @@ class _ConsentRowState extends State<ConsentRow> {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: BrandTokens.ink,
                       ),
                     ),
                     if (widget.showRequiredBadge && definition.type.isRequired)
@@ -79,15 +79,15 @@ class _ConsentRowState extends State<ConsentRow> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.errorColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
+                          color: BrandTokens.rejectSoft,
+                          borderRadius: BorderRadius.circular(BrandTokens.radius),
                         ),
                         child: const Text(
                           'Wymagana',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.errorColor,
+                            color: BrandTokens.action,
                           ),
                         ),
                       ),
@@ -99,7 +99,7 @@ class _ConsentRowState extends State<ConsentRow> {
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.45,
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                   ),
                 ),
                 SizedBox(height: 6),
@@ -110,7 +110,7 @@ class _ConsentRowState extends State<ConsentRow> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.accentColor,
+                      color: BrandTokens.olive,
                       decoration: TextDecoration.underline,
                     ),
                   ),
@@ -125,7 +125,7 @@ class _ConsentRowState extends State<ConsentRow> {
                     widget.statusLabel!,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textHint,
+                      color: BrandTokens.muted,
                     ),
                   ),
                 ],
@@ -148,7 +148,7 @@ class _ConsentRowState extends State<ConsentRow> {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppTheme.accentColor,
+              color: BrandTokens.olive,
               decoration: TextDecoration.underline,
             ),
           ),
@@ -163,7 +163,7 @@ class _ConsentRowState extends State<ConsentRow> {
         style: const TextStyle(
           fontSize: 13,
           height: 1.5,
-          color: AppTheme.textSecondary,
+          color: BrandTokens.muted,
         ),
       ),
     );

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../data/local/pin_lock_store.dart';
 import '../providers/app_provider.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 class PinLockGate extends StatelessWidget {
@@ -89,7 +89,7 @@ class _PinLockOverlayState extends State<PinLockOverlay> {
               SizedBox(height: 8),
               Text(context.tr('Aplikacja była w tle — potwierdź tożsamość'),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textSecondary),
+                style: TextStyle(color: BrandTokens.muted),
               ),
               const SizedBox(height: 28),
               TextField(
@@ -109,7 +109,7 @@ class _PinLockOverlayState extends State<PinLockOverlay> {
                   counterText: '',
                   errorText: _error,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(BrandTokens.radius),
                   ),
                 ),
                 onSubmitted: (_) => _submit(),
