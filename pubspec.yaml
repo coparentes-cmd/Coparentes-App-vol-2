@@ -57,6 +57,9 @@ flutter:
   assets:
     - assets/icon/
     - assets/branding/
+    # Resolution variants for Stage 1c logo PNGs (Flutter dirs are not recursive).
+    - assets/branding/2.0x/
+    - assets/branding/3.0x/
     - assets/lottie/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
