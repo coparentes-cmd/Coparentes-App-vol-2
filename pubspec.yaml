@@ -63,6 +63,9 @@ flutter:
     - assets/lottie/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
+    # Stage 5f — static Hanken for PDF embed only (UI Theme stays on variable family).
+    - assets/fonts/HankenGrotesk-Regular.ttf
+    - assets/fonts/HankenGrotesk-Bold.ttf
     - assets/fonts/licenses/
   fonts:
     - family: DMSans

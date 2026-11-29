@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -9,22 +10,141 @@ import '../data/serializers/api_serializers.dart';
 import '../l10n/app_strings.dart';
 import '../models/models.dart';
 
+/// Period presets for finance export UI (maps to from/to dates).
+enum FinanceExportPeriod { month, quarter, year, custom }
+
+/// Client-side finance PDF section / filter options (Stage 5f).
+class FinancePdfOptions {
+  final bool includeSummary;
+  final bool includeByChild;
+  final bool includeByCategory;
+  final bool includeExpenseList;
+  final bool includeCommentsAndDisputes;
+  final bool includeReceiptPhotos;
+
+  /// `null` = all children.
+  final String? childId;
+  final String? viewerUserId;
+  final Map<String, String> childNames;
+
+  /// expenseId → JPEG/PNG bytes; `null` value means fetch failed.
+  final Map<String, Uint8List?> receiptImages;
+
+  const FinancePdfOptions({
+    this.includeSummary = true,
+    this.includeByChild = true,
+    this.includeByCategory = true,
+    this.includeExpenseList = true,
+    this.includeCommentsAndDisputes = true,
+    this.includeReceiptPhotos = false,
+    this.childId,
+    this.viewerUserId,
+    this.childNames = const {},
+    this.receiptImages = const {},
+  });
+
+  FinancePdfOptions copyWith({
+    bool? includeSummary,
+    bool? includeByChild,
+    bool? includeByCategory,
+    bool? includeExpenseList,
+    bool? includeCommentsAndDisputes,
+    bool? includeReceiptPhotos,
+    String? childId,
+    bool clearChildId = false,
+    String? viewerUserId,
+    Map<String, String>? childNames,
+    Map<String, Uint8List?>? receiptImages,
+  }) {
+    return FinancePdfOptions(
+      includeSummary: includeSummary ?? this.includeSummary,
+      includeByChild: includeByChild ?? this.includeByChild,
+      includeByCategory: includeByCategory ?? this.includeByCategory,
+      includeExpenseList: includeExpenseList ?? this.includeExpenseList,
+      includeCommentsAndDisputes:
+          includeCommentsAndDisputes ?? this.includeCommentsAndDisputes,
+      includeReceiptPhotos: includeReceiptPhotos ?? this.includeReceiptPhotos,
+      childId: clearChildId ? null : (childId ?? this.childId),
+      viewerUserId: viewerUserId ?? this.viewerUserId,
+      childNames: childNames ?? this.childNames,
+      receiptImages: receiptImages ?? this.receiptImages,
+    );
+  }
+
+  /// Sheet defaults (Kinga GO): all ON except receipt photos.
+  static const FinancePdfOptions sheetDefaults = FinancePdfOptions();
+}
+
 class ExportPdfService {
   static final _dateFormat = DateFormat('dd.MM.yyyy');
   static final _dateTimeFormat = DateFormat('dd.MM.yyyy HH:mm');
+  static final _moneyFormat = NumberFormat('#,##0.00', 'pl_PL');
 
   static pw.Font? _regularFont;
   static pw.Font? _boldFont;
   static pw.ThemeData? _theme;
+
+  /// Maps a period preset to inclusive calendar from/to (local dates).
+  static ({DateTime from, DateTime to}) rangeForPeriod(
+    FinanceExportPeriod period, {
+    DateTime? now,
+    DateTime? customFrom,
+    DateTime? customTo,
+  }) {
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    switch (period) {
+      case FinanceExportPeriod.month:
+        return (from: DateTime(n.year, n.month, 1), to: today);
+      case FinanceExportPeriod.quarter:
+        final qStartMonth = ((n.month - 1) ~/ 3) * 3 + 1;
+        return (from: DateTime(n.year, qStartMonth, 1), to: today);
+      case FinanceExportPeriod.year:
+        return (from: DateTime(n.year, 1, 1), to: today);
+      case FinanceExportPeriod.custom:
+        final from = customFrom ?? today.subtract(const Duration(days: 90));
+        final to = customTo ?? today;
+        return (
+          from: DateTime(from.year, from.month, from.day),
+          to: DateTime(to.year, to.month, to.day),
+        );
+    }
+  }
+
+  /// Downscale / JPEG-compress a receipt for PDF embed. Returns null if undecodable.
+  static Uint8List? compressReceiptImage(
+    Uint8List bytes, {
+    int maxSide = 900,
+    int quality = 70,
+  }) {
+    try {
+      final decoded = img.decodeImage(bytes);
+      if (decoded == null) return null;
+      img.Image resized = decoded;
+      final longest = decoded.width > decoded.height ? decoded.width : decoded.height;
+      if (longest > maxSide) {
+        if (decoded.width >= decoded.height) {
+          resized = img.copyResize(decoded, width: maxSide);
+        } else {
+          resized = img.copyResize(decoded, height: maxSide);
+        }
+      }
+      return Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Future<pw.ThemeData> _loadTheme() async {
     if (_theme != null) {
       return _theme!;
     }
 
+    // Stage 5f: static Hanken for Polish diacritics in PDF (UI Theme unchanged).
     final regularData =
-        await rootBundle.load('assets/fonts/NotoSans-Regular.ttf');
-    final boldData = await rootBundle.load('assets/fonts/NotoSans-Bold.ttf');
+        await rootBundle.load('assets/fonts/HankenGrotesk-Regular.ttf');
+    final boldData =
+        await rootBundle.load('assets/fonts/HankenGrotesk-Bold.ttf');
     _regularFont = pw.Font.ttf(regularData);
     _boldFont = pw.Font.ttf(boldData);
     _theme = pw.ThemeData.withFont(
@@ -32,6 +152,13 @@ class ExportPdfService {
       bold: _boldFont!,
     );
     return _theme!;
+  }
+
+  /// Test helper: reset cached fonts between tests when needed.
+  static void debugResetThemeCache() {
+    _regularFont = null;
+    _boldFont = null;
+    _theme = null;
   }
 
   static pw.TextStyle _textStyle({
@@ -50,13 +177,14 @@ class ExportPdfService {
   static Future<Uint8List> buildPdf(
     Map<String, dynamic> downloadResponse, {
     String languageCode = 'pl',
+    FinancePdfOptions? financeOptions,
   }) async {
     final theme = await _loadTheme();
     final payload = Map<String, dynamic>.from(
       downloadResponse['payload'] as Map? ?? const {},
     );
     final type = payload['type'] as String? ?? 'messages';
-    final items = (payload['items'] as List<dynamic>? ?? const [])
+    var items = (payload['items'] as List<dynamic>? ?? const [])
         .map((item) => Map<String, dynamic>.from(item as Map))
         .toList();
     final workspace = payload['workspace'] as Map<String, dynamic>?;
@@ -66,6 +194,16 @@ class ExportPdfService {
     final fromDate = _parseDate(payload['fromDate']);
     final toDate = _parseDate(payload['toDate']);
     final generatedAt = _parseDate(payload['generatedAt']) ?? DateTime.now();
+
+    if (type == 'finances' && financeOptions?.childId != null) {
+      final childId = financeOptions!.childId!;
+      items = items.where((item) {
+        final ids = (item['childIds'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList();
+        return ids.contains(childId);
+      }).toList();
+    }
 
     final pdf = pw.Document(
       title: 'Coparentes – ${_typeLabel(type, languageCode)}',
@@ -103,10 +241,23 @@ class ExportPdfService {
             ),
             _infoRow('Wygenerowano', _formatDateTime(generatedAt)),
             _infoRow('Liczba rekordów', '${items.length}'),
+            if (type == 'finances' &&
+                financeOptions?.childId != null &&
+                financeOptions!.childNames[financeOptions.childId!] != null)
+              _infoRow(
+                'Dziecko',
+                financeOptions.childNames[financeOptions.childId!]!,
+              ),
             pw.SizedBox(height: 20),
             pw.Divider(),
             pw.SizedBox(height: 12),
-            ..._buildItems(type, items, languageCode),
+            ..._buildItems(
+              type,
+              items,
+              languageCode,
+              financeOptions: financeOptions,
+              workspace: workspace,
+            ),
           ];
         },
         footer: (context) {
@@ -129,7 +280,10 @@ class ExportPdfService {
     return 'coparentes_${exportTypeToApi(job.type)}_$stamp.pdf';
   }
 
-  static Map<String, dynamic> demoDownloadPayload(ExportJob job) {
+  static Map<String, dynamic> demoDownloadPayload(
+    ExportJob job, {
+    FinancePdfOptions? financeOptions,
+  }) {
     final now = DateTime.now();
     return {
       'payload': {
@@ -137,7 +291,25 @@ class ExportPdfService {
         'fromDate': job.fromDate.toIso8601String(),
         'toDate': job.toDate.toIso8601String(),
         'generatedAt': now.toIso8601String(),
-        'workspace': {'name': 'Rodzina Kowalska (demo)'},
+        'workspace': {
+          'name': 'Rodzina Kowalska (demo)',
+          'members': [
+            {
+              'id': 'user_demo_parent_a',
+              'name': 'Anna Kowalska',
+              'role': 'parentA',
+            },
+            {
+              'id': 'user_demo_parent_b',
+              'name': 'Marek Kowalski',
+              'role': 'parentB',
+            },
+          ],
+          'children': [
+            {'id': 'child_demo_zosia', 'name': 'Zosia'},
+            {'id': 'child_demo_tomek', 'name': 'Tomek'},
+          ],
+        },
         'items': _demoItems(job.type, job.fromDate, job.toDate),
       },
     };
@@ -188,12 +360,44 @@ class ExportPdfService {
         return [
           {
             'recordType': 'expense',
-            'title': 'Książki szkolne',
+            'id': 'exp_demo_books',
+            'title': 'Książki szkolne — ąćęłńóśźż',
             'amount': 128.50,
             'currency': 'PLN',
-            'category': 'education',
+            'category': 'Szkoła',
+            'childIds': ['child_demo_zosia'],
+            'paidBy': 'user_demo_parent_a',
             'date': to.toIso8601String(),
-            'status': 'approved',
+            'status': 'accepted',
+            'note': 'Zakup w księgarni „Żółć”.',
+            'hasReceipt': true,
+          },
+          {
+            'recordType': 'expense',
+            'id': 'exp_demo_sport',
+            'title': 'Basen — karnet',
+            'amount': 90.00,
+            'currency': 'PLN',
+            'category': 'Zajęcia',
+            'childIds': ['child_demo_tomek'],
+            'paidBy': 'user_demo_parent_b',
+            'date': from.toIso8601String(),
+            'status': 'disputed',
+            'note': 'Kwota sporna — proszę o fakturę.',
+            'hasReceipt': false,
+          },
+          {
+            'recordType': 'expense',
+            'id': 'exp_demo_food',
+            'title': 'Obiad szkolny',
+            'amount': 45.00,
+            'currency': 'PLN',
+            'category': 'Jedzenie',
+            'childIds': ['child_demo_zosia', 'child_demo_tomek'],
+            'paidBy': 'user_demo_parent_a',
+            'date': to.toIso8601String(),
+            'status': 'settled',
+            'hasReceipt': true,
           },
         ];
       case ExportType.fullPack:
@@ -208,8 +412,10 @@ class ExportPdfService {
   static List<pw.Widget> _buildItems(
     String type,
     List<Map<String, dynamic>> items,
-    String languageCode,
-  ) {
+    String languageCode, {
+    FinancePdfOptions? financeOptions,
+    Map<String, dynamic>? workspace,
+  }) {
     if (items.isEmpty) {
       return [
         pw.Text(
@@ -226,11 +432,21 @@ class ExportPdfService {
       return _buildCalendarSections(items, languageCode);
     }
     if (type == 'finances') {
+      if (financeOptions != null) {
+        return _buildFinanceSectionsFiltered(
+          items,
+          languageCode,
+          financeOptions,
+          workspace: workspace,
+        );
+      }
       return _buildFinanceSections(items, languageCode);
     }
     if (type == 'fullPack') {
       final messages = items
-          .where((item) => item['recordType'] == 'messageThread' || item.containsKey('messages'))
+          .where((item) =>
+              item['recordType'] == 'messageThread' ||
+              item.containsKey('messages'))
           .toList();
       final calendar = items.where((item) {
         final recordType = item['recordType'] as String?;
@@ -239,7 +455,8 @@ class ExportPdfService {
             recordType == 'swapRequest';
       }).toList();
       final finances = items
-          .where((item) => item['recordType'] == 'expense' || item.containsKey('amount'))
+          .where((item) =>
+              item['recordType'] == 'expense' || item.containsKey('amount'))
           .toList();
 
       return [
@@ -267,6 +484,293 @@ class ExportPdfService {
     }
 
     return items.map(_genericItem).toList();
+  }
+
+  static List<pw.Widget> _buildFinanceSectionsFiltered(
+    List<Map<String, dynamic>> items,
+    String languageCode,
+    FinancePdfOptions options, {
+    Map<String, dynamic>? workspace,
+  }) {
+    if (items.isEmpty) {
+      return [
+        pw.Text(
+          'Brak wydatków w wybranym okresie.',
+          style: _textStyle(color: PdfColors.grey700),
+        ),
+      ];
+    }
+
+    final widgets = <pw.Widget>[];
+    final childNames = Map<String, String>.from(options.childNames);
+    if (childNames.isEmpty && workspace != null) {
+      for (final c in (workspace['children'] as List<dynamic>? ?? const [])) {
+        final map = Map<String, dynamic>.from(c as Map);
+        final id = map['id']?.toString();
+        final name = map['name']?.toString();
+        if (id != null && name != null) childNames[id] = name;
+      }
+    }
+
+    if (options.includeSummary) {
+      widgets.addAll(_financeSummarySection(items, options, languageCode));
+      widgets.add(pw.SizedBox(height: 14));
+    }
+    if (options.includeByChild) {
+      widgets.addAll(_financeByChildSection(items, childNames));
+      widgets.add(pw.SizedBox(height: 14));
+    }
+    if (options.includeByCategory) {
+      widgets.addAll(_financeByCategorySection(items));
+      widgets.add(pw.SizedBox(height: 14));
+    }
+    if (options.includeExpenseList) {
+      widgets.add(
+        pw.Text('Lista wydatków', style: _textStyle(fontSize: 14, bold: true)),
+      );
+      widgets.add(pw.SizedBox(height: 8));
+      widgets.addAll(_buildFinanceSections(items, languageCode));
+      widgets.add(pw.SizedBox(height: 14));
+    }
+    if (options.includeCommentsAndDisputes) {
+      widgets.addAll(_financeCommentsSection(items, languageCode));
+      widgets.add(pw.SizedBox(height: 14));
+    }
+    if (options.includeReceiptPhotos) {
+      widgets.addAll(_financeReceiptsSection(items, options));
+    }
+
+    if (widgets.isEmpty) {
+      return [
+        pw.Text(
+          'Nie wybrano żadnej sekcji eksportu.',
+          style: _textStyle(color: PdfColors.grey700),
+        ),
+      ];
+    }
+    return widgets;
+  }
+
+  static bool _countsTowardBalance(String? status) {
+    return status == 'accepted' || status == 'settled';
+  }
+
+  static double _asAmount(Object? value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static String _formatMoney(num amount, String currency) {
+    final body = _moneyFormat.format(amount);
+    return currency == 'PLN' ? '$body zł' : '$body $currency';
+  }
+
+  static List<pw.Widget> _financeSummarySection(
+    List<Map<String, dynamic>> items,
+    FinancePdfOptions options,
+    String languageCode,
+  ) {
+    var total = 0.0;
+    var counting = 0;
+    var signed = 0.0;
+    final viewer = options.viewerUserId?.trim();
+    for (final item in items) {
+      final status = item['status'] as String?;
+      final amount = _asAmount(item['amount']);
+      if (_countsTowardBalance(status)) {
+        counting++;
+        total += amount;
+        if (viewer != null && viewer.isNotEmpty) {
+          final paidBy = item['paidBy']?.toString().trim() ?? '';
+          signed += paidBy == viewer ? amount : -amount;
+        }
+      }
+    }
+    total = (total * 100).round() / 100;
+    signed = (signed * 100).round() / 100;
+    final currency = items.isNotEmpty
+        ? (items.first['currency'] as String? ?? 'PLN')
+        : 'PLN';
+
+    final lines = <String>[
+      'Liczba wydatków (zaakceptowane + oddane): $counting',
+      'Suma: ${_formatMoney(total, currency)}',
+    ];
+    if (viewer != null && viewer.isNotEmpty) {
+      if (signed.abs() < 0.01) {
+        lines.add('Saldo: jesteście rozliczeni');
+      } else if (signed > 0) {
+        lines.add('Saldo: +${_formatMoney(signed, currency)} (do odebrania)');
+      } else {
+        lines.add('Saldo: ${_formatMoney(signed, currency)} (do oddania)');
+      }
+    }
+
+    return [
+      pw.Text('Podsumowanie i saldo',
+          style: _textStyle(fontSize: 14, bold: true)),
+      pw.SizedBox(height: 8),
+      ...lines.map(
+        (line) => pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 2),
+          child: pw.Text(line, style: _textStyle(fontSize: 11)),
+        ),
+      ),
+    ];
+  }
+
+  static List<pw.Widget> _financeByChildSection(
+    List<Map<String, dynamic>> items,
+    Map<String, String> childNames,
+  ) {
+    final totals = <String, double>{};
+    for (final item in items) {
+      if (!_countsTowardBalance(item['status'] as String?)) continue;
+      final ids = (item['childIds'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList();
+      final key = ids.length == 1 ? ids.first : '__all__';
+      totals[key] =
+          (((totals[key] ?? 0) + _asAmount(item['amount'])) * 100).round() /
+              100;
+    }
+
+    final rows = totals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    return [
+      pw.Text('Podział na dzieci', style: _textStyle(fontSize: 14, bold: true)),
+      pw.SizedBox(height: 8),
+      if (rows.isEmpty)
+        pw.Text('Brak danych.', style: _textStyle(color: PdfColors.grey700))
+      else
+        ...rows.map((e) {
+          final label = e.key == '__all__'
+              ? 'Wszystkie / kilka'
+              : (childNames[e.key] ?? e.key);
+          return pw.Text(
+            '$label — ${_formatMoney(e.value, 'PLN')}',
+            style: _textStyle(fontSize: 11),
+          );
+        }),
+    ];
+  }
+
+  static List<pw.Widget> _financeByCategorySection(
+    List<Map<String, dynamic>> items,
+  ) {
+    final totals = <String, double>{};
+    for (final item in items) {
+      if (!_countsTowardBalance(item['status'] as String?)) continue;
+      final cat = item['category'] as String? ?? 'Inne';
+      totals[cat] =
+          (((totals[cat] ?? 0) + _asAmount(item['amount'])) * 100).round() /
+              100;
+    }
+    final rows = totals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final sum = rows.fold<double>(0, (a, e) => a + e.value);
+
+    return [
+      pw.Text('Podział na kategorie',
+          style: _textStyle(fontSize: 14, bold: true)),
+      pw.SizedBox(height: 8),
+      if (rows.isEmpty)
+        pw.Text('Brak danych.', style: _textStyle(color: PdfColors.grey700))
+      else
+        ...rows.map((e) {
+          final pct = sum <= 0 ? 0 : ((e.value / sum) * 1000).round() / 10;
+          return pw.Text(
+            '${e.key} — ${_formatMoney(e.value, 'PLN')} ($pct%)',
+            style: _textStyle(fontSize: 11),
+          );
+        }),
+    ];
+  }
+
+  static List<pw.Widget> _financeCommentsSection(
+    List<Map<String, dynamic>> items,
+    String languageCode,
+  ) {
+    final relevant = items.where((item) {
+      final note = (item['note'] as String?)?.trim() ?? '';
+      final status = item['status'] as String?;
+      return note.isNotEmpty || status == 'disputed';
+    }).toList();
+
+    return [
+      pw.Text('Komentarze i sporne',
+          style: _textStyle(fontSize: 14, bold: true)),
+      pw.SizedBox(height: 8),
+      if (relevant.isEmpty)
+        pw.Text(
+          'Brak komentarzy i spornych wydatków.',
+          style: _textStyle(color: PdfColors.grey700),
+        )
+      else
+        ...relevant.map((item) {
+          final note = (item['note'] as String?)?.trim();
+          return _boxedItem(
+            title: item['title'] as String? ?? 'Wydatek',
+            lines: [
+              '${AppStrings.translate(languageCode, 'Status')}: ${_statusLabel(item['status'] as String?, languageCode)}',
+              if (note != null && note.isNotEmpty) 'Komentarz: $note',
+            ],
+          );
+        }),
+    ];
+  }
+
+  static List<pw.Widget> _financeReceiptsSection(
+    List<Map<String, dynamic>> items,
+    FinancePdfOptions options,
+  ) {
+    final withFlag = items.where((item) => item['hasReceipt'] == true).toList();
+    return [
+      pw.Text('Zdjęcia paragonów', style: _textStyle(fontSize: 14, bold: true)),
+      pw.SizedBox(height: 8),
+      if (withFlag.isEmpty)
+        pw.Text(
+          'Brak wydatków z paragonami w wybranym okresie.',
+          style: _textStyle(color: PdfColors.grey700),
+        )
+      else
+        ...withFlag.map((item) {
+          final id = item['id']?.toString() ?? '';
+          final title = item['title'] as String? ?? 'Wydatek';
+          final bytes = options.receiptImages[id];
+          if (bytes == null) {
+            return pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 10),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(title, style: _textStyle(bold: true, fontSize: 11)),
+                  pw.Text(
+                    'paragon niedostępny',
+                    style: _textStyle(fontSize: 10, color: PdfColors.grey700),
+                  ),
+                ],
+              ),
+            );
+          }
+          return pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 12),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(title, style: _textStyle(bold: true, fontSize: 11)),
+                pw.SizedBox(height: 6),
+                pw.Image(
+                  pw.MemoryImage(bytes),
+                  height: 180,
+                  fit: pw.BoxFit.contain,
+                ),
+              ],
+            ),
+          );
+        }),
+    ];
   }
 
   static List<pw.Widget> _buildMessageSections(List<Map<String, dynamic>> items) {
@@ -499,8 +1003,11 @@ class ExportPdfService {
   static String _statusLabel(String? value, String languageCode) {
     final polish = switch (value) {
       'approved' => 'Zatwierdzony',
+      'accepted' => 'Zaakceptowany',
       'pending' => 'Oczekujący',
       'rejected' => 'Odrzucony',
+      'disputed' => 'Sporny',
+      'settled' => 'Oddane',
       'completed' => 'Gotowy',
       _ => value ?? '—',
     };
