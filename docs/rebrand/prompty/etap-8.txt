@@ -1,0 +1,65 @@
+=== SAFETY PROTOCOL (mandatory) ===
+If this block is missing from the user's message, reply only: "PROTOCOL MISSING" and do nothing else.
+
+GENERAL
+- Never read, print, edit or commit .env or any secret. Never connect to production or Railway databases.
+- WEB IS UNTOUCHABLE. Web and mobile share this codebase; Netlify builds the web from `main`. Never push to, merge into, open a PR into, rebase or tag `main`. Never edit netlify.toml, web/**, scripts/netlify-build.sh or Netlify settings. Never merge any rebrand/* or mobile/* branch into `main`. The only allowed direction is `main` → rebrand/integration (SYNC prompt).
+- All work happens on branch rebrand/stage-<N> created from rebrand/integration (latest). PRs target rebrand/integration only.
+- If you violate any rule, say so explicitly in your reply; do not hide it.
+- Never push directly to rebrand/integration or the mobile release branch (branch protection enforces this from Stage 0b). Never merge a PR whose CI is not green.
+- Test data: if no staging backend exists, tests on real servers use ONLY the fake test family accounts named test-rebrand-* (listed in docs/rebrand/release-backend.md). Never real families.
+- Privacy: screenshots, goldens and fixtures use ONLY demo mode or fake test accounts. Never commit a real person's or child's name, message, photo or receipt.
+
+TURN A — ANALYSIS ONLY (no code, no file changes except the impact report)
+1. git fetch; print last commit hash/date of rebrand/integration, of the mobile release branch and of `main`. If the working tree is dirty, STOP.
+   If `main` or the mobile release branch has commits that rebrand/integration does not have, STOP and tell Kinga to run the SYNC prompt first.
+2. Write docs/rebrand/impact-stage-<N>.md:
+   a. TOP: "PODSUMOWANIE DLA KINGI" — 5 short lines in Polish, plain language: what changes for the user, risk (NISKIE/ŚREDNIE/WYSOKIE = LOW/MEDIUM/HIGH), what could break, how you prevent it, questions for Kinga (numbered).
+   b. Files you will change/create (ALLOWED LIST). Anything outside this list later = violation.
+   c. For every symbol you will change (class, widget, function, provider field, route, constant, API field, string): all usages in lib/, test/, integration_test/ and (if relevant) the backend. Use the LIVE file only (see inventory.md for live vs dead duplicates).
+   d. Web impact: confirm the change stays on mobile branches and nothing reaches `main`. If any change would also be needed on the web, list it as a question; do not make it.
+   e. Dependent tabs/features that could break: Start, Czat, Kalendarz, Finanse, Dokumenty/Eksport, Dziecko (child login), Ustawienia (appearance/colour scheme), login/registration/onboarding/recovery code, demo mode & demo seed, offline sync, E2E encryption, push notifications, English overlay, analytics events.
+   f. Risk level LOW / MEDIUM / HIGH (HIGH = models, serializers, API contracts, DB schema, auth, encryption, consents, payments, expense hash/status integrity, onboarding state).
+   g. Tests covering these areas; gaps you will fill.
+3. Baseline: run `flutter analyze` and `flutter test` (and backend `npm test` if touched — see BACKEND). Paste the raw summary lines into the report. Pre-existing failures: list, do not fix silently.
+4. End your reply with exactly: WAITING FOR KINGA: GO / NO-GO
+   Do not write code in this turn.
+
+TURN B — ONLY after the user writes "GO stage <N>"
+- Change only files on the ALLOWED LIST. If you need another file, stop and ask.
+- Visual stages change presentation only: no business logic, provider APIs, routes, widget keys, semantics labels, analytics event names or persisted values. New calculations (if a stage allows them) go into pure, unit-tested functions.
+- Never delete functionality. If a design has no place for a feature, keep it reachable and list it under "Open questions".
+- Use brand tokens (from Stage 1a on). No new hard-coded Color(0x…), fonts, radii or gradients in screens.
+- Strings stay Polish inside context.tr(); add English to lib/l10n/en_overlay.dart.
+- Tap targets ≥ 44 px; text scale 1.3 / 2.0 and widths 360 / 390 / 430 px are checked by GOLDEN VARIANTS of every changed screen (not by hand); add Semantics labels for anything conveyed only visually (strike-through, colour, rotation).
+- Tests: you may change an existing test assertion ONLY for visual/string changes, and every changed or added assertion must be listed in the PR. Never delete or skip a test.
+- Small commits with clear messages. Before asking for merge, create tag pre-stage-<N> on the current rebrand/integration head (used for rollback).
+
+BACKEND (only stages that say so)
+- Separate PR in the backend repo. Additive, backward-compatible changes only (new nullable columns/tables; no renames, drops or type changes).
+- The SAME backend serves the web app (C1) and old store builds. Never change the behaviour or response shape of an existing endpoint: add new endpoints or optional parameters only. In Turn A, read `main` (web) read-only and confirm the web keeps working unchanged with the new backend; if not, STOP — the web is not changed in this plan.
+- Every new backend feature sits behind a server feature flag stored in a settings row (not an env var — changing an env var on Railway redeploys), default OFF — the kill switch. A flag has three states: OFF / ON for a list of workspace IDs (the fake test family) / ON for everyone. When OFF for a workspace, the new endpoint returns 404 and the app falls back to today's behaviour; both paths are tested.
+- Flags are changed ONLY through an admin-only endpoint added in 5e: PUT /admin/flags/:name (admin token ≥ 32 random bytes, kept only in Railway variables, never in the repo, rotatable, held by Kinga in the macOS Keychain (never pasted into Cursor or any chat); rate-limited; audit log; no other writes; flag read with a cache ≤ 60 s). Never by editing DB rows (Railway UI, Prisma Studio, SQL). Kinga flips flags with the one-line Terminal command written in docs/rebrand/release-backend.md (it reads the token from the Keychain). Never by editing the DB.
+- Before running npm test or any migration: print the DATABASE_URL host (never the password). If it is not localhost / a local test container, STOP.
+- Prisma migration created and run on the local test DB only. Deployment to Railway is done by a human (see Stage 5 release steps), never by you.
+- Turn A: check (read-only, from repo config/docs) whether Railway auto-deploys when the backend main branch changes, and say so in the Polish summary. If it does, merging IS deploying.
+
+AFTER CODING (end of Turn B)
+- Run flutter analyze (0 new issues) and flutter test (all green); backend npm test if touched. Paste raw summaries.
+- Golden tests: run update-goldens only for goldens of screens on this stage's ALLOWED LIST. The PR shows each changed golden as an old/new image pair. A changed golden of a screen outside the list = red flag.
+- Screenshots: run integration_test/screenshots_test.dart (created in Stage 0c; demo mode, navigates to every main screen) on the iOS simulator (iPhone 15, 390×844) — once on rebrand/integration (BEFORE) and once on the stage branch (AFTER). Put them in docs/rebrand/screens/stage-<N>/ and side by side in the PR. If the script cannot reach a changed screen, extend the script (allowed) rather than taking manual screenshots.
+- Never mark a checklist item done that you did not execute; write NOT RUN and why.
+- Open the PR into rebrand/integration with the PR TEMPLATE (section D). Do not merge until the user writes "MERGE OK".
+=== END SAFETY PROTOCOL ===
+
+STAGE 8 — Brand assets & small UI elements (iOS only; NOT web — never touch web/** icons, manifest or favicon).
+ALLOWED LIST: ios/Runner/Assets.xcassets/**, ios/Runner/Base.lproj/LaunchScreen.storyboard, flutter_native_splash / launcher-icon config (only if already used;
+otherwise ask before adding a dev dependency), lib/widgets/** (empty states, loaders, snackbars, dialogs), lib/services/export_pdf_service.dart
+(header/logo/fonts only), tests/goldens.
+1. App icon (iOS all sizes: logo sign on bg #F5EEE4) — show Kinga a preview image in Turn A before generating.
+2. Native splash: bg #F5EEE4 + logo sign, light only.
+3. Android assets: out of scope (no Android app yet) — do not touch android/**. If icon/splash tooling would also write android/ or web/ files, configure it for iOS only.
+4. Loading indicators (olive), empty states (text only, no illustrations), snackbars/dialogs, pull-to-refresh colour.
+5. PDF export header: recoloured logo, Newsreader/Hanken, brand colours.
+6. Email templates (backend): list them in Turn A; changes only after Kinga's OK, as a separate backend PR.
+7. Store screenshots/listing: out of scope (list what will need updating).
