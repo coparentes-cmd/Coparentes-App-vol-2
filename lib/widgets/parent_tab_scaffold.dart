@@ -37,7 +37,9 @@ class ParentTabScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = headerColor ?? BrandTokens.headerParentA;
+    // Default light card header for Czat/Finanse/Dokumenty/etc.
+    // Dark `#115A51` (`headerParentA`) is Start-only (custody with viewer); T3.
+    final color = headerColor ?? BrandTokens.headerParentB;
     final topPadding = MediaQuery.paddingOf(context).top;
     final sideInset = parentTabHeaderHorizontalInset(context);
     final topGap = parentTabHeaderTopInset(context);

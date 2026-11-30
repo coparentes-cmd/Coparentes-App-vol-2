@@ -41,6 +41,7 @@
 | `lib/features/parent/widgets/next_handover_bar.dart` | Dwie linie per §6 / §8.3 (lub merge into dashboard_home) |
 | `lib/widgets/brand_widgets.dart` | `BrandLogo`: original colours, **no cream pill**; optional tile API for dashboard |
 | `lib/theme/brand_tokens.dart` | `headerParentA` → `#115A51` (dark header; end TD8 temporary light) |
+| `lib/widgets/parent_tab_scaffold.dart` | **CI fix:** default `headerColor` → `headerParentB` (light). Dark `headerParentA` is Start-only; Finanse/Czat must not inherit dark. |
 | `assets/branding/logo_znak.svg` / `.png` (+ 2.0x/3.0x if present) | Replace with Desktop originals (same names) |
 | `assets/branding/logo_poziome.svg` / `.png` (+ scales) | Same |
 | `test/features/parent/dashboard_home_nav_test.dart` | Assertions only if strings/layout keys change |
