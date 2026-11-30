@@ -82,10 +82,11 @@ void main() {
   });
 
   group('dashboardEyebrowLabel', () {
-    test('demo day format', () {
+    test('Teal v7: DZIŚ only', () {
+      expect(dashboardEyebrowLabel(DateTime(2026, 8, 10)), 'DZIŚ');
       expect(
-        dashboardEyebrowLabel(DateTime(2026, 8, 10)),
-        'DZIŚ · PONIEDZIAŁEK 10.08',
+        dashboardEyebrowLabel(DateTime(2026, 8, 10), languageCode: 'en'),
+        'TODAY',
       );
     });
   });

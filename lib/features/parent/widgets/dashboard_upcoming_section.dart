@@ -6,10 +6,11 @@ import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 
-/// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie".
+/// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie →" (book §6 / §8.3).
 class DashboardUpcomingSection extends StatelessWidget {
   final List<CalendarEvent> events;
   final UserRole? Function(DateTime day) custodianForDay;
+  final UserRole? viewerRole;
   final ValueChanged<DateTime> onOpenDay;
   final VoidCallback onOpenAll;
 
@@ -17,9 +18,25 @@ class DashboardUpcomingSection extends StatelessWidget {
     super.key,
     required this.events,
     required this.custodianForDay,
+    this.viewerRole,
     required this.onOpenDay,
     required this.onOpenAll,
   });
+
+  static const _monthsPl = [
+    'STY',
+    'LUT',
+    'MAR',
+    'KWI',
+    'MAJ',
+    'CZE',
+    'LIP',
+    'SIE',
+    'WRZ',
+    'PAŹ',
+    'LIS',
+    'GRU',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +57,7 @@ class DashboardUpcomingSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.tr('NAJBLIŻSZE'),
-                  style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+                  style: BrandText.eyebrow.copyWith(color: BrandTokens.muted),
                 ),
               ),
               InkWell(
@@ -51,10 +68,9 @@ class DashboardUpcomingSection extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Text(
                       '${context.tr('Wszystkie')} →',
-                      style: BrandText.bodyStrong.copyWith(
-                        color: BrandTokens.olive,
-                        decoration: TextDecoration.underline,
-                        decorationColor: BrandTokens.olive,
+                      style: BrandText.s.copyWith(
+                        color: BrandTokens.brand,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -62,26 +78,30 @@ class DashboardUpcomingSection extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            height: BrandTokens.lineWidth,
-            color: BrandTokens.olive,
-            margin: const EdgeInsets.only(top: BrandTokens.space8),
-          ),
+          const SizedBox(height: BrandTokens.space12),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: BrandTokens.space16),
               child: Text(
                 context.tr('Brak nadchodzących pozycji'),
-                style: BrandText.small.copyWith(color: BrandTokens.muted),
+                style: BrandText.s.copyWith(color: BrandTokens.muted),
               ),
             )
           else
-            for (final event in items)
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: BrandTokens.rowHair,
+                ),
               _UpcomingRow(
-                event: event,
-                custodian: custodianForDay(calendarDayFrom(event.startDate)),
-                onTap: () => onOpenDay(calendarDayFrom(event.startDate)),
+                event: items[i],
+                custodian: custodianForDay(calendarDayFrom(items[i].startDate)),
+                viewerRole: viewerRole,
+                onTap: () => onOpenDay(calendarDayFrom(items[i].startDate)),
               ),
+            ],
         ],
       ),
     );
@@ -91,11 +111,13 @@ class DashboardUpcomingSection extends StatelessWidget {
 class _UpcomingRow extends StatelessWidget {
   final CalendarEvent event;
   final UserRole? custodian;
+  final UserRole? viewerRole;
   final VoidCallback onTap;
 
   const _UpcomingRow({
     required this.event,
     required this.custodian,
+    required this.viewerRole,
     required this.onTap,
   });
 
@@ -103,15 +125,12 @@ class _UpcomingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final local = event.startDate.toLocal();
     final dd = local.day.toString().padLeft(2, '0');
-    final mm = local.month.toString().padLeft(2, '0');
+    final mon = DashboardUpcomingSection._monthsPl[local.month - 1];
     final hh = local.hour.toString().padLeft(2, '0');
     final min = local.minute.toString().padLeft(2, '0');
-    final dateBg = custodian == UserRole.parentB
-        ? BrandTokens.headerParentB
-        : BrandTokens.headerParentA;
-    final dateFg = custodian == UserRole.parentB
-        ? BrandTokens.ink
-        : BrandTokens.parentA;
+    final yours = viewerRole != null && custodian == viewerRole;
+    final dateColor = yours ? BrandTokens.brand : BrandTokens.muted;
+    final place = event.location?.trim();
 
     return Material(
       color: Colors.transparent,
@@ -120,34 +139,38 @@ class _UpcomingRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: BrandTokens.space12),
+            padding: const EdgeInsets.symmetric(vertical: BrandTokens.space8),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  color: dateBg,
+                SizedBox(
+                  width: 64,
                   child: Text(
-                    '$dd.$mm',
-                    style: BrandText.tag.copyWith(color: dateFg),
+                    '$dd $mon',
+                    style: BrandText.xs.copyWith(
+                      color: dateColor,
+                      letterSpacing: 0.04 * 13,
+                    ),
                   ),
                 ),
-                const SizedBox(width: BrandTokens.space12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         event.title,
-                        style: BrandText.item.copyWith(color: BrandTokens.olive),
+                        style: BrandText.m.copyWith(color: BrandTokens.ink),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: BrandTokens.space4),
                       Text(
-                        '$hh:$min',
-                        style: BrandText.small.copyWith(color: BrandTokens.muted),
+                        place == null || place.isEmpty
+                            ? '$hh:$min'
+                            : '$hh:$min · $place',
+                        style: BrandText.s.copyWith(color: BrandTokens.muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

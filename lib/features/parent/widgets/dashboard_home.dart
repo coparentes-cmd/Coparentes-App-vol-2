@@ -13,6 +13,7 @@ import '../../../../utils/calendar_date_utils.dart';
 import '../../../../utils/demo_time.dart';
 import '../../../../utils/messaging_helpers.dart';
 import '../../../../widgets/app_content_shell.dart';
+import '../../../../widgets/brand_widgets.dart';
 import '../../../../widgets/trial_ending_banner.dart';
 import '../../../screens/settings/settings_screen.dart';
 
@@ -94,7 +95,6 @@ class _DashboardHomeState extends State<DashboardHome> {
       children,
       languageCode: languageCode,
     );
-    final firstName = dashboardFirstName(user?.name);
     final partner = _otherParent(workspace, user?.role);
     final partnerFirst = dashboardFirstName(partner?.name);
     final chatChildLabel = children.isEmpty
@@ -103,11 +103,18 @@ class _DashboardHomeState extends State<DashboardHome> {
             ? (languageCode == 'en' ? 'children' : 'dziećmi')
             : dashboardFirstName(children.first.name));
 
-    final headerTint = dashboardHeaderIsParentA(todayCustodian)
-        ? BrandTokens.headerParentA
-        : (todayCustodian == UserRole.parentB
-            ? BrandTokens.headerParentB
-            : BrandTokens.headerParentA);
+    // Header dark when child is with the logged-in parent (book §3.3).
+    final headerDark = user?.role != null &&
+        todayCustodian != null &&
+        todayCustodian == user!.role;
+    final headerTint =
+        headerDark ? BrandTokens.headerParentA : BrandTokens.headerParentB;
+    final heroFg =
+        headerDark ? BrandTokens.darkText : BrandTokens.ink;
+    final labelFg =
+        headerDark ? BrandTokens.darkText2 : BrandTokens.muted;
+    final logoTileColor =
+        headerDark ? BrandTokens.card : BrandTokens.bg;
 
     final heading = dashboardCustodyHeading(
       childSubject: childSubject,
@@ -118,10 +125,9 @@ class _DashboardHomeState extends State<DashboardHome> {
     );
 
     final nextEvent = upcomingEvents.isEmpty ? null : upcomingEvents.first;
-    final accentA = BrandTokens.parentA;
-    final accentB = BrandTokens.solace;
-    final accentFinance = BrandTokens.action;
-    final accentChild = BrandTokens.acqua;
+
+    // Who is bringing: first name of today's custodian (outgoing holder).
+    final whoBringing = _memberFirstName(workspace, todayCustodian);
 
     final topPadding = MediaQuery.paddingOf(context).top;
 
@@ -134,101 +140,105 @@ class _DashboardHomeState extends State<DashboardHome> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ColoredBox(
-                    color: headerTint,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: headerTint,
+                      border: headerDark
+                          ? null
+                          : const Border(
+                              bottom: BorderSide(
+                                color: BrandTokens.brand,
+                                width: 2,
+                              ),
+                            ),
+                    ),
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         BrandTokens.gutter,
-                        topPadding + BrandTokens.space16,
+                        topPadding + BrandTokens.space24,
                         BrandTokens.gutter,
-                        BrandTokens.space16,
+                        BrandTokens.space24,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Stack(
                         children: [
-                          Row(
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
                                       dashboardEyebrowLabel(
                                         today,
                                         languageCode: languageCode,
                                       ),
                                       style: BrandText.eyebrow.copyWith(
-                                        color: BrandTokens.muted,
+                                        color: labelFg,
                                       ),
                                     ),
-                                    if (firstName.isNotEmpty) ...[
-                                      const SizedBox(height: BrandTokens.space4),
-                                      Text(
-                                        firstName,
-                                        style: BrandText.small.copyWith(
-                                          color: BrandTokens.olive,
-                                          fontWeight: FontWeight.w600,
+                                  ),
+                                  if (highConflict)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        right: BrandTokens.space8,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        color: AppTheme.highConflictColor,
+                                        child: Text(
+                                          context.tr('Tryb HC aktywny'),
+                                          style: BrandText.tag.copyWith(
+                                            color: Colors.white,
+                                          ),
                                         ),
                                       ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              if (highConflict)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    right: BrandTokens.space8,
-                                    top: BrandTokens.space4,
-                                  ),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
                                     ),
-                                    color: AppTheme.highConflictColor,
-                                    child: Text(
-                                      context.tr('Tryb HC aktywny'),
-                                      style: BrandText.tag.copyWith(
-                                        color: Colors.white,
+                                  InkWell(
+                                    onTap: () => _openSettings(context),
+                                    child: SizedBox(
+                                      width: BrandTokens.tap,
+                                      height: BrandTokens.tap,
+                                      child: Icon(
+                                        Icons.settings_outlined,
+                                        color: heroFg,
+                                        size: 24,
                                       ),
                                     ),
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: BrandTokens.space12),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 80),
+                                child: Text(
+                                  heading,
+                                  style: BrandText.hero.copyWith(color: heroFg),
                                 ),
-                              InkWell(
-                                onTap: () => _openSettings(context),
-                                child: const SizedBox(
-                                  width: BrandTokens.tap,
-                                  height: BrandTokens.tap,
-                                  child: Icon(
-                                    Icons.settings_outlined,
-                                    color: BrandTokens.olive,
-                                    size: 22,
+                              ),
+                              const SizedBox(height: BrandTokens.space12),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 80),
+                                child: NextHandoverBar(
+                                  handover: nextHandover,
+                                  whoFirstName: whoBringing,
+                                  foreground: heroFg,
+                                  labelColor: labelFg,
+                                  onTap: () => widget.onOpenCalendarDay(
+                                    nextHandover?.date ?? today,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: BrandTokens.space16),
-                          Text(
-                            heading,
-                            style: BrandText.display.copyWith(
-                              color: BrandTokens.ink,
-                              fontSize: 34,
-                            ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: BrandLogoTile(tileColor: logoTileColor),
                           ),
-                          const SizedBox(height: BrandTokens.space8),
-                          NextHandoverBar(
-                            handover: nextHandover,
-                            accentColor: dashboardHeaderIsParentA(todayCustodian)
-                                ? BrandTokens.parentA
-                                : BrandTokens.parentB,
-                            onTap: () => widget.onOpenCalendarDay(
-                              nextHandover?.date ?? today,
-                            ),
-                          ),
-                          const SizedBox(height: BrandTokens.space16),
-                          _LogoHorizon(),
                         ],
                       ),
                     ),
@@ -238,7 +248,6 @@ class _DashboardHomeState extends State<DashboardHome> {
                   const PartnerPendingBanner(),
                   const SizedBox(height: BrandTokens.space8),
                   DashboardNavRow(
-                    number: '01',
                     title: partnerFirst.isEmpty
                         ? context.tr('Czat')
                         : '${context.tr('Czat z')} $partnerFirst',
@@ -246,19 +255,16 @@ class _DashboardHomeState extends State<DashboardHome> {
                       messagesCount,
                       languageCode: languageCode,
                     ),
-                    accent: accentA,
                     metaEmphasized: messagesCount > 0,
                     onTap: () => _openParentChat(parentThreads),
                   ),
                   const _HairLine(),
                   DashboardNavRow(
-                    number: '02',
                     title: context.tr('Kalendarz'),
                     meta: dashboardCalendarMeta(
                       nextEvent,
                       languageCode: languageCode,
                     ),
-                    accent: accentB,
                     onTap: () => widget.onOpenCalendarDay(
                       nextEvent == null
                           ? today
@@ -267,29 +273,26 @@ class _DashboardHomeState extends State<DashboardHome> {
                   ),
                   const _HairLine(),
                   DashboardNavRow(
-                    number: '03',
                     title: context.tr('Finanse'),
                     meta: dashboardFinanceMeta(
                       pendingCount: pendingCount,
                       totalPending: totalPending,
                       languageCode: languageCode,
                     ),
-                    accent: accentFinance,
                     metaEmphasized: pendingCount > 0,
                     onTap: () => _openFinance(pendingExpenses),
                   ),
                   const _HairLine(),
                   DashboardNavRow(
-                    number: '04',
                     title: chatChildLabel.isEmpty
                         ? context.tr('Czat')
                         : '${context.tr('Czat z')} $chatChildLabel',
                     meta: _familyMeta(context, familyThreads),
-                    accent: accentChild,
                     onTap: () => _openFamilyChat(familyThreads),
                   ),
                   DashboardUpcomingSection(
                     events: upcomingEvents,
+                    viewerRole: user?.role,
                     custodianForDay: (day) {
                       final slots = calendar.getSlotsForDay(day);
                       return slots.isEmpty ? null : slots.first.custodian;
@@ -360,6 +363,16 @@ class _DashboardHomeState extends State<DashboardHome> {
     return null;
   }
 
+  String? _memberFirstName(Workspace? workspace, UserRole? role) {
+    if (workspace == null || role == null) return null;
+    for (final member in workspace.members) {
+      if (member.role == role) {
+        return dashboardFirstName(member.name);
+      }
+    }
+    return null;
+  }
+
   void _openSettings(BuildContext context) {
     markBrowserHistoryForward();
     Navigator.push(
@@ -371,51 +384,17 @@ class _DashboardHomeState extends State<DashboardHome> {
   }
 }
 
-class _LogoHorizon extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: Stack(
-        alignment: Alignment.centerRight,
-        children: [
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 18,
-            child: ColoredBox(
-              color: BrandTokens.solace,
-              child: SizedBox(height: BrandTokens.lineWidth),
-            ),
-          ),
-          Image.asset(
-            'assets/branding/logo_znak.png',
-            width: 36,
-            height: 36,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const Icon(
-              Icons.home_outlined,
-              size: 28,
-              color: BrandTokens.solace,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _HairLine extends StatelessWidget {
   const _HairLine();
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
-      child: ColoredBox(
-        color: BrandTokens.hair,
-        child: SizedBox(height: BrandTokens.hairlineWidth, width: double.infinity),
-      ),
+    return const Divider(
+      height: 1,
+      thickness: 1,
+      color: BrandTokens.lineColor,
+      indent: BrandTokens.gutter,
+      endIndent: BrandTokens.gutter,
     );
   }
 }

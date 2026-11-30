@@ -21,7 +21,6 @@ class _TolerantGoldenComparator extends LocalFileComparator {
     if (result.passed) {
       return true;
     }
-    // diffPercent is a non-null 0..1 fraction on current Flutter.
     if (result.diffPercent <= maxDiffPercent) {
       return true;
     }
@@ -34,7 +33,7 @@ Future<void> _pumpLogoGolden(
   required double width,
   required double textScale,
   required Color background,
-  required BrandLogo logo,
+  required Widget logo,
   required String name,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 844));
@@ -67,9 +66,12 @@ Future<void> _pumpLogoGolden(
       const AssetImage('assets/branding/logo_poziome.png'),
       precacheContext,
     );
+    await precacheImage(
+      const AssetImage('assets/branding/logo_znak.png'),
+      precacheContext,
+    );
   });
   await tester.pumpAndSettle();
-  expect(find.byType(Image), findsOneWidget);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('stage_1c/$name.png'),
@@ -96,7 +98,7 @@ void main() {
     goldenFileComparator = previousComparator;
   });
 
-  group('Stage 1c BrandLogo goldens', () {
+  group('Stage 1c BrandLogo goldens (T3: no cream pill)', () {
     testWidgets('light 390@1.0', (tester) async {
       await _pumpLogoGolden(
         tester,
@@ -119,33 +121,25 @@ void main() {
       );
     });
 
-    testWidgets('dark pill 390@1.0', (tester) async {
+    testWidgets('dark tile 390@1.0', (tester) async {
       await _pumpLogoGolden(
         tester,
         width: 390,
         textScale: 1.0,
         background: BrandTokens.ink,
-        logo: const BrandLogo(
-          width: 168,
-          height: 54,
-          onDarkBackground: true,
-        ),
-        name: 'logo_dark_pill_390_1_0',
+        logo: const BrandLogoTile(tileColor: BrandTokens.card),
+        name: 'logo_dark_tile_390_1_0',
       );
     });
 
-    testWidgets('dark pill 430@1.3', (tester) async {
+    testWidgets('dark tile 430@1.3', (tester) async {
       await _pumpLogoGolden(
         tester,
         width: 430,
         textScale: 1.3,
-        background: BrandTokens.olive,
-        logo: const BrandLogo(
-          width: 168,
-          height: 54,
-          onDarkBackground: true,
-        ),
-        name: 'logo_dark_pill_430_1_3',
+        background: BrandTokens.brand,
+        logo: const BrandLogoTile(tileColor: BrandTokens.card),
+        name: 'logo_dark_tile_430_1_3',
       );
     });
   });

@@ -41,8 +41,8 @@ void main() {
       expect(_hex(BrandTokens.onColor), '1D1B17');
     });
 
-    test('header tints §3.3 / TD8 (temporary light A)', () {
-      expect(_hex(BrandTokens.headerParentA), 'D7F7F3');
+    test('header tints §3.3 (T3 dark A)', () {
+      expect(_hex(BrandTokens.headerParentA), '115A51');
       expect(_hex(BrandTokens.headerParentB), 'D7F7F3');
     });
 

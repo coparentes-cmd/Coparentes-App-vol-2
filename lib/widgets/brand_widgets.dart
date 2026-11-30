@@ -15,11 +15,19 @@ class BrandBackdrop extends StatelessWidget {
   }
 }
 
+/// Horizontal logo (sign + wordmark) in original colours. No cream pill (TD4 / T3).
+///
+/// On app [BrandTokens.bg]: place directly. On a coloured dashboard header: use
+/// [BrandLogoTile] with [logoZnakAsset]. On other dark grounds (e.g. child grass):
+/// wrap the sign in [BrandLogoTile] with [BrandTokens.card] fill.
 class BrandLogo extends StatelessWidget {
   final double width;
   final double height;
   final BoxFit fit;
+
+  /// Kept for call-site compatibility; cream pill removed in T3 (ignored).
   final bool onDarkBackground;
+
   const BrandLogo({
     super.key,
     this.width = 168,
@@ -28,55 +36,75 @@ class BrandLogo extends StatelessWidget {
     this.onDarkBackground = false,
   });
 
-  /// Horizontal logo (sign + wordmark). Recoloured Stage 1c per guidelines §2.
-  static const String _assetPath = 'assets/branding/logo_poziome.png';
-
-  /// Cream pill on dark grounds — guidelines §2 (only allowed rounded container).
-  static const EdgeInsets _pillPadding =
-      EdgeInsets.symmetric(horizontal: 30, vertical: 16);
+  static const String assetPath = 'assets/branding/logo_poziome.png';
+  static const String logoZnakAsset = 'assets/branding/logo_znak.png';
 
   @override
   Widget build(BuildContext context) {
-    final fallbackColor =
-        onDarkBackground ? BrandTokens.creamLight : BrandTokens.ink;
-
-    final image = SizedBox(
-      width: width,
-      height: height,
-      child: Image.asset(
-        _assetPath,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, __, ___) => Icon(
-          Icons.family_restroom,
-          size: height.clamp(24.0, 96.0) * 0.82,
-          color: fallbackColor,
-        ),
-      ),
-    );
-
-    Widget child = image;
-
-    if (onDarkBackground) {
-      // Fully rounded ends (§2 logo pill); BrandTokens.radius stays 0 elsewhere.
-      child = DecoratedBox(
-        decoration: BoxDecoration(
-          color: BrandTokens.creamLight,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Padding(
-          padding: _pillPadding,
-          child: child,
-        ),
-      );
-    }
-
     return Align(
       alignment: Alignment.centerLeft,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: child,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Image.asset(
+            assetPath,
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.family_restroom,
+              size: height.clamp(24.0, 96.0) * 0.82,
+              color: BrandTokens.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Logo tile for coloured headers / dark grounds (book §2): 46×46, pad 7, radius 10.
+class BrandLogoTile extends StatelessWidget {
+  final Color tileColor;
+  final double size;
+  final double padding;
+  final String assetPath;
+
+  const BrandLogoTile({
+    super.key,
+    required this.tileColor,
+    this.size = 46,
+    this.padding = 7,
+    this.assetPath = BrandLogo.logoZnakAsset,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = size - padding * 2;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tileColor,
+        borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
+      ),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Padding(
+          padding: EdgeInsets.all(padding),
+          child: Image.asset(
+            assetPath,
+            width: inner,
+            height: inner,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.home_outlined,
+              size: inner * 0.8,
+              color: BrandTokens.ink,
+            ),
+          ),
+        ),
       ),
     );
   }

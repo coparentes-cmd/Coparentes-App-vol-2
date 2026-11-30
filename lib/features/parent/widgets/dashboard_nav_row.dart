@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 
-/// Numbered Start menu row (01–04) per brand guidelines §8.3.
+/// Start menu row (book §8.3): title + meta + arrow — no numbers 01–04.
 class DashboardNavRow extends StatelessWidget {
+  /// Kept for call-site compatibility; not shown (Teal v7 / T3).
   final String number;
   final String title;
   final String meta;
@@ -14,16 +15,17 @@ class DashboardNavRow extends StatelessWidget {
 
   const DashboardNavRow({
     super.key,
-    required this.number,
+    this.number = '',
     required this.title,
     required this.meta,
-    required this.accent,
+    this.accent = BrandTokens.brand,
     required this.onTap,
     this.metaEmphasized = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final showMeta = meta.trim().isNotEmpty;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -38,52 +40,39 @@ class DashboardNavRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 3,
-                  height: 36,
-                  color: accent,
-                ),
-                const SizedBox(width: BrandTokens.space12),
-                SizedBox(
-                  width: 28,
-                  child: Text(
-                    number,
-                    style: BrandText.tag.copyWith(color: BrandTokens.muted),
-                  ),
-                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
-                        style: BrandText.navItem.copyWith(
-                          color: BrandTokens.olive,
-                          fontSize: 22,
-                        ),
+                        style: BrandText.l.copyWith(color: BrandTokens.ink),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: BrandTokens.space4),
-                      Text(
-                        meta,
-                        style: BrandText.small.copyWith(
-                          color: metaEmphasized
-                              ? BrandTokens.action
-                              : BrandTokens.muted,
-                          fontWeight:
-                              metaEmphasized ? FontWeight.w600 : FontWeight.w400,
+                      if (showMeta) ...[
+                        const SizedBox(height: BrandTokens.space4),
+                        Text(
+                          meta,
+                          style: BrandText.s.copyWith(
+                            color: metaEmphasized
+                                ? BrandTokens.warn
+                                : BrandTokens.muted,
+                            fontWeight: metaEmphasized
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      ],
                     ],
                   ),
                 ),
                 const SizedBox(width: BrandTokens.space8),
                 Text(
                   '→',
-                  style: BrandText.bodyStrong.copyWith(color: BrandTokens.olive),
+                  style: BrandText.l.copyWith(color: BrandTokens.ink),
                 ),
               ],
             ),
