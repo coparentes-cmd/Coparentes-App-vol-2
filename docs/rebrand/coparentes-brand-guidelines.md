@@ -394,7 +394,8 @@ Overrides the guidelines where they differ. Precedence: (1) this table → (2) b
 | TD5 | Dark theme / colour-scheme picker | Dark theme stays forced off (C8 still holds). Colour-scheme picker stays hidden; enum and stored server value unchanged (C7 still holds). | Kinga, 30 Nov 2026 |
 | TD6 | DATA palette approval | Category/child DATA palette (table below) **approved by Kinga** in Teal T1 chat (30 Nov 2026) before GO T1. Use in T5. Supersedes book §3.4 / §12 item 3 “TODO (not decided)” for these colours. | Kinga, 30 Nov 2026 — **approved** |
 | TD7 | `BrandTokens.line` naming | Color token is `lineColor` (`#7AE6D8`); existing `BorderSide line` stays and uses `lineColor`. | Kinga, 30 Nov 2026 (GO T1) |
-| TD8 | `headerParentA` in T1 | Temporary light `#D7F7F3` (= card) until T3 brings dark `#115A51` header + light text. | Kinga, 30 Nov 2026 (GO T1) |
+| TD8 | `headerParentA` in T1 | Temporary light `#D7F7F3` (= card) until T3 brings dark `#115A51` header + light text. **Closed in T3** (`headerParentA` = `#115A51`). | Kinga, 30 Nov 2026 (GO T1); closed T3 |
+| TD9 | Bottom tab „Dziecko” | Book §8.2 lists **Dziecko** as 5th tab. **Deferred to plan stage 11.** Until then parent bar stays **Start · Czat · Kalendarz · Finanse · Dokumenty** (+ Eksporty behind flag). T4 = visual restyle only (icons + labels + active pill). Children stay in Ustawienia. | Kinga, 30 Nov 2026 (GO T4) |
 
 #### DATA palette (TD3 / TD6)
 
@@ -441,6 +442,6 @@ Do **not** use `#993002` (warn) or `#A12106` (error) as data colours.
 
 | # | Topic | Note |
 |---|---|---|
-| C9 | Bottom tabs | **SUPERSEDED by Teal book §8.2 + T4:** order Start · Czat · Kalendarz · Finanse · **Dziecko**; filled active icon on card pill (not solace underline). Do not implement in T1. |
+| C9 | Bottom tabs | **SUPERSEDED by Teal §8.2 + T4 + TD9:** visual = icons + words + filled active icon on card pill. Tab list keeps **Dokumenty** (not Dziecko) until stage 11 (TD9). |
 | Palette F colours | olive / terracotta / acqua as brand | **SUPERSEDED by v2.0 Teal** TOKEN MAP (T1). |
 | Book §3.4 / §12.3 data colours TODO | | **SUPERSEDED by TD6** (approved). |

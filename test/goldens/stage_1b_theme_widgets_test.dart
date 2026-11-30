@@ -4,6 +4,7 @@ import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/widgets/brand_widgets.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
+import 'package:coparentes/widgets/parent_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -151,23 +152,27 @@ void main() {
         width: 390,
         textScale: 1.0,
         name: 'nav_shell_390_1_0',
-        child: SizedBox(
+        child: const SizedBox(
           height: 80,
           child: FloatingBottomNavShell(
-            child: BottomNavigationBar(
+            child: ParentBottomNavBar(
               currentIndex: 0,
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home_outlined),
+              onTap: _noopTap,
+              destinations: [
+                ParentBottomNavDestination(
                   label: 'Start',
+                  icon: Icons.dashboard_outlined,
+                  activeIcon: Icons.dashboard,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.chat_bubble_outline),
+                ParentBottomNavDestination(
                   label: 'Czat',
+                  icon: Icons.chat_bubble_outline,
+                  activeIcon: Icons.chat_bubble,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.calendar_month_outlined),
+                ParentBottomNavDestination(
                   label: 'Kalendarz',
+                  icon: Icons.calendar_month_outlined,
+                  activeIcon: Icons.calendar_month,
                 ),
               ],
             ),
@@ -182,23 +187,27 @@ void main() {
         width: 430,
         textScale: 1.3,
         name: 'nav_shell_430_1_3',
-        child: SizedBox(
+        child: const SizedBox(
           height: 80,
           child: FloatingBottomNavShell(
-            child: BottomNavigationBar(
+            child: ParentBottomNavBar(
               currentIndex: 1,
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home_outlined),
+              onTap: _noopTap,
+              destinations: [
+                ParentBottomNavDestination(
                   label: 'Start',
+                  icon: Icons.dashboard_outlined,
+                  activeIcon: Icons.dashboard,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.chat_bubble_outline),
+                ParentBottomNavDestination(
                   label: 'Czat',
+                  icon: Icons.chat_bubble_outline,
+                  activeIcon: Icons.chat_bubble,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.calendar_month_outlined),
+                ParentBottomNavDestination(
                   label: 'Kalendarz',
+                  icon: Icons.calendar_month_outlined,
+                  activeIcon: Icons.calendar_month,
                 ),
               ],
             ),
@@ -208,3 +217,5 @@ void main() {
     });
   });
 }
+
+void _noopTap(int _) {}
