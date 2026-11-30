@@ -9,7 +9,7 @@ Source of truth: brand book v2.0 “Teal opiekuńczy” (30 Nov 2026). Updated i
 | T3 — dashboard v7 + logo | **Merged** | `rebrand/teal-3` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/28 | `pre-teal-3` | — |
 | T4 — bottom bar icons | **Merged** | `rebrand/teal-4` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/29 | `pre-teal-4` | TD9: Dziecko tab → plan stage 11 |
 | T5 — calendar, finance, statuses, DATA colours | **Merged** | `rebrand/teal-5` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/30 | `pre-teal-5` | Balance sentence layout → after T7 |
-| T6 — child stones | **In PR** | `rebrand/teal-6` | (this PR) | `pre-teal-6` | — |
+| T6 — child stones | **In PR** | `rebrand/teal-6` | [#31](https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/31) | `pre-teal-6` | — |
 | T7 — final sweep | Not started | — | — | — | List leftover F hex + hardcoded small type |
 
 ## Notes
