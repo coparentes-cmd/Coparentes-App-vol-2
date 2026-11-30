@@ -892,6 +892,15 @@ const enOverlay = <String, String>{
   'Ton: Pozytywny': 'Tone: Positive',
   'Nowa wiadomość': 'New message',
   'Cześć': 'Hi',
+  // Stage 7 — child hub
+  'przycisk': 'button',
+  'Dziś śpisz u mamy.': 'Tonight you sleep at mum\'s.',
+  'Dziś śpisz u taty.': 'Tonight you sleep at dad\'s.',
+  'Dziś bez ustalonej opieki.': 'No care arrangement for today.',
+  'To tylko dla Ciebie – rodzice tego nie widzą':
+      'This is only for you – parents cannot see it',
+  'brak spraw': 'nothing planned',
+  '1 sprawa': '1 thing',
   'Wysłano kontrpropozycję dat do': 'Counter-proposal dates sent to',
   'Korzystając z aplikacji akceptujesz zasady przetwarzania danych i regulamin.': 'By using the app you accept the data-processing rules and terms.',
   'Wątek „{subject}” został utworzony': 'Thread “{subject}” was created',

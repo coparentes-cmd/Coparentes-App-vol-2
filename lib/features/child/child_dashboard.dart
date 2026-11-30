@@ -1,27 +1,30 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
-import '../../../providers/calendar_provider.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/demo_time.dart';
 import '../../../utils/app_browser_back.dart';
 import '../../../utils/tab_history_stack.dart';
-import '../../../config/messaging_categories.dart';
+import '../../../utils/messaging_helpers.dart';
 import '../../../l10n/locale_policy.dart';
-import '../../../widgets/floating_bottom_nav_shell.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/messaging/messaging_screen.dart';
 import 'widgets/child_todo_models.dart';
 import 'widgets/mood_button.dart';
+import 'widgets/child_stone.dart';
+import 'widgets/child_stone_hints.dart';
+import 'widgets/child_stone_palette.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
+/// Hub = 0, Plan = 1, Kalendarz = 2, Czat = 3, Lista = 4.
 class ChildDashboard extends StatefulWidget {
   const ChildDashboard({super.key});
 
@@ -29,10 +32,14 @@ class ChildDashboard extends StatefulWidget {
   State<ChildDashboard> createState() => _ChildDashboardState();
 }
 
-
-
 class _ChildDashboardState extends State<ChildDashboard> {
-  int _selectedIndex = 0;
+  static const int _hubIndex = 0;
+  static const int _planIndex = 1;
+  static const int _calendarIndex = 2;
+  static const int _chatIndex = 3;
+  static const int _listIndex = 4;
+
+  int _selectedIndex = _hubIndex;
   final TabHistoryStack _tabHistory = TabHistoryStack();
   final GlobalKey<MessagingScreenState> _messagingKey = GlobalKey();
   int _mood = 3;
@@ -74,7 +81,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
   }
 
   bool _handleDashboardBack() {
-    if (_selectedIndex == 2) {
+    if (_selectedIndex == _chatIndex) {
       if (_messagingKey.currentState?.handleBack() ?? false) {
         return true;
       }
@@ -86,8 +93,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
       return true;
     }
 
-    if (_selectedIndex != 0) {
-      setState(() => _selectedIndex = 0);
+    if (_selectedIndex != _hubIndex) {
+      setState(() => _selectedIndex = _hubIndex);
       return true;
     }
 
@@ -115,83 +122,82 @@ class _ChildDashboardState extends State<ChildDashboard> {
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
     final firstName = user?.name.split(' ').first ?? 'Zosiu';
+    final userId = user?.id;
+    if (userId != null && userId != _loadedListUserId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
+    }
 
     return PopScope(
-      canPop: _selectedIndex == 0 && _tabHistory.isEmpty,
+      canPop: _selectedIndex == _hubIndex && _tabHistory.isEmpty,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
           _handleDashboardBack();
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFFF8F0),
-        extendBody: true,
-        body: SafeArea(
-          bottom: false,
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              padding: MediaQuery.paddingOf(context).copyWith(
-                bottom: FloatingBottomNavShell.contentBottomInset(context),
+        backgroundColor: BrandTokens.olive,
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            _buildHub(context, firstName),
+            _buildPlanScreen(context),
+            _wrapStoneDestination(
+              title: context.tr('Kalendarz'),
+              child: const CalendarScreen(),
+            ),
+            _wrapStoneDestination(
+              title: context.tr('Czat'),
+              child: MessagingScreen(
+                key: _messagingKey,
+                familyOnly: true,
+                isTabActive: _selectedIndex == _chatIndex,
               ),
             ),
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: [
-                _buildTodayTab(context, firstName),
-                const CalendarScreen(),
-                MessagingScreen(
-                  key: _messagingKey,
-                  familyOnly: true,
-                  isTabActive: _selectedIndex == 2,
-                ),
-                _buildListTab(),
-              ],
-            ),
-          ),
-        ),
-        bottomNavigationBar: FloatingBottomNavShell(
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              splashColor: AppTints.coralBg,
-              highlightColor: AppTints.coralBg.withValues(alpha: 0.5),
-            ),
-            child: BottomNavigationBar(
-              currentIndex: _selectedIndex,
-              onTap: _navigateToTab,
-              backgroundColor: Colors.white,
-              selectedItemColor: AppTheme.childColor,
-              unselectedItemColor: AppTheme.textHint,
-              type: BottomNavigationBarType.fixed,
-              showSelectedLabels: true,
-              showUnselectedLabels: true,
-              selectedFontSize: 12.5,
-              unselectedFontSize: 12.5,
-              elevation: 0,
-              items: [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.today),
-                  label: context.tr('Dzisiaj'),
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  activeIcon: Icon(Icons.calendar_month),
-                  label: context.tr('Kalendarz'),
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.family_restroom_outlined),
-                  activeIcon: Icon(Icons.family_restroom),
-                  label: familyCategoryDisplayLabel,
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.list_alt_outlined),
-                  activeIcon: Icon(Icons.list_alt),
-                  label: context.tr('Lista'),
-                ),
-              ],
-            ),
-          ),
+            _buildListTab(),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _wrapStoneDestination({
+    required String title,
+    required Widget child,
+  }) {
+    return Column(
+      children: [
+        Material(
+          color: BrandTokens.olive,
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: BrandTokens.tap,
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: context.tr('Wróć'),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: BrandTokens.creamLight,
+                    ),
+                    onPressed: () => _navigateToTab(_hubIndex),
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.creamLight,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 
@@ -200,7 +206,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
       context: context,
       builder: (_) => AlertDialog(
         title: Text(context.tr('Zmień profil')),
-        content: Text(context.tr('Czy chcesz wrócić do ekranu wyboru profilu?')),
+        content: Text(
+          context.tr('Czy chcesz wrócić do ekranu wyboru profilu?'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -212,7 +220,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
               context.read<AppProvider>().logout();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
+              backgroundColor: BrandTokens.action,
+              foregroundColor: BrandTokens.actionFg,
             ),
             child: Text(context.tr('Tak, zmień')),
           ),
@@ -221,11 +230,291 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
   }
 
-  Widget _buildTodayTab(BuildContext context, String firstName) {
+  Widget _buildHub(BuildContext context, String firstName) {
     final now = DemoTime.now();
     final locale = dateFormattingLocale(Localizations.localeOf(context));
-    final dayLabel =
-        '${DateFormat('EEEE', locale).format(now)} · ${DateFormat('d MMMM y', locale).format(now)}';
+    final calendar = context.watch<CalendarProvider>();
+    final messaging = context.watch<MessagingProvider>();
+    final userId = context.watch<AppProvider>().currentUser?.id;
+    final slots = calendar.getSlotsForDay(now);
+    final eventsToday = calendar.getEventsForDay(now);
+    final slot = slots.isNotEmpty ? slots.first : null;
+    final sleepLine = ChildStoneHints.sleepAtParent(slot?.custodian);
+
+    final dateLabel = DateFormat('EEEE d.MM', locale)
+        .format(now)
+        .toUpperCase();
+
+    final allEvents = <CalendarEvent>[
+      ...calendar.events,
+    ];
+    final planHint = ChildStoneHints.planAffairs(eventsToday.length);
+    final calendarHint = ChildStoneHints.calendarNext(
+      allEvents,
+      now,
+      locale: locale,
+    );
+    final unread = userId == null
+        ? 0
+        : countUnreadMessagesForViewer(messaging.threads, userId);
+    final chatHint = ChildStoneHints.chatUnread(unread);
+    final unchecked = _listItems.where((i) => !i.checked).length;
+    final listHint = ChildStoneHints.listOpenItems(unchecked);
+
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW =
+        (MediaQuery.sizeOf(context).width * dpr).round().clamp(320, 1290);
+
+    // Solid fill in widget tests — JPEG decode differs Mac vs Linux CI goldens.
+    final useSolidGrass = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (useSolidGrass)
+          const ColoredBox(color: BrandTokens.olive)
+        else
+          Image.asset(
+            'assets/branding/grass-olive.jpg',
+            fit: BoxFit.cover,
+            cacheWidth: cacheW,
+            filterQuality: FilterQuality.low,
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: BrandTokens.olive),
+          ),
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 300,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ChildStonePalette.grassOverlay,
+                    Color(0x00181A0C),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final stoneW =
+                  (constraints.maxWidth * 0.78).clamp(220.0, 300.0);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/branding/logo_znak.png',
+                          height: 28,
+                          cacheWidth: (28 * dpr).round(),
+                          errorBuilder: (_, __, ___) => const SizedBox(
+                            width: 28,
+                            height: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              dateLabel,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: BrandText.sans,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: BrandTokens.creamLight,
+                                fontVariations: const [
+                                  FontVariation('wght', 600),
+                                ],
+                                shadows: const [
+                                  Shadow(
+                                    offset: Offset(0, 1),
+                                    blurRadius: 6,
+                                    color: Color(0x8014160A),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: context.tr('Zmień profil'),
+                          onPressed: () => _showExitDialog(context),
+                          icon: const Icon(
+                            Icons.settings,
+                            color: BrandTokens.creamLight,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: BrandTokens.tap,
+                            minHeight: BrandTokens.tap,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${context.tr('Cześć')}, $firstName!',
+                            style: TextStyle(
+                              fontFamily: BrandText.sans,
+                              fontSize: 40,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -1.2,
+                              color: BrandTokens.creamLight,
+                              height: 1.05,
+                              fontVariations: const [
+                                FontVariation('wght', 700),
+                              ],
+                              shadows: const [
+                                Shadow(
+                                  offset: Offset(0, 2),
+                                  blurRadius: 10,
+                                  color: Color(0x8014160A),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          context.tr(sleepLine),
+                          style: TextStyle(
+                            fontFamily: BrandText.sans,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: BrandTokens.creamLight,
+                            fontVariations: const [
+                              FontVariation('wght', 600),
+                            ],
+                            shadows: const [
+                              Shadow(
+                                offset: Offset(0, 1),
+                                blurRadius: 6,
+                                color: Color(0x8014160A),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(top: 8, bottom: 24),
+                      child: SizedBox(
+                        height: stoneW * 3.15,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              top: 8,
+                              right: -stoneW * 0.18,
+                              child: ChildStone(
+                                label: context.tr('Plan na dziś'),
+                                hint: planHint,
+                                fill: ChildStonePalette.planFill,
+                                gradientTop: ChildStonePalette.planTop,
+                                shadowTint: ChildStonePalette.planShadow,
+                                textColor: ChildStonePalette.planText,
+                                rotationDegrees: 6,
+                                width: stoneW,
+                                semanticsLabel:
+                                    '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_planIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 0.62,
+                              left: -stoneW * 0.16,
+                              child: ChildStone(
+                                label: context.tr('Kalendarz'),
+                                hint: calendarHint,
+                                fill: ChildStonePalette.calendarFill,
+                                gradientTop: ChildStonePalette.calendarTop,
+                                shadowTint: ChildStonePalette.calendarShadow,
+                                textColor: ChildStonePalette.calendarText,
+                                rotationDegrees: -5,
+                                width: stoneW,
+                                semanticsLabel: calendarHint.isEmpty
+                                    ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_calendarIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 1.28,
+                              right: -stoneW * 0.14,
+                              child: ChildStone(
+                                label: context.tr('Czat'),
+                                hint: chatHint,
+                                fill: ChildStonePalette.chatFill,
+                                gradientTop: ChildStonePalette.chatTop,
+                                shadowTint: ChildStonePalette.chatShadow,
+                                textColor: ChildStonePalette.chatText,
+                                rotationDegrees: 4,
+                                width: stoneW,
+                                semanticsLabel: chatHint.isEmpty
+                                    ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_chatIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 1.95,
+                              left: -stoneW * 0.12,
+                              child: ChildStone(
+                                label: context.tr('Lista'),
+                                hint: listHint,
+                                fill: ChildStonePalette.listFill,
+                                gradientTop: ChildStonePalette.listTop,
+                                shadowTint: ChildStonePalette.listShadow,
+                                textColor: ChildStonePalette.listText,
+                                rotationDegrees: -4,
+                                width: stoneW,
+                                semanticsLabel: listHint.isEmpty
+                                    ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_listIndex),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlanScreen(BuildContext context) {
+    final now = DemoTime.now();
     final calendar = context.watch<CalendarProvider>();
     final workspace = context.watch<AppProvider>().currentWorkspace;
     final slots = calendar.getSlotsForDay(now);
@@ -235,112 +524,53 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final handoverHint = _handoverHint(slots, now, workspace);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F0),
+      backgroundColor: BrandTokens.bg,
+      appBar: AppBar(
+        backgroundColor: BrandTokens.olive,
+        foregroundColor: BrandTokens.creamLight,
+        elevation: 0,
+        leading: IconButton(
+          tooltip: context.tr('Wróć'),
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => _navigateToTab(_hubIndex),
+        ),
+        title: Text(context.tr('Plan na dziś')),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header — animated teal/blue/green gradient (CSS-parity)
-              _AnimatedGradientHeader(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${context.tr('Cześć')}, $firstName! 👋',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                dayLabel,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Fox sits left of the top-right profile control.
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 36),
-                          child: Lottie.asset(
-                            'assets/lottie/avocado_workout.lottie',
-                            width: 112,
-                            height: 112,
-                            repeat: true,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      top: -8,
-                      right: -8,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.switch_account,
-                          color: Colors.white,
-                        ),
-                        tooltip: context.tr('Zmień profil'),
-                        onPressed: () => _showExitDialog(context),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 40,
-                          minHeight: 40,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               _buildTodayPlanSection(
                 slot: slot,
                 events: events,
                 custodianLabel: custodianLabel,
                 handoverHint: handoverHint,
               ),
-
               const SizedBox(height: 16),
-
-              // Mood
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                decoration: const BoxDecoration(
+                  color: BrandTokens.paper,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.tr('Jak się dzisiaj czujesz?'),
-                      style: TextStyle(
+                    Text(
+                      context.tr('Jak się dzisiaj czujesz?'),
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.ink,
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 4),
-                    Text(context.tr('To tylko dla Ciebie – rodzice tego nie widzą 🔒'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr(
+                        'To tylko dla Ciebie – rodzice tego nie widzą',
+                      ),
+                      style: BrandText.small.copyWith(
+                        color: BrandTokens.muted,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -348,30 +578,35 @@ class _ChildDashboardState extends State<ChildDashboard> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         MoodButton(
-                            emoji: '😢',
-                            value: 1,
-                            selected: _mood == 1,
-                            onTap: () => setState(() => _mood = 1)),
+                          emoji: '😢',
+                          value: 1,
+                          selected: _mood == 1,
+                          onTap: () => setState(() => _mood = 1),
+                        ),
                         MoodButton(
-                            emoji: '😕',
-                            value: 2,
-                            selected: _mood == 2,
-                            onTap: () => setState(() => _mood = 2)),
+                          emoji: '😕',
+                          value: 2,
+                          selected: _mood == 2,
+                          onTap: () => setState(() => _mood = 2),
+                        ),
                         MoodButton(
-                            emoji: '😊',
-                            value: 3,
-                            selected: _mood == 3,
-                            onTap: () => setState(() => _mood = 3)),
+                          emoji: '😊',
+                          value: 3,
+                          selected: _mood == 3,
+                          onTap: () => setState(() => _mood = 3),
+                        ),
                         MoodButton(
-                            emoji: '😄',
-                            value: 4,
-                            selected: _mood == 4,
-                            onTap: () => setState(() => _mood = 4)),
+                          emoji: '😄',
+                          value: 4,
+                          selected: _mood == 4,
+                          onTap: () => setState(() => _mood = 4),
+                        ),
                         MoodButton(
-                            emoji: '🤩',
-                            value: 5,
-                            selected: _mood == 5,
-                            onTap: () => setState(() => _mood = 5)),
+                          emoji: '🤩',
+                          value: 5,
+                          selected: _mood == 5,
+                          onTap: () => setState(() => _mood = 5),
+                        ),
                       ],
                     ),
                   ],
@@ -392,12 +627,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
   }) {
     final isParentA = slot?.custodian == UserRole.parentA;
     final baseColor = slot == null
-        ? AppTheme.textSecondary
-        : (isParentA ? AppTheme.parentAColor : AppTheme.parentBColor);
-    // Soften fill for kids; keep accents readable. Does not change AppTheme globals.
+        ? BrandTokens.muted
+        : (isParentA ? BrandTokens.parentA : BrandTokens.parentB);
     final planFill = Color.lerp(baseColor, Colors.white, 0.92)!;
     final planBorder = Color.lerp(baseColor, Colors.white, 0.72)!;
-    const planTextColor = AppTheme.textPrimary;
+    const planTextColor = BrandTokens.ink;
     final sortedEvents = List<CalendarEvent>.from(events)
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
     final hasPlan = slot != null || sortedEvents.isNotEmpty;
@@ -405,40 +639,37 @@ class _ChildDashboardState extends State<ChildDashboard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: slot != null ? planFill : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: slot != null ? planFill : BrandTokens.paper,
         border: slot != null ? Border.all(color: planBorder) : null,
-        boxShadow: [
-          BoxShadow(
-            color: (slot != null ? baseColor : AppTheme.childColor)
-                .withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.today, color: planTextColor, size: 22),
-              SizedBox(width: 8),
-              Text(context.tr('Plan na dziś'),
+              const Icon(Icons.today, color: planTextColor, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                context.tr('Plan na dziś'),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: planTextColor,
+                  fontFamily: BrandText.sans,
                 ),
               ),
             ],
           ),
           if (!hasPlan) ...[
-            SizedBox(height: 12),
-            Text(context.tr('Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.'),
+            const SizedBox(height: 12),
+            Text(
+              context.tr(
+                'Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.',
+              ),
               style: const TextStyle(
                 fontSize: 14,
                 color: planTextColor,
+                fontFamily: BrandText.sans,
               ),
             ),
           ] else ...[
@@ -446,7 +677,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.home, color: planTextColor, size: 20),
+                  const Icon(Icons.home, color: planTextColor, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -455,6 +686,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: planTextColor,
+                        fontFamily: BrandText.sans,
                       ),
                     ),
                   ),
@@ -465,6 +697,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         fontSize: 12,
                         color: planTextColor,
                         fontWeight: FontWeight.w600,
+                        fontFamily: BrandText.sans,
                       ),
                     ),
                 ],
@@ -473,7 +706,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_on_outlined,
                       size: 14,
                       color: planTextColor,
@@ -485,6 +718,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         style: const TextStyle(
                           fontSize: 12,
                           color: planTextColor,
+                          fontFamily: BrandText.sans,
                         ),
                       ),
                     ),
@@ -494,7 +728,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.schedule,
                       size: 14,
                       color: planTextColor,
@@ -506,6 +740,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         style: const TextStyle(
                           fontSize: 12,
                           color: planTextColor,
+                          fontFamily: BrandText.sans,
                         ),
                       ),
                     ),
@@ -516,9 +751,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
             if (sortedEvents.isNotEmpty) ...[
               if (slot != null) ...[
                 const SizedBox(height: 12),
-                Divider(
+                const Divider(
                   height: 1,
-                  color: AppTheme.dividerColor.withValues(alpha: 0.6),
+                  color: BrandTokens.hair,
                 ),
               ],
               const SizedBox(height: 12),
@@ -533,10 +768,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         Container(
                           width: 32,
                           height: 32,
-                          decoration: BoxDecoration(
-                            color: event.typeColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
+                          color: event.typeColor.withValues(alpha: 0.12),
                           child: Icon(
                             event.typeIcon,
                             size: 16,
@@ -556,6 +788,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: planTextColor,
+                                  fontFamily: BrandText.sans,
                                 ),
                               ),
                               if (event.location != null &&
@@ -565,6 +798,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: planTextColor,
+                                    fontFamily: BrandText.sans,
                                   ),
                                 ),
                             ],
@@ -583,48 +817,31 @@ class _ChildDashboardState extends State<ChildDashboard> {
   }
 
   Widget _buildListTab() {
-    final userId = context.watch<AppProvider>().currentUser?.id;
-    if (userId != null && userId != _loadedListUserId) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
-    }
-
     final activeList = _activeList;
     final checkedCount = _listItems.where((item) => item.checked).length;
     final listTitle = activeList?.title ?? 'Lista';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F0),
+      backgroundColor: BrandTokens.bg,
       appBar: AppBar(
-        backgroundColor: AppTheme.childColor,
-        foregroundColor: const Color(0xFF16202B),
+        backgroundColor: BrandTokens.acqua,
+        foregroundColor: BrandTokens.onColor,
         elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        leading: IconButton(
+          tooltip: context.tr('Wróć'),
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => _navigateToTab(_hubIndex),
         ),
-        title: Row(
-          children: [
-            const Text('📝', style: TextStyle(fontSize: 20)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                listTitle,
-                style: const TextStyle(
-                  color: Color(0xFF16202B),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 22,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.switch_account, color: Color(0xFF16202B)),
-            tooltip: context.tr('Zmień profil'),
-            onPressed: () => _showExitDialog(context),
+        title: Text(
+          listTitle,
+          style: const TextStyle(
+            color: BrandTokens.onColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 22,
+            fontFamily: BrandText.sans,
           ),
-        ],
+          overflow: TextOverflow.ellipsis,
+        ),
         automaticallyImplyLeading: false,
       ),
       body: Column(
@@ -644,15 +861,17 @@ class _ChildDashboardState extends State<ChildDashboard> {
                   return ChoiceChip(
                     label: Text(list.title),
                     selected: selected,
-                    selectedColor: AppTheme.childColor.withValues(alpha: 0.22),
+                    selectedColor: BrandTokens.acqua.withValues(alpha: 0.22),
                     labelStyle: TextStyle(
-                      color: selected ? AppTheme.childColor : AppTheme.textPrimary,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color:
+                          selected ? BrandTokens.acqua : BrandTokens.ink,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                     side: BorderSide(
                       color: selected
-                          ? AppTheme.childColor
-                          : AppTheme.dividerColor.withValues(alpha: 0.9),
+                          ? BrandTokens.acqua
+                          : BrandTokens.hair.withValues(alpha: 0.9),
                     ),
                     onSelected: (_) => _switchList(list.id),
                   );
@@ -666,12 +885,15 @@ class _ChildDashboardState extends State<ChildDashboard> {
               icon: const Icon(Icons.add),
               label: Text(context.tr('Nowa lista')),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.childColor,
-                side: BorderSide(color: AppTheme.childColor.withValues(alpha: 0.55)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                foregroundColor: BrandTokens.acqua,
+                side: BorderSide(
+                  color: BrandTokens.acqua.withValues(alpha: 0.55),
                 ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
               ),
             ),
           ),
@@ -680,17 +902,17 @@ class _ChildDashboardState extends State<ChildDashboard> {
             child: Material(
               elevation: 1,
               shadowColor: Colors.black26,
-              borderRadius: BorderRadius.circular(16),
-              color: Colors.white,
+              color: BrandTokens.paper,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: Row(
                   children: [
                     Icon(
                       Icons.add,
-                      color: AppTheme.childColor.withValues(alpha: 0.85),
+                      color: BrandTokens.acqua.withValues(alpha: 0.85),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: _listItemController,
@@ -706,8 +928,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     IconButton(
                       tooltip: context.tr('Dodaj'),
                       icon: const Icon(Icons.arrow_upward_rounded),
-                      color: AppTheme.childColor,
-                      onPressed: () => _addListItem(_listItemController.text),
+                      color: BrandTokens.acqua,
+                      onPressed: () =>
+                          _addListItem(_listItemController.text),
                     ),
                   ],
                 ),
@@ -723,7 +946,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
                   '$checkedCount / ${_listItems.length} gotowych',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
+                    fontFamily: BrandText.sans,
                   ),
                 ),
               ),
@@ -739,23 +963,26 @@ class _ChildDashboardState extends State<ChildDashboard> {
                           Icon(
                             Icons.checklist_rtl,
                             size: 56,
-                            color: AppTheme.childColor.withValues(alpha: 0.35),
+                            color: BrandTokens.acqua.withValues(alpha: 0.35),
                           ),
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Text(
                             '$listTitle jest pusta',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary,
+                              color: BrandTokens.ink,
+                              fontFamily: BrandText.sans,
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(context.tr('Wpisz coś powyżej.'),
+                          const SizedBox(height: 8),
+                          Text(
+                            context.tr('Wpisz coś powyżej.'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
-                              color: AppTheme.textSecondary,
+                              color: BrandTokens.muted,
+                              fontFamily: BrandText.sans,
                             ),
                           ),
                         ],
@@ -774,41 +1001,43 @@ class _ChildDashboardState extends State<ChildDashboard> {
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: 20),
                           margin: const EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.errorColor.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(14),
+                          color: BrandTokens.action.withValues(alpha: 0.85),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.white,
                           ),
-                          child: const Icon(Icons.delete_outline, color: Colors.white),
                         ),
                         onDismissed: (_) => _removeListItem(index),
                         child: Card(
                           margin: const EdgeInsets.only(bottom: 8),
                           elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(color: AppTheme.dividerColor.withValues(alpha: 0.8)),
+                          shape: const RoundedRectangleBorder(
+                            side: BorderSide(color: BrandTokens.hair),
                           ),
                           child: CheckboxListTile(
                             value: item.checked,
-                            activeColor: AppTheme.childColor,
+                            activeColor: BrandTokens.acqua,
                             controlAffinity: ListTileControlAffinity.leading,
                             title: Text(
                               item.text,
                               style: TextStyle(
                                 fontSize: 15,
                                 color: item.checked
-                                    ? AppTheme.textHint
-                                    : AppTheme.textPrimary,
+                                    ? BrandTokens.muted
+                                    : BrandTokens.ink,
                                 decoration: item.checked
                                     ? TextDecoration.lineThrough
                                     : null,
+                                fontFamily: BrandText.sans,
                               ),
                             ),
                             secondary: IconButton(
                               tooltip: context.tr('Edytuj'),
                               icon: Icon(
                                 Icons.edit_outlined,
-                                color: AppTheme.childColor.withValues(alpha: 0.9),
+                                color: BrandTokens.acqua.withValues(
+                                  alpha: 0.9,
+                                ),
                               ),
                               onPressed: () => _editListItem(index),
                             ),
@@ -849,8 +1078,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
-              foregroundColor: Colors.white,
+              backgroundColor: BrandTokens.acqua,
+              foregroundColor: BrandTokens.onColor,
             ),
             child: Text(context.tr('Utwórz')),
           ),
@@ -1019,7 +1248,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
+              backgroundColor: BrandTokens.acqua,
             ),
             child: Text(context.tr('Zapisz')),
           ),
@@ -1095,81 +1324,5 @@ class _ChildDashboardState extends State<ChildDashboard> {
 
     final nextParent = _custodianLabel(tomorrowSlot.custodian);
     return 'Jutro: $nextParent';
-  }
-}
-
-/// Child greeting card: CSS-like animated gradient
-/// (`linear-gradient(45deg, #22c995, #1672d9, #4f9535)`, 8s ease infinite).
-class _AnimatedGradientHeader extends StatefulWidget {
-  const _AnimatedGradientHeader({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_AnimatedGradientHeader> createState() =>
-      _AnimatedGradientHeaderState();
-}
-
-class _AnimatedGradientHeaderState extends State<_AnimatedGradientHeader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  static const _colors = [
-    Color(0xFF22C995),
-    Color(0xFF1672D9),
-    Color(0xFF4F9535),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 8),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        // Mimic background-position: 0% 50% → 100% 50% → 0% 50% with ease.
-        final t = _controller.value;
-        final progress = t <= 0.5
-            ? Curves.easeInOut.transform(t * 2)
-            : Curves.easeInOut.transform(2 - t * 2);
-        final shift = progress * 2 - 1; // -1 … 1
-
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: _colors[1].withValues(alpha: 0.35),
-                blurRadius: 28,
-                offset: const Offset(0, 14),
-                spreadRadius: -14,
-              ),
-            ],
-            gradient: LinearGradient(
-              // ~45deg, oversized travel like background-size: 200% 200%
-              begin: Alignment(-1.5 + shift, -1.0),
-              end: Alignment(1.5 + shift, 1.0),
-              colors: _colors,
-            ),
-          ),
-          child: child,
-        );
-      },
-      child: widget.child,
-    );
   }
 }
