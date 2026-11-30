@@ -131,7 +131,10 @@ abstract final class BrandTokens {
   /// Dashboard header when child is with Parent B (= [card]).
   static const Color headerParentB = card;
 
-  // --- Spacing (allowed steps §6) ---
+  // --- Spacing (allowed steps §6: 4/8/12/16/24/32/48) ---
+
+  /// Deprecated (T2): not in book §6 scale. Call sites → [space4].
+  @Deprecated('Use BrandTokens.space4 — book §6 has no 2 px step')
   static const double space2 = 2;
   static const double space4 = 4;
   static const double space8 = 8;
@@ -141,8 +144,8 @@ abstract final class BrandTokens {
   static const double space32 = 32;
   static const double space48 = 48;
 
-  /// Side gutter. Stays 16 in T1; becomes 20 in T2 (book §3.5 / §6).
-  static const double gutter = 16;
+  /// Side gutter (§3.5 / §6 `--gutter`: 20).
+  static const double gutter = 20;
 
   // --- Shape / lines / tap ---
 

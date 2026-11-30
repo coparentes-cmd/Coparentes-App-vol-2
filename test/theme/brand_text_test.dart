@@ -5,44 +5,67 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('BrandText scale §5', () {
+  group('BrandText five-size scale §5 (Teal T2)', () {
     test('serif / sans family names', () {
       expect(BrandText.serif, 'Newsreader');
       expect(BrandText.sans, 'HankenGrotesk');
     });
 
-    test('Newsreader styles expose expected size/weight/opsz', () {
-      _expectNewsreader(BrandText.displayXl, size: 89, weight: 500, tabular: true);
-      _expectNewsreader(BrandText.display, size: 41, weight: 600);
-      _expectNewsreader(BrandText.h1, size: 40, weight: 500);
-      _expectNewsreader(BrandText.h2, size: 30, weight: 500);
-      _expectNewsreader(BrandText.amountL, size: 54, weight: 500, tabular: true);
-      _expectNewsreader(BrandText.dateL, size: 30, weight: 400);
-      _expectNewsreader(BrandText.navItem, size: 26, weight: 600);
-      _expectNewsreader(BrandText.item, size: 19, weight: 500);
+    test('hero is Newsreader 34 / 500 tabular', () {
+      _expectNewsreader(BrandText.hero, size: 34, weight: 500, tabular: true);
     });
 
-    test('Hanken styles expose expected size/weight', () {
-      _expectHanken(BrandText.body, size: 15, weight: 400);
-      _expectHanken(BrandText.bodyStrong, size: 15, weight: 600);
-      _expectHanken(BrandText.small, size: 12.75, weight: 400);
-      _expectHanken(BrandText.eyebrow, size: 11.25, weight: 700);
-      _expectHanken(BrandText.tag, size: 10.25, weight: 600);
-      _expectHanken(BrandText.button, size: 15, weight: 600);
-      _expectHanken(BrandText.tab, size: 12.5, weight: 500);
-      _expectHanken(BrandText.tabActive, size: 12.5, weight: 700);
+    test('l / m / s / xs are Hanken at book sizes', () {
+      _expectHanken(BrandText.l, size: 22, weight: 600);
+      _expectHanken(BrandText.m, size: 17, weight: 500);
+      _expectHanken(BrandText.s, size: 15, weight: 400);
+      _expectHanken(BrandText.xs, size: 13, weight: 600);
     });
 
-    test('amount styles use tabular figures', () {
-      expect(
-        BrandText.displayXl.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
-      expect(
-        BrandText.amountL.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
-      expect(BrandText.body.fontFeatures, isNull);
+    test('palette-F aliases map to five-size tokens', () {
+      expect(BrandText.displayXl.fontSize, 34);
+      expect(BrandText.display.fontSize, 34);
+      expect(BrandText.amountL.fontSize, 34);
+      expect(BrandText.displayXl.fontFamily, BrandText.serif);
+
+      expect(BrandText.h1.fontSize, 22);
+      expect(BrandText.h2.fontSize, 22);
+      expect(BrandText.dateL.fontSize, 22);
+      expect(BrandText.navItem.fontSize, 22);
+      expect(BrandText.h2.fontFamily, BrandText.sans);
+
+      expect(BrandText.item.fontSize, 17);
+      expect(BrandText.item.fontFamily, BrandText.sans);
+
+      expect(BrandText.body.fontSize, 15);
+      expect(BrandText.small.fontSize, 15);
+      expect(BrandText.bodyStrong.fontSize, 15);
+      expect(BrandText.bodyStrong.fontWeight, FontWeight.w600);
+      expect(BrandText.button.fontSize, 15);
+      expect(BrandText.button.fontWeight, FontWeight.w600);
+
+      expect(BrandText.eyebrow.fontSize, 13);
+      expect(BrandText.tag.fontSize, 13);
+      expect(BrandText.tab.fontSize, 13);
+      expect(BrandText.tab.fontWeight, FontWeight.w500);
+      expect(BrandText.tabActive.fontSize, 13);
+      expect(BrandText.tabActive.fontWeight, FontWeight.w700);
+    });
+
+    test('only hero (and amount aliases) use Newsreader', () {
+      expect(BrandText.hero.fontFamily, BrandText.serif);
+      expect(BrandText.h2.fontFamily, BrandText.sans);
+      expect(BrandText.navItem.fontFamily, BrandText.sans);
+      expect(BrandText.item.fontFamily, BrandText.sans);
+    });
+  });
+
+  group('BrandTextChild frozen pre-T2 metrics', () {
+    test('keeps palette-F body / small / eyebrow sizes', () {
+      _expectHanken(BrandTextChild.body, size: 15, weight: 400);
+      _expectHanken(BrandTextChild.bodyStrong, size: 15, weight: 600);
+      _expectHanken(BrandTextChild.small, size: 12.75, weight: 400);
+      _expectHanken(BrandTextChild.eyebrow, size: 11.25, weight: 700);
     });
   });
 
@@ -54,7 +77,7 @@ void main() {
             children: [
               Text(
                 BrandText.polishDiacriticsSample,
-                style: BrandText.h1,
+                style: BrandText.hero,
                 key: const Key('brand-newsreader-diacritics'),
               ),
               Text(

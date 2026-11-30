@@ -84,7 +84,7 @@ class MessageThreadPreview extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: BrandTokens.space2),
+                        const SizedBox(height: BrandTokens.space4),
                         if (lastMsg != null)
                           Row(
                             children: [

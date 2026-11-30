@@ -46,7 +46,7 @@ class StatCard extends StatelessWidget {
                     height: 1.25,
                   ),
                 ),
-                const SizedBox(height: BrandTokens.space2),
+                const SizedBox(height: BrandTokens.space4),
                 Text(
                   label,
                   style: BrandText.tag.copyWith(color: BrandTokens.muted),

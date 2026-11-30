@@ -69,6 +69,7 @@ void main() {
     });
 
     test('spacing / radius / tap / lines', () {
+      // ignore: deprecated_member_use_from_same_package
       expect(BrandTokens.space2, 2);
       expect(BrandTokens.space4, 4);
       expect(BrandTokens.space8, 8);
@@ -77,7 +78,7 @@ void main() {
       expect(BrandTokens.space24, 24);
       expect(BrandTokens.space32, 32);
       expect(BrandTokens.space48, 48);
-      expect(BrandTokens.gutter, 16); // T2 → 20
+      expect(BrandTokens.gutter, 20);
       expect(BrandTokens.radius, 0);
       expect(BrandTokens.radiusTile, 10);
       expect(BrandTokens.radiusPill, 16);

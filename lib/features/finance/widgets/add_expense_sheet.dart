@@ -691,7 +691,7 @@ class _ReceiptOcrResultRow extends StatelessWidget {
                     color: BrandTokens.olive,
                   ),
                 ),
-                const SizedBox(height: BrandTokens.space2),
+                const SizedBox(height: BrandTokens.space4),
                 Text(
                   confirmHint,
                   style: BrandText.small.copyWith(color: BrandTokens.muted),
