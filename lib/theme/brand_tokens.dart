@@ -1,38 +1,135 @@
 import 'package:flutter/material.dart';
 
-/// Coparentes brand colour / spacing / radius tokens (guidelines §3.5, §3.3, §6).
+/// Coparentes brand colour / spacing / radius tokens
+/// (guidelines v2.0 "Teal opiekuńczy" §3, §6, §7).
 ///
-/// Nothing in the app uses these yet (Stage 1a). Later stages migrate UI here.
+/// Old palette-F names are kept as aliases so call sites do not break in T1.
 abstract final class BrandTokens {
-  // --- Colours (§3.5) ---
-  static const Color bg = Color(0xFFF5EEE4);
-  static const Color paper = Color(0xFFFFFCF6);
-  static const Color creamLight = Color(0xFFF7EEE0);
-  static const Color cream = Color(0xFFEAD2B0);
-  static const Color olive = Color(0xFF3B3F21);
-  static const Color ink = Color(0xFF2A2D16);
-  static const Color muted = Color(0xFF4F5240);
-  static const Color hair = Color(0xFFDDDFCB);
-  static const Color action = Color(0xFF963417);
-  static const Color actionFg = Color(0xFFF7EEE0);
-  static const Color acqua = Color(0xFF628981);
-  static const Color parentA = Color(0xFF3F6A62);
-  static const Color parentASoft = Color(0xFFBFD5D0);
-  static const Color parentB = Color(0xFFA8C6C0);
-  static const Color parentBSoft = Color(0xFFE7EFEC);
-  static const Color solace = Color(0xFFCF893A);
-  static const Color solaceSoft = Color(0xFFF3DDB8);
-  static const Color warn = Color(0xFF7A4A12);
-  static const Color rejectSoft = Color(0xFFEFD5C8);
-  static const Color gold = Color(0xFF7A5A2E);
-  static const Color plus = Color(0xFF2F5A52);
-  static const Color onColor = Color(0xFF14160A);
+  // --- Core Teal palette (book §3.1 / §3.5) ---
 
-  /// Dashboard header tint when child is with Parent A (§3.3).
-  static const Color headerParentA = Color(0xFFBDD2CD);
+  /// `--bg`
+  static const Color bg = Color(0xFFFBF9F7);
 
-  /// Dashboard header tint when child is with Parent B (§3.3).
-  static const Color headerParentB = Color(0xFFE6C3B2);
+  /// `--card`
+  static const Color card = Color(0xFFD7F7F3);
+
+  /// `--ink`
+  static const Color ink = Color(0xFF1D1B17);
+
+  /// `--muted`
+  static const Color muted = Color(0xFF393630);
+
+  /// `--line` (1 px separators). Use this Color; [line] is the BorderSide.
+  static const Color lineColor = Color(0xFF7AE6D8);
+
+  /// `--brand`
+  static const Color brand = Color(0xFF115A51);
+
+  /// `--on-brand`
+  static const Color onBrand = Color(0xFFFBF9F7);
+
+  /// `--on-brand-2`
+  static const Color onBrand2 = Color(0xFFD7F7F3);
+
+  /// `--row-hair`
+  static const Color rowHair = Color(0xFFD7F7F3);
+
+  /// `--accent` (logo arcs + Czat stone only; never text on light)
+  static const Color accent = Color(0xFFF97154);
+
+  /// `--success` (large text / graphics only)
+  static const Color success = Color(0xFF198779);
+
+  /// `--warn`
+  static const Color warn = Color(0xFF993002);
+
+  /// `--error`
+  static const Color error = Color(0xFFA12106);
+
+  /// `--parent-a`
+  static const Color parentA = Color(0xFF115A51);
+
+  /// `--parent-a-day`
+  static const Color parentASoft = Color(0xFF7AE6D8);
+
+  /// `--parent-b`
+  static const Color parentB = Color(0xFFD7F7F3);
+
+  /// `--parent-b-day`
+  static const Color parentBSoft = Color(0xFFD7F7F3);
+
+  // --- Dark ground (§3.2) ---
+
+  static const Color darkGround = Color(0xFF115A51);
+  static const Color darkText = Color(0xFFFBF9F7);
+  static const Color darkText2 = Color(0xFFD7F7F3);
+  static const Color darkLine = Color(0xFF7AE6D8);
+
+  // --- DATA palette (TD3 / TD6, approved Kinga 30 Nov 2026) ---
+
+  static const Color dataSchool = Color(0xFF115A51);
+  static const Color dataHealth = Color(0xFFD12B07);
+  static const Color dataActivity = Color(0xFF198779);
+  static const Color dataClothes = Color(0xFF6B2102);
+  static const Color dataFood = Color(0xFF7AE6D8);
+  static const Color dataHoliday = Color(0xFF393630);
+  static const Color dataOther = Color(0x00000000); // hollow dot + muted ring in UI
+  static const Color childFirst = Color(0xFFD12B07);
+  static const Color childSecond = Color(0xFF198779);
+  static const Color childThird = Color(0xFF6B2102);
+  static const Color childFourth = Color(0xFF393630);
+  static const Color childBoth = Color(0xFF1D1B17);
+
+  // --- Palette-F aliases (names kept; values = Teal) ---
+
+  /// palette-F alias → [bg]
+  static const Color paper = bg;
+
+  /// palette-F alias → [onBrand] / [bg]
+  static const Color creamLight = onBrand;
+
+  /// palette-F alias → [card]
+  static const Color cream = card;
+
+  /// palette-F alias → [ink]
+  static const Color olive = ink;
+
+  /// palette-F alias → [lineColor]
+  static const Color hair = lineColor;
+
+  /// palette-F alias → [brand]
+  static const Color action = brand;
+
+  /// palette-F alias → [onBrand]
+  static const Color actionFg = onBrand;
+
+  /// palette-F alias → [success]
+  static const Color acqua = success;
+
+  /// palette-F alias → [lineColor] (decorative lines only)
+  static const Color solace = lineColor;
+
+  /// palette-F alias → [bg] (pending tag bg; warn border applied in T5)
+  static const Color solaceSoft = bg;
+
+  /// palette-F alias → [bg] (rejected tag bg; error border applied in T5)
+  static const Color rejectSoft = bg;
+
+  /// palette-F alias → [muted]
+  static const Color gold = muted;
+
+  /// palette-F alias → [brand]
+  static const Color plus = brand;
+
+  /// palette-F alias → [ink]
+  static const Color onColor = ink;
+
+  /// Dashboard header when child is with Parent A.
+  /// TEMPORARY in T1 (= [card]); dark `#115A51` header lands in T3.
+  static const Color headerParentA = card;
+
+  /// Dashboard header when child is with Parent B (= [card]).
+  static const Color headerParentB = card;
 
   // --- Spacing (allowed steps §6) ---
   static const double space2 = 2;
@@ -44,14 +141,24 @@ abstract final class BrandTokens {
   static const double space32 = 32;
   static const double space48 = 48;
 
-  /// Side gutter minimum (§6 / §3.5 `--gutter`).
+  /// Side gutter. Stays 16 in T1; becomes 20 in T2 (book §3.5 / §6).
   static const double gutter = 16;
 
   // --- Shape / lines / tap ---
-  /// Square corners everywhere (§1 / §3.5 `--radius:0`).
+
+  /// Square corners everywhere (§1 / §7 `--radius:0`).
   static const double radius = 0;
 
-  /// Olive rule width (`--line`).
+  /// Logo tile radius (§7 `--radius-tile`).
+  static const double radiusTile = 10;
+
+  /// Active-tab pill radius (§7 `--radius-pill`).
+  static const double radiusPill = 16;
+
+  /// Bottom-bar item height (§3.5 `--tab-h`).
+  static const double tabHeight = 56;
+
+  /// Line width (`--line`).
   static const double lineWidth = 1;
 
   /// Hair separator width (`--hairline`).
@@ -60,6 +167,10 @@ abstract final class BrandTokens {
   /// Minimum touch target (§1 / §3.5 `--tap`).
   static const double tap = 44;
 
-  static const BorderSide line = BorderSide(color: olive, width: lineWidth);
-  static const BorderSide hairline = BorderSide(color: hair, width: hairlineWidth);
+  /// 1 px `--line` border side.
+  static const BorderSide line = BorderSide(color: lineColor, width: lineWidth);
+
+  /// Hair separator (same colour as `--line` after Teal remap).
+  static const BorderSide hairline =
+      BorderSide(color: hair, width: hairlineWidth);
 }
