@@ -50,7 +50,8 @@ void main() {
     if (base is LocalFileComparator) {
       goldenFileComparator = _TolerantGoldenComparator(
         Uri.parse('${base.basedir}/stage_7_child_hub_test.dart'),
-        maxDiffPercent: 0.05,
+        // CustomPainter stones + textScale variants differ Mac vs Linux AA/fonts.
+        maxDiffPercent: 0.25,
       );
     }
   });
