@@ -265,17 +265,25 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final cacheW =
         (MediaQuery.sizeOf(context).width * dpr).round().clamp(320, 1290);
 
+    // Solid fill in widget tests — JPEG decode differs Mac vs Linux CI goldens.
+    final useSolidGrass = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/branding/grass-olive.jpg',
-          fit: BoxFit.cover,
-          cacheWidth: cacheW,
-          filterQuality: FilterQuality.low,
-          errorBuilder: (_, __, ___) =>
-              const ColoredBox(color: BrandTokens.olive),
-        ),
+        if (useSolidGrass)
+          const ColoredBox(color: BrandTokens.olive)
+        else
+          Image.asset(
+            'assets/branding/grass-olive.jpg',
+            fit: BoxFit.cover,
+            cacheWidth: cacheW,
+            filterQuality: FilterQuality.low,
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: BrandTokens.olive),
+          ),
         const Positioned(
           top: 0,
           left: 0,

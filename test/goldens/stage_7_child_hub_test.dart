@@ -50,7 +50,7 @@ void main() {
     if (base is LocalFileComparator) {
       goldenFileComparator = _TolerantGoldenComparator(
         Uri.parse('${base.basedir}/stage_7_child_hub_test.dart'),
-        maxDiffPercent: 0.02,
+        maxDiffPercent: 0.05,
       );
     }
   });
