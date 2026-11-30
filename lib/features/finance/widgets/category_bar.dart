@@ -42,7 +42,9 @@ class CategoryBar extends StatelessWidget {
         LinearProgressIndicator(
           value: ratio,
           backgroundColor: BrandTokens.hair,
-          color: categoryDotColor(category),
+          color: isDataOtherDot(categoryDotColor(category))
+              ? BrandTokens.muted
+              : categoryDotColor(category),
           minHeight: 3,
         ),
       ],

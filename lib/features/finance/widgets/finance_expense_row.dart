@@ -80,7 +80,9 @@ class FinanceExpenseRow extends StatelessWidget {
                   children: [
                     Container(
                       width: 4,
-                      color: categoryDotColor(expense.category),
+                      color: isDataOtherDot(categoryDotColor(expense.category))
+                          ? BrandTokens.muted
+                          : categoryDotColor(expense.category),
                     ),
                     const SizedBox(width: 10),
                     Expanded(

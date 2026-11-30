@@ -286,12 +286,12 @@ class _MonthGrid extends StatelessWidget {
         tablePadding: EdgeInsets.zero,
         tableBorder: TableBorder(
           horizontalInside: BorderSide(
-            color: BrandTokens.hair,
-            width: BrandTokens.hairlineWidth,
+            color: BrandTokens.lineColor,
+            width: BrandTokens.lineWidth,
           ),
           verticalInside: BorderSide(
-            color: BrandTokens.hair,
-            width: BrandTokens.hairlineWidth,
+            color: BrandTokens.lineColor,
+            width: BrandTokens.lineWidth,
           ),
         ),
         outsideDaysVisible: true,
@@ -446,9 +446,9 @@ class _DayCell extends StatelessWidget {
             decoration: BoxDecoration(
               color: _cellBackground(),
               borderRadius: BorderRadius.circular(BrandTokens.radius),
-              border: isSelected
-                  ? Border.all(color: BrandTokens.olive, width: 2)
-                  : Border.all(color: BrandTokens.hair, width: 0.5),
+              border: isSelected || isToday
+                  ? Border.all(color: BrandTokens.brand, width: 2)
+                  : Border.all(color: BrandTokens.lineColor, width: 1),
             ),
             child: Opacity(
               opacity: isOutside ? 0.45 : 1,
@@ -564,7 +564,7 @@ class _DayNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isOutside ? BrandTokens.muted : BrandTokens.olive;
+    final textColor = isOutside ? BrandTokens.muted : BrandTokens.ink;
 
     Widget child = Text(
       '$day',
@@ -580,7 +580,7 @@ class _DayNumber extends StatelessWidget {
         height: 22,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: BrandTokens.olive, width: 2),
+          border: Border.all(color: BrandTokens.brand, width: 2),
           borderRadius: BorderRadius.circular(BrandTokens.radius),
         ),
         child: child,
