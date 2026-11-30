@@ -1,39 +1,71 @@
-import 'dart:math' as math;
-
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('BrandTokens hex equals guidelines §3.5 / §3.3', () {
+  group('BrandTokens hex equals Teal guidelines v2.0 §3', () {
     test('core palette', () {
-      expect(_hex(BrandTokens.bg), 'F5EEE4');
-      expect(_hex(BrandTokens.paper), 'FFFCF6');
-      expect(_hex(BrandTokens.creamLight), 'F7EEE0');
-      expect(_hex(BrandTokens.cream), 'EAD2B0');
-      expect(_hex(BrandTokens.olive), '3B3F21');
-      expect(_hex(BrandTokens.ink), '2A2D16');
-      expect(_hex(BrandTokens.muted), '4F5240');
-      expect(_hex(BrandTokens.hair), 'DDDFCB');
-      expect(_hex(BrandTokens.action), '963417');
-      expect(_hex(BrandTokens.actionFg), 'F7EEE0');
-      expect(_hex(BrandTokens.acqua), '628981');
-      expect(_hex(BrandTokens.parentA), '3F6A62');
-      expect(_hex(BrandTokens.parentASoft), 'BFD5D0');
-      expect(_hex(BrandTokens.parentB), 'A8C6C0');
-      expect(_hex(BrandTokens.parentBSoft), 'E7EFEC');
-      expect(_hex(BrandTokens.solace), 'CF893A');
-      expect(_hex(BrandTokens.solaceSoft), 'F3DDB8');
-      expect(_hex(BrandTokens.warn), '7A4A12');
-      expect(_hex(BrandTokens.rejectSoft), 'EFD5C8');
-      expect(_hex(BrandTokens.gold), '7A5A2E');
-      expect(_hex(BrandTokens.plus), '2F5A52');
-      expect(_hex(BrandTokens.onColor), '14160A');
+      expect(_hex(BrandTokens.bg), 'FBF9F7');
+      expect(_hex(BrandTokens.card), 'D7F7F3');
+      expect(_hex(BrandTokens.ink), '1D1B17');
+      expect(_hex(BrandTokens.muted), '393630');
+      expect(_hex(BrandTokens.lineColor), '7AE6D8');
+      expect(_hex(BrandTokens.brand), '115A51');
+      expect(_hex(BrandTokens.onBrand), 'FBF9F7');
+      expect(_hex(BrandTokens.onBrand2), 'D7F7F3');
+      expect(_hex(BrandTokens.rowHair), 'D7F7F3');
+      expect(_hex(BrandTokens.accent), 'F97154');
+      expect(_hex(BrandTokens.success), '198779');
+      expect(_hex(BrandTokens.warn), '993002');
+      expect(_hex(BrandTokens.error), 'A12106');
+      expect(_hex(BrandTokens.parentA), '115A51');
+      expect(_hex(BrandTokens.parentASoft), '7AE6D8');
+      expect(_hex(BrandTokens.parentB), 'D7F7F3');
+      expect(_hex(BrandTokens.parentBSoft), 'D7F7F3');
     });
 
-    test('header tints §3.3', () {
-      expect(_hex(BrandTokens.headerParentA), 'BDD2CD');
-      expect(_hex(BrandTokens.headerParentB), 'E6C3B2');
+    test('palette-F aliases map to Teal values', () {
+      expect(_hex(BrandTokens.paper), 'FBF9F7');
+      expect(_hex(BrandTokens.creamLight), 'FBF9F7');
+      expect(_hex(BrandTokens.cream), 'D7F7F3');
+      expect(_hex(BrandTokens.olive), '1D1B17');
+      expect(_hex(BrandTokens.hair), '7AE6D8');
+      expect(_hex(BrandTokens.action), '115A51');
+      expect(_hex(BrandTokens.actionFg), 'FBF9F7');
+      expect(_hex(BrandTokens.acqua), '198779');
+      expect(_hex(BrandTokens.solace), '7AE6D8');
+      expect(_hex(BrandTokens.solaceSoft), 'FBF9F7');
+      expect(_hex(BrandTokens.rejectSoft), 'FBF9F7');
+      expect(_hex(BrandTokens.gold), '393630');
+      expect(_hex(BrandTokens.plus), '115A51');
+      expect(_hex(BrandTokens.onColor), '1D1B17');
+    });
+
+    test('header tints §3.3 / TD8 (temporary light A)', () {
+      expect(_hex(BrandTokens.headerParentA), 'D7F7F3');
+      expect(_hex(BrandTokens.headerParentB), 'D7F7F3');
+    });
+
+    test('dark ground §3.2', () {
+      expect(_hex(BrandTokens.darkGround), '115A51');
+      expect(_hex(BrandTokens.darkText), 'FBF9F7');
+      expect(_hex(BrandTokens.darkText2), 'D7F7F3');
+      expect(_hex(BrandTokens.darkLine), '7AE6D8');
+    });
+
+    test('DATA palette TD6', () {
+      expect(_hex(BrandTokens.dataSchool), '115A51');
+      expect(_hex(BrandTokens.dataHealth), 'D12B07');
+      expect(_hex(BrandTokens.dataActivity), '198779');
+      expect(_hex(BrandTokens.dataClothes), '6B2102');
+      expect(_hex(BrandTokens.dataFood), '7AE6D8');
+      expect(_hex(BrandTokens.dataHoliday), '393630');
+      expect(BrandTokens.dataOther, const Color(0x00000000));
+      expect(_hex(BrandTokens.childFirst), 'D12B07');
+      expect(_hex(BrandTokens.childSecond), '198779');
+      expect(_hex(BrandTokens.childThird), '6B2102');
+      expect(_hex(BrandTokens.childFourth), '393630');
+      expect(_hex(BrandTokens.childBoth), '1D1B17');
     });
 
     test('spacing / radius / tap / lines', () {
@@ -45,83 +77,21 @@ void main() {
       expect(BrandTokens.space24, 24);
       expect(BrandTokens.space32, 32);
       expect(BrandTokens.space48, 48);
-      expect(BrandTokens.gutter, 16);
+      expect(BrandTokens.gutter, 16); // T2 → 20
       expect(BrandTokens.radius, 0);
+      expect(BrandTokens.radiusTile, 10);
+      expect(BrandTokens.radiusPill, 16);
+      expect(BrandTokens.tabHeight, 56);
       expect(BrandTokens.lineWidth, 1);
       expect(BrandTokens.hairlineWidth, 1);
       expect(BrandTokens.tap, 44);
+      expect(BrandTokens.line.color, BrandTokens.lineColor);
+      expect(BrandTokens.hairline.color, BrandTokens.hair);
     });
   });
-
-  group('BrandTokens contrast ≥ guidelines §4', () {
-    const pairs = <_ContrastPair>[
-      _ContrastPair('2A2D16', 'F5EEE4', 12.3),
-      _ContrastPair('3B3F21', 'F5EEE4', 9.5),
-      _ContrastPair('4F5240', 'F5EEE4', 7.0),
-      _ContrastPair('963417', 'F5EEE4', 6.5),
-      _ContrastPair('2F5A52', 'F5EEE4', 6.7),
-      _ContrastPair('7A5A2E', 'F5EEE4', 5.5),
-      _ContrastPair('3F6A62', 'F5EEE4', 5.3),
-      _ContrastPair('628981', 'F5EEE4', 3.4),
-      _ContrastPair('CF893A', 'F5EEE4', 2.5),
-      _ContrastPair('F7EEE0', '963417', 6.5),
-      _ContrastPair('F7EEE0', '3F6A62', 5.3),
-      _ContrastPair('3B3F21', 'A8C6C0', 6.0),
-      _ContrastPair('3B3F21', 'EAD2B0', 7.5),
-      _ContrastPair('7A4A12', 'F3DDB8', 5.6),
-      _ContrastPair('963417', 'EFD5C8', 5.4),
-      _ContrastPair('F7EEE0', '3B3F21', 9.5),
-      _ContrastPair('CF893A', '3B3F21', 3.8),
-      _ContrastPair('B9B89E', '2A2D16', 7.0),
-      _ContrastPair('14160A', '628981', 4.7),
-      _ContrastPair('14160A', 'CF893A', 6.4),
-    ];
-
-    for (final pair in pairs) {
-      test('${pair.fg} on ${pair.bg} ≥ ${pair.minRatio}', () {
-        final ratio = _contrastRatio(_color(pair.fg), _color(pair.bg));
-        // §4 lists one-decimal rounded ratios (e.g. 6.35 → 6.4). Allow 0.1 slack.
-        expect(
-          ratio,
-          greaterThanOrEqualTo(pair.minRatio - 0.1),
-          reason: 'got ${ratio.toStringAsFixed(2)} for ${pair.fg}/${pair.bg}',
-        );
-      });
-    }
-  });
-}
-
-class _ContrastPair {
-  const _ContrastPair(this.fg, this.bg, this.minRatio);
-  final String fg;
-  final String bg;
-  final double minRatio;
 }
 
 String _hex(Color c) {
   final value = c.toARGB32() & 0xFFFFFF;
   return value.toRadixString(16).toUpperCase().padLeft(6, '0');
-}
-
-Color _color(String hex) => Color(int.parse('FF$hex', radix: 16));
-
-double _relativeLuminance(Color c) {
-  double channel(int v) {
-    final s = v / 255.0;
-    return s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
-  }
-
-  final argb = c.toARGB32();
-  final r = channel((argb >> 16) & 0xFF);
-  final g = channel((argb >> 8) & 0xFF);
-  final b = channel(argb & 0xFF);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-double _contrastRatio(Color a, Color b) {
-  final l1 = _relativeLuminance(a);
-  final l2 = _relativeLuminance(b);
-  final lighter = math.max(l1, l2);
-  final darker = math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
 }

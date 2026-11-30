@@ -52,7 +52,7 @@ class SplitOverviewCard extends StatelessWidget {
             ),
             Text(
               '$nameB · ${formatZloty(totalB)}',
-              style: BrandText.small.copyWith(color: BrandTokens.parentB),
+              style: BrandText.small.copyWith(color: BrandTokens.ink),
             ),
           ],
         ),

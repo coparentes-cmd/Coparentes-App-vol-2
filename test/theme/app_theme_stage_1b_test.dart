@@ -86,7 +86,8 @@ void main() {
       final input = theme.inputDecorationTheme;
       expect(input.fillColor, BrandTokens.paper);
       final enabled = input.enabledBorder! as OutlineInputBorder;
-      expect(enabled.borderSide.color, BrandTokens.olive);
+      // T1: BrandTokens.line uses lineColor (#7AE6D8), not olive/ink.
+      expect(enabled.borderSide.color, BrandTokens.lineColor);
       expect(enabled.borderRadius, BorderRadius.circular(BrandTokens.radius));
     });
   });
