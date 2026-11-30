@@ -6,7 +6,7 @@ Source of truth: brand book v2.0 “Teal opiekuńczy” (30 Nov 2026). Updated i
 |---|---|---|---|---|---|
 | T1 — book, tokens, rules | **Merged** | `rebrand/teal-1` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/26 | `pre-teal-1` | Olive borders still ink-heavy until T5 |
 | T2 — typography & spacing | **Merged** | `rebrand/teal-2` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/27 | `pre-teal-2` | Hardcoded 10–12 px in Czat/Dokumenty → stages 10/11; list in T7 |
-| T3 — dashboard v7 + logo | **In PR** | `rebrand/teal-3` | (this PR) | `pre-teal-3` | — |
+| T3 — dashboard v7 + logo | **In PR** | `rebrand/teal-3` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/28 | `pre-teal-3` | — |
 | T4 — bottom bar icons | Not started | — | — | — | — |
 | T5 — calendar, finance, statuses, DATA colours | Not started | — | — | — | TD6 DATA palette approved 30 Nov 2026 |
 | T6 — child stones | Not started | — | — | — | — |
