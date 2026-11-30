@@ -8,13 +8,11 @@ Source of truth: brand book v2.0 “Teal opiekuńczy” (30 Nov 2026). Updated i
 | T2 — typography & spacing | **Merged** | `rebrand/teal-2` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/27 | `pre-teal-2` | Hardcoded 10–12 px in Czat/Dokumenty → stages 10/11; list in T7 |
 | T3 — dashboard v7 + logo | **Merged** | `rebrand/teal-3` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/28 | `pre-teal-3` | — |
 | T4 — bottom bar icons | **Merged** | `rebrand/teal-4` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/29 | `pre-teal-4` | TD9: Dziecko tab → plan stage 11 |
-| T5 — calendar, finance, statuses, DATA colours | **In PR** | `rebrand/teal-5` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/30 | `pre-teal-5` | Balance sentence layout → after T7 |
-| T6 — child stones | Not started | — | — | — | — |
+| T5 — calendar, finance, statuses, DATA colours | **Merged** | `rebrand/teal-5` | https://github.com/coparentes-cmd/Coparentes-App-vol-2/pull/30 | `pre-teal-5` | Balance sentence layout → after T7 |
+| T6 — child stones | **In PR** | `rebrand/teal-6` | (this PR) | `pre-teal-6` | — |
 | T7 — final sweep | Not started | — | — | — | List leftover F hex + hardcoded small type |
 
 ## Notes
 
 - Web / `main` untouched.
-- TD6 **zatwierdzone** (DATA palette).
-- T5: colours + hero amount only; saldo sentence/layout later.
-- Child stones unchanged until T6.
+- Child stones §9 Teal colours (T6); destination headers match stones.

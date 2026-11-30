@@ -181,8 +181,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ChildDestinationHeader(
-          background: BrandTokens.solace,
-          foreground: BrandTokens.onColor,
+          background: ChildStonePalette.chatFill,
+          foreground: ChildStonePalette.chatText,
           eyebrow: ChildParentNames.chatEyebrow(workspace),
           title: context.tr('Czat'),
           subtitle: context.tr('Piszesz do obojga rodziców naraz.'),
@@ -536,8 +536,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ChildDestinationHeader(
-            background: BrandTokens.action,
-            foreground: BrandTokens.actionFg,
+            background: ChildStonePalette.planFill,
+            foreground: ChildStonePalette.planText,
             eyebrow: dayLabel,
             title: context.tr('Plan na dziś'),
             subtitle: context.tr(sleepLine),
@@ -647,8 +647,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ChildDestinationHeader(
-            background: BrandTokens.acqua,
-            foreground: BrandTokens.onColor,
+            background: ChildStonePalette.listFill,
+            foreground: ChildStonePalette.listText,
             eyebrow: context.tr('MOJE LISTY'),
             title: context.tr('Lista'),
             onBackToStart: _backToStart,
