@@ -86,9 +86,13 @@ void main() {
       final input = theme.inputDecorationTheme;
       expect(input.fillColor, BrandTokens.paper);
       final enabled = input.enabledBorder! as OutlineInputBorder;
-      // T1: BrandTokens.line uses lineColor (#7AE6D8), not olive/ink.
-      expect(enabled.borderSide.color, BrandTokens.lineColor);
+      // T5: form fields 1 px brand (book §8.5 / GO T5).
+      expect(enabled.borderSide.color, BrandTokens.brand);
+      expect(enabled.borderSide.width, 1);
       expect(enabled.borderRadius, BorderRadius.circular(BrandTokens.radius));
+      final focused = input.focusedBorder! as OutlineInputBorder;
+      expect(focused.borderSide.color, BrandTokens.brand);
+      expect(focused.borderSide.width, 2);
     });
   });
 }

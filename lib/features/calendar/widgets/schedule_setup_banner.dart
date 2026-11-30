@@ -21,7 +21,7 @@ class ScheduleSetupBanner extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: BrandTokens.parentASoft,
-          border: Border.all(color: BrandTokens.olive),
+          border: Border.all(color: BrandTokens.lineColor),
         ),
         child: Padding(
           padding: const EdgeInsets.all(BrandTokens.space12),

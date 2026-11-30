@@ -18,6 +18,7 @@ import '../../utils/app_browser_back.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'finance_view_math.dart';
 import 'widgets/add_expense_sheet.dart';
+import 'widgets/data_dot.dart';
 import 'widgets/dispute_expense_sheet.dart';
 import 'widgets/expense_detail_view.dart';
 import 'widgets/finance_expense_row.dart';
@@ -336,18 +337,11 @@ class FinanceScreenState extends State<FinanceScreen> {
               children: [
                 TextSpan(
                   text: formatZloty(signed.abs(), withCurrency: false),
-                  style: BrandText.displayXl.copyWith(
-                    color: BrandTokens.ink,
-                    fontSize: 64,
-                  ),
+                  style: BrandText.hero.copyWith(color: BrandTokens.ink),
                 ),
                 TextSpan(
                   text: ' zł',
-                  style: BrandText.amountL.copyWith(
-                    color: BrandTokens.gold,
-                    fontStyle: FontStyle.italic,
-                    fontSize: 28,
-                  ),
+                  style: BrandText.hero.copyWith(color: BrandTokens.ink),
                 ),
               ],
             ),
@@ -528,14 +522,7 @@ class FinanceScreenState extends State<FinanceScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: categoryDotColor(c.category),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                  DataDot(color: categoryDotColor(c.category)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1462,11 +1449,7 @@ class _DotLegend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
+        DataDot(color: color, size: 8),
         const SizedBox(width: 6),
         Text(label, style: BrandText.small.copyWith(color: BrandTokens.ink)),
         const SizedBox(width: 6),

@@ -53,7 +53,7 @@ class SelectedDayCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: BrandTokens.paper,
-        border: Border.all(color: BrandTokens.olive, width: 1),
+        border: Border.all(color: BrandTokens.lineColor, width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(BrandTokens.space16),

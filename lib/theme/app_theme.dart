@@ -137,7 +137,7 @@ class AppTheme {
     const zero = BorderRadius.all(Radius.circular(BrandTokens.radius));
     const fieldBorder = OutlineInputBorder(
       borderRadius: zero,
-      borderSide: BrandTokens.line,
+      borderSide: BorderSide(color: BrandTokens.brand, width: 1),
     );
 
     return ThemeData(
@@ -213,7 +213,7 @@ class AppTheme {
         enabledBorder: fieldBorder,
         focusedBorder: OutlineInputBorder(
           borderRadius: zero,
-          borderSide: BorderSide(color: BrandTokens.olive, width: 1.5),
+          borderSide: BorderSide(color: BrandTokens.brand, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: zero,

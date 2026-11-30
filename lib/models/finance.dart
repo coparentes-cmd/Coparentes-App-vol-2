@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
 import 'enums.dart';
 
 class Expense {
@@ -37,16 +38,16 @@ class Expense {
 
   double get amountDue => amount * splitRatio;
 
+  /// Presentation colour only. Sporny (disputed) matches pending (warn), not error.
   Color get statusColor {
     switch (status) {
       case ExpenseStatus.pending:
-        return const Color(0xFFF57C00);
-      case ExpenseStatus.accepted:
-        return const Color(0xFF388E3C);
       case ExpenseStatus.disputed:
-        return const Color(0xFFD32F2F);
+        return BrandTokens.warn;
+      case ExpenseStatus.accepted:
+        return BrandTokens.brand;
       case ExpenseStatus.settled:
-        return const Color(0xFF546E7A);
+        return BrandTokens.muted;
     }
   }
 

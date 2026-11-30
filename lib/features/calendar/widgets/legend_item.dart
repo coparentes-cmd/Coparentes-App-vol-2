@@ -9,6 +9,7 @@ class LegendItem extends StatelessWidget {
   final IconData? icon;
   final bool dot;
   final Color? labelColor;
+  final Color? markerBorder;
   final double fontSize;
   final double markerSize;
 
@@ -19,6 +20,7 @@ class LegendItem extends StatelessWidget {
     this.icon,
     this.dot = false,
     this.labelColor,
+    this.markerBorder,
     this.fontSize = 13,
     this.markerSize = 16,
   });
@@ -33,7 +35,12 @@ class LegendItem extends StatelessWidget {
           Container(
             width: marker * 0.5,
             height: marker * 0.5,
-            color: color,
+            decoration: BoxDecoration(
+              color: color,
+              border: markerBorder == null
+                  ? null
+                  : Border.all(color: markerBorder!, width: 1),
+            ),
           )
         else if (icon != null)
           Icon(icon, size: marker * 0.875, color: color)
@@ -41,7 +48,12 @@ class LegendItem extends StatelessWidget {
           Container(
             width: marker,
             height: marker,
-            color: color,
+            decoration: BoxDecoration(
+              color: color,
+              border: markerBorder == null
+                  ? null
+                  : Border.all(color: markerBorder!, width: 1),
+            ),
           ),
         const SizedBox(width: BrandTokens.space8),
         Text(

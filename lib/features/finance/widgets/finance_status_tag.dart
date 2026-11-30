@@ -31,19 +31,23 @@ class FinanceStatusTag extends StatelessWidget {
     );
   }
 
+  /// Book §8.4 + GO T5: Sporny (disputed) = pending chrome (warn), not error.
   static (Color, Color, Border?) _colors(ExpenseStatus status) {
     switch (status) {
       case ExpenseStatus.pending:
-        return (BrandTokens.solaceSoft, BrandTokens.warn, null);
-      case ExpenseStatus.accepted:
-        return (BrandTokens.parentBSoft, BrandTokens.olive, null);
       case ExpenseStatus.disputed:
-        return (BrandTokens.rejectSoft, BrandTokens.action, null);
+        return (
+          BrandTokens.bg,
+          BrandTokens.warn,
+          Border.all(color: BrandTokens.warn, width: 1),
+        );
+      case ExpenseStatus.accepted:
+        return (BrandTokens.card, BrandTokens.brand, null);
       case ExpenseStatus.settled:
         return (
           Colors.transparent,
           BrandTokens.muted,
-          Border.all(color: BrandTokens.hair),
+          Border.all(color: BrandTokens.lineColor, width: 1),
         );
     }
   }

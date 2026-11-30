@@ -250,7 +250,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     const SizedBox(width: BrandTokens.space16),
                     LegendItem(
-                      color: BrandTokens.parentB,
+                      color: BrandTokens.card,
+                      markerBorder: BrandTokens.lineColor,
                       label:
                           '${context.tr('Tata')}: ${dayCounts.parentB} ${context.tr('dni')}',
                       labelColor: BrandTokens.creamLight,

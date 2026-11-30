@@ -187,49 +187,57 @@ List<CategoryShare> categoryShares(List<Expense> monthCountingExpenses) {
       .toList();
 }
 
-/// Guidelines §3.4 data colours — finance-local (not brand_tokens).
+/// TD6 DATA palette (approved). Name always shown as text next to the colour.
+const _userCategoryCycle = <Color>[
+  BrandTokens.dataSchool,
+  BrandTokens.dataHealth,
+  BrandTokens.dataActivity,
+  BrandTokens.dataClothes,
+  BrandTokens.dataFood,
+  BrandTokens.dataHoliday,
+];
+
 Color categoryDotColor(String category) {
   switch (category) {
     case 'Szkoła':
-      return const Color(0xFF628981);
+      return BrandTokens.dataSchool;
     case 'Zdrowie':
-      return const Color(0xFFCF893A);
+      return BrandTokens.dataHealth;
     case 'Zajęcia':
-      return BrandTokens.parentA;
+      return BrandTokens.dataActivity;
     case 'Ubrania':
-      return const Color(0xFFB0703A);
+      return BrandTokens.dataClothes;
     case 'Jedzenie':
-      return const Color(0xFF8A8F4A);
+      return BrandTokens.dataFood;
     case 'Wakacje':
-      return BrandTokens.parentB;
-    case 'Transport':
-      return const Color(0xFF4E7C8A);
+      return BrandTokens.dataHoliday;
     case 'Inne':
-      return const Color(0xFF6F6B55);
+      return BrandTokens.dataOther;
+    case 'Transport':
     default:
-      const extras = <Color>[
-        Color(0xFF7E9A6A),
-        Color(0xFFC9A26A),
-        Color(0xFF4E7C8A),
-        Color(0xFF9C7A55),
-      ];
       final h = category.codeUnits.fold<int>(7, (a, c) => a * 31 + c);
-      return extras[h.abs() % extras.length];
+      return _userCategoryCycle[h.abs() % _userCategoryCycle.length];
   }
 }
 
 Color childDotColor(String bucketId, int indexAmongNamedChildren) {
   if (bucketId == kAllChildrenBucketId) {
-    return BrandTokens.olive;
+    return BrandTokens.childBoth;
   }
   const cycle = <Color>[
-    BrandTokens.solace,
-    BrandTokens.acqua,
-    BrandTokens.parentA,
-    Color(0xFFB0703A),
+    BrandTokens.childFirst,
+    BrandTokens.childSecond,
+    BrandTokens.childThird,
+    BrandTokens.childFourth,
   ];
   return cycle[indexAmongNamedChildren.abs() % cycle.length];
 }
+
+/// True when [color] is the hollow „Inne” DATA token.
+bool isDataOtherDot(Color color) => color == BrandTokens.dataOther;
+
+/// True when [color] needs the food brand ring (TD6 / GO T5).
+bool isDataFoodDot(Color color) => color == BrandTokens.dataFood;
 
 String formatZloty(
   double amount, {

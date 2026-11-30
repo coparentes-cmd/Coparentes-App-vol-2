@@ -164,9 +164,11 @@ class _WeekDayRow extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(
-                color: isToday || isSelected
-                    ? BrandTokens.olive
-                    : BrandTokens.hair,
+                color: isToday
+                    ? BrandTokens.brand
+                    : isSelected
+                        ? BrandTokens.brand
+                        : BrandTokens.lineColor,
                 width: isToday || isSelected ? 2 : 1,
               ),
             ),
