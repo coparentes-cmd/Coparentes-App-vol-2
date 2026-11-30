@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
 import 'app_color_scheme.dart';
 import 'enums.dart';
 
@@ -115,16 +116,17 @@ class AppUser {
     );
   }
 
+  /// Presentation only (matches [AppTheme] role accents). Not persisted / API.
   Color get roleColor {
     switch (role) {
       case UserRole.parentA:
-        return const Color(0xFF00897B);
+        return BrandTokens.parentA;
       case UserRole.parentB:
-        return const Color(0xFF1565C0);
+        return BrandTokens.parentB;
       case UserRole.child:
-        return const Color(0xFFF57C00);
+        return BrandTokens.solace;
       case UserRole.observer:
-        return const Color(0xFF6A1B9A);
+        return BrandTokens.muted;
     }
   }
 

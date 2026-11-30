@@ -344,11 +344,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                 fontVariations: const [
                                   FontVariation('wght', 600),
                                 ],
-                                shadows: const [
+                                shadows: [
                                   Shadow(
-                                    offset: Offset(0, 1),
+                                    offset: const Offset(0, 1),
                                     blurRadius: 6,
-                                    color: Color(0x8014160A),
+                                    color: BrandTokens.ink.withValues(alpha: 0.5),
                                   ),
                                 ],
                               ),
@@ -390,11 +390,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
                               fontVariations: const [
                                 FontVariation('wght', 700),
                               ],
-                              shadows: const [
+                              shadows: [
                                 Shadow(
-                                  offset: Offset(0, 2),
+                                  offset: const Offset(0, 2),
                                   blurRadius: 10,
-                                  color: Color(0x8014160A),
+                                  color: BrandTokens.ink.withValues(alpha: 0.5),
                                 ),
                               ],
                             ),
@@ -411,11 +411,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
                             fontVariations: const [
                               FontVariation('wght', 600),
                             ],
-                            shadows: const [
+                            shadows: [
                               Shadow(
-                                offset: Offset(0, 1),
+                                offset: const Offset(0, 1),
                                 blurRadius: 6,
-                                color: Color(0x8014160A),
+                                color: BrandTokens.ink.withValues(alpha: 0.5),
                               ),
                             ],
                           ),
