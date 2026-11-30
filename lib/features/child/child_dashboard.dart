@@ -17,11 +17,13 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../l10n/locale_policy.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/messaging/messaging_screen.dart';
+import 'screens/child_calendar_header.dart';
 import 'widgets/child_todo_models.dart';
-import 'widgets/mood_button.dart';
 import 'widgets/child_stone.dart';
 import 'widgets/child_stone_hints.dart';
 import 'widgets/child_stone_palette.dart';
+import 'widgets/child_destination_header.dart';
+import 'widgets/child_parent_names.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 /// Hub = 0, Plan = 1, Kalendarz = 2, Czat = 3, Lista = 4.
@@ -42,12 +44,15 @@ class _ChildDashboardState extends State<ChildDashboard> {
   int _selectedIndex = _hubIndex;
   final TabHistoryStack _tabHistory = TabHistoryStack();
   final GlobalKey<MessagingScreenState> _messagingKey = GlobalKey();
-  int _mood = 3;
   final List<ChildTodoList> _lists = [];
   String? _activeListId;
   final TextEditingController _listItemController = TextEditingController();
   final FocusNode _listItemFocus = FocusNode();
   String? _loadedListUserId;
+  /// Keep calendar/chat mounted after first visit (IndexedStack state), but
+  /// avoid building TableCalendar until the stone is opened (demo-time edge).
+  bool _calendarMounted = false;
+  bool _chatMounted = false;
 
   ChildTodoList? get _activeList {
     if (_activeListId == null) {
@@ -115,13 +120,19 @@ class _ChildDashboardState extends State<ChildDashboard> {
     }
     _tabHistory.push(_selectedIndex);
     markBrowserHistoryForward();
-    setState(() => _selectedIndex = index);
+    setState(() {
+      if (index == _calendarIndex) _calendarMounted = true;
+      if (index == _chatIndex) _chatMounted = true;
+      _selectedIndex = index;
+    });
   }
+
+  void _backToStart() => _navigateToTab(_hubIndex);
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
-    final firstName = user?.name.split(' ').first ?? 'Zosiu';
+    final firstName = ChildParentNames.greetingFirstName(user?.name);
     final userId = user?.id;
     if (userId != null && userId != _loadedListUserId) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
@@ -141,18 +152,21 @@ class _ChildDashboardState extends State<ChildDashboard> {
           children: [
             _buildHub(context, firstName),
             _buildPlanScreen(context),
-            _wrapStoneDestination(
-              title: context.tr('Kalendarz'),
-              child: const CalendarScreen(),
-            ),
-            _wrapStoneDestination(
-              title: context.tr('Czat'),
-              child: MessagingScreen(
-                key: _messagingKey,
-                familyOnly: true,
-                isTabActive: _selectedIndex == _chatIndex,
-              ),
-            ),
+            _calendarMounted
+                ? CalendarScreen(
+                    childHeaderBuilder:
+                        (context, viewMode, onViewModeChanged) {
+                      return ChildCalendarHeader(
+                        viewMode: viewMode,
+                        onViewModeChanged: onViewModeChanged,
+                        onBackToStart: _backToStart,
+                      );
+                    },
+                  )
+                : const ColoredBox(color: BrandTokens.bg),
+            _chatMounted
+                ? _buildChatScreen(context)
+                : const ColoredBox(color: BrandTokens.bg),
             _buildListTab(),
           ],
         ),
@@ -160,43 +174,26 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
   }
 
-  Widget _wrapStoneDestination({
-    required String title,
-    required Widget child,
-  }) {
+  Widget _buildChatScreen(BuildContext context) {
+    final workspace = context.watch<AppProvider>().currentWorkspace;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Material(
-          color: BrandTokens.olive,
-          child: SafeArea(
-            bottom: false,
-            child: SizedBox(
-              height: BrandTokens.tap,
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: context.tr('Wróć'),
-                    icon: const Icon(
-                      Icons.arrow_back,
-                      color: BrandTokens.creamLight,
-                    ),
-                    onPressed: () => _navigateToTab(_hubIndex),
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: BrandText.bodyStrong.copyWith(
-                        color: BrandTokens.creamLight,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        ChildDestinationHeader(
+          background: BrandTokens.solace,
+          foreground: BrandTokens.onColor,
+          eyebrow: ChildParentNames.chatEyebrow(workspace),
+          title: context.tr('Czat'),
+          subtitle: context.tr('Piszesz do obojga rodziców naraz.'),
+          onBackToStart: _backToStart,
+        ),
+        Expanded(
+          child: MessagingScreen(
+            key: _messagingKey,
+            familyOnly: true,
+            isTabActive: _selectedIndex == _chatIndex,
           ),
         ),
-        Expanded(child: child),
       ],
     );
   }
@@ -235,11 +232,15 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final locale = dateFormattingLocale(Localizations.localeOf(context));
     final calendar = context.watch<CalendarProvider>();
     final messaging = context.watch<MessagingProvider>();
+    final workspace = context.watch<AppProvider>().currentWorkspace;
     final userId = context.watch<AppProvider>().currentUser?.id;
     final slots = calendar.getSlotsForDay(now);
     final eventsToday = calendar.getEventsForDay(now);
     final slot = slots.isNotEmpty ? slots.first : null;
-    final sleepLine = ChildStoneHints.sleepAtParent(slot?.custodian);
+    final sleepLine = ChildStoneHints.sleepAtParent(
+      slot?.custodian,
+      workspace: workspace,
+    );
 
     final dateLabel = DateFormat('EEEE d.MM', locale)
         .format(now)
@@ -269,6 +270,10 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final useSolidGrass = WidgetsBinding.instance.runtimeType
         .toString()
         .contains('TestWidgetsFlutterBinding');
+
+    final greeting = firstName.isEmpty
+        ? '${context.tr('Cześć')}!'
+        : '${context.tr('Cześć')}, $firstName!';
 
     return Stack(
       fit: StackFit.expand,
@@ -376,7 +381,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            '${context.tr('Cześć')}, $firstName!',
+                            greeting,
                             style: TextStyle(
                               fontFamily: BrandText.sans,
                               fontSize: 40,
@@ -515,483 +520,210 @@ class _ChildDashboardState extends State<ChildDashboard> {
 
   Widget _buildPlanScreen(BuildContext context) {
     final now = DemoTime.now();
+    final locale = dateFormattingLocale(Localizations.localeOf(context));
     final calendar = context.watch<CalendarProvider>();
     final workspace = context.watch<AppProvider>().currentWorkspace;
     final slots = calendar.getSlotsForDay(now);
     final events = calendar.getEventsForDay(now);
     final slot = slots.isNotEmpty ? slots.first : null;
-    final custodianLabel = _custodianLabel(slot?.custodian);
+    final sleepLine = ChildParentNames.sleepAtLine(workspace, slot?.custodian);
     final handoverHint = _handoverHint(slots, now, workspace);
+    final dayLabel = DateFormat('EEEE d.MM', locale)
+        .format(now)
+        .toUpperCase();
 
     return Scaffold(
       backgroundColor: BrandTokens.bg,
-      appBar: AppBar(
-        backgroundColor: BrandTokens.olive,
-        foregroundColor: BrandTokens.creamLight,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: context.tr('Wróć'),
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => _navigateToTab(_hubIndex),
-        ),
-        title: Text(context.tr('Plan na dziś')),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTodayPlanSection(
-                slot: slot,
-                events: events,
-                custodianLabel: custodianLabel,
-                handoverHint: handoverHint,
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: BrandTokens.paper,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr('Jak się dzisiaj czujesz?'),
-                      style: BrandText.bodyStrong.copyWith(
-                        color: BrandTokens.ink,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.tr(
-                        'To tylko dla Ciebie – rodzice tego nie widzą',
-                      ),
-                      style: BrandText.small.copyWith(
-                        color: BrandTokens.muted,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        MoodButton(
-                          emoji: '😢',
-                          value: 1,
-                          selected: _mood == 1,
-                          onTap: () => setState(() => _mood = 1),
-                        ),
-                        MoodButton(
-                          emoji: '😕',
-                          value: 2,
-                          selected: _mood == 2,
-                          onTap: () => setState(() => _mood = 2),
-                        ),
-                        MoodButton(
-                          emoji: '😊',
-                          value: 3,
-                          selected: _mood == 3,
-                          onTap: () => setState(() => _mood = 3),
-                        ),
-                        MoodButton(
-                          emoji: '😄',
-                          value: 4,
-                          selected: _mood == 4,
-                          onTap: () => setState(() => _mood = 4),
-                        ),
-                        MoodButton(
-                          emoji: '🤩',
-                          value: 5,
-                          selected: _mood == 5,
-                          onTap: () => setState(() => _mood = 5),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTodayPlanSection({
-    required CustodySlot? slot,
-    required List<CalendarEvent> events,
-    required String custodianLabel,
-    required String? handoverHint,
-  }) {
-    final isParentA = slot?.custodian == UserRole.parentA;
-    final baseColor = slot == null
-        ? BrandTokens.muted
-        : (isParentA ? BrandTokens.parentA : BrandTokens.parentB);
-    final planFill = Color.lerp(baseColor, Colors.white, 0.92)!;
-    final planBorder = Color.lerp(baseColor, Colors.white, 0.72)!;
-    const planTextColor = BrandTokens.ink;
-    final sortedEvents = List<CalendarEvent>.from(events)
-      ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
-    final hasPlan = slot != null || sortedEvents.isNotEmpty;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: slot != null ? planFill : BrandTokens.paper,
-        border: slot != null ? Border.all(color: planBorder) : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.today, color: planTextColor, size: 22),
-              const SizedBox(width: 8),
-              Text(
-                context.tr('Plan na dziś'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: planTextColor,
-                  fontFamily: BrandText.sans,
-                ),
-              ),
-            ],
+          ChildDestinationHeader(
+            background: BrandTokens.action,
+            foreground: BrandTokens.actionFg,
+            eyebrow: dayLabel,
+            title: context.tr('Plan na dziś'),
+            subtitle: context.tr(sleepLine),
+            onBackToStart: _backToStart,
           ),
-          if (!hasPlan) ...[
-            const SizedBox(height: 12),
-            Text(
-              context.tr(
-                'Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.',
-              ),
-              style: const TextStyle(
-                fontSize: 14,
-                color: planTextColor,
-                fontFamily: BrandText.sans,
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: _buildTodayPlanSection(
+                  events: events,
+                  handoverHint: handoverHint,
+                ),
               ),
             ),
-          ] else ...[
-            if (slot != null) ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.home, color: planTextColor, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      custodianLabel,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: planTextColor,
-                        fontFamily: BrandText.sans,
-                      ),
-                    ),
-                  ),
-                  if (slot.handoverTime != null)
-                    Text(
-                      'Przekazanie: ${slot.handoverTime}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: planTextColor,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: BrandText.sans,
-                      ),
-                    ),
-                ],
-              ),
-              if (slot.handoverLocation != null) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 14,
-                      color: planTextColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        slot.handoverLocation!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: planTextColor,
-                          fontFamily: BrandText.sans,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ] else if (handoverHint != null) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.schedule,
-                      size: 14,
-                      color: planTextColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        handoverHint,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: planTextColor,
-                          fontFamily: BrandText.sans,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-            if (sortedEvents.isNotEmpty) ...[
-              if (slot != null) ...[
-                const SizedBox(height: 12),
-                const Divider(
-                  height: 1,
-                  color: BrandTokens.hair,
-                ),
-              ],
-              const SizedBox(height: 12),
-              ...sortedEvents.map(
-                (event) {
-                  final timeLabel = formatEventTimeLabel(event.startDate);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          color: event.typeColor.withValues(alpha: 0.12),
-                          child: Icon(
-                            event.typeIcon,
-                            size: 16,
-                            color: event.typeColor,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                timeLabel == null
-                                    ? event.title
-                                    : '$timeLabel  ${event.title}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: planTextColor,
-                                  fontFamily: BrandText.sans,
-                                ),
-                              ),
-                              if (event.location != null &&
-                                  event.location!.isNotEmpty)
-                                Text(
-                                  event.location!,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: planTextColor,
-                                    fontFamily: BrandText.sans,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ],
+          ),
         ],
       ),
     );
   }
 
+  Widget _buildTodayPlanSection({
+    required List<CalendarEvent> events,
+    required String? handoverHint,
+  }) {
+    final sortedEvents = List<CalendarEvent>.from(events)
+      ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
+
+    if (sortedEvents.isEmpty && handoverHint == null) {
+      return Text(
+        context.tr(
+          'Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.',
+        ),
+        style: BrandText.body.copyWith(color: BrandTokens.ink),
+      );
+    }
+
+    final children = <Widget>[];
+    for (var i = 0; i < sortedEvents.length; i++) {
+      final event = sortedEvents[i];
+      final timeLabel = formatEventTimeLabel(event.startDate);
+      children.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (timeLabel != null)
+                Text(
+                  timeLabel,
+                  style: BrandText.bodyStrong.copyWith(
+                    color: BrandTokens.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              Text(
+                event.title,
+                style: BrandText.bodyStrong.copyWith(
+                  color: BrandTokens.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (event.location != null && event.location!.isNotEmpty)
+                Text(
+                  event.location!,
+                  style: BrandText.small.copyWith(color: BrandTokens.muted),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (i < sortedEvents.length - 1 || handoverHint != null) {
+        children.add(
+          const Divider(height: 1, thickness: 1, color: BrandTokens.olive),
+        );
+      }
+    }
+
+    if (handoverHint != null) {
+      children.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            handoverHint,
+            style: BrandText.body.copyWith(color: BrandTokens.ink),
+          ),
+        ),
+      );
+      children.add(
+        const Divider(height: 2, thickness: 2, color: BrandTokens.action),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
   Widget _buildListTab() {
     final activeList = _activeList;
-    final checkedCount = _listItems.where((item) => item.checked).length;
-    final listTitle = activeList?.title ?? 'Lista';
 
     return Scaffold(
       backgroundColor: BrandTokens.bg,
-      appBar: AppBar(
-        backgroundColor: BrandTokens.acqua,
-        foregroundColor: BrandTokens.onColor,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: context.tr('Wróć'),
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => _navigateToTab(_hubIndex),
-        ),
-        title: Text(
-          listTitle,
-          style: const TextStyle(
-            color: BrandTokens.onColor,
-            fontWeight: FontWeight.w600,
-            fontSize: 22,
-            fontFamily: BrandText.sans,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
-        automaticallyImplyLeading: false,
-      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_lists.length > 1)
-            SizedBox(
-              height: 48,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                itemCount: _lists.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final list = _lists[index];
-                  final selected = list.id == _activeListId;
-                  return ChoiceChip(
-                    label: Text(list.title),
-                    selected: selected,
-                    selectedColor: BrandTokens.acqua.withValues(alpha: 0.22),
-                    labelStyle: TextStyle(
-                      color:
-                          selected ? BrandTokens.acqua : BrandTokens.ink,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                    side: BorderSide(
-                      color: selected
-                          ? BrandTokens.acqua
-                          : BrandTokens.hair.withValues(alpha: 0.9),
-                    ),
-                    onSelected: (_) => _switchList(list.id),
-                  );
-                },
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: OutlinedButton.icon(
-              onPressed: _showNewListDialog,
-              icon: const Icon(Icons.add),
-              label: Text(context.tr('Nowa lista')),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: BrandTokens.acqua,
-                side: BorderSide(
-                  color: BrandTokens.acqua.withValues(alpha: 0.55),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-              ),
-            ),
+          ChildDestinationHeader(
+            background: BrandTokens.acqua,
+            foreground: BrandTokens.onColor,
+            eyebrow: context.tr('MOJE LISTY'),
+            title: context.tr('Lista'),
+            onBackToStart: _backToStart,
+            belowTitle: _buildListTabs(),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Material(
-              elevation: 1,
-              shadowColor: Colors.black26,
-              color: BrandTokens.paper,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.add,
-                      color: BrandTokens.acqua.withValues(alpha: 0.85),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _listItemController,
-                        focusNode: _listItemFocus,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          hintText: context.tr('Dodaj element listy…'),
-                          border: InputBorder.none,
-                        ),
-                        onSubmitted: _addListItem,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _listItemController,
+                    focusNode: _listItemFocus,
+                    textInputAction: TextInputAction.done,
+                    style: BrandText.body.copyWith(color: BrandTokens.ink),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Dodaj coś do listy'),
+                      hintStyle:
+                          BrandText.body.copyWith(color: BrandTokens.muted),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: BrandTokens.olive),
                       ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: BrandTokens.acqua,
+                          width: 1.5,
+                        ),
+                      ),
+                      border: const UnderlineInputBorder(),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    IconButton(
-                      tooltip: context.tr('Dodaj'),
-                      icon: const Icon(Icons.arrow_upward_rounded),
-                      color: BrandTokens.acqua,
-                      onPressed: () =>
-                          _addListItem(_listItemController.text),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_listItems.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '$checkedCount / ${_listItems.length} gotowych',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: BrandTokens.muted,
-                    fontFamily: BrandText.sans,
+                    onSubmitted: _addListItem,
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                TextButton(
+                  onPressed: () => _addListItem(_listItemController.text),
+                  style: TextButton.styleFrom(
+                    foregroundColor: BrandTokens.acqua,
+                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
+                  ),
+                  child: Text(
+                    context.tr('Dodaj'),
+                    style: BrandText.bodyStrong.copyWith(
+                      color: BrandTokens.acqua,
+                    ),
+                  ),
+                ),
+              ],
             ),
+          ),
           Expanded(
             child: _listItems.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.checklist_rtl,
-                            size: 56,
-                            color: BrandTokens.acqua.withValues(alpha: 0.35),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '$listTitle jest pusta',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: BrandTokens.ink,
-                              fontFamily: BrandText.sans,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            context.tr('Wpisz coś powyżej.'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: BrandTokens.muted,
-                              fontFamily: BrandText.sans,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        context.tr('Wpisz coś powyżej.'),
+                        textAlign: TextAlign.center,
+                        style: BrandText.body.copyWith(color: BrandTokens.muted),
                       ),
                     ),
                   )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                     itemCount: _listItems.length,
+                    separatorBuilder: (_, __) => const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: BrandTokens.olive,
+                    ),
                     itemBuilder: (context, index) {
                       final item = _listItems[index];
                       return Dismissible(
@@ -1000,57 +732,131 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         background: Container(
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: 20),
-                          margin: const EdgeInsets.only(bottom: 8),
                           color: BrandTokens.action.withValues(alpha: 0.85),
                           child: const Icon(
                             Icons.delete_outline,
-                            color: Colors.white,
+                            color: BrandTokens.creamLight,
                           ),
                         ),
                         onDismissed: (_) => _removeListItem(index),
-                        child: Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          elevation: 0,
-                          shape: const RoundedRectangleBorder(
-                            side: BorderSide(color: BrandTokens.hair),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: BrandTokens.tap,
                           ),
-                          child: CheckboxListTile(
-                            value: item.checked,
-                            activeColor: BrandTokens.acqua,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            title: Text(
-                              item.text,
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: item.checked
-                                    ? BrandTokens.muted
-                                    : BrandTokens.ink,
-                                decoration: item.checked
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                fontFamily: BrandText.sans,
+                          child: Row(
+                            children: [
+                              _ListCheckbox(
+                                checked: item.checked,
+                                onChanged: (value) =>
+                                    _toggleListItem(index, value),
                               ),
-                            ),
-                            secondary: IconButton(
-                              tooltip: context.tr('Edytuj'),
-                              icon: Icon(
-                                Icons.edit_outlined,
-                                color: BrandTokens.acqua.withValues(
-                                  alpha: 0.9,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Semantics(
+                                  label: item.checked
+                                      ? '${item.text}, ${context.tr('zrobione')}'
+                                      : item.text,
+                                  child: Text(
+                                    item.text,
+                                    style: BrandText.body.copyWith(
+                                      color: item.checked
+                                          ? BrandTokens.muted
+                                          : BrandTokens.ink,
+                                      decoration: item.checked
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              onPressed: () => _editListItem(index),
-                            ),
-                            onChanged: (value) =>
-                                _toggleListItem(index, value ?? false),
+                              IconButton(
+                                tooltip: context.tr('Edytuj'),
+                                icon: const Icon(Icons.edit_outlined),
+                                color: BrandTokens.acqua,
+                                onPressed: () => _editListItem(index),
+                              ),
+                            ],
                           ),
                         ),
                       );
                     },
                   ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Text(
+              context.tr('Lista jest tylko Twoja.'),
+              style: BrandText.small.copyWith(color: BrandTokens.muted),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildListTabs() {
+    final tabs = <Widget>[];
+    for (final list in _lists) {
+      final selected = list.id == _activeListId;
+      tabs.add(
+        Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: InkWell(
+            onTap: () => _switchList(list.id),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    list.title,
+                    style: BrandText.body.copyWith(
+                      color: BrandTokens.onColor,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    height: 2,
+                    width: 28,
+                    color: selected ? BrandTokens.onColor : Colors.transparent,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    tabs.add(
+      InkWell(
+        onTap: _showNewListDialog,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('+ Nowa'),
+                style: BrandText.body.copyWith(
+                  color: BrandTokens.onColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const SizedBox(height: 2, width: 28),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: tabs),
     );
   }
 
@@ -1282,20 +1088,6 @@ class _ChildDashboardState extends State<ChildDashboard> {
     _persistLists();
   }
 
-  /// Same wording as calendar [SelectedDayCard]: Mama = parentA, Tata = parentB.
-  String _custodianLabel(UserRole? role) {
-    if (role == null) {
-      return context.tr('Brak informacji');
-    }
-    if (role == UserRole.parentA) {
-      return context.tr('U Mamy');
-    }
-    if (role == UserRole.parentB) {
-      return context.tr('U Taty');
-    }
-    return context.tr('Brak informacji');
-  }
-
   String? _handoverHint(
     List<CustodySlot> slots,
     DateTime day,
@@ -1322,7 +1114,46 @@ class _ChildDashboardState extends State<ChildDashboard> {
       return null;
     }
 
-    final nextParent = _custodianLabel(tomorrowSlot.custodian);
+    final nextParent =
+        ChildParentNames.custodianAtLabel(workspace, tomorrowSlot.custodian);
     return 'Jutro: $nextParent';
+  }
+}
+
+class _ListCheckbox extends StatelessWidget {
+  final bool checked;
+  final ValueChanged<bool> onChanged;
+
+  const _ListCheckbox({
+    required this.checked,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onChanged(!checked),
+      child: SizedBox(
+        width: BrandTokens.tap,
+        height: BrandTokens.tap,
+        child: Center(
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: checked ? BrandTokens.olive : Colors.transparent,
+              border: Border.all(color: BrandTokens.olive, width: 1.5),
+            ),
+            child: checked
+                ? const Icon(
+                    Icons.check,
+                    size: 16,
+                    color: BrandTokens.creamLight,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
   }
 }

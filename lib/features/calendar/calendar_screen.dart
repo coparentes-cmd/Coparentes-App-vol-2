@@ -25,16 +25,29 @@ import 'widgets/week_view.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
+/// Optional embedded header for the child panel (Stage 7b).
+/// When null, parent calendar chrome is unchanged.
+typedef ChildCalendarHeaderBuilder = Widget Function(
+  BuildContext context,
+  CalendarViewMode viewMode,
+  ValueChanged<CalendarViewMode> onViewModeChanged,
+);
+
 class CalendarScreen extends StatefulWidget {
   final DateTime? focusDay;
   final int focusRequestId;
   final VoidCallback? onScheduleRejected;
+
+  /// Child panel only: replaces [ParentTabScaffold] header. Default null =
+  /// today's parent widget tree.
+  final ChildCalendarHeaderBuilder? childHeaderBuilder;
 
   const CalendarScreen({
     super.key,
     this.focusDay,
     this.focusRequestId = 0,
     this.onScheduleRejected,
+    this.childHeaderBuilder,
   });
 
   @override
@@ -146,6 +159,35 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ParentTabScaffold.toolbarHeight,
     );
     final legendRowHeight = parentTabResolvedTabBarHeight(context);
+    final calendarBody = ColoredBox(
+      color: BrandTokens.bg,
+      child: _buildCalendarTab(
+        context,
+        calendar,
+        roleColor,
+        isReadOnly,
+        user?.id,
+      ),
+    );
+
+    final childHeaderBuilder = widget.childHeaderBuilder;
+    if (childHeaderBuilder != null) {
+      return Scaffold(
+        backgroundColor: BrandTokens.bg,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            childHeaderBuilder(
+              context,
+              _viewMode,
+              (mode) => setState(() => _viewMode = mode),
+            ),
+            Expanded(child: calendarBody),
+          ],
+        ),
+      );
+    }
+
     final actions = isChild || isReadOnly
         ? null
         : <Widget>[
@@ -227,16 +269,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         ],
       ),
-      body: ColoredBox(
-        color: BrandTokens.bg,
-        child: _buildCalendarTab(
-          context,
-          calendar,
-          roleColor,
-          isReadOnly,
-          user?.id,
-        ),
-      ),
+      body: calendarBody,
     );
   }
 

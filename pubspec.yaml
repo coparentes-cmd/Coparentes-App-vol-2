@@ -32,7 +32,6 @@ dependencies:
   pdf: ^3.11.3
   url_launcher: ^6.3.2
   cryptography: ^2.9.0
-  lottie: ^3.6.1
   emoji_picker_flutter: ^4.5.4
   firebase_core: ^5.1.0
   firebase_messaging: ^17.0.1
@@ -60,7 +59,6 @@ flutter:
     # Resolution variants for Stage 1c logo PNGs (Flutter dirs are not recursive).
     - assets/branding/2.0x/
     - assets/branding/3.0x/
-    - assets/lottie/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     # Stage 5f — static Hanken for PDF embed only (UI Theme stays on variable family).

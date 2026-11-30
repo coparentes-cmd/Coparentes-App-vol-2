@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../../../models/models.dart';
 import '../../../utils/calendar_date_utils.dart';
+import 'child_parent_names.dart';
 
 /// Pure hint strings for child hub stones (Stage 7). Unit-testable.
 abstract final class ChildStoneHints {
@@ -64,9 +65,10 @@ abstract final class ChildStoneHints {
     return '$uncheckedCount pozycji';
   }
 
-  static String sleepAtParent(UserRole? custodian) {
-    if (custodian == UserRole.parentA) return 'Dziś śpisz u mamy.';
-    if (custodian == UserRole.parentB) return 'Dziś śpisz u taty.';
-    return 'Dziś bez ustalonej opieki.';
+  static String sleepAtParent(
+    UserRole? custodian, {
+    Workspace? workspace,
+  }) {
+    return ChildParentNames.sleepAtLine(workspace, custodian);
   }
 }

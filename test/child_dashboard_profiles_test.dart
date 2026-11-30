@@ -165,11 +165,12 @@ Future<_CapturedChildUi> _captureChildDashboard(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  expect(find.text('Jak się dzisiaj czujesz?'), findsOneWidget);
+  expect(find.text('Jak się dzisiaj czujesz?'), findsNothing);
   expect(find.textContaining('Trening piłki'), findsWidgets);
+  expect(find.text('← Start'), findsOneWidget);
   final planEventTitles = ['Trening piłki'];
 
-  await tester.tap(find.byTooltip('Wróć'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
@@ -177,11 +178,15 @@ Future<_CapturedChildUi> _captureChildDashboard(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  final calendarTitle = find.text('Kalendarz opieki');
-  expect(calendarTitle, findsOneWidget);
+  final calendarTitle = find.text('Kalendarz');
+  expect(calendarTitle, findsWidgets);
+  expect(find.text('Kalendarz opieki'), findsNothing);
+  expect(find.text('TYLKO PODGLĄD'), findsOneWidget);
   final calendarHasSwapTab = find.text('Prośby').evaluate().isNotEmpty;
+  expect(find.text('Zmiana opieki'), findsNothing);
+  expect(find.byTooltip('Nowe zdarzenie'), findsNothing);
 
-  await tester.tap(find.byTooltip('Wróć'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
@@ -189,12 +194,15 @@ Future<_CapturedChildUi> _captureChildDashboard(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
+  expect(find.text('Z dziećmi'), findsNothing);
+  expect(find.text('Czat'), findsWidgets);
+
   final familyMessageFinder = find.textContaining('kolacji');
   expect(familyMessageFinder, findsWidgets);
   final familyChatSnippet =
       tester.widget<Text>(familyMessageFinder.first).data!;
 
-  await tester.tap(find.byTooltip('Wróć'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
@@ -202,9 +210,10 @@ Future<_CapturedChildUi> _captureChildDashboard(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  const listEmptyMessage = 'Moja lista jest pusta';
+  const listEmptyMessage = 'Lista jest tylko Twoja.';
   expect(find.text(listEmptyMessage), findsOneWidget);
-  expect(find.text('Nowa lista'), findsOneWidget);
+  expect(find.text('+ Nowa'), findsOneWidget);
+  expect(find.text('Dodaj coś do listy'), findsOneWidget);
 
   return _CapturedChildUi(
     greeting: greeting,
@@ -212,7 +221,7 @@ Future<_CapturedChildUi> _captureChildDashboard(
       stoneLabels: expectedStones,
       sleepLine: sleepLine,
       planEventTitles: planEventTitles,
-      calendarTitle: 'Kalendarz opieki',
+      calendarTitle: 'Kalendarz',
       calendarHasSwapTab: calendarHasSwapTab,
       familyChatSnippet: familyChatSnippet,
       listEmptyMessage: listEmptyMessage,
