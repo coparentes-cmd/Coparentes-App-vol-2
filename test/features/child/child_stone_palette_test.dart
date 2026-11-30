@@ -1,0 +1,37 @@
+import 'package:coparentes/features/child/widgets/child_stone_palette.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _hex(Color c) {
+  final value = c.toARGB32() & 0xFFFFFF;
+  return value.toRadixString(16).toUpperCase().padLeft(6, '0');
+}
+
+void main() {
+  test('ChildStonePalette matches Teal book §9', () {
+    expect(_hex(ChildStonePalette.planFill), '115A51');
+    expect(_hex(ChildStonePalette.planTop), '177A6E');
+    expect(_hex(ChildStonePalette.planShadow), '082D28');
+    expect(_hex(ChildStonePalette.planText), 'FBF9F7');
+
+    expect(_hex(ChildStonePalette.calendarFill), 'D7F7F3');
+    expect(_hex(ChildStonePalette.calendarTop), 'E2F9F6');
+    expect(_hex(ChildStonePalette.calendarShadow), '26C1AD');
+    expect(_hex(ChildStonePalette.calendarText), '1D1B17');
+
+    expect(_hex(ChildStonePalette.chatFill), 'F97154');
+    expect(_hex(ChildStonePalette.chatTop), 'FA846B');
+    expect(_hex(ChildStonePalette.chatShadow), 'A12106');
+    expect(_hex(ChildStonePalette.chatText), '1D1B17');
+
+    expect(_hex(ChildStonePalette.listFill), '7AE6D8');
+    expect(_hex(ChildStonePalette.listTop), '8BE9DD');
+    expect(_hex(ChildStonePalette.listShadow), '1C9485');
+    expect(_hex(ChildStonePalette.listText), '1D1B17');
+
+    expect(ChildStonePalette.planFill, BrandTokens.brand);
+    expect(ChildStonePalette.chatFill, BrandTokens.accent);
+    expect(ChildStonePalette.listFill, BrandTokens.lineColor);
+  });
+}

@@ -104,7 +104,7 @@ class ChildStone extends StatelessWidget {
 TextStyle _stoneLabelStyle(Color color) {
   return TextStyle(
     fontFamily: BrandText.sans,
-    fontSize: 35,
+    fontSize: 34,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.6,
     color: color,

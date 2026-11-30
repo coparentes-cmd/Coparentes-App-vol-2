@@ -8,9 +8,10 @@ import '../../../theme/brand_tokens.dart';
 import '../../calendar/widgets/month_week_toggle.dart';
 import '../widgets/child_destination_header.dart';
 import '../widgets/child_parent_names.dart';
+import '../widgets/child_stone_palette.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
-/// Cream embedded header for child calendar (read-only).
+/// Calendar destination header — matches Kalendarz stone (Teal §9 / T6).
 class ChildCalendarHeader extends StatelessWidget {
   final CalendarViewMode viewMode;
   final ValueChanged<CalendarViewMode> onViewModeChanged;
@@ -53,8 +54,8 @@ class ChildCalendarHeader extends StatelessWidget {
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 400;
         return ChildDestinationHeader(
-          background: BrandTokens.cream,
-          foreground: BrandTokens.onColor,
+          background: ChildStonePalette.calendarFill,
+          foreground: ChildStonePalette.calendarText,
           eyebrow: context.tr('TYLKO PODGLĄD'),
           title: context.tr('Kalendarz'),
           onBackToStart: onBackToStart,
