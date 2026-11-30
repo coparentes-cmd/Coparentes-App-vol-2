@@ -355,12 +355,12 @@ Inner screens and the contents of "Lista": `TODO (not decided)`.
 
 1. Logo clear space and monochrome version.
 2. App-wide dark mode.
-3. Category colours and child colours in finance (Teal palette too small).
+3. ~~Category colours and child colours in finance~~ — **done TD6 / T5** (DATA palette).
 4. Full icon set.
 5. Motion and animation guidelines.
-6. Child-panel inner screens and "Lista" content.
-7. Calendar colours (section 8.6) need checking on a real calendar screen.
-8. Existing screens and previews still use palette F (muslin `#F5EEE4`, olive, terracotta, acqua) and need to be migrated.
+6. Child-panel inner screens and "Lista" content (beyond §9 stones / T6 headers).
+7. ~~Calendar colours (section 8.6)~~ — **done T5** (goldens + contrast on live calendar).
+8. ~~Existing screens still on palette F~~ — **core parent + child hub done T1–T7**. Leftovers (Czat, Dokumenty, cookie banner, Ustawienia purple row, HTML mockups archive) listed in `impact-teal-7.md` → later stages / 6b / C13.
 
 ---
 
