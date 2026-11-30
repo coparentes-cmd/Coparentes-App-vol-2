@@ -37,7 +37,13 @@ class FloatingBottomNavShell extends StatelessWidget {
         decoration: const BoxDecoration(
           color: BrandTokens.paper,
           borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
-          border: Border.fromBorderSide(BrandTokens.hairline),
+          // Top edge uses brand `--line` (book §8 / T4); sides/bottom hair.
+          border: Border(
+            top: BrandTokens.line,
+            left: BrandTokens.hairline,
+            right: BrandTokens.hairline,
+            bottom: BrandTokens.hairline,
+          ),
         ),
         child: Material(
           color: BrandTokens.paper,
