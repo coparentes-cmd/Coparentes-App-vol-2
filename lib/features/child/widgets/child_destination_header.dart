@@ -51,7 +51,7 @@ class ChildDestinationHeader extends StatelessWidget {
                   onPressed: onBackToStart,
                   child: Text(
                     context.tr('← Start'),
-                    style: BrandText.bodyStrong.copyWith(color: foreground),
+                    style: BrandTextChild.bodyStrong.copyWith(color: foreground),
                   ),
                 ),
               ),
@@ -65,7 +65,7 @@ class ChildDestinationHeader extends StatelessWidget {
                       children: [
                         Text(
                           eyebrow,
-                          style: BrandText.eyebrow.copyWith(color: foreground),
+                          style: BrandTextChild.eyebrow.copyWith(color: foreground),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -85,7 +85,7 @@ class ChildDestinationHeader extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             subtitle!,
-                            style: BrandText.body.copyWith(color: foreground),
+                            style: BrandTextChild.body.copyWith(color: foreground),
                           ),
                         ],
                         if (belowTitle != null) ...[

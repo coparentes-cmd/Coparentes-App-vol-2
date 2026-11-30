@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'brand_text.dart';
 import 'brand_tokens.dart';
 
 class AppTheme {
@@ -141,26 +142,19 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'DMSans',
+      fontFamily: BrandText.sans,
       colorScheme: scheme,
       scaffoldBackgroundColor: BrandTokens.bg,
       canvasColor: BrandTokens.bg,
       splashFactory: InkRipple.splashFactory,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: BrandTokens.olive,
         foregroundColor: BrandTokens.creamLight,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.creamLight,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        iconTheme: IconThemeData(color: BrandTokens.creamLight),
+        titleTextStyle: BrandText.l.copyWith(color: BrandTokens.creamLight),
+        iconTheme: const IconThemeData(color: BrandTokens.creamLight),
       ),
       cardTheme: CardThemeData(
         color: BrandTokens.paper,
@@ -186,7 +180,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
           shape: const RoundedRectangleBorder(borderRadius: zero),
           textStyle: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'HankenGrotesk',
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0,
@@ -207,7 +201,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: BrandTokens.olive,
           textStyle: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'HankenGrotesk',
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -238,19 +232,8 @@ class AppTheme {
         backgroundColor: BrandTokens.creamLight,
         selectedColor: BrandTokens.solaceSoft,
         disabledColor: BrandTokens.hair,
-        labelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-          color: BrandTokens.ink,
-        ),
-        secondaryLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          color: BrandTokens.olive,
-        ),
+        labelStyle: BrandText.tab.copyWith(color: BrandTokens.ink),
+        secondaryLabelStyle: BrandText.tab.copyWith(color: BrandTokens.olive),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         showCheckmark: false,
         shape: const RoundedRectangleBorder(
@@ -266,16 +249,8 @@ class AppTheme {
         indicatorSize: TabBarIndicatorSize.label,
         labelColor: BrandTokens.ink,
         unselectedLabelColor: BrandTokens.muted,
-        labelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        labelStyle: BrandText.tabActive,
+        unselectedLabelStyle: BrandText.tab,
         indicator: const UnderlineTabIndicator(
           borderSide: BorderSide(color: BrandTokens.solace, width: 2),
         ),
@@ -313,18 +288,8 @@ class AppTheme {
         unselectedItemColor: BrandTokens.muted,
         elevation: 0,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          height: 1.2,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-        ),
+        selectedLabelStyle: BrandText.tabActive,
+        unselectedLabelStyle: BrandText.tab,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: BrandTokens.paper,
@@ -333,10 +298,8 @@ class AppTheme {
         indicatorColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final active = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontFamily: 'DMSans',
-            fontSize: 12.5,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          final base = active ? BrandText.tabActive : BrandText.tab;
+          return base.copyWith(
             color: active ? BrandTokens.ink : BrandTokens.muted,
             decoration: active ? TextDecoration.underline : TextDecoration.none,
             decorationColor: BrandTokens.solace,
@@ -351,102 +314,22 @@ class AppTheme {
           );
         }),
       ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 30,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        headlineMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        headlineSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        titleLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
-        titleMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-          letterSpacing: 0,
-        ),
-        titleSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          height: 1.3,
-          letterSpacing: 0,
-        ),
-        bodyLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        bodyMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.muted,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        bodySmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        labelLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
-        labelMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.ink,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-        ),
-        labelSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: BrandTokens.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          height: 1.3,
-          letterSpacing: 0.8,
-        ),
+      textTheme: TextTheme(
+        displayLarge: BrandText.hero.copyWith(color: BrandTokens.ink),
+        displayMedium: BrandText.hero.copyWith(color: BrandTokens.ink),
+        displaySmall: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineLarge: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineMedium: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineSmall: BrandText.l.copyWith(color: BrandTokens.ink),
+        titleLarge: BrandText.l.copyWith(color: BrandTokens.ink),
+        titleMedium: BrandText.m.copyWith(color: BrandTokens.ink),
+        titleSmall: BrandText.m.copyWith(color: BrandTokens.ink),
+        bodyLarge: BrandText.m.copyWith(color: BrandTokens.ink),
+        bodyMedium: BrandText.s.copyWith(color: BrandTokens.muted),
+        bodySmall: BrandText.s.copyWith(color: BrandTokens.muted),
+        labelLarge: BrandText.button.copyWith(color: BrandTokens.ink),
+        labelMedium: BrandText.tab.copyWith(color: BrandTokens.ink),
+        labelSmall: BrandText.xs.copyWith(color: BrandTokens.muted),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: BrandTokens.action,
@@ -482,7 +365,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'DMSans',
+      fontFamily: 'HankenGrotesk',
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F1521),
       canvasColor: const Color(0xFF0F1521),
@@ -493,7 +376,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -556,13 +439,13 @@ class AppTheme {
         elevation: 0,
         type: BottomNavigationBarType.fixed,
         selectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
@@ -570,7 +453,7 @@ class AppTheme {
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 30,
           fontWeight: FontWeight.w600,
@@ -578,7 +461,7 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         headlineMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -586,7 +469,7 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         headlineSmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -594,55 +477,55 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 24,
           fontWeight: FontWeight.w600,
           height: 1.2,
         ),
         titleMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           height: 1.3,
         ),
         bodyLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 16,
           fontWeight: FontWeight.w500,
           height: 1.4,
         ),
         bodyMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 14,
           fontWeight: FontWeight.w400,
           height: 1.4,
         ),
         bodySmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white54,
           fontSize: 12,
           fontWeight: FontWeight.w400,
           height: 1.4,
         ),
         labelLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
         labelMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
         ),
         labelSmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 12,
           fontWeight: FontWeight.w500,

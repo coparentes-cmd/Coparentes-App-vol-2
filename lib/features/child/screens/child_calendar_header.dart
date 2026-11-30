@@ -90,7 +90,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: BrandText.small.copyWith(color: BrandTokens.onColor),
+          style: BrandTextChild.small.copyWith(color: BrandTokens.onColor),
         ),
       ],
     );

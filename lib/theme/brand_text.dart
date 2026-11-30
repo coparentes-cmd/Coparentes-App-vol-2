@@ -1,130 +1,127 @@
 import 'package:flutter/material.dart';
 
-/// Brand type scale (guidelines §5). Unused by screens until later stages.
+/// Brand type scale — Teal v2.0 §5 (parent app: exactly five sizes).
 ///
-/// Newsreader is bundled as a variable font with `opsz` + `wght` so optical
-/// size tracks the intended phone size (clamped to 6..72 per the family).
+/// Newsreader 500 only for [hero]. Everything else is Hanken Grotesk.
+/// Old palette-F getter names are kept as aliases (T2).
+///
+/// Child panel: use [BrandTextChild] — frozen pre-T2 metrics (§9 / GO T2).
 abstract final class BrandText {
   static const String serif = 'Newsreader';
   static const String sans = 'HankenGrotesk';
 
   static const String polishDiacriticsSample = 'ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ';
 
-  /// Settlement balance — Newsreader 500, ~89 px.
-  static TextStyle get displayXl => _newsreader(
+  // --- Five-size scale (book §5) ---
+
+  /// `hero` — 34 / 1.1 Newsreader 500. One line per screen.
+  static TextStyle get hero => _newsreader(
         weight: 500,
-        size: 89,
-        height: 0.9,
-        letterSpacingEm: -0.045,
-        tabular: true,
-      );
-
-  /// Dashboard heading — Newsreader 600, ~41 px.
-  static TextStyle get display => _newsreader(
-        weight: 600,
-        size: 41,
-        height: 1.02,
-        letterSpacingPx: -0.6,
-      );
-
-  /// Screen title — Newsreader 500, 40 px.
-  static TextStyle get h1 => _newsreader(
-        weight: 500,
-        size: 40,
-        height: 1.0,
-        letterSpacingEm: -0.01,
-      );
-
-  /// Section title — Newsreader 500, 30 px.
-  static TextStyle get h2 => _newsreader(
-        weight: 500,
-        size: 30,
-        height: 1.05,
-        letterSpacingEm: -0.01,
-      );
-
-  /// Monthly total — Newsreader 500, 54 px.
-  static TextStyle get amountL => _newsreader(
-        weight: 500,
-        size: 54,
-        height: 1.0,
-        letterSpacingEm: -0.03,
-        tabular: true,
-      );
-
-  /// Date group header — Newsreader 400, 30 px.
-  static TextStyle get dateL => _newsreader(
-        weight: 400,
-        size: 30,
-        height: 1.0,
-        letterSpacingEm: -0.01,
-      );
-
-  /// Dashboard menu item — Newsreader 600, ~26 px.
-  static TextStyle get navItem => _newsreader(
-        weight: 600,
-        size: 26,
+        size: 34,
         height: 1.1,
+        tabular: true,
       );
 
-  /// Editorial list title — Newsreader 500, 19 px.
-  static TextStyle get item => _newsreader(
-        weight: 500,
-        size: 19,
-        height: 1.2,
-      );
-
-  /// Body — Hanken 400, 15 px.
-  static TextStyle get body => _hanken(
-        weight: 400,
-        size: 15,
-        height: 1.45,
-      );
-
-  /// Non-editorial list title — Hanken 600, 15 px.
-  static TextStyle get bodyStrong => _hanken(
+  /// `l` — 22 / 1.2 Hanken 600, tracking −0.01em.
+  static TextStyle get l => _hanken(
         weight: 600,
-        size: 15,
+        size: 22,
+        height: 1.2,
+        letterSpacingEm: -0.01,
       );
 
-  /// Meta / notes — Hanken 400, ~12.75 px.
-  static TextStyle get small => _hanken(
-        weight: 400,
-        size: 12.75,
+  /// `m` — 17 / 1.4 Hanken 500.
+  static TextStyle get m => _hanken(
+        weight: 500,
+        size: 17,
         height: 1.4,
       );
 
-  /// Uppercase label — Hanken 700, ~11.25 px, +0.2em.
-  static TextStyle get eyebrow => _hanken(
-        weight: 700,
-        size: 11.25,
-        letterSpacingEm: 0.2,
+  /// `s` — 15 / 1.4 Hanken 400.
+  static TextStyle get s => _hanken(
+        weight: 400,
+        size: 15,
+        height: 1.4,
       );
 
-  /// Status tag — Hanken 600, ~10.25 px, +0.06em.
+  /// `xs` — 13 / 1.3 Hanken 600, tracking 0.12em (eyebrows).
+  static TextStyle get xs => _hanken(
+        weight: 600,
+        size: 13,
+        height: 1.3,
+        letterSpacingEm: 0.12,
+      );
+
+  // --- Palette-F aliases → five-size tokens ---
+
+  /// palette-F alias → [hero]
+  static TextStyle get displayXl => hero;
+
+  /// palette-F alias → [hero]
+  static TextStyle get display => hero;
+
+  /// palette-F alias → [l]
+  static TextStyle get h1 => l;
+
+  /// palette-F alias → [l]
+  static TextStyle get h2 => l;
+
+  /// palette-F alias → [hero]
+  static TextStyle get amountL => hero;
+
+  /// palette-F alias → [l]
+  static TextStyle get dateL => l;
+
+  /// palette-F alias → [l]
+  static TextStyle get navItem => l;
+
+  /// palette-F alias → [m]
+  static TextStyle get item => m;
+
+  /// palette-F alias → [s]
+  static TextStyle get body => s;
+
+  /// palette-F alias → [s] @ 600
+  static TextStyle get bodyStrong => _hanken(
+        weight: 600,
+        size: 15,
+        height: 1.4,
+      );
+
+  /// palette-F alias → [s] (meta)
+  static TextStyle get small => s;
+
+  /// palette-F alias → [xs]
+  static TextStyle get eyebrow => xs;
+
+  /// palette-F alias → [xs] with tighter tracking (tags)
   static TextStyle get tag => _hanken(
         weight: 600,
-        size: 10.25,
+        size: 13,
+        height: 1.3,
         letterSpacingEm: 0.06,
       );
 
-  /// Primary button label — Hanken 600, 15 px.
+  /// palette-F alias → [s] @ 600 (buttons)
   static TextStyle get button => _hanken(
         weight: 600,
         size: 15,
+        height: 1.4,
       );
 
-  /// Bottom nav idle — Hanken 500, ~12.5 px, +0.04em.
+  /// palette-F alias → [xs] @ 500 (idle tab)
   static TextStyle get tab => _hanken(
         weight: 500,
-        size: 12.5,
+        size: 13,
+        height: 1.3,
         letterSpacingEm: 0.04,
       );
 
-  /// Bottom nav active — Hanken 700.
+  /// palette-F alias → [xs] @ 700 (active tab)
   static TextStyle get tabActive => _hanken(
         weight: 700,
-        size: 12.5,
+        size: 13,
+        height: 1.3,
         letterSpacingEm: 0.04,
       );
 
@@ -179,6 +176,45 @@ abstract final class BrandText {
     return FontWeight.values.firstWhere(
       (w) => w.value == stepped,
       orElse: () => FontWeight.w400,
+    );
+  }
+}
+
+/// Pre-T2 (palette F) type metrics frozen for the **child panel**
+/// (stones + destination screens). Parent app uses [BrandText] (Teal §5).
+///
+/// GO T2: five-size scale applies to the parent app only (book §9).
+abstract final class BrandTextChild {
+  static const String serif = BrandText.serif;
+  static const String sans = BrandText.sans;
+
+  static TextStyle get body => _hanken(weight: 400, size: 15, height: 1.45);
+
+  static TextStyle get bodyStrong => _hanken(weight: 600, size: 15);
+
+  static TextStyle get small =>
+      _hanken(weight: 400, size: 12.75, height: 1.4);
+
+  static TextStyle get eyebrow =>
+      _hanken(weight: 700, size: 11.25, letterSpacingEm: 0.2);
+
+  static TextStyle _hanken({
+    required double weight,
+    required double size,
+    double? height,
+    double? letterSpacingEm,
+  }) {
+    final letterSpacing =
+        letterSpacingEm == null ? null : letterSpacingEm * size;
+    return TextStyle(
+      fontFamily: sans,
+      fontSize: size,
+      height: height,
+      letterSpacing: letterSpacing,
+      fontWeight: BrandText._weight(weight),
+      fontVariations: <FontVariation>[
+        FontVariation('wght', weight),
+      ],
     );
   }
 }

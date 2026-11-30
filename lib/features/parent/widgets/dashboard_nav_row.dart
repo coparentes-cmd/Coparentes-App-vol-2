@@ -64,7 +64,7 @@ class DashboardNavRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: BrandTokens.space2),
+                      const SizedBox(height: BrandTokens.space4),
                       Text(
                         meta,
                         style: BrandText.small.copyWith(

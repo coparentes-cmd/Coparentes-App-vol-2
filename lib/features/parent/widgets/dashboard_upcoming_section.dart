@@ -144,7 +144,7 @@ class _UpcomingRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: BrandTokens.space2),
+                      const SizedBox(height: BrandTokens.space4),
                       Text(
                         '$hh:$min',
                         style: BrandText.small.copyWith(color: BrandTokens.muted),

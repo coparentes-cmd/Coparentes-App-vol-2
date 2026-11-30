@@ -574,7 +574,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
         context.tr(
           'Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.',
         ),
-        style: BrandText.body.copyWith(color: BrandTokens.ink),
+        style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
       );
     }
 
@@ -591,14 +591,14 @@ class _ChildDashboardState extends State<ChildDashboard> {
               if (timeLabel != null)
                 Text(
                   timeLabel,
-                  style: BrandText.bodyStrong.copyWith(
+                  style: BrandTextChild.bodyStrong.copyWith(
                     color: BrandTokens.ink,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               Text(
                 event.title,
-                style: BrandText.bodyStrong.copyWith(
+                style: BrandTextChild.bodyStrong.copyWith(
                   color: BrandTokens.ink,
                   fontWeight: FontWeight.w600,
                 ),
@@ -606,7 +606,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
               if (event.location != null && event.location!.isNotEmpty)
                 Text(
                   event.location!,
-                  style: BrandText.small.copyWith(color: BrandTokens.muted),
+                  style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
                 ),
             ],
           ),
@@ -625,7 +625,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text(
             handoverHint,
-            style: BrandText.body.copyWith(color: BrandTokens.ink),
+            style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
           ),
         ),
       );
@@ -666,11 +666,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     controller: _listItemController,
                     focusNode: _listItemFocus,
                     textInputAction: TextInputAction.done,
-                    style: BrandText.body.copyWith(color: BrandTokens.ink),
+                    style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
                     decoration: InputDecoration(
                       hintText: context.tr('Dodaj coś do listy'),
                       hintStyle:
-                          BrandText.body.copyWith(color: BrandTokens.muted),
+                          BrandTextChild.body.copyWith(color: BrandTokens.muted),
                       enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: BrandTokens.olive),
                       ),
@@ -696,7 +696,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                   ),
                   child: Text(
                     context.tr('Dodaj'),
-                    style: BrandText.bodyStrong.copyWith(
+                    style: BrandTextChild.bodyStrong.copyWith(
                       color: BrandTokens.acqua,
                     ),
                   ),
@@ -712,7 +712,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                       child: Text(
                         context.tr('Wpisz coś powyżej.'),
                         textAlign: TextAlign.center,
-                        style: BrandText.body.copyWith(color: BrandTokens.muted),
+                        style: BrandTextChild.body.copyWith(color: BrandTokens.muted),
                       ),
                     ),
                   )
@@ -758,7 +758,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                       : item.text,
                                   child: Text(
                                     item.text,
-                                    style: BrandText.body.copyWith(
+                                    style: BrandTextChild.body.copyWith(
                                       color: item.checked
                                           ? BrandTokens.muted
                                           : BrandTokens.ink,
@@ -786,7 +786,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Text(
               context.tr('Lista jest tylko Twoja.'),
-              style: BrandText.small.copyWith(color: BrandTokens.muted),
+              style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
             ),
           ),
         ],
@@ -811,7 +811,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                 children: [
                   Text(
                     list.title,
-                    style: BrandText.body.copyWith(
+                    style: BrandTextChild.body.copyWith(
                       color: BrandTokens.onColor,
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500,
@@ -841,7 +841,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             children: [
               Text(
                 context.tr('+ Nowa'),
-                style: BrandText.body.copyWith(
+                style: BrandTextChild.body.copyWith(
                   color: BrandTokens.onColor,
                   fontWeight: FontWeight.w500,
                 ),
