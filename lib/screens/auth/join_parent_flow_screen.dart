@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 import '../../config/consent_config.dart';
 import '../../data/models/user_consent.dart';
 import '../../providers/app_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/password_normalization.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
 import '../../widgets/registration_consent_panel.dart';
@@ -210,10 +211,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
           children: [
             Text(
               context.tr('Wpisz kod'),
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-              ),
+              style: BrandText.h2.copyWith(color: BrandTokens.ink),
             ),
             const SizedBox(height: 8),
             Text(
@@ -223,7 +221,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               style: const TextStyle(
                 fontSize: 14,
                 height: 1.4,
-                color: AppTheme.textSecondary,
+                color: BrandTokens.muted,
               ),
             ),
             const SizedBox(height: 18),
@@ -231,7 +229,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,7 +277,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               ),
               style: const TextStyle(
                 fontSize: 12,
-                color: AppTheme.textHint,
+                color: BrandTokens.muted,
                 height: 1.35,
               ),
             ),
@@ -291,17 +289,14 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
           children: [
             Text(
               context.tr('Twoje konto'),
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-              ),
+              style: BrandText.h2.copyWith(color: BrandTokens.ink),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
               ),
               child: Column(
                 children: [
@@ -365,7 +360,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,7 +408,7 @@ class _Bullet extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 height: 1.35,
-                color: AppTheme.textPrimary,
+                color: BrandTokens.ink,
               ),
             ),
           ),

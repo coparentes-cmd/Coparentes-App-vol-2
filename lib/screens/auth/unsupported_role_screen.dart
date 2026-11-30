@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/app_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 /// Shown when a retired role (e.g. observer) still exists on a leftover session.
@@ -12,7 +12,7 @@ class UnsupportedRoleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: BrandTokens.bg,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -25,7 +25,7 @@ class UnsupportedRoleScreen extends StatelessWidget {
                   const Icon(
                     Icons.block,
                     size: 48,
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -34,7 +34,7 @@ class UnsupportedRoleScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: BrandTokens.ink,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -45,7 +45,7 @@ class UnsupportedRoleScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 14,
-                      color: AppTheme.textSecondary,
+                      color: BrandTokens.muted,
                     ),
                   ),
                   const SizedBox(height: 28),

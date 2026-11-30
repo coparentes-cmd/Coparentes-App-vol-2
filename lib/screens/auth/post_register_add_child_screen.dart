@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../widgets/brand_widgets.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -123,11 +124,7 @@ class _PostRegisterAddChildScreenState
                 const SizedBox(height: 20),
                 Text(
                   context.tr('Dodaj dziecko'),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary,
-                  ),
+                  style: BrandText.h2.copyWith(color: BrandTokens.ink),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -137,7 +134,7 @@ class _PostRegisterAddChildScreenState
                   style: const TextStyle(
                     fontSize: 15,
                     height: 1.4,
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -147,7 +144,7 @@ class _PostRegisterAddChildScreenState
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(BrandTokens.radius),
                       ),
                       child: _added == null
                           ? _buildForm(context)
@@ -247,7 +244,7 @@ class _PostRegisterAddChildScreenState
           style: const TextStyle(
             fontSize: 12,
             height: 1.35,
-            color: AppTheme.textHint,
+            color: BrandTokens.muted,
           ),
         ),
       ],
@@ -265,7 +262,7 @@ class _PostRegisterAddChildScreenState
           ),
           style: const TextStyle(
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: BrandTokens.ink,
           ),
         ),
         const SizedBox(height: 12),
