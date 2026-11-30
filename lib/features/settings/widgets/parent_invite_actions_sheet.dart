@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:coparentes/l10n/app_strings.dart';
+import 'package:coparentes/theme/brand_text.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
 enum ParentInviteAction { copy, sendEmail }
@@ -37,8 +39,8 @@ class ParentInviteActionsSheet extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Material(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
+        color: BrandTokens.olive,
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -48,63 +50,64 @@ class ParentInviteActionsSheet extends StatelessWidget {
             children: [
               Text(
                 context.tr('Kod zaproszenia dla drugiego rodzica'),
-                style: const TextStyle(
+                style: BrandText.bodyStrong.copyWith(
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: BrandTokens.creamLight,
                 ),
               ),
               const SizedBox(height: 8),
               SelectableText(
                 inviteCode,
-                style: TextStyle(
+                style: BrandText.body.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: BrandTokens.creamLight.withValues(alpha: 0.95),
                   letterSpacing: 0.3,
                 ),
               ),
               const SizedBox(height: 18),
               SizedBox(
-                height: 48,
+                height: BrandTokens.tap,
                 child: ElevatedButton.icon(
                   key: const Key('parent_invite_copy'),
                   onPressed: () =>
                       Navigator.of(context).pop(ParentInviteAction.copy),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: color,
+                    backgroundColor: BrandTokens.paper,
+                    foregroundColor: BrandTokens.olive,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius:
+                          BorderRadius.circular(BrandTokens.radius),
                     ),
                   ),
                   icon: const Icon(Icons.copy_outlined),
                   label: Text(
                     context.tr('Skopiuj'),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: BrandText.button.copyWith(color: BrandTokens.olive),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
               SizedBox(
-                height: 48,
+                height: BrandTokens.tap,
                 child: ElevatedButton.icon(
                   key: const Key('parent_invite_send_email'),
                   onPressed: () =>
                       Navigator.of(context).pop(ParentInviteAction.sendEmail),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: color,
+                    backgroundColor: BrandTokens.action,
+                    foregroundColor: BrandTokens.actionFg,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius:
+                          BorderRadius.circular(BrandTokens.radius),
                     ),
                   ),
                   icon: const Icon(Icons.email_outlined),
                   label: Text(
                     context.tr('Wyślij kod e-mailem'),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: BrandText.button,
                   ),
                 ),
               ),
@@ -126,7 +129,7 @@ Future<void> copyParentInviteCode(
   ScaffoldMessenger.of(context).showTopSnackBar(
     SnackBar(
       content: Text('Kod zaproszenia skopiowany: $inviteCode'),
-      backgroundColor: color,
+      backgroundColor: BrandTokens.olive,
     ),
   );
 }

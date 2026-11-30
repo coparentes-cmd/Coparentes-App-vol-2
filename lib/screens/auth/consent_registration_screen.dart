@@ -7,6 +7,8 @@ import '../../config/consent_config.dart';
 import '../../data/models/user_consent.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/client_platform.dart';
 import '../../utils/layout_utils.dart';
 import '../../widgets/brand_widgets.dart';
@@ -171,18 +173,14 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                       const SizedBox(height: 18),
                       Text(
                         context.tr('Zgody'),
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
-                        ),
+                        style: BrandText.h2.copyWith(color: BrandTokens.ink),
                       ),
                       const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
+                          color: BrandTokens.paper,
+                          borderRadius: BorderRadius.circular(BrandTokens.radius),
                         ),
                         child: RegistrationConsentPanel(
                           selections: _selections,
@@ -229,7 +227,7 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: BrandTokens.paper,
                               ),
                             )
                           : Text(context.tr('Załóż konto')),
@@ -352,42 +350,34 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                           ],
                           SizedBox(
                             width: double.infinity,
-                            height: 48,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: _canSubmit
-                                    ? AppTheme.brandGradient
-                                    : null,
-                                color:
-                                    _canSubmit ? null : AppTheme.dividerColor,
-                                borderRadius: BorderRadius.circular(999),
-                                boxShadow:
-                                    _canSubmit ? AppTheme.softShadow : null,
-                              ),
-                              child: ElevatedButton(
-                                key: const Key('consent_create_button'),
-                                onPressed: _canSubmit && !_submitting
-                                    ? _submit
-                                    : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.transparent,
-                                  disabledBackgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  foregroundColor: _canSubmit
-                                      ? Colors.white
-                                      : AppTheme.textHint,
+                            height: 52,
+                            child: ElevatedButton(
+                              key: const Key('consent_create_button'),
+                              onPressed: _canSubmit && !_submitting
+                                  ? _submit
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: BrandTokens.action,
+                                foregroundColor: BrandTokens.actionFg,
+                                disabledBackgroundColor: BrandTokens.hair,
+                                disabledForegroundColor: BrandTokens.muted,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    BrandTokens.radius,
+                                  ),
                                 ),
-                                child: _submitting
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : Text(context.tr('Utwórz')),
                               ),
+                              child: _submitting
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: BrandTokens.actionFg,
+                                      ),
+                                    )
+                                  : Text(context.tr('Utwórz')),
                             ),
                           ),
                           const SizedBox(height: 8),

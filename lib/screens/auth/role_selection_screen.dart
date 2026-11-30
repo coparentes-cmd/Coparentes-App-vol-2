@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +12,8 @@ import '../../providers/app_provider.dart';
 import '../../providers/offline_sync_provider.dart';
 import '../../services/cookie_consent/cookie_consent_controller.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/client_platform.dart';
 import '../../utils/password_normalization.dart';
 import '../../widgets/brand_widgets.dart';
@@ -26,74 +26,18 @@ import 'package:coparentes/utils/app_snackbar.dart';
 
 bool get _isMobileUi => !kIsWeb && isMobileClientPlatform;
 
-/// Brand login gradient from wzor-logowanie.html (marketing shell only).
-const _loginGradient = LinearGradient(
-  begin: Alignment(-0.85, -1),
-  end: Alignment(0.95, 1),
-  colors: [
-    Color(0xFF0B4F94),
-    Color(0xFF106DBC),
-    Color(0xFF00769C),
-    Color(0xFF009570),
-  ],
-  stops: [0.0, 0.30, 0.62, 1.0],
-);
-
-const _loginFormShadow = [
-  BoxShadow(
-    color: Color(0x47001932),
-    blurRadius: 80,
-    offset: Offset(0, 30),
-  ),
-  BoxShadow(
-    color: Color(0x14001932),
-    blurRadius: 6,
-    offset: Offset(0, 2),
-  ),
-];
-
-const _demoOrange = Color(0xFFF96245);
-const _demoOrangeHover = Color(0xFFEE5537);
-const _loginGreen = Color(0xFF0FC494);
-const _tabBlue = Color(0xFF1276D6);
-
-FontWeight _clampLoginWeight(FontWeight? weight) {
-  if (weight == null) return FontWeight.w400;
-  // Wariant A: max SemiBold (600) — bez w700/w800.
-  if (weight.value > FontWeight.w600.value) return FontWeight.w600;
-  return weight;
-}
-
-/// Login-screen fonts — DM Sans from assets (offline-safe).
-TextStyle _loginPoppins({
+/// Stage 6 login shell — brand tokens / typography (presentation only).
+TextStyle _loginSans({
   double? fontSize,
   FontWeight? fontWeight,
   Color? color,
   double? height,
   double? letterSpacing,
 }) {
-  return TextStyle(
-    fontFamily: 'DMSans',
+  return BrandText.body.copyWith(
     fontSize: fontSize,
-    fontWeight: _clampLoginWeight(fontWeight),
-    color: color,
-    height: height,
-    letterSpacing: letterSpacing,
-  );
-}
-
-TextStyle _loginInter({
-  double? fontSize,
-  FontWeight? fontWeight,
-  Color? color,
-  double? height,
-  double? letterSpacing,
-}) {
-  return TextStyle(
-    fontFamily: 'DMSans',
-    fontSize: fontSize,
-    fontWeight: _clampLoginWeight(fontWeight),
-    color: color,
+    fontWeight: fontWeight,
+    color: color ?? BrandTokens.ink,
     height: height,
     letterSpacing: letterSpacing,
   );
@@ -227,8 +171,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
     // Fonts are scoped via _loginPoppins / _loginInter on this screen only.
     return Scaffold(
-      backgroundColor: const Color(0xFF0B4F94),
-      body: _LoginMarketingBackdrop(
+      backgroundColor: BrandTokens.bg,
+      body: BrandBackdrop(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, viewport) {
@@ -259,14 +203,14 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               );
               final form = BrandCard(
                             padding: EdgeInsets.fromLTRB(
-                              narrow ? 16 : 36,
-                              narrow ? 18 : 32,
-                              narrow ? 16 : 36,
-                              narrow ? 18 : 28,
+                              narrow ? 20 : 40,
+                              narrow ? 24 : 40,
+                              narrow ? 20 : 40,
+                              narrow ? 24 : 36,
                             ),
-                            borderRadius: 24,
-                            border: Border.all(color: Colors.transparent),
-                            boxShadow: _loginFormShadow,
+                            borderRadius: BrandTokens.radius,
+                            border: const Border.fromBorderSide(BrandTokens.line),
+                            boxShadow: const [],
                             child: CallbackShortcuts(
                               bindings: {
                                 const SingleActivator(LogicalKeyboardKey.enter):
@@ -304,9 +248,10 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                       Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F3F6),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
+                                          color: BrandTokens.creamLight,
+                                          borderRadius: BorderRadius.circular(
+                                            BrandTokens.radius,
+                                          ),
                                         ),
                                         child: Row(
                                           children: [
@@ -357,7 +302,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           color: AppTheme.warningColor
                                               .withValues(alpha: 0.12),
                                           borderRadius:
-                                              BorderRadius.circular(14),
+                                              BorderRadius.circular(BrandTokens.radius),
                                           border: Border.all(
                                             color: AppTheme.warningColor
                                                 .withValues(alpha: 0.35),
@@ -365,7 +310,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                         ),
                                         child: Text(
                                           'Serwer API niedostępny (${AppEnvironment.apiBaseUrl}). Rejestracja i logowanie nie zadziałają, dopóki backend nie odpowiada.',
-                                          style: _loginInter(
+                                          style: _loginSans(
                                             color: AppTheme.warningColor,
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
@@ -385,19 +330,19 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           vertical: 10,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF0FC494)
+                                          color: BrandTokens.plus
                                               .withValues(alpha: 0.12),
                                           borderRadius:
-                                              BorderRadius.circular(14),
+                                              BorderRadius.circular(BrandTokens.radius),
                                           border: Border.all(
-                                            color: const Color(0xFF0FC494)
+                                            color: BrandTokens.plus
                                                 .withValues(alpha: 0.35),
                                           ),
                                         ),
                                         child: Text(
                                           'F3 smoke (lokalne API):\nf3smoke@example.com / Test1234!\n${AppEnvironment.apiBaseUrl}',
-                                          style: _loginInter(
-                                            color: const Color(0xFF0A7A5A),
+                                          style: _loginSans(
+                                            color: BrandTokens.plus,
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
                                             height: 1.35,
@@ -416,7 +361,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           color: AppTheme.coralColor
                                               .withValues(alpha: 0.1),
                                           borderRadius:
-                                              BorderRadius.circular(18),
+                                              BorderRadius.circular(BrandTokens.radius),
                                           border: Border.all(
                                             color: AppTheme.coralColor
                                                 .withValues(alpha: 0.18),
@@ -424,7 +369,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                         ),
                                         child: Text(
                                           authError,
-                                          style: _loginInter(
+                                          style: _loginSans(
                                             color: AppTheme.errorColor,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -455,7 +400,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                                     context.tr(
                                                       'To może potrwać chwilę...',
                                                     ),
-                                                    style: _loginInter(
+                                                    style: _loginSans(
                                                       color: Colors.white,
                                                       fontSize: 12,
                                                       fontWeight:
@@ -467,7 +412,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                             )
                                           : Text(
                                               _buttonLabel(_mode),
-                                              style: _loginPoppins(
+                                              style: _loginSans(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 17,
                                               ),
@@ -490,7 +435,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             decoration: BoxDecoration(
                               color: AppTheme.yellowColor
                                   .withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(BrandTokens.radius),
                               border: Border.all(
                                 color: AppTheme.yellowColor
                                     .withValues(alpha: 0.45),
@@ -500,7 +445,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               context.tr(
                                 'Lokalny tryb debug jest aktywny. Użyj własnych danych seed skonfigurowanych po stronie backendu deweloperskiego.',
                               ),
-                              style: _loginInter(
+                              style: _loginSans(
                                 fontSize: 12,
                                 color: AppTheme.textPrimary,
                                 fontWeight: FontWeight.w600,
@@ -596,7 +541,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             ),
                             child: Text(
                               context.tr('Ustawienia cookies'),
-                              style: _loginInter(
+                              style: _loginSans(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -728,11 +673,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             const SizedBox(height: 16),
             Text(
               context.tr('O Tobie'),
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
-              ),
+              style: BrandText.h2.copyWith(color: BrandTokens.ink),
             ),
             const SizedBox(height: 14),
           ],
@@ -757,19 +698,33 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                 ),
                 Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      context.tr('Jestem'),
+                      style: _loginSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: BrandTokens.muted,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
                       Expanded(
                         child: _isMobileUi
                             ? OnboardingRoleChip(
-                                label: context.tr('Mama'),
+                                label: context.tr('Mamą'),
                                 selected: _registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = true),
                               )
                             : _RoleChoiceChip(
-                                label: context.tr('Mama'),
+                                label: context.tr('Mamą'),
                                 selected: _registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = true),
@@ -779,13 +734,13 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                       Expanded(
                         child: _isMobileUi
                             ? OnboardingRoleChip(
-                                label: context.tr('Tata'),
+                                label: context.tr('Tatą'),
                                 selected: !_registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = false),
                               )
                             : _RoleChoiceChip(
-                                label: context.tr('Tata'),
+                                label: context.tr('Tatą'),
                                 selected: !_registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = false),
@@ -902,14 +857,14 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppTheme.childColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
                 border: Border.all(
                   color: AppTheme.childColor.withValues(alpha: 0.2),
                 ),
               ),
               child: Text(
                 'Rodzina: ${_childJoinPreview!.workspaceName}',
-                style: _loginInter(
+                style: _loginSans(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -917,7 +872,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             ),
             SizedBox(height: 8),
             Text(context.tr('Podaj datę urodzenia z profilu dodanego przez rodzica.'),
-              style: _loginInter(
+              style: _loginSans(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
               ),
@@ -1026,7 +981,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(context.tr('Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła. Sprawdź skrzynkę i kliknij w link.'),
-                    style: _loginInter(
+                    style: _loginSans(
                       fontSize: 13,
                       color: AppTheme.textSecondary,
                     ),
@@ -1349,23 +1304,16 @@ class _BrandIntroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            'assets/branding/coparentes-logo-white-wordmark.png',
+          BrandLogo(
             width: compact ? 200 : 240,
             height: compact ? 40 : (short ? 48 : 58),
-            fit: BoxFit.contain,
-            alignment: Alignment.centerLeft,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (_, __, ___) => const BrandLogo(width: 220, height: 56),
           ),
           SizedBox(height: compact ? 14 : (short ? 14 : 26)),
           Text(
             context.tr('Spokojne rodzicielstwo po rozstaniu'),
-            style: _loginPoppins(
-              color: Colors.white.withValues(alpha: 0.92),
-              fontWeight: FontWeight.w500,
-              fontSize: compact ? 18 : (short ? 18 : 21),
-              height: 1.35,
+            style: BrandText.h2.copyWith(
+              color: BrandTokens.ink,
+              fontSize: compact ? 22 : (short ? 24 : 30),
             ),
           ),
           if (!compact) ...[
@@ -1407,16 +1355,10 @@ class _BrandIntroCard extends StatelessWidget {
               compact || short ? 14 : 24,
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFFEFFDF8),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFA9EFD8), width: 1.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x47001932),
-                  blurRadius: 60,
-                  offset: Offset(0, 24),
-                ),
-              ],
+              color: BrandTokens.paper,
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              border: Border.all(color: BrandTokens.olive, width: BrandTokens.lineWidth),
+              boxShadow: const [],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1427,16 +1369,11 @@ class _BrandIntroCard extends StatelessWidget {
                     Container(
                       width: compact ? 56 : 72,
                       height: compact ? 56 : 72,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x140A7D5C),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                      decoration: BoxDecoration(
+                        color: BrandTokens.creamLight,
+                        borderRadius:
+                            BorderRadius.circular(BrandTokens.radius),
+                        border: Border.all(color: BrandTokens.hair),
                       ),
                       alignment: Alignment.center,
                       child: Image.asset(
@@ -1446,7 +1383,7 @@ class _BrandIntroCard extends StatelessWidget {
                         filterQuality: FilterQuality.high,
                         errorBuilder: (_, __, ___) => const Icon(
                           Icons.toys_outlined,
-                          color: AppTheme.primaryTeal,
+                          color: BrandTokens.action,
                           size: 28,
                         ),
                       ),
@@ -1457,7 +1394,7 @@ class _BrandIntroCard extends StatelessWidget {
                         context.tr(
                           'Tryb demo — sprawdź czy aplikacja Ci pomoże',
                         ),
-                        style: _loginPoppins(
+                        style: _loginSans(
                           color: AppTheme.textPrimary,
                           fontWeight: FontWeight.w500,
                           fontSize: compact ? 16 : 18,
@@ -1477,7 +1414,7 @@ class _BrandIntroCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(
                     context.tr('Wybierz tryb wersji demo'),
-                    style: _loginPoppins(
+                    style: _loginSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
@@ -1552,7 +1489,7 @@ class _FeatureBullet extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: _loginPoppins(
+                style: _loginSans(
                   color: Colors.white,
                   fontSize: dense ? 20 : 24,
                   fontWeight: FontWeight.w500,
@@ -1562,7 +1499,7 @@ class _FeatureBullet extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: _loginInter(
+                style: _loginSans(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: dense ? 15 : 18,
                   fontWeight: FontWeight.w400,
@@ -1596,7 +1533,7 @@ class _ModeSelectorState extends State<_ModeSelector> {
     final items = <(_AuthMode, String)>[
       (_AuthMode.login, context.tr('Logowanie')),
       (_AuthMode.register, context.tr('Rejestracja')),
-      (_AuthMode.join, context.tr('Dołączanie')),
+      (_AuthMode.join, context.tr('Zaproszenie')),
     ];
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
@@ -1612,7 +1549,7 @@ class _ModeSelectorState extends State<_ModeSelector> {
               onExit: (_) => setState(() => _hovered = null),
               child: InkWell(
                 onTap: () => widget.onChanged(item.$1),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
                 child: AnimatedContainer(
                   duration: Duration(milliseconds: reduceMotion ? 0 : 180),
                   curve: const Cubic(0.2, 0.8, 0.2, 1),
@@ -1620,27 +1557,25 @@ class _ModeSelectorState extends State<_ModeSelector> {
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
                   decoration: BoxDecoration(
                     color: hovered && !selected
-                        ? _tabBlue.withValues(alpha: 0.06)
+                        ? BrandTokens.hair.withValues(alpha: 0.5)
                         : Colors.transparent,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(12),
-                    ),
+                    borderRadius: BorderRadius.circular(BrandTokens.radius),
                     border: Border(
                       bottom: BorderSide(
-                        color: selected ? _tabBlue : AppTheme.dividerColor,
-                        width: selected ? 2.5 : 1.5,
+                        color: selected ? BrandTokens.olive : BrandTokens.hair,
+                        width: selected ? 2.5 : 1,
                       ),
                     ),
                   ),
                   child: Text(
                     item.$2,
-                    style: _loginPoppins(
+                    style: _loginSans(
                       fontSize: 15,
                       fontWeight:
-                          selected ? FontWeight.w500 : FontWeight.w400,
+                          selected ? FontWeight.w600 : FontWeight.w400,
                       color: selected
-                          ? AppTheme.textPrimary
-                          : AppTheme.textSecondary,
+                          ? BrandTokens.ink
+                          : BrandTokens.muted,
                     ),
                   ),
                 ),
@@ -1682,34 +1617,28 @@ class _RoleChoiceChipState extends State<_RoleChoiceChip> {
         duration: Duration(milliseconds: reduceMotion ? 0 : 180),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: Color(0x1416202B),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ]
-              : null,
+          color: selected ? BrandTokens.olive : BrandTokens.paper,
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          border: Border.all(
+            color: selected ? BrandTokens.olive : BrandTokens.hair,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
             child: SizedBox(
               height: 48,
               child: Center(
                 child: Text(
                   widget.label,
-                  style: _loginPoppins(
+                  style: _loginSans(
                     fontSize: 15,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: selected
-                        ? const Color(0xFF00785A)
-                        : AppTheme.textSecondary,
+                        ? BrandTokens.creamLight
+                        : BrandTokens.muted,
                   ),
                 ),
               ),
@@ -1737,22 +1666,22 @@ class _DemoRoleButton extends StatelessWidget {
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppTheme.dividerColor),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        side: const BorderSide(color: BrandTokens.olive),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              Icon(icon, color: AppTheme.primaryTeal, size: 20),
+              Icon(icon, color: BrandTokens.action, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   label,
-                  style: _loginPoppins(
+                  style: _loginSans(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -1760,7 +1689,7 @@ class _DemoRoleButton extends StatelessWidget {
               ),
               const Icon(
                 Icons.chevron_right,
-                color: AppTheme.textHint,
+                color: BrandTokens.muted,
                 size: 18,
               ),
             ],
@@ -1809,17 +1738,17 @@ class _Field extends StatelessWidget {
           onSubmitted: onSubmitted,
           autocorrect: false,
           enableSuggestions: false,
-          style: _loginInter(fontSize: 16, height: 1.2, fontWeight: FontWeight.w400),
+          style: _loginSans(fontSize: 16, height: 1.2, fontWeight: FontWeight.w400),
           decoration: InputDecoration(
             labelText: label,
             hintText: hint,
-            hintStyle: _loginInter(
+            hintStyle: _loginSans(
               fontSize: 16,
               height: 1.2,
               fontWeight: FontWeight.w400,
               color: AppTheme.textHint,
             ),
-            labelStyle: _loginInter(
+            labelStyle: _loginSans(
               fontSize: 16,
               fontWeight: FontWeight.w400,
               color: AppTheme.textSecondary,
@@ -1830,15 +1759,17 @@ class _Field extends StatelessWidget {
               vertical: 14,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
             ),
+            fillColor: BrandTokens.paper,
+            filled: true,
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppTheme.dividerColor, width: 1.5),
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              borderSide: const BorderSide(color: BrandTokens.olive, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: _loginGreen, width: 1.5),
+              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              borderSide: const BorderSide(color: BrandTokens.action, width: 1.5),
             ),
             suffixIcon: onToggleObscure == null
                 ? null
@@ -1891,29 +1822,15 @@ class _StartLanguageButtonState extends State<_StartLanguageButton> {
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.95),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0x33001E3C),
-              blurRadius: _hovered ? 24 : 20,
-              offset: Offset(0, _hovered ? 8 : 6),
-            ),
-            if (_hovered)
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.35),
-                blurRadius: 0,
-                spreadRadius: 5,
-              ),
-          ],
+          color: BrandTokens.paper,
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          border: Border.all(color: BrandTokens.olive),
         ),
         child: Material(
           color: Colors.transparent,
-          shape: const CircleBorder(),
           child: InkWell(
             onTap: widget.onPick,
-            customBorder: const CircleBorder(),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
             child: Tooltip(
               message: widget.languageCode == 'en' ? 'English' : 'Polski',
               child: Center(
@@ -1930,209 +1847,37 @@ class _StartLanguageButtonState extends State<_StartLanguageButton> {
   }
 }
 
-class _LoginMarketingBackdrop extends StatelessWidget {
-  final Widget child;
-  const _LoginMarketingBackdrop({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(gradient: _loginGradient),
-      child: Stack(
-        fit: StackFit.expand,
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned(
-            right: -220,
-            bottom: -240,
-            child: _LoginOrb(
-              size: 660,
-              color: Color(0x8C24D3A5),
-            ),
-          ),
-          const Positioned(
-            left: -140,
-            bottom: -240,
-            child: _LoginOrb(
-              size: 480,
-              color: Color(0xBFE56446),
-            ),
-          ),
-          const Positioned(
-            left: -220,
-            top: -240,
-            child: _LoginOrb(
-              size: 620,
-              color: Color(0xB30A3F80),
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _LoginOrb extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _LoginOrb({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: 70, sigmaY: 70),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoginPrimaryButton extends StatefulWidget {
+class _LoginPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget child;
   const _LoginPrimaryButton({required this.onPressed, required this.child});
 
   @override
-  State<_LoginPrimaryButton> createState() => _LoginPrimaryButtonState();
-}
-
-class _LoginPrimaryButtonState extends State<_LoginPrimaryButton>
-    with SingleTickerProviderStateMixin {
-  bool _hovered = false;
-  late final AnimationController _shine;
-
-  @override
-  void initState() {
-    super.initState();
-    _shine = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 650),
-    );
-  }
-
-  @override
-  void dispose() {
-    _shine.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final enabled = widget.onPressed != null;
-    return MouseRegion(
-      onEnter: (_) {
-        if (!enabled) return;
-        setState(() => _hovered = true);
-        if (!reduceMotion) {
-          _shine.forward(from: 0);
-        }
-      },
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: reduceMotion ? 0 : 180),
-        curve: const Cubic(0.2, 0.8, 0.2, 1),
-        transform: Matrix4.translationValues(0, _hovered && enabled ? -2 : 0, 0),
-        transformAlignment: Alignment.center,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: _hovered && enabled
-              ? [
-                  BoxShadow(
-                    color: _loginGreen.withValues(alpha: 0.22),
-                    blurRadius: 0,
-                    spreadRadius: 4,
-                  ),
-                  BoxShadow(
-                    color: _loginGreen.withValues(alpha: 0.42),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ]
-              : const [],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Stack(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: widget.onPressed,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _loginGreen,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        _loginGreen.withValues(alpha: 0.55),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    textStyle: _loginPoppins(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ).copyWith(
-                    overlayColor: WidgetStatePropertyAll(
-                      Colors.white.withValues(alpha: 0.08),
-                    ),
-                  ),
-                  child: widget.child,
-                ),
-              ),
-              if (!reduceMotion)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _shine,
-                      builder: (context, _) {
-                        if (!_hovered || _shine.value == 0) {
-                          return const SizedBox.shrink();
-                        }
-                        final left = -0.7 + (_shine.value * 1.95);
-                        return Align(
-                          alignment: Alignment(left * 2 - 1, 0),
-                          child: Transform(
-                            transform: Matrix4.skewX(-0.35),
-                            child: Container(
-                              width: MediaQuery.sizeOf(context).width * 0.12,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.transparent,
-                                    Colors.white.withValues(alpha: 0.38),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-            ],
+    return SizedBox(
+      width: double.infinity,
+      height: BrandTokens.tap > 52 ? BrandTokens.tap : 52,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: BrandTokens.action,
+          foregroundColor: BrandTokens.actionFg,
+          disabledBackgroundColor: BrandTokens.hair,
+          disabledForegroundColor: BrandTokens.muted,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
           ),
+          textStyle: BrandText.button.copyWith(fontSize: 16),
         ),
+        child: child,
       ),
     );
   }
 }
 
-class _DemoLaunchButton extends StatefulWidget {
+class _DemoLaunchButton extends StatelessWidget {
   final String label;
   final bool expanded;
   final VoidCallback? onPressed;
@@ -2143,158 +1888,29 @@ class _DemoLaunchButton extends StatefulWidget {
   });
 
   @override
-  State<_DemoLaunchButton> createState() => _DemoLaunchButtonState();
-}
-
-class _DemoLaunchButtonState extends State<_DemoLaunchButton>
-    with SingleTickerProviderStateMixin {
-  bool _hovered = false;
-  bool _pressed = false;
-  late final AnimationController _shine;
-
-  @override
-  void initState() {
-    super.initState();
-    _shine = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 650),
-    );
-  }
-
-  @override
-  void dispose() {
-    _shine.dispose();
-    super.dispose();
-  }
-
-  Color get _bg {
-    if (_pressed) return const Color(0xFFE04B2E);
-    if (_hovered) return _demoOrangeHover;
-    return _demoOrange;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final enabled = widget.onPressed != null;
-    return MouseRegion(
-      onEnter: (_) {
-        if (!enabled) return;
-        setState(() => _hovered = true);
-        if (!reduceMotion) _shine.forward(from: 0);
-      },
-      onExit: (_) => setState(() {
-        _hovered = false;
-        _pressed = false;
-      }),
-      child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapUp: enabled
-            ? (_) {
-                setState(() => _pressed = false);
-                widget.onPressed?.call();
-              }
-            : null,
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: reduceMotion ? 0 : 180),
-          curve: const Cubic(0.2, 0.8, 0.2, 1),
-          transform:
-              Matrix4.translationValues(0, _hovered && enabled ? -2 : 0, 0),
-          transformAlignment: Alignment.center,
-          width: double.infinity,
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: enabled ? _bg : _demoOrange.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: enabled ? _bg : Colors.transparent),
-            boxShadow: enabled
-                ? [
-                    BoxShadow(
-                      color: _demoOrange.withValues(
-                        alpha: _hovered ? 0.45 : 0.35,
-                      ),
-                      blurRadius: _hovered ? 24 : 18,
-                      offset: Offset(0, _hovered ? 10 : 8),
-                    ),
-                    if (_hovered)
-                      BoxShadow(
-                        color: _demoOrange.withValues(alpha: 0.22),
-                        blurRadius: 0,
-                        spreadRadius: 4,
-                      ),
-                  ]
-                : const [],
+    final enabled = onPressed != null;
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: ElevatedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(
+          expanded ? Icons.expand_less : Icons.play_arrow_rounded,
+          color: BrandTokens.actionFg,
+          size: 22,
+        ),
+        label: Text(label),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: enabled ? BrandTokens.action : BrandTokens.hair,
+          foregroundColor: BrandTokens.actionFg,
+          disabledBackgroundColor: BrandTokens.hair,
+          disabledForegroundColor: BrandTokens.muted,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Semantics(
-                  button: true,
-                  label: widget.label,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        widget.expanded
-                            ? Icons.expand_less
-                            : Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          widget.label,
-                          textAlign: TextAlign.center,
-                          style: _loginPoppins(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!reduceMotion)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: _shine,
-                        builder: (context, _) {
-                          if (!_hovered || _shine.value == 0) {
-                            return const SizedBox.shrink();
-                          }
-                          final left = -0.7 + (_shine.value * 1.95);
-                          return Align(
-                            alignment: Alignment(left * 2 - 1, 0),
-                            child: Transform(
-                              transform: Matrix4.skewX(-0.35),
-                              child: Container(
-                                width: 80,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.transparent,
-                                      Colors.white.withValues(alpha: 0.38),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          textStyle: BrandText.button,
         ),
       ),
     );
@@ -2327,14 +1943,14 @@ class _ForgotPasswordLinkState extends State<_ForgotPasswordLink> {
         ),
         child: Text(
           widget.label,
-          style: _loginInter(
+          style: _loginSans(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: _tabBlue,
+            color: BrandTokens.action,
           ).copyWith(
             decoration:
                 _hovered ? TextDecoration.underline : TextDecoration.none,
-            decorationColor: _tabBlue,
+            decorationColor: BrandTokens.action,
             decorationThickness: 1.5,
           ),
         ),

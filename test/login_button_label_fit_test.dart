@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 double _cardInner(double viewportWidth) {
   final narrow = viewportWidth < 900;
   final sidePad = narrow ? 16.0 : 24.0;
-  final cardPad = narrow ? 16.0 : 36.0;
+  // Stage 6: larger login card padding (20 / 40).
+  final cardPad = narrow ? 20.0 : 40.0;
   if (narrow) {
     return viewportWidth - sidePad * 2 - cardPad * 2;
   }
@@ -25,54 +26,51 @@ double _measure(String text, TextStyle style) {
   return painter.width;
 }
 
-Future<void> _loadDmSans() async {
-  final regular = File('assets/fonts/DMSans-Regular.ttf');
-  final medium = File('assets/fonts/DMSans-Medium.ttf');
-  final semiBold = File('assets/fonts/DMSans-SemiBold.ttf');
-  expect(regular.existsSync(), isTrue, reason: 'missing DMSans-Regular.ttf');
-  expect(medium.existsSync(), isTrue, reason: 'missing DMSans-Medium.ttf');
-  expect(semiBold.existsSync(), isTrue, reason: 'missing DMSans-SemiBold.ttf');
-  final loader = FontLoader('DMSans')
+Future<void> _loadHanken() async {
+  final regular = File('assets/fonts/HankenGrotesk-Regular.ttf');
+  final bold = File('assets/fonts/HankenGrotesk-Bold.ttf');
+  expect(regular.existsSync(), isTrue, reason: 'missing HankenGrotesk-Regular.ttf');
+  expect(bold.existsSync(), isTrue, reason: 'missing HankenGrotesk-Bold.ttf');
+  final loader = FontLoader('HankenGrotesk')
     ..addFont(Future.value(ByteData.sublistView(regular.readAsBytesSync())))
-    ..addFont(Future.value(ByteData.sublistView(medium.readAsBytesSync())))
-    ..addFont(Future.value(ByteData.sublistView(semiBold.readAsBytesSync())));
+    ..addFont(Future.value(ByteData.sublistView(bold.readAsBytesSync())));
   await loader.load();
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(_loadDmSans);
+  setUpAll(_loadHanken);
 
   for (final viewport in [390.0, 1440.0]) {
     test('login labels fit at ${viewport.toInt()}px', () {
       const tabStyle = TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'HankenGrotesk',
         fontSize: 15,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
       );
       const roleStyle = TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'HankenGrotesk',
         fontSize: 15,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
       );
       const primaryStyle = TextStyle(
-        fontFamily: 'DMSans',
-        fontSize: 17,
+        fontFamily: 'HankenGrotesk',
+        fontSize: 16,
         fontWeight: FontWeight.w600,
       );
       const demoStyle = TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'HankenGrotesk',
         fontSize: 15,
         fontWeight: FontWeight.w600,
       );
       const forgotStyle = TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'HankenGrotesk',
         fontSize: 14,
         fontWeight: FontWeight.w500,
       );
       const cookieStyle = TextStyle(
-        fontFamily: 'DMSans',
+        fontFamily: 'HankenGrotesk',
         fontSize: 13,
         fontWeight: FontWeight.w600,
       );
@@ -86,10 +84,10 @@ void main() {
       final checks = <(String, String, TextStyle, double)>[
         ('tab PL Logowanie', 'Logowanie', tabStyle, tabW),
         ('tab PL Rejestracja', 'Rejestracja', tabStyle, tabW),
-        ('tab PL Dołączanie', 'Dołączanie', tabStyle, tabW),
+        ('tab PL Zaproszenie', 'Zaproszenie', tabStyle, tabW),
         ('tab EN Sign in', 'Sign in', tabStyle, tabW),
         ('tab EN Register', 'Register', tabStyle, tabW),
-        ('tab EN Join', 'Join', tabStyle, tabW),
+        ('tab EN Invitation', 'Invitation', tabStyle, tabW),
         ('role PL Dorosły', 'Dorosły', roleStyle, roleTextW),
         ('role PL Dziecko', 'Dziecko', roleStyle, roleTextW),
         ('primary PL Zaloguj', 'Zaloguj', primaryStyle, inner),
