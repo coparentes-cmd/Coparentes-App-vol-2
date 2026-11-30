@@ -1,5 +1,4 @@
 import '../../../models/models.dart';
-import '../../../utils/custody_schedule_utils.dart';
 
 const _polishWeekdaysShort = [
   'poniedziałek',
@@ -63,10 +62,9 @@ String dashboardEyebrowDatePart(DateTime day, {String languageCode = 'pl'}) {
   return '${weekday.toUpperCase()} $dd.$mm';
 }
 
-/// Full eyebrow: `DZIŚ · SOBOTA 10.08`.
+/// Eyebrow only (Teal v7 / T3): `DZIŚ` / `TODAY`. Date lives in the handover line.
 String dashboardEyebrowLabel(DateTime day, {String languageCode = 'pl'}) {
-  final today = languageCode == 'en' ? 'TODAY' : 'DZIŚ';
-  return '$today · ${dashboardEyebrowDatePart(day, languageCode: languageCode)}';
+  return languageCode == 'en' ? 'TODAY' : 'DZIŚ';
 }
 
 String _custodianPlaceWord(UserRole custodian, {String languageCode = 'pl'}) {
@@ -137,26 +135,78 @@ String dashboardCustodyHeading({
   return english ? '$body until $untilPart' : '$body do $untilPart';
 }
 
-/// One-line handover meta under the heading.
+/// Primary handover line (v7): `Przekazanie · pon. 30.11, 17:00`.
+/// Returns null when there is no handover.
+String? dashboardHandoverPrimaryLine(
+  CustodySlot? handover, {
+  String languageCode = 'pl',
+}) {
+  if (handover == null) return null;
+  final english = languageCode == 'en';
+  final day = handover.date.toLocal();
+  final weekday = english
+      ? _englishWeekdaysAbbrev[day.weekday - 1]
+      : _polishWeekdaysAbbrev[day.weekday - 1];
+  final dd = day.day.toString().padLeft(2, '0');
+  final mm = day.month.toString().padLeft(2, '0');
+  final time = handover.handoverTime?.trim();
+  final when = (time == null || time.isEmpty)
+      ? '$weekday $dd.$mm'
+      : '$weekday $dd.$mm, $time';
+  final label = english ? 'Handover' : 'Przekazanie';
+  return '$label · $when';
+}
+
+/// Second handover line (v7): `{place} · {who}` from existing slot + name.
+/// Omits missing parts; returns null if both missing.
+String? dashboardHandoverPlaceWhoLine({
+  required CustodySlot? handover,
+  required String? whoFirstName,
+  String languageCode = 'pl',
+}) {
+  if (handover == null) return null;
+  final place = handover.handoverLocation?.trim();
+  final hasPlace = place != null && place.isNotEmpty;
+  final name = whoFirstName?.trim() ?? '';
+  final who = name.isEmpty
+      ? null
+      : (languageCode == 'en' ? '$name is bringing' : '$name przywozi');
+  if (hasPlace && who != null) return '$place · $who';
+  if (hasPlace) return place;
+  if (who != null) return who;
+  return null;
+}
+
+/// Legacy one-line meta (still used where needed).
 String dashboardHandoverMetaLine(
   CustodySlot? handover, {
   String languageCode = 'pl',
 }) {
-  if (handover == null) {
-    return languageCode == 'en'
-        ? 'No handover planned'
-        : 'Brak zaplanowanego przekazania';
-  }
-  final place = handover.handoverLocation?.trim();
-  final dayLabel = formatNextHandoverLabel(
-    handover,
-    languageCode: languageCode,
-  );
-  if (place != null && place.isNotEmpty) {
-    return '$place · $dayLabel';
-  }
-  return dayLabel;
+  return dashboardHandoverPrimaryLine(handover, languageCode: languageCode) ??
+      (languageCode == 'en'
+          ? 'No handover planned'
+          : 'Brak zaplanowanego przekazania');
 }
+
+const _polishWeekdaysAbbrev = [
+  'pon.',
+  'wt.',
+  'śr.',
+  'czw.',
+  'pt.',
+  'sob.',
+  'niedz.',
+];
+
+const _englishWeekdaysAbbrev = [
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+];
 
 /// Polish-style amount for Start meta: `173,75 zł`.
 String dashboardPendingAmountLabel(double amount) {

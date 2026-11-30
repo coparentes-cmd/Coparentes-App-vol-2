@@ -124,9 +124,8 @@ abstract final class BrandTokens {
   /// palette-F alias → [ink]
   static const Color onColor = ink;
 
-  /// Dashboard header when child is with Parent A.
-  /// TEMPORARY in T1 (= [card]); dark `#115A51` header lands in T3.
-  static const Color headerParentA = card;
+  /// Dashboard header when child is with Parent A (= [darkGround] / [brand]).
+  static const Color headerParentA = darkGround;
 
   /// Dashboard header when child is with Parent B (= [card]).
   static const Color headerParentB = card;

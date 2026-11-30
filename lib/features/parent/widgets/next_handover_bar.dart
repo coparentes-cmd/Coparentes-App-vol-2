@@ -5,26 +5,46 @@ import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import 'dashboard_start_labels.dart';
 
-/// Next custody handover strip — data from [CalendarProvider.getNextHandover].
+/// Two-line handover block (book §6 / §8.3) under the Start hero.
 class NextHandoverBar extends StatelessWidget {
   final CustodySlot? handover;
-  final Color accentColor;
+  final String? whoFirstName;
+  final Color foreground;
+  final Color labelColor;
   final VoidCallback? onTap;
 
   const NextHandoverBar({
     super.key,
     required this.handover,
-    required this.accentColor,
+    this.whoFirstName,
+    required this.foreground,
+    required this.labelColor,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final languageCode = Localizations.localeOf(context).languageCode;
-    final label = dashboardHandoverMetaLine(
+    final primary = dashboardHandoverPrimaryLine(
       handover,
       languageCode: languageCode,
     );
+    final secondary = dashboardHandoverPlaceWhoLine(
+      handover: handover,
+      whoFirstName: whoFirstName,
+      languageCode: languageCode,
+    );
+    if (primary == null && secondary == null) {
+      return const SizedBox.shrink();
+    }
+
+    // Split "Przekazanie · date" so the date can be weight 700.
+    final primaryParts = primary?.split(' · ');
+    final primaryLabel =
+        primaryParts != null && primaryParts.length >= 2 ? primaryParts.first : null;
+    final primaryDate = primaryParts != null && primaryParts.length >= 2
+        ? primaryParts.sublist(1).join(' · ')
+        : primary;
 
     return Material(
       color: Colors.transparent,
@@ -32,23 +52,44 @@ class NextHandoverBar extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                color: accentColor,
-              ),
-              const SizedBox(width: BrandTokens.space8),
-              Expanded(
-                child: Text(
-                  label,
-                  style: BrandText.small.copyWith(color: BrandTokens.muted),
+              if (primary != null)
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      if (primaryLabel != null) ...[
+                        TextSpan(
+                          text: '$primaryLabel · ',
+                          style: BrandText.s.copyWith(color: labelColor),
+                        ),
+                        TextSpan(
+                          text: primaryDate,
+                          style: BrandText.s.copyWith(
+                            color: foreground,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ] else
+                        TextSpan(
+                          text: primary,
+                          style: BrandText.s.copyWith(color: labelColor),
+                        ),
+                    ],
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
+              if (secondary != null) ...[
+                const SizedBox(height: BrandTokens.space4),
+                Text(
+                  secondary,
+                  style: BrandText.s.copyWith(color: labelColor),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
         ),

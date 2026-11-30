@@ -9,6 +9,7 @@ import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
+import '../../../widgets/brand_widgets.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/demo_time.dart';
 import '../../../utils/app_browser_back.dart';
@@ -321,14 +322,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
                     child: Row(
                       children: [
-                        Image.asset(
-                          'assets/branding/logo_znak.png',
-                          height: 28,
-                          cacheWidth: (28 * dpr).round(),
-                          errorBuilder: (_, __, ___) => const SizedBox(
-                            width: 28,
-                            height: 28,
-                          ),
+                        // Dark grass ground → logo tile (T3 / book §2), not cream pill.
+                        const BrandLogoTile(
+                          tileColor: BrandTokens.card,
+                          size: 36,
+                          padding: 5,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
