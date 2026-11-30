@@ -320,21 +320,29 @@ class MessagingScreenState extends State<MessagingScreen>
     final childFamilyOnly = widget.familyOnly || user?.role == UserRole.child;
 
     if (childFamilyOnly) {
+      // Child viewer: title is "Czat" in the child chrome header (Stage 7b).
+      // Parents keep "Z dziećmi". Channel id stays familyCategoryChannel.
+      final isChildViewer = user?.role == UserRole.child;
+      final familyTitle = isChildViewer
+          ? context.tr('Czat')
+          : context.tr(familyCategoryDisplayLabel);
       return Scaffold(
         backgroundColor: AppTheme.surfaceColor,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: AppTheme.textPrimary,
-          elevation: 0.5,
-          title: Text(context.tr(familyCategoryDisplayLabel)),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              tooltip: context.tr('Odśwież wiadomości'),
-              onPressed: () => _loadThreads(context),
-            ),
-          ],
-        ),
+        appBar: isChildViewer
+            ? null
+            : AppBar(
+                backgroundColor: Colors.white,
+                foregroundColor: AppTheme.textPrimary,
+                elevation: 0.5,
+                title: Text(familyTitle),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    tooltip: context.tr('Odśwież wiadomości'),
+                    onPressed: () => _loadThreads(context),
+                  ),
+                ],
+              ),
         body: InlineCategoryChatPanel(
           key: const ValueKey(familyCategoryChannel),
           category: familyCategoryChannel,
