@@ -13,6 +13,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../../utils/share_pdf_file.dart';
 import '../../../widgets/booking_style_calendar_picker.dart';
 import '../../../widgets/mini_calendar_date_sheet.dart';
 import '../widgets/section_header.dart';
@@ -83,7 +84,7 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
   }
 
   Future<void> _download(ReportProvider report) async {
-    final ok = await report.generateAndSave(
+    final outcome = await report.generateAndShare(
       calendar: context.read<CalendarProvider>(),
       finance: context.read<FinanceProvider>(),
       messaging: context.read<MessagingProvider>(),
@@ -92,15 +93,29 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
       languageCode: Localizations.localeOf(context).languageCode,
     );
     if (!mounted) return;
+    if (outcome == null) {
+      ScaffoldMessenger.of(context).showTopSnackBar(
+        SnackBar(
+          content: Text(
+            report.error ?? context.tr('Nie udało się wygenerować raportu.'),
+          ),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+      return;
+    }
+    final message = switch (outcome) {
+      SharePdfOutcome.shared => context.tr('Raport udostępniony.'),
+      SharePdfOutcome.dismissed =>
+        context.tr('Udostępnianie anulowane.'),
+      SharePdfOutcome.unavailable =>
+        context.tr('Udostępnianie niedostępne na tym urządzeniu.'),
+    };
+    final ok = outcome == SharePdfOutcome.shared;
     ScaffoldMessenger.of(context).showTopSnackBar(
       SnackBar(
-        content: Text(
-          ok
-              ? context.tr('Raport PDF zapisany.')
-              : (report.error ??
-                  context.tr('Nie udało się wygenerować raportu.')),
-        ),
-        backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
+        content: Text(message),
+        backgroundColor: ok ? AppTheme.successColor : BrandTokens.muted,
       ),
     );
   }
@@ -204,7 +219,7 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
                 ),
               ),
               child: Text(
-                context.tr('Pobierz raport (PDF)'),
+                context.tr('Udostępnij raport (PDF)'),
                 style: BrandText.button.copyWith(
                   color: BrandTokens.creamLight,
                 ),

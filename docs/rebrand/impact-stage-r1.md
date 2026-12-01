@@ -11,13 +11,15 @@
 
 1. **Czat — nazwy załączników:** TAK, **tylko** w raporcie łączonym. Single-type export zostaje przy `Załączniki: N`.  
 2. **Demo Dokumenty:** lekki seed (3 przykładowe pliki).  
-3. **Backend:** TAK, bez backendu.
+3. **Backend:** TAK, bez backendu.  
+4. **PDF delivery (ALLOWED OK 1 Dec):** Raporty → systemowy **share sheet** (nie cichy zapis w sandboxie). Web: dotychczasowy download. Stare Eksporty/Finanse bez zmian.  
+   Dopisane do ALLOWED: `pubspec.yaml`/`pubspec.lock`, `lib/utils/share_pdf_file*.dart`.
 
 ---
 
 ## PODSUMOWANIE DLA KINGI
 
-1. **Dla użytkownika:** w Ustawieniach pojawi się szósta grupa **Raporty** (tylko rodzic): checkboxy Kalendarz/Finanse/Czat/Dokumenty + okres Od–Do + jeden PDF z okładką i rozdziałami.
+1. **Dla użytkownika:** w Ustawieniach szósta grupa **Raporty** (tylko rodzic): checkboxy + Od–Do + jeden PDF; na mobile **share sheet** (Zapisz w Plikach / Mail / …), na web download.
 2. **Ryzyko:** **ŚREDNIE** — nowy ekran + składanie PDF; **bez** zmian matematyki finansów, API, DB, auth. Backend nie jest potrzebny.
 3. **Co mogłoby się zepsuć:** istniejące single-type / 5f finance PDF (regresja bajtów), Settings layout (6. wiersz), dziecko zobaczyłoby Raporty (musi nie).
 4. **Zapobieganie:** tylko ADD w `ExportPdfService` (stare funkcje bez zmian + test hash); child gate w UI + nawigacji; parity testy vs providery; stare Eksporty dalej ukryte (`showExportsTab = false`); lekki demo seed dokumentów.
@@ -138,7 +140,9 @@ To spełnia brief „reuse export gdzie działa” **oraz** test „raport = zak
 | `lib/features/settings/sections/settings_section_scaffold.dart` | Opcjonalnie `subtitle:` → `SettingsOliveHeader` (wstecznie kompatybilne) |
 | `lib/features/settings/widgets/**` (**new** tylko) | np. `settings_checkbox_row.dart` (≥44 px, brand tokens) — bez zmiany logiki istniejących sheetów |
 | `lib/services/export_pdf_service.dart` | **ADD only:** combined-report API + mapowanie dokumentów/załączników nazw; istniejące publiczne zachowania bez zmian |
-| `lib/providers/report_provider.dart` (**new**) | Stan checkboxów, od/do (default bieżący miesiąc), generowanie, progress per chapter, błędy |
+| `lib/providers/report_provider.dart` (**new**) | Stan checkboxów, od/do (default bieżący miesiąc), `generateAndShare`, progress per chapter, błędy |
+| `lib/utils/share_pdf_file.dart` (+ `_io` / `_web` / `_stub`) (**new**, ALLOWED OK) | Share sheet (mobile) / download (web) dla Raporty |
+| `pubspec.yaml` / `pubspec.lock` | `share_plus` (ALLOWED OK) |
 | `lib/providers/documents_provider.dart` | **Tylko** lekki `initializeSampleData` (demo seed dokumentów — Kinga GO #2); bez zmian upload/API |
 | `lib/main.dart` | Rejestracja `ReportProvider` + wywołanie `documentsProvider.initializeSampleData()` w bloku demo seed (obok calendar/finance/messaging) |
 | `lib/widgets/mini_calendar_date_sheet.dart` | **Tylko jeśli** okaże się konieczny drobny, wstecznie kompatybilny parametr — domyślnie **nie ruszamy** (Od/Do = dwa single-day picki jak w wizardzie z `requireCompleteRange: false`) |
@@ -168,7 +172,8 @@ To spełnia brief „reuse export gdzie działa” **oraz** test „raport = zak
 | `DocumentsProvider.documents` / `FamilyDocument` | documents_screen; filtr w ReportProvider |
 | `FeatureFlags.showExportsTab` | parent_dashboard — **bez zmiany** (`false`) |
 | `UserRole.child` | ukrycie wiersza + refuse ekranu Raporty |
-| `saveBytesAsFile` | istniejący zapis PDF |
+| `saveBytesAsFile` | istniejący zapis PDF (web path w `share_pdf_file_web`; stare Eksporty bez zmian) |
+| `sharePdfFile` / `SharePdfOutcome` | tylko Raporty (`ReportProvider.generateAndShare`) |
 | Stringi `context.tr(...)` | nowe + `en_overlay.dart` |
 
 **Nie zmieniamy:** widget keys istniejących 5 grup (nowy key np. `settings_group_reports`); analytics event names (brak w briefie); `exportTypeToApi` / backend shape.

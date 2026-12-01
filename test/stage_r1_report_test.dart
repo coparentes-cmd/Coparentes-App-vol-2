@@ -320,7 +320,7 @@ void main() {
       await tester.tap(reportsRow);
       await tester.pumpAndSettle();
       expect(find.byType(ReportsSettingsSection), findsOneWidget);
-      expect(find.text('Pobierz raport (PDF)'), findsOneWidget);
+      expect(find.text('Udostępnij raport (PDF)'), findsOneWidget);
     });
 
     testWidgets('ReportsSettingsSection refuses child and pops', (tester) async {

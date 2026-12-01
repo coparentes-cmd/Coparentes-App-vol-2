@@ -1088,8 +1088,11 @@ const enOverlay = <String, String>{
   'wiadomości z wybranego okresu': 'messages from the selected period',
   'lista dokumentów dodanych w okresie':
       'list of documents added in the period',
-  'Pobierz raport (PDF)': 'Download report (PDF)',
-  'Raport PDF zapisany.': 'Report PDF saved.',
+  'Udostępnij raport (PDF)': 'Share report (PDF)',
+  'Raport udostępniony.': 'Report shared.',
+  'Udostępnianie anulowane.': 'Sharing cancelled.',
+  'Udostępnianie niedostępne na tym urządzeniu.':
+      'Sharing is unavailable on this device.',
   'Nie udało się wygenerować raportu.': 'Could not generate the report.',
   'Raporty są dostępne tylko dla rodziców.':
       'Reports are available to parents only.',

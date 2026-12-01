@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../data/serializers/finance_serializers.dart';
 import '../models/models.dart';
 import '../services/export_pdf_service.dart';
-import '../utils/file_download.dart';
+import '../utils/share_pdf_file.dart';
 import 'app_provider.dart';
 import 'calendar_provider.dart';
 import 'documents_provider.dart';
@@ -375,7 +375,8 @@ class ReportProvider extends ChangeNotifier {
     );
   }
 
-  Future<bool> generateAndSave({
+  /// Builds the combined PDF and opens the system share sheet (web: download).
+  Future<SharePdfOutcome?> generateAndShare({
     required CalendarProvider calendar,
     required FinanceProvider finance,
     required MessagingProvider messaging,
@@ -386,7 +387,7 @@ class ReportProvider extends ChangeNotifier {
     if (!canDownload) {
       _error = 'Wybierz co najmniej jedną zakładkę.';
       notifyListeners();
-      return false;
+      return null;
     }
 
     _generating = true;
@@ -419,21 +420,22 @@ class ReportProvider extends ChangeNotifier {
         languageCode: languageCode,
       );
       final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
-      await saveBytesAsFile(
+      final outcome = await sharePdfFile(
         fileName: 'coparentes_raport_$stamp.pdf',
         mimeType: 'application/pdf',
         bytes: bytes,
+        subject: 'Coparentes — raport',
       );
       _progressLabel = null;
       _generating = false;
       notifyListeners();
-      return true;
+      return outcome;
     } catch (error) {
-      _error = 'Nie udało się zapisać PDF: $error';
+      _error = 'Nie udało się udostępnić PDF: $error';
       _progressLabel = null;
       _generating = false;
       notifyListeners();
-      return false;
+      return null;
     }
   }
 }
