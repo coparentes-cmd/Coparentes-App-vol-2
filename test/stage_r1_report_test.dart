@@ -321,6 +321,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ReportsSettingsSection), findsOneWidget);
       expect(find.text('Udostępnij raport (PDF)'), findsOneWidget);
+      expect(report.selectedTabs, isEmpty);
+      final download = tester.widget<FilledButton>(
+        find.byKey(const Key('report_download_pdf')),
+      );
+      expect(download.onPressed, isNull);
     });
 
     testWidgets('ReportsSettingsSection refuses child and pops', (tester) async {

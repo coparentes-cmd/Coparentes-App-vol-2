@@ -241,12 +241,8 @@ class ReportCollectResult {
 }
 
 class ReportProvider extends ChangeNotifier {
-  final Set<ReportTab> _selected = {
-    ReportTab.calendar,
-    ReportTab.finances,
-    ReportTab.messages,
-    ReportTab.documents,
-  };
+  /// Empty until the parent ticks chapters (CTA stays disabled).
+  final Set<ReportTab> _selected = {};
 
   late DateTime _from;
   late DateTime _to;

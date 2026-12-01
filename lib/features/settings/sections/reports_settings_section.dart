@@ -94,13 +94,9 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
     );
     if (!mounted) return;
     if (outcome == null) {
-      ScaffoldMessenger.of(context).showTopSnackBar(
-        SnackBar(
-          content: Text(
-            report.error ?? context.tr('Nie udało się wygenerować raportu.'),
-          ),
-          backgroundColor: AppTheme.errorColor,
-        ),
+      _showReportSnackBar(
+        report.error ?? context.tr('Nie udało się wygenerować raportu.'),
+        backgroundColor: AppTheme.errorColor,
       );
       return;
     }
@@ -112,10 +108,34 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
         context.tr('Udostępnianie niedostępne na tym urządzeniu.'),
     };
     final ok = outcome == SharePdfOutcome.shared;
-    ScaffoldMessenger.of(context).showTopSnackBar(
+    _showReportSnackBar(
+      message,
+      backgroundColor: ok ? AppTheme.successColor : BrandTokens.ink,
+    );
+  }
+
+  /// Mid-screen floating snack — after the share sheet, the global top helper
+  /// often lands under the home indicator and is unreadable.
+  void _showReportSnackBar(String message, {required Color backgroundColor}) {
+    final messenger = ScaffoldMessenger.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final side = size.width < 360 ? 8.0 : 16.0;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: ok ? AppTheme.successColor : BrandTokens.muted,
+        backgroundColor: backgroundColor,
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+          side,
+          0,
+          side,
+          size.height * 0.42,
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+        ),
+        duration: const Duration(seconds: 4),
       ),
     );
   }
