@@ -1,4 +1,6 @@
 import 'package:coparentes/main.dart' as app;
+import 'package:coparentes/screens/auth/paywall_screen.dart';
+import 'package:coparentes/screens/auth/subscription_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +16,15 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     await _recordShot('start_parent');
+
+    // Stage R2 — paywall / subscription harness (demo has no entitlement UI path;
+    // trial banner stays hidden in demo — covered by goldens only).
+    await _pushIfNavigator(tester, const PaywallScreen());
+    await _recordShot('paywall_locked');
+    await _popIfNavigator(tester);
+    await _pushIfNavigator(tester, const SubscriptionScreen());
+    await _recordShot('subscription_screen');
+    await _popIfNavigator(tester);
 
     // Stage 6b — parent Settings hub + Rodzina group.
     await _tapByIconIfPresent(tester, Icons.settings_outlined);
@@ -103,6 +114,23 @@ Future<void> _tapByIconIfPresent(WidgetTester tester, IconData icon) async {
   final finder = find.byIcon(icon);
   if (finder.evaluate().isEmpty) return;
   await tester.tap(finder.first);
+}
+
+Future<void> _pushIfNavigator(WidgetTester tester, Widget page) async {
+  final navFinder = find.byType(Navigator);
+  if (navFinder.evaluate().isEmpty) return;
+  final nav = tester.state<NavigatorState>(navFinder.first);
+  await nav.push<void>(MaterialPageRoute<void>(builder: (_) => page));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _popIfNavigator(WidgetTester tester) async {
+  final navFinder = find.byType(Navigator);
+  if (navFinder.evaluate().isEmpty) return;
+  final nav = tester.state<NavigatorState>(navFinder.first);
+  if (!nav.canPop()) return;
+  nav.pop();
+  await tester.pumpAndSettle();
 }
 
 Future<void> _recordShot(String name) async {
