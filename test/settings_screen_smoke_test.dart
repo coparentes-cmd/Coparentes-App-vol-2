@@ -74,12 +74,20 @@ void main() {
 
     expect(find.text('Ustawienia'), findsWidgets);
     expect(find.text('Rodzina'), findsOneWidget);
+    expect(find.byKey(const Key('settings_group_reports')), findsOneWidget);
     expect(find.text('Powiadomienia'), findsOneWidget);
     expect(find.text('Konto'), findsOneWidget);
     expect(find.text('Prywatność'), findsOneWidget);
     expect(find.text('Aplikacja'), findsOneWidget);
     expect(find.text('Wyloguj się'), findsOneWidget);
-    expect(find.text('Usuń konto'), findsOneWidget);
+    // Extra Raporty row pushes footer off the first viewport — scroll to it.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings_delete_account')),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_delete_account')), findsOneWidget);
 
     final bad = exceptions.where((e) {
       final s = e.toString();
