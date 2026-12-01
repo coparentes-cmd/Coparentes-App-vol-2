@@ -44,6 +44,7 @@ import 'utils/app_browser_back.dart';
 import 'utils/client_platform.dart';
 import 'utils/reset_password_url.dart';
 import 'utils/url_strategy.dart';
+import 'widgets/brand_boot_splash.dart';
 import 'widgets/cookie_consent_banner.dart';
 
 Future<void> main() async {
@@ -348,6 +349,20 @@ class _AppGate extends StatefulWidget {
 class _AppGateState extends State<_AppGate> {
   String? _hydratedUserId;
   bool _e2eCacheBridgeWired = false;
+  /// Hold branded splash briefly so cold-start rotation is visible.
+  bool _bootSplashMinElapsed = false;
+  /// True after spin has finished front-facing and splash may leave.
+  bool _bootSplashSettled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 1400), () {
+      if (mounted) {
+        setState(() => _bootSplashMinElapsed = true);
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -360,16 +375,21 @@ class _AppGateState extends State<_AppGate> {
         context.read<MessagingProvider>().clearDecryptCaches;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final appProvider = context.watch<AppProvider>();
+  Widget _bootSplash({required bool settle}) {
+    return Scaffold(
+      body: BrandBootSplash(
+        logoWidth: 200,
+        settle: settle,
+        onSettled: () {
+          if (mounted && !_bootSplashSettled) {
+            setState(() => _bootSplashSettled = true);
+          }
+        },
+      ),
+    );
+  }
 
-    if (appProvider.isInitializing) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
+  Widget _resolveHome(AppProvider appProvider) {
     final user = appProvider.currentUser;
     if (user == null) {
       if (_hydratedUserId != null) {
@@ -389,9 +409,8 @@ class _AppGateState extends State<_AppGate> {
         !appProvider.billingChecked &&
         user.role != UserRole.child &&
         !user.mustChangePassword) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      // Brief billing wait: spinning splash without settle gate.
+      return _bootSplash(settle: false);
     }
 
     if (!user.mustChangePassword) {
@@ -405,6 +424,61 @@ class _AppGateState extends State<_AppGate> {
       user,
       enforceMobilePaywall: enforceMobilePaywall,
       mobileAccessAllowed: appProvider.mobileAccessAllowed,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appProvider = context.watch<AppProvider>();
+    final gateReady =
+        !appProvider.isInitializing && _bootSplashMinElapsed;
+    final showBootSplash = !gateReady || !_bootSplashSettled;
+
+    final Widget page = showBootSplash
+        ? KeyedSubtree(
+            key: const ValueKey<String>('boot-splash'),
+            // Settle only when init + min time are done; splash finishes front-on.
+            child: _bootSplash(settle: gateReady),
+          )
+        : KeyedSubtree(
+            key: const ValueKey<String>('app-home'),
+            child: _resolveHome(appProvider),
+          );
+
+    // Soft unfold: splash fades out, start screen fades + scales in (no hard cut).
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 560),
+      reverseDuration: const Duration(milliseconds: 380),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ...previousChildren,
+            if (currentChild != null) currentChild,
+          ],
+        );
+      },
+      transitionBuilder: (child, animation) {
+        final isSplash = child.key == const ValueKey<String>('boot-splash');
+        if (isSplash) {
+          return FadeTransition(opacity: animation, child: child);
+        }
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            alignment: Alignment.center,
+            child: child,
+          ),
+        );
+      },
+      child: page,
     );
   }
 
