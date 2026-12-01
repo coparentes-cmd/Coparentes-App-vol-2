@@ -271,6 +271,10 @@ class AppTheme {
           ),
         ),
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: BrandTokens.brand,
+        circularTrackColor: BrandTokens.card,
+      ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: BrandTokens.olive,
         contentTextStyle: TextStyle(color: BrandTokens.creamLight),

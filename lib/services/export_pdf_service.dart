@@ -80,9 +80,16 @@ class ExportPdfService {
   static final _dateTimeFormat = DateFormat('dd.MM.yyyy HH:mm');
   static final _moneyFormat = NumberFormat('#,##0.00', 'pl_PL');
 
+  /// Brand teal `#115A51` (PDF header / accents).
+  static final PdfColor _brandTeal = PdfColor.fromInt(0xFF115A51);
+
+  /// Ink `#1D1B17`.
+  static final PdfColor _ink = PdfColor.fromInt(0xFF1D1B17);
+
   static pw.Font? _regularFont;
   static pw.Font? _boldFont;
   static pw.ThemeData? _theme;
+  static pw.MemoryImage? _logoZnak;
 
   /// Maps a period preset to inclusive calendar from/to (local dates).
   static ({DateTime from, DateTime to}) rangeForPeriod(
@@ -154,11 +161,21 @@ class ExportPdfService {
     return _theme!;
   }
 
+  static Future<pw.MemoryImage> _loadLogoZnak() async {
+    if (_logoZnak != null) {
+      return _logoZnak!;
+    }
+    final data = await rootBundle.load('assets/branding/logo_znak.png');
+    _logoZnak = pw.MemoryImage(data.buffer.asUint8List());
+    return _logoZnak!;
+  }
+
   /// Test helper: reset cached fonts between tests when needed.
   static void debugResetThemeCache() {
     _regularFont = null;
     _boldFont = null;
     _theme = null;
+    _logoZnak = null;
   }
 
   static pw.TextStyle _textStyle({
@@ -180,6 +197,7 @@ class ExportPdfService {
     FinancePdfOptions? financeOptions,
   }) async {
     final theme = await _loadTheme();
+    final logoZnak = await _loadLogoZnak();
     final payload = Map<String, dynamic>.from(
       downloadResponse['payload'] as Map? ?? const {},
     );
@@ -219,19 +237,26 @@ class ExportPdfService {
           return [
             pw.Header(
               level: 0,
-              child: pw.Text(
-                'Coparentes',
-                style: _textStyle(
-                  fontSize: 22,
-                  bold: true,
-                  color: PdfColors.blue800,
-                ),
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  pw.Image(logoZnak, width: 40, height: 28),
+                  pw.SizedBox(width: 10),
+                  pw.Text(
+                    'Coparentes',
+                    style: _textStyle(
+                      fontSize: 22,
+                      bold: true,
+                      color: _brandTeal,
+                    ),
+                  ),
+                ],
               ),
             ),
             pw.SizedBox(height: 4),
             pw.Text(
               _typeLabel(type, languageCode),
-              style: _textStyle(fontSize: 16, bold: true),
+              style: _textStyle(fontSize: 16, bold: true, color: _ink),
             ),
             pw.SizedBox(height: 12),
             _infoRow('Rodzina', workspaceName),

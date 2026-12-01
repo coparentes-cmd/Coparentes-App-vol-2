@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
+
 /// Margin that pins a floating [SnackBar] near the top of the screen.
 EdgeInsets topSnackBarMargin(
   Size size,
@@ -44,8 +46,11 @@ extension AppTopSnackBar on ScaffoldMessengerState {
         margin: keyboardOpen ? null : margin,
         padding: snackBar.padding ??
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        // Brand radius 0 (Stage 8) — do not override theme with rounded corners.
         shape: snackBar.shape ??
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+            ),
         behavior: keyboardOpen
             ? SnackBarBehavior.fixed
             : SnackBarBehavior.floating,

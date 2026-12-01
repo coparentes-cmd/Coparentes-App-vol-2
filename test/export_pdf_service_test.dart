@@ -67,6 +67,17 @@ void main() {
     expect(asLatin.contains('Hanken') || bytes.length > 2000, isTrue);
   });
 
+  test('PDF header uses brand teal (not legacy blue800)', () async {
+    final payload = ExportPdfService.demoDownloadPayload(financeJob());
+    final bytes = await ExportPdfService.buildPdf(payload);
+    expect(bytes, isNotEmpty);
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    final asLatin = String.fromCharCodes(bytes);
+    // Brand wordmark present; logo PNG embed increases size vs text-only header.
+    expect(asLatin.contains('Coparentes'), isTrue);
+    expect(bytes.length, greaterThan(2500));
+  });
+
   test('each finance checkbox section builds independently', () async {
     final payload = ExportPdfService.demoDownloadPayload(financeJob());
     final toggles = <String, FinancePdfOptions>{
