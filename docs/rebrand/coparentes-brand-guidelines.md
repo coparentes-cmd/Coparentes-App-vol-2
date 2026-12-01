@@ -64,11 +64,11 @@ Files are in `AI /00_logo_i_paleta/`:
 | Wordmark "Coparentes" | `#393630` |
 
 Placement:
-- On the app background `#FBF9F7`: place the logo directly, no tile.
+- On the app background `#F5EEE4`: place the logo directly, no tile.
 - On a coloured header (dashboard): place the sign (`logo_znak`) on a **logo tile**:
   - size 46 × 46 px, padding 7 px (the sign fills about 70% of the tile), `border-radius: 10px`,
   - bottom-right corner of the header, 20 px from the right edge, bottom aligned with the last line of the handover info (24 px from the header bottom), top aligned with the first line of that info,
-  - tile colour: `#FBF9F7` on the light header (`#D7F7F3`), `#D7F7F3` on the dark header (`#115A51`), so the tile is never the brightest spot on a dark ground.
+  - tile colour: `#F5EEE4` on the light header (`#D7F7F3`), `#D7F7F3` on the dark header (`#115A51`), so the tile is never the brightest spot on a dark ground.
 - Minimum size: the sign is never smaller than 32 px wide.
 - Clear space around the full logo: `TODO (not decided)`
 - Monochrome version: `TODO (not decided)` (the graphic-design reviewer suggested one for small sizes; Kinga chose the original colours for the dashboard).
@@ -83,7 +83,7 @@ All colours come from the logo palette and its HSL shades (source: `palety/copar
 
 | Token | Hex | Name (PL) | Derived from | Role |
 |---|---|---|---|---|
-| `--bg` | `#FBF9F7` | Tło | — | App background |
+| `--bg` | `#F5EEE4` | Tło (muślin) | — | App background |
 | `--card` | `#D7F7F3` | Karty | Teal +90% | Parent B, light dashboard header, active-tab pill, accepted tag, logo tile on dark header |
 | `--ink` | `#1D1B17` | Tekst | — | Primary text, headings, icons |
 | `--muted` | `#393630` | Tekst 2 | — | Secondary text, meta lines, inactive tabs, eyebrows |
@@ -93,7 +93,7 @@ All colours come from the logo palette and its HSL shades (source: `palety/copar
 | `--success` | `#198779` | Sukces | Teal −25% | Success icons and graphics, large text only (4.2:1) |
 | `--warn` | `#993002` | Uwaga | Pomarańcz `#FC753B` −50% | Things waiting for the user's reaction |
 | `--error` | `#A12106` | Błąd | Koral −50% | Errors, "Odrzucony" (rejected) |
-| `--on-brand` | `#FBF9F7` | — | = `--bg` | Text on `--brand` |
+| `--on-brand` | `#F5EEE4` | — | = `--bg` | Text on `--brand` |
 | `--on-brand-2` | `#D7F7F3` | — | = `--card` | Secondary text on `--brand` |
 | `--row-hair` | `#D7F7F3` | — | = `--card` | Very light hairline between sub-rows ("Najbliższe" events) |
 
@@ -102,7 +102,7 @@ All colours come from the logo palette and its HSL shades (source: `palety/copar
 | Token | Hex | Role |
 |---|---|---|
 | `--dark-ground` | `#115A51` | Background |
-| `--dark-text` | `#FBF9F7` | Primary text |
+| `--dark-text` | `#F5EEE4` | Primary text |
 | `--dark-text-2` | `#D7F7F3` | Labels, secondary text |
 | `--dark-line` | `#7AE6D8` | 1 px lines (5.4:1 against the ground) |
 
@@ -113,7 +113,7 @@ An app-wide dark mode has not been decided: `TODO (not decided)`
 | State | Header background | Text | Bottom line |
 |---|---|---|---|
 | Child is with the other parent (Parent B) | `#D7F7F3` | `#1D1B17`, labels `#393630` | 2 px `#115A51` |
-| Child is with you (Parent A) | `#115A51` | `#FBF9F7`, labels `#D7F7F3` | none |
+| Child is with you (Parent A) | `#115A51` | `#F5EEE4`, labels `#D7F7F3` | none |
 
 ### 3.4 Data colours (finance)
 
@@ -125,8 +125,8 @@ An app-wide dark mode has not been decided: `TODO (not decided)`
 
 ```css
 :root{
-  --bg:#FBF9F7; --card:#D7F7F3; --ink:#1D1B17; --muted:#393630; --line:#7AE6D8;
-  --brand:#115A51; --on-brand:#FBF9F7; --on-brand-2:#D7F7F3;
+  --bg:#F5EEE4; --card:#D7F7F3; --ink:#1D1B17; --muted:#393630; --line:#7AE6D8;
+  --brand:#115A51; --on-brand:#F5EEE4; --on-brand-2:#D7F7F3;
   --accent:#F97154; --success:#198779; --warn:#993002; --error:#A12106;
   --parent-a:#115A51; --parent-a-day:#7AE6D8; --parent-b:#D7F7F3; --parent-b-day:#D7F7F3;
   --serif:'Newsreader', Georgia, serif;
@@ -145,19 +145,19 @@ An app-wide dark mode has not been decided: `TODO (not decided)`
 
 | Foreground | Background | Ratio | Allowed use |
 |---|---|---|---|
-| `#1D1B17` ink | `#FBF9F7` bg | 16.4:1 | any text |
-| `#393630` muted | `#FBF9F7` bg | 11.5:1 | any text |
-| `#115A51` brand | `#FBF9F7` bg | 7.7:1 | any text (links, actions, your dates) |
-| `#993002` warn | `#FBF9F7` bg | 7.2:1 | any text |
-| `#A12106` error | `#FBF9F7` bg | 7.3:1 | any text |
-| `#198779` success | `#FBF9F7` bg | 4.2:1 | **large text / graphics only** |
-| `#F97154` coral | `#FBF9F7` bg | 2.7:1 | **logo and decoration only, never text** |
-| `#7AE6D8` line | `#FBF9F7` bg | 1.4:1 | **lines only** (decorative separators) |
+| `#1D1B17` ink | `#F5EEE4` bg | 14.9:1 | any text |
+| `#393630` muted | `#F5EEE4` bg | 10.5:1 | any text |
+| `#115A51` brand | `#F5EEE4` bg | 7.0:1 | any text (links, actions, your dates) |
+| `#993002` warn | `#F5EEE4` bg | 6.6:1 | any text |
+| `#A12106` error | `#F5EEE4` bg | 6.7:1 | any text |
+| `#198779` success | `#F5EEE4` bg | 3.8:1 | **large text / graphics only** |
+| `#F97154` coral | `#F5EEE4` bg | 2.4:1 | **logo and decoration only, never text** |
+| `#7AE6D8` line | `#F5EEE4` bg | 1.3:1 | **lines only** (decorative separators) |
 | `#1D1B17` ink | `#D7F7F3` card | 15.1:1 | any text |
 | `#393630` muted | `#D7F7F3` card | 10.6:1 | any text |
 | `#115A51` brand | `#D7F7F3` card | 7.1:1 | any text (active tab, accepted tag) |
 | `#993002` warn | `#D7F7F3` card | 6.7:1 | any text |
-| `#FBF9F7` | `#115A51` brand | 7.7:1 | button label, dark header text |
+| `#F5EEE4` | `#115A51` brand | 7.0:1 | button label, dark header text |
 | `#D7F7F3` | `#115A51` brand | 7.1:1 | secondary text on dark |
 | `#7AE6D8` | `#115A51` brand | 5.4:1 | lines and text on dark |
 | `#1D1B17` ink | `#7AE6D8` line | 11.6:1 | text on Parent A day fill |
@@ -301,7 +301,7 @@ Unchanged from version 1: Powitanie → O Tobie → Zgody → Zaproś → Dodaj 
 A separate visual mode. No faces, no mascots, no illustrations.
 
 - **Background:** unchanged. Dense grass texture in olive tones (asset `grass-olive.png`) with the top overlay `linear-gradient(rgba(24,26,12,.55), rgba(24,26,12,0))` 300 px high.
-- **Text on grass:** `#FBF9F7`. Greeting "Cześć, Franek!" Hanken 700, 40 px, letter-spacing −1.2 px, text-shadow `0 2px 10px rgba(20,22,10,.5)`. Sub-line "Dziś śpisz u taty." Hanken 600, 15 px.
+- **Text on grass:** `#F5EEE4`. Greeting "Cześć, Franek!" Hanken 700, 40 px, letter-spacing −1.2 px, text-shadow `0 2px 10px rgba(20,22,10,.5)`. Sub-line "Dziś śpisz u taty." Hanken 600, 15 px.
 
 **Four stones** (irregular pebble-like ellipses, about 300 px wide, slightly rotated, bleeding off the screen edges).
 
@@ -309,7 +309,7 @@ A separate visual mode. No faces, no mascots, no illustrations.
 
 | Stone | Fill | Gradient top | Shadow tint | Text | Text contrast |
 |---|---|---|---|---|---|
-| Plan na dziś | `#115A51` | `#177A6E` | `#082D28` | `#FBF9F7` | 7.7:1 |
+| Plan na dziś | `#115A51` | `#177A6E` | `#082D28` | `#F5EEE4` | 7.7:1 |
 | Kalendarz | `#D7F7F3` | `#E2F9F6` | `#26C1AD` | `#1D1B17` | 15.1:1 |
 | Czat | `#F97154` | `#FA846B` | `#A12106` | `#1D1B17` | 6.2:1 |
 | Lista | `#7AE6D8` | `#8BE9DD` | `#1C9485` | `#1D1B17` | 11.6:1 |
@@ -397,6 +397,8 @@ Overrides the guidelines where they differ. Precedence: (1) this table → (2) b
 | TD8 | `headerParentA` in T1 | Temporary light `#D7F7F3` (= card) until T3 brings dark `#115A51` header + light text. **Closed in T3** (`headerParentA` = `#115A51`). | Kinga, 30 Nov 2026 (GO T1); closed T3 |
 | TD9 | Bottom tab „Dziecko” | Book §8.2 lists **Dziecko** as 5th tab. **Deferred to plan stage 11.** Until then parent bar stays **Start · Czat · Kalendarz · Finanse · Dokumenty** (+ Eksporty behind flag). T4 = visual restyle only (icons + labels + active pill). Children stay in Ustawienia. | Kinga, 30 Nov 2026 (GO T4) |
 
+| TD10 | `--bg` muślin | App background / `--on-brand` / `--dark-text` = **`#F5EEE4`** (Kinga choice 29 Nov 2026). Supersedes interim Teal `#FBF9F7` for these tokens. Icon + splash use the same muslin. | Kinga, 1 Dec 2026 (GO stage 8) |
+
 #### DATA palette (TD3 / TD6)
 
 | Token | Hex | Used for |
@@ -425,7 +427,7 @@ Do **not** use `#993002` (warn) or `#A12106` (error) as data colours.
 | C3 | Status `disputed` | Label **"Sporny"** (not "Odrzucony"). Do not change balance logic. | Still valid |
 | C4 | Registration & login | Visual only; steps/order/logic unchanged. | Still valid |
 | C5 | Split & PDF receipts | Presentation only; if web-only path fails on iOS → STOP. | Still valid |
-| C6 | Small brand elements | App icon, splash, notification icon in scope (later stage / plan Stage 8). | Still valid |
+| C6 | Small brand elements | App icon, splash, notification icon in scope (Stage 8). | Closed in Stage 8 (iOS icon/splash; Android notification asset prepared, wiring later) |
 | C7 | Colour-scheme picker | Enum + stored value unchanged; picker hidden. | Still valid (reinforced by TD5) |
 | C8 | Dark theme | Force `ThemeMode.light`; hide toggle; do not change stored preference. | Still valid (reinforced by TD5) |
 | C10 | Child panel "Lista" stone | Opens the existing child to-do list. | Still valid |

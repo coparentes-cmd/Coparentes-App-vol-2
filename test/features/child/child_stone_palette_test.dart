@@ -13,7 +13,7 @@ void main() {
     expect(_hex(ChildStonePalette.planFill), '115A51');
     expect(_hex(ChildStonePalette.planTop), '177A6E');
     expect(_hex(ChildStonePalette.planShadow), '082D28');
-    expect(_hex(ChildStonePalette.planText), 'FBF9F7');
+    expect(_hex(ChildStonePalette.planText), 'F5EEE4');
 
     expect(_hex(ChildStonePalette.calendarFill), 'D7F7F3');
     expect(_hex(ChildStonePalette.calendarTop), 'E2F9F6');

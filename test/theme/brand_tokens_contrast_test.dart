@@ -8,28 +8,29 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('BrandTokens contrast ≥ guidelines v2.0 §4', () {
     final pairs = <_ContrastPair>[
-      _ContrastPair('ink on bg', BrandTokens.ink, BrandTokens.bg, 16.4),
-      _ContrastPair('muted on bg', BrandTokens.muted, BrandTokens.bg, 11.5),
-      _ContrastPair('brand on bg', BrandTokens.brand, BrandTokens.bg, 7.7),
-      _ContrastPair('warn on bg', BrandTokens.warn, BrandTokens.bg, 7.2),
-      _ContrastPair('error on bg', BrandTokens.error, BrandTokens.bg, 7.3),
+      // Ratios recomputed for muslin `--bg` `#F5EEE4` (TD10 / Stage 8).
+      _ContrastPair('ink on bg', BrandTokens.ink, BrandTokens.bg, 14.9),
+      _ContrastPair('muted on bg', BrandTokens.muted, BrandTokens.bg, 10.5),
+      _ContrastPair('brand on bg', BrandTokens.brand, BrandTokens.bg, 7.0),
+      _ContrastPair('warn on bg', BrandTokens.warn, BrandTokens.bg, 6.6),
+      _ContrastPair('error on bg', BrandTokens.error, BrandTokens.bg, 6.7),
       _ContrastPair(
         'success on bg (large/graphics)',
         BrandTokens.success,
         BrandTokens.bg,
-        4.2,
+        3.8,
       ),
       _ContrastPair(
-        'accent on bg (logo only — documented 2.7)',
+        'accent on bg (logo only — documented 2.4)',
         BrandTokens.accent,
         BrandTokens.bg,
-        2.7,
+        2.4,
       ),
       _ContrastPair(
-        'lineColor on bg (lines only — documented 1.4)',
+        'lineColor on bg (lines only — documented 1.3)',
         BrandTokens.lineColor,
         BrandTokens.bg,
-        1.4,
+        1.3,
       ),
       _ContrastPair('ink on card', BrandTokens.ink, BrandTokens.card, 15.1),
       _ContrastPair('muted on card', BrandTokens.muted, BrandTokens.card, 10.6),
@@ -39,7 +40,7 @@ void main() {
         'onBrand on brand',
         BrandTokens.onBrand,
         BrandTokens.brand,
-        7.7,
+        7.0,
       ),
       _ContrastPair(
         'onBrand2 on brand',

@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 abstract final class BrandTokens {
   // --- Core Teal palette (book §3.1 / §3.5) ---
 
-  /// `--bg`
-  static const Color bg = Color(0xFFFBF9F7);
+  /// `--bg` (muślin — Kinga 29 Nov 2026 / Stage 8 TD10)
+  static const Color bg = Color(0xFFF5EEE4);
 
   /// `--card`
   static const Color card = Color(0xFFD7F7F3);
@@ -25,8 +25,8 @@ abstract final class BrandTokens {
   /// `--brand`
   static const Color brand = Color(0xFF115A51);
 
-  /// `--on-brand`
-  static const Color onBrand = Color(0xFFFBF9F7);
+  /// `--on-brand` (= `--bg`)
+  static const Color onBrand = Color(0xFFF5EEE4);
 
   /// `--on-brand-2`
   static const Color onBrand2 = Color(0xFFD7F7F3);
@@ -61,7 +61,7 @@ abstract final class BrandTokens {
   // --- Dark ground (§3.2) ---
 
   static const Color darkGround = Color(0xFF115A51);
-  static const Color darkText = Color(0xFFFBF9F7);
+  static const Color darkText = Color(0xFFF5EEE4);
   static const Color darkText2 = Color(0xFFD7F7F3);
   static const Color darkLine = Color(0xFF7AE6D8);
 
