@@ -12,6 +12,7 @@ import 'sections/app_settings_section.dart';
 import 'sections/family_settings_section.dart';
 import 'sections/notifications_settings_section.dart';
 import 'sections/privacy_settings_section.dart';
+import 'sections/reports_settings_section.dart';
 import 'sections/settings_handlers.dart';
 import 'sections/settings_focus.dart';
 import 'widgets/settings_group_row.dart';
@@ -131,6 +132,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   summary: _familySummary(ap),
                   onTap: () => _openFamily(),
                 ),
+                if (user?.role == UserRole.parentA ||
+                    user?.role == UserRole.parentB)
+                  SettingsGroupRow(
+                    key: const Key('settings_group_reports'),
+                    title: context.tr('Raporty'),
+                    summary: context.tr(
+                      'Kalendarz, finanse, czat, dokumenty w jednym PDF',
+                    ),
+                    onTap: () => _open(const ReportsSettingsSection()),
+                  ),
                 SettingsGroupRow(
                   key: const Key('settings_group_notifications'),
                   title: context.tr('Powiadomienia'),

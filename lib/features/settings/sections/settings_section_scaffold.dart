@@ -6,11 +6,15 @@ import '../widgets/settings_olive_header.dart';
 class SettingsSectionScaffold extends StatelessWidget {
   final String groupName;
   final Widget body;
+  final String? subtitle;
+  final String? eyebrow;
 
   const SettingsSectionScaffold({
     super.key,
     required this.groupName,
     required this.body,
+    this.subtitle,
+    this.eyebrow,
   });
 
   @override
@@ -23,8 +27,9 @@ class SettingsSectionScaffold extends StatelessWidget {
           SettingsOliveHeader(
             backLabel: settingsBackToSettingsLabel(context),
             onBack: () => Navigator.pop(context),
-            eyebrow: 'USTAWIENIA · ${groupName.toUpperCase()}',
+            eyebrow: eyebrow ?? 'USTAWIENIA · ${groupName.toUpperCase()}',
             title: groupName,
+            subtitle: subtitle,
           ),
           Expanded(child: body),
         ],

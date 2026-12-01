@@ -13,6 +13,9 @@ import '../models/models.dart';
 /// Period presets for finance export UI (maps to from/to dates).
 enum FinanceExportPeriod { month, quarter, year, custom }
 
+/// Chapters for Settings → Raporty combined PDF (fixed print order).
+enum CombinedReportChapter { calendar, finances, messages, documents }
+
 /// Client-side finance PDF section / filter options (Stage 5f).
 class FinancePdfOptions {
   final bool includeSummary;
@@ -73,6 +76,35 @@ class FinancePdfOptions {
 
   /// Sheet defaults (Kinga GO): all ON except receipt photos.
   static const FinancePdfOptions sheetDefaults = FinancePdfOptions();
+}
+
+/// Input for [ExportPdfService.buildCombinedReportPdf] (Stage R1).
+class CombinedReportPdfInput {
+  final String workspaceName;
+  final DateTime fromDate;
+  final DateTime toDate;
+  final DateTime generatedAt;
+  final List<CombinedReportChapter> chapters;
+  final List<Map<String, dynamic>> calendarItems;
+  final List<Map<String, dynamic>> financeItems;
+  final List<Map<String, dynamic>> messageItems;
+  final List<Map<String, dynamic>> documentItems;
+  final Map<String, dynamic>? workspace;
+  final FinancePdfOptions financeOptions;
+
+  const CombinedReportPdfInput({
+    required this.workspaceName,
+    required this.fromDate,
+    required this.toDate,
+    required this.generatedAt,
+    required this.chapters,
+    this.calendarItems = const [],
+    this.financeItems = const [],
+    this.messageItems = const [],
+    this.documentItems = const [],
+    this.workspace,
+    this.financeOptions = FinancePdfOptions.sheetDefaults,
+  });
 }
 
 class ExportPdfService {
@@ -189,6 +221,167 @@ class ExportPdfService {
       fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
       color: color,
     );
+  }
+
+  /// Combined Settings → Raporty PDF. Does not alter [buildPdf] behaviour.
+  static Future<Uint8List> buildCombinedReportPdf(
+    CombinedReportPdfInput input, {
+    String languageCode = 'pl',
+  }) async {
+    final theme = await _loadTheme();
+    final logoZnak = await _loadLogoZnak();
+    final chapterLabels = <CombinedReportChapter, String>{
+      CombinedReportChapter.calendar: 'Kalendarz',
+      CombinedReportChapter.finances: 'Finanse',
+      CombinedReportChapter.messages: 'Czat',
+      CombinedReportChapter.documents: 'Dokumenty',
+    };
+
+    final pdf = pw.Document(
+      title: 'Coparentes – Raport',
+      author: 'Coparentes',
+    );
+
+    pdf.addPage(
+      pw.MultiPage(
+        theme: theme,
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(40),
+        build: (context) {
+          final widgets = <pw.Widget>[
+            pw.Header(
+              level: 0,
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  pw.Image(logoZnak, width: 40, height: 28),
+                  pw.SizedBox(width: 10),
+                  pw.Text(
+                    'Coparentes',
+                    style: _textStyle(
+                      fontSize: 22,
+                      bold: true,
+                      color: _brandTeal,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 4),
+            pw.Text(
+              'Raport rodzinny',
+              style: _textStyle(fontSize: 16, bold: true, color: _ink),
+            ),
+            pw.SizedBox(height: 12),
+            _infoRow('Rodzina', input.workspaceName),
+            _infoRow(
+              'Okres',
+              '${_formatDate(input.fromDate)} – ${_formatDate(input.toDate)}',
+            ),
+            _infoRow('Wygenerowano', _formatDateTime(input.generatedAt)),
+            _infoRow(
+              'Rozdziały',
+              input.chapters.map((c) => chapterLabels[c]!).join(', '),
+            ),
+            pw.SizedBox(height: 20),
+            pw.Divider(),
+            pw.SizedBox(height: 12),
+          ];
+
+          for (final chapter in input.chapters) {
+            widgets.add(
+              pw.Text(
+                chapterLabels[chapter]!,
+                style: _textStyle(fontSize: 14, bold: true),
+              ),
+            );
+            widgets.add(pw.SizedBox(height: 8));
+            widgets.addAll(
+              _buildCombinedChapter(
+                chapter,
+                input,
+                languageCode,
+              ),
+            );
+            widgets.add(pw.SizedBox(height: 16));
+          }
+
+          return widgets;
+        },
+        footer: (context) {
+          return pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Text(
+              'Strona ${context.pageNumber} / ${context.pagesCount}',
+              style: _textStyle(fontSize: 9, color: PdfColors.grey600),
+            ),
+          );
+        },
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  static List<pw.Widget> _buildCombinedChapter(
+    CombinedReportChapter chapter,
+    CombinedReportPdfInput input,
+    String languageCode,
+  ) {
+    switch (chapter) {
+      case CombinedReportChapter.calendar:
+        if (input.calendarItems.isEmpty) {
+          return [_emptyChapterNotice()];
+        }
+        return _buildCalendarSections(input.calendarItems, languageCode);
+      case CombinedReportChapter.finances:
+        if (input.financeItems.isEmpty) {
+          return [_emptyChapterNotice()];
+        }
+        return _buildFinanceSectionsFiltered(
+          input.financeItems,
+          languageCode,
+          input.financeOptions,
+          workspace: input.workspace,
+        );
+      case CombinedReportChapter.messages:
+        if (input.messageItems.isEmpty) {
+          return [_emptyChapterNotice()];
+        }
+        return _buildMessageSections(
+          input.messageItems,
+          includeAttachmentNames: true,
+        );
+      case CombinedReportChapter.documents:
+        if (input.documentItems.isEmpty) {
+          return [_emptyChapterNotice()];
+        }
+        return _buildDocumentListSections(input.documentItems);
+    }
+  }
+
+  static pw.Widget _emptyChapterNotice() {
+    return pw.Text(
+      'Brak danych w wybranym okresie.',
+      style: _textStyle(color: PdfColors.grey700),
+    );
+  }
+
+  static List<pw.Widget> _buildDocumentListSections(
+    List<Map<String, dynamic>> items,
+  ) {
+    return items.map((item) {
+      return _boxedItem(
+        title: item['title'] as String? ?? 'Dokument',
+        lines: [
+          'Kategoria: ${item['category'] ?? '—'}',
+          'Dziecko: ${item['childLabel'] ?? 'Wspólne'}',
+          'Dodał(a): ${item['addedBy'] ?? '—'}',
+          'Data dodania: ${_formatDate(_parseDate(item['createdAt']))}',
+          'Plik: ${item['fileName'] ?? '—'}',
+        ],
+      );
+    }).toList();
   }
 
   static Future<Uint8List> buildPdf(
@@ -798,7 +991,10 @@ class ExportPdfService {
     ];
   }
 
-  static List<pw.Widget> _buildMessageSections(List<Map<String, dynamic>> items) {
+  static List<pw.Widget> _buildMessageSections(
+    List<Map<String, dynamic>> items, {
+    bool includeAttachmentNames = false,
+  }) {
     final widgets = <pw.Widget>[];
 
     for (final item in items) {
@@ -825,7 +1021,12 @@ class ExportPdfService {
                   ),
                 pw.SizedBox(height: 8),
                 ...((item['messages'] as List<dynamic>? ?? const [])
-                    .map((message) => _messageLine(message as Map))
+                    .map(
+                      (message) => _messageLine(
+                        message as Map,
+                        includeAttachmentNames: includeAttachmentNames,
+                      ),
+                    )
                     .toList()),
               ],
             ),
@@ -839,8 +1040,30 @@ class ExportPdfService {
     return widgets;
   }
 
-  static pw.Widget _messageLine(Map message) {
+  static pw.Widget _messageLine(
+    Map message, {
+    bool includeAttachmentNames = false,
+  }) {
     final sentAt = _parseDate(message['sentAt']);
+    final attachments =
+        message['attachments'] as List<dynamic>? ?? const [];
+    String? attachmentLine;
+    if (attachments.isNotEmpty) {
+      if (includeAttachmentNames) {
+        final names = attachments
+            .map((a) {
+              if (a is Map) return a['name']?.toString() ?? '';
+              return '';
+            })
+            .where((n) => n.isNotEmpty)
+            .join(', ');
+        attachmentLine = names.isEmpty
+            ? 'Załączniki: ${attachments.length}'
+            : 'Załączniki: $names';
+      } else {
+        attachmentLine = 'Załączniki: ${attachments.length}';
+      }
+    }
     return pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: 6),
       child: pw.Column(
@@ -858,9 +1081,9 @@ class ExportPdfService {
             message['content'] as String? ?? '',
             style: _textStyle(fontSize: 10),
           ),
-          if ((message['attachments'] as List<dynamic>? ?? const []).isNotEmpty)
+          if (attachmentLine != null)
             pw.Text(
-              'Załączniki: ${(message['attachments'] as List).length}',
+              attachmentLine,
               style: _textStyle(fontSize: 9, color: PdfColors.grey700),
             ),
         ],

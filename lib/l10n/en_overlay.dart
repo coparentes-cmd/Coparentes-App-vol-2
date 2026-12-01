@@ -1074,4 +1074,26 @@ const enOverlay = <String, String>{
   'Rola': 'Role',
   'Wygeneruj nowy kod E2E': 'Generate a new E2E code',
   'Regulamin i polityka prywatności': 'Terms and privacy policy',
+  'USTAWIENIA · RAPORTY': 'SETTINGS · REPORTS',
+  'Kalendarz, finanse, czat, dokumenty w jednym PDF':
+      'Calendar, finances, chat, documents in one PDF',
+  'Wybierz zakładki i okres. Dostaniesz jeden plik PDF.':
+      'Choose tabs and a period. You get one PDF file.',
+  'ZAKŁADKI': 'TABS',
+  'OKRES': 'PERIOD',
+  'wydarzenia i opieka z wybranego okresu':
+      'events and custody for the selected period',
+  'wydatki i saldo z wybranego okresu':
+      'expenses and balance for the selected period',
+  'wiadomości z wybranego okresu': 'messages from the selected period',
+  'lista dokumentów dodanych w okresie':
+      'list of documents added in the period',
+  'Udostępnij raport (PDF)': 'Share report (PDF)',
+  'Raport udostępniony.': 'Report shared.',
+  'Udostępnianie anulowane.': 'Sharing cancelled.',
+  'Udostępnianie niedostępne na tym urządzeniu.':
+      'Sharing is unavailable on this device.',
+  'Nie udało się wygenerować raportu.': 'Could not generate the report.',
+  'Raporty są dostępne tylko dla rodziców.':
+      'Reports are available to parents only.',
 };

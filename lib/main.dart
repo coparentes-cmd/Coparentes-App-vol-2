@@ -27,6 +27,7 @@ import 'providers/documents_provider.dart';
 import 'providers/exports_provider.dart';
 import 'providers/finance_provider.dart';
 import 'providers/offline_sync_provider.dart';
+import 'providers/report_provider.dart';
 import 'screens/auth/role_selection_screen.dart';
 import 'screens/auth/auth_home_resolver.dart';
 import 'screens/auth/reset_password_screen.dart';
@@ -192,6 +193,9 @@ class CoparentesApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => ExportsProvider(repository: exportRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ReportProvider(),
         ),
         ChangeNotifierProvider(
           create: (context) => OfflineSyncProvider(
@@ -518,6 +522,7 @@ class _AppGateState extends State<_AppGate> {
         }
         financeProvider.initializeSampleData();
         exportsProvider.initializeSampleData();
+        documentsProvider.initializeSampleData();
 
         // Always re-seed demo calendar so the fixed day (10.08.2026) and
         // sample events are not replaced by a stale offline snapshot.

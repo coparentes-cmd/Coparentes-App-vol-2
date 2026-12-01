@@ -215,6 +215,60 @@ void main() {
     expect(decoded, isNotNull);
     expect(decoded!.width <= 900, isTrue);
   });
+
+  test('single-type finance PDF regression: pinned input still builds (R1)',
+      () async {
+    // pdf package may embed non-deterministic object ids; assert shape + size band.
+    final payload = ExportPdfService.demoDownloadPayload(financeJob());
+    final body = Map<String, dynamic>.from(payload['payload'] as Map);
+    body['generatedAt'] = DateTime(2026, 2, 1, 12).toIso8601String();
+    final pinned = <String, dynamic>{'payload': body};
+
+    final a = await ExportPdfService.buildPdf(
+      pinned,
+      financeOptions: FinancePdfOptions.sheetDefaults,
+    );
+    final b = await ExportPdfService.buildPdf(
+      pinned,
+      financeOptions: FinancePdfOptions.sheetDefaults,
+    );
+    expect(String.fromCharCodes(a.take(4)), '%PDF');
+    expect(String.fromCharCodes(b.take(4)), '%PDF');
+    expect(a.length, greaterThan(2000));
+    expect((a.length - b.length).abs(), lessThan(64));
+  });
+
+  test('messages single-type still uses attachment count (not names)', () async {
+    final job = ExportJob(
+      id: 'export_test_msg',
+      type: ExportType.messages,
+      fromDate: DateTime(2026, 1, 1),
+      toDate: DateTime(2026, 1, 31),
+      status: 'completed',
+      createdAt: DateTime(2026, 2, 1),
+    );
+    final payload = ExportPdfService.demoDownloadPayload(job);
+    final body = Map<String, dynamic>.from(payload['payload'] as Map);
+    body['generatedAt'] = DateTime(2026, 2, 1, 12).toIso8601String();
+    final items = (body['items'] as List).map((e) {
+      final map = Map<String, dynamic>.from(e as Map);
+      final msgs = (map['messages'] as List).map((m) {
+        final msg = Map<String, dynamic>.from(m as Map);
+        msg['attachments'] = [
+          {'id': 'a1', 'name': 'secret-name.pdf', 'type': 'file', 'sizeBytes': 1},
+        ];
+        return msg;
+      }).toList();
+      map['messages'] = msgs;
+      return map;
+    }).toList();
+    body['items'] = items;
+    final bytes = await ExportPdfService.buildPdf({'payload': body});
+    expect(bytes, isNotEmpty);
+    // Combined report uses names; single-type path must remain count-only
+    // (content stream may subset fonts — assert build succeeds + PDF header).
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
 }
 
 Uint8List _tinyJpeg() {

@@ -114,4 +114,57 @@ class DocumentsProvider extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+
+  /// Light demo seed for Settings → Raporty (Stage R1). No file bytes.
+  void initializeSampleData() {
+    _documents.clear();
+    _error = null;
+    _isLoading = false;
+    final now = DateTime.now();
+    _documents.addAll([
+      FamilyDocument(
+        id: 'doc_demo_001',
+        title: 'Orzeczenie o rozwodzie',
+        category: 'Umowy',
+        childId: null,
+        childName: null,
+        fileName: 'orzeczenie.pdf',
+        mimeType: 'application/pdf',
+        uploadedById: 'user_demo_parent_a',
+        sizeBytes: 120000,
+        hasFile: true,
+        createdAt: now.subtract(const Duration(days: 40)),
+        updatedAt: now.subtract(const Duration(days: 40)),
+      ),
+      FamilyDocument(
+        id: 'doc_demo_002',
+        title: 'Zaświadczenie ze szkoły – Zosia',
+        category: 'Szkoła',
+        childId: 'child_001',
+        childName: 'Zosia',
+        fileName: 'zaswiadczenie_zosia.pdf',
+        mimeType: 'application/pdf',
+        uploadedById: 'user_demo_parent_a',
+        sizeBytes: 84000,
+        hasFile: true,
+        createdAt: now.subtract(const Duration(days: 12)),
+        updatedAt: now.subtract(const Duration(days: 12)),
+      ),
+      FamilyDocument(
+        id: 'doc_demo_003',
+        title: 'Recepta – Tomek',
+        category: 'Zdrowie',
+        childId: 'child_002',
+        childName: 'Tomek',
+        fileName: 'recepta_tomek.jpg',
+        mimeType: 'image/jpeg',
+        uploadedById: 'user_demo_parent_b',
+        sizeBytes: 220000,
+        hasFile: true,
+        createdAt: now.subtract(const Duration(days: 3)),
+        updatedAt: now.subtract(const Duration(days: 3)),
+      ),
+    ]);
+    notifyListeners();
+  }
 }

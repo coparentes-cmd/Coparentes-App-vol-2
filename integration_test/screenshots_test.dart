@@ -24,6 +24,12 @@ void main() {
     await _recordShot('settings_family');
     await _tapByTextIfPresent(tester, '← Ustawienia');
     await tester.pumpAndSettle();
+    // Stage R1 — Raporty group (parents only).
+    await _tapByTextIfPresent(tester, 'Raporty');
+    await tester.pumpAndSettle();
+    await _recordShot('settings_reports');
+    await _tapByTextIfPresent(tester, '← Ustawienia');
+    await tester.pumpAndSettle();
     await _tapByTextIfPresent(tester, '← Wróć');
     await tester.pumpAndSettle();
 
