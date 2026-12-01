@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('BrandTokens hex equals Teal guidelines v2.0 §3', () {
     test('core palette', () {
-      expect(_hex(BrandTokens.bg), 'FBF9F7');
+      expect(_hex(BrandTokens.bg), 'F5EEE4');
       expect(_hex(BrandTokens.card), 'D7F7F3');
       expect(_hex(BrandTokens.ink), '1D1B17');
       expect(_hex(BrandTokens.muted), '393630');
       expect(_hex(BrandTokens.lineColor), '7AE6D8');
       expect(_hex(BrandTokens.brand), '115A51');
-      expect(_hex(BrandTokens.onBrand), 'FBF9F7');
+      expect(_hex(BrandTokens.onBrand), 'F5EEE4');
       expect(_hex(BrandTokens.onBrand2), 'D7F7F3');
       expect(_hex(BrandTokens.rowHair), 'D7F7F3');
       expect(_hex(BrandTokens.accent), 'F97154');
@@ -25,17 +25,17 @@ void main() {
     });
 
     test('palette-F aliases map to Teal values', () {
-      expect(_hex(BrandTokens.paper), 'FBF9F7');
-      expect(_hex(BrandTokens.creamLight), 'FBF9F7');
+      expect(_hex(BrandTokens.paper), 'F5EEE4');
+      expect(_hex(BrandTokens.creamLight), 'F5EEE4');
       expect(_hex(BrandTokens.cream), 'D7F7F3');
       expect(_hex(BrandTokens.olive), '1D1B17');
       expect(_hex(BrandTokens.hair), '7AE6D8');
       expect(_hex(BrandTokens.action), '115A51');
-      expect(_hex(BrandTokens.actionFg), 'FBF9F7');
+      expect(_hex(BrandTokens.actionFg), 'F5EEE4');
       expect(_hex(BrandTokens.acqua), '198779');
       expect(_hex(BrandTokens.solace), '7AE6D8');
-      expect(_hex(BrandTokens.solaceSoft), 'FBF9F7');
-      expect(_hex(BrandTokens.rejectSoft), 'FBF9F7');
+      expect(_hex(BrandTokens.solaceSoft), 'F5EEE4');
+      expect(_hex(BrandTokens.rejectSoft), 'F5EEE4');
       expect(_hex(BrandTokens.gold), '393630');
       expect(_hex(BrandTokens.plus), '115A51');
       expect(_hex(BrandTokens.onColor), '1D1B17');
@@ -48,7 +48,7 @@ void main() {
 
     test('dark ground §3.2', () {
       expect(_hex(BrandTokens.darkGround), '115A51');
-      expect(_hex(BrandTokens.darkText), 'FBF9F7');
+      expect(_hex(BrandTokens.darkText), 'F5EEE4');
       expect(_hex(BrandTokens.darkText2), 'D7F7F3');
       expect(_hex(BrandTokens.darkLine), '7AE6D8');
     });
