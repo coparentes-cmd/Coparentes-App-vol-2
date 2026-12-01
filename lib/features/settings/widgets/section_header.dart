@@ -1,31 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 
 class SectionHeader extends StatelessWidget {
-  final String label;
-  final IconData icon;
+  final String title;
 
-  const SectionHeader({super.key, required this.label, required this.icon});
+  const SectionHeader({super.key, required this.title});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10, left: 4),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppTheme.textSecondary),
-          const SizedBox(width: 6),
-          Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textSecondary,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space24,
+        BrandTokens.gutter,
+        BrandTokens.space8,
+      ),
+      child: Text(
+        title,
+        style: BrandText.eyebrow.copyWith(color: BrandTokens.muted),
       ),
     );
   }

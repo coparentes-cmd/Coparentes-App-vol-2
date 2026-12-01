@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
+import 'settings_square_switch.dart';
 
 class SwitchTile extends StatelessWidget {
   final IconData icon;
@@ -24,28 +26,42 @@ class SwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
-      secondary: Icon(icon,
-          color: value
-              ? activeColor
-              : (isDark ? Colors.white38 : AppTheme.textSecondary),
-          size: 20),
-      title: Text(label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: isDark ? Colors.white : AppTheme.textPrimary,
-          )),
-      subtitle: subtitle != null
-          ? Text(subtitle!,
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? Colors.white38 : AppTheme.textHint,
-              ))
-          : null,
-      value: value,
-      activeColor: activeColor, // ignore: deprecated_member_use
-      onChanged: onChanged,
+    return Material(
+      color: BrandTokens.paper,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: BrandTokens.gutter,
+          vertical: BrandTokens.space8,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: BrandTokens.olive, size: 20),
+            const SizedBox(width: BrandTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: BrandText.m.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: BrandTokens.ink,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: BrandTokens.space4),
+                    Text(
+                      subtitle!,
+                      style: BrandText.s.copyWith(color: BrandTokens.muted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SettingsSquareSwitch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
     );
   }
 }

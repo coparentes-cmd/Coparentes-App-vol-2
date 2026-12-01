@@ -15,6 +15,18 @@ void main() {
 
     await _recordShot('start_parent');
 
+    // Stage 6b — parent Settings hub + Rodzina group.
+    await _tapByIconIfPresent(tester, Icons.settings_outlined);
+    await tester.pumpAndSettle();
+    await _recordShot('settings_main');
+    await _tapByTextIfPresent(tester, 'Rodzina');
+    await tester.pumpAndSettle();
+    await _recordShot('settings_family');
+    await _tapByTextIfPresent(tester, '← Ustawienia');
+    await tester.pumpAndSettle();
+    await _tapByTextIfPresent(tester, '← Wróć');
+    await tester.pumpAndSettle();
+
     await _tapByIconIfPresent(tester, Icons.calendar_month_outlined);
     await tester.pumpAndSettle();
     await _recordShot('calendar_month');
