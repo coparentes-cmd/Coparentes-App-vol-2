@@ -15,6 +15,7 @@ import '../../utils/layout_utils.dart';
 import '../../utils/message_tag_search.dart';
 import '../../utils/messaging_helpers.dart';
 import '../../widgets/app_content_shell.dart';
+import '../../widgets/floating_bottom_nav_shell.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'messaging_navigation.dart';
 import 'thread_screen.dart';
@@ -56,6 +57,8 @@ enum _ChatListTab { all, unread, family, schedule }
 class MessagingScreenState extends State<MessagingScreen>
     with TickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  bool _searchExpanded = false;
   String? _conversationThreadId;
   String? _conversationCategory;
   bool _conversationAllowsPrivateTags = false;
@@ -103,6 +106,7 @@ class MessagingScreenState extends State<MessagingScreen>
     _tabController.removeListener(_onTabControllerTick);
     _tabController.dispose();
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -271,8 +275,8 @@ class MessagingScreenState extends State<MessagingScreen>
     String? letter,
     Color? letterTint,
   }) {
-    final initial = (letter ?? title).trim();
-    final glyph = initial.isEmpty ? '?' : initial.characters.first.toUpperCase();
+    // letter / letterTint kept for call-site compatibility; initials removed.
+    final _ = (letter, letterTint);
     return Container(
       color: BrandTokens.bg,
       padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
@@ -299,17 +303,6 @@ class MessagingScreenState extends State<MessagingScreen>
               ),
             ),
           ),
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            color: letterTint ?? BrandTokens.parentB,
-            child: Text(
-              glyph,
-              style: BrandText.h1.copyWith(color: BrandTokens.ink, fontSize: 20),
-            ),
-          ),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,6 +446,7 @@ class MessagingScreenState extends State<MessagingScreen>
     MessagingProvider messaging,
     AppUser? user,
   ) {
+    final isReadOnly = user?.role == UserRole.observer;
     return _buildChatListScaffold(
       context: context,
       messaging: messaging,
@@ -462,12 +456,10 @@ class MessagingScreenState extends State<MessagingScreen>
         children: [
           SizedBox(
             width: 360,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: AppTheme.dividerColor),
-                ),
-              ),
+            child: _wrapListCard(
+              context: context,
+              showCornerSearch: true,
+              showNewThread: !isReadOnly,
               child: _buildListBody(context, messaging, user),
             ),
           ),
@@ -539,11 +531,17 @@ class MessagingScreenState extends State<MessagingScreen>
         body: _buildCategoryFilterChat(context, messaging, user),
       );
     }
+    final isReadOnly = user?.role == UserRole.observer;
     return _buildChatListScaffold(
       context: context,
       messaging: messaging,
       user: user,
-      body: _buildListBody(context, messaging, user),
+      body: _wrapListCard(
+        context: context,
+        showCornerSearch: true,
+        showNewThread: !isReadOnly,
+        child: _buildListBody(context, messaging, user),
+      ),
     );
   }
 
@@ -588,9 +586,6 @@ class MessagingScreenState extends State<MessagingScreen>
     return ParentTabScaffold(
       headerHeight: titleRowHeight,
       headerColor: BrandTokens.bg,
-      floatingActionButton: isReadOnly
-          ? null
-          : _buildNewThreadButton(context),
       header: Container(
         decoration: const BoxDecoration(
           border: Border(
@@ -598,24 +593,10 @@ class MessagingScreenState extends State<MessagingScreen>
           ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Text(
-              context.tr('Czat'),
-              style: BrandText.h1.copyWith(color: BrandTokens.ink),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: 0.55,
-                  alignment: Alignment.centerLeft,
-                  child: _buildHeaderSearchField(context),
-                ),
-              ),
-            ),
-          ],
+        alignment: Alignment.centerLeft,
+        child: Text(
+          context.tr('Czat'),
+          style: BrandText.h1.copyWith(color: BrandTokens.ink),
         ),
       ),
       tabBar: TabBar(
@@ -686,42 +667,140 @@ class MessagingScreenState extends State<MessagingScreen>
     }
   }
 
-  Widget _buildHeaderSearchField(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: TextField(
-        controller: _searchController,
-        style: BrandText.s.copyWith(color: BrandTokens.ink),
-        decoration: InputDecoration(
-          hintText: context.tr('Szukaj'),
-          hintStyle: BrandText.s.copyWith(color: BrandTokens.muted),
-          isDense: true,
-          filled: false,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          suffixIcon: _searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: Text(
-                    '×',
-                    style: BrandText.m.copyWith(color: BrandTokens.muted),
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  tooltip: context.tr('Wyczyść'),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() {});
-                  },
+  Widget _buildCornerSearch(BuildContext context, {required bool liftForFab}) {
+    final labelStyle = BrandText.h1.copyWith(color: BrandTokens.ink);
+    if (!_searchExpanded) {
+      return Semantics(
+        button: true,
+        label: context.tr('Szukaj'),
+        child: InkWell(
+          onTap: () {
+            setState(() => _searchExpanded = true);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                _searchFocus.requestFocus();
+              }
+            });
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: BrandTokens.tap,
+              minHeight: BrandTokens.tap,
+            ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(context.tr('Szukaj'), style: labelStyle),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: BrandTokens.highlight,
+      child: SizedBox(
+        width: liftForFab ? 220 : 260,
+        child: TextField(
+          controller: _searchController,
+          focusNode: _searchFocus,
+          style: BrandText.s.copyWith(color: BrandTokens.ink),
+          decoration: InputDecoration(
+            hintText: context.tr('Szukaj w rozmowach'),
+            hintStyle: BrandText.s.copyWith(color: BrandTokens.muted),
+            isDense: true,
+            filled: true,
+            fillColor: BrandTokens.bg,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            suffixIcon: Semantics(
+              button: true,
+              label: context.tr('Zamknij szukanie'),
+              child: IconButton(
+                icon: Text(
+                  '×',
+                  style: BrandText.m.copyWith(color: BrandTokens.muted),
                 ),
-          border: const UnderlineInputBorder(
-            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: BrandTokens.tap,
+                  minHeight: BrandTokens.tap,
+                ),
+                tooltip: context.tr('Zamknij szukanie'),
+                onPressed: () {
+                  _searchController.clear();
+                  _searchFocus.unfocus();
+                  setState(() => _searchExpanded = false);
+                },
+              ),
+            ),
+            border: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: BrandTokens.lineColor, width: 1),
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: BrandTokens.lineColor, width: 1),
+            ),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: BrandTokens.brand, width: 1),
+            ),
           ),
-          enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
-          ),
-          focusedBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
-          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wrapListCard({
+    required BuildContext context,
+    required Widget child,
+    required bool showCornerSearch,
+    required bool showNewThread,
+  }) {
+    // Phone: clear floating bottom nav (same inset as compose bar).
+    final bottomClearance = isExpandedBreakpoint(context)
+        ? BrandTokens.space8
+        : FloatingBottomNavShell.contentBottomInset(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space8,
+        BrandTokens.gutter,
+        bottomClearance,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: BrandTokens.highlight,
+          border: Border.all(color: BrandTokens.lineColor, width: 1),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: showNewThread || showCornerSearch ? 64 : 0,
+                ),
+                child: child,
+              ),
+            ),
+            if (showNewThread)
+              Positioned(
+                left: BrandTokens.space12,
+                bottom: BrandTokens.space12,
+                child: _buildNewThreadButton(context),
+              ),
+            if (showCornerSearch)
+              Positioned(
+                right: BrandTokens.space12,
+                bottom: BrandTokens.space12,
+                child: _buildCornerSearch(
+                  context,
+                  liftForFab: false,
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -880,7 +959,7 @@ class MessagingScreenState extends State<MessagingScreen>
                 )
               : ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 88),
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -921,7 +1000,7 @@ class MessagingScreenState extends State<MessagingScreen>
                 )
               : ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 88),
                   itemCount: threads.length,
                   itemBuilder: (context, index) {
                     final thread = threads[index];
@@ -980,14 +1059,6 @@ class _UnreadMessageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = threadListTitle(thread);
-    final letter = title.trim().isEmpty
-        ? '?'
-        : title.characters.first.toUpperCase();
-    final tint = isScheduleChannel(thread)
-        ? BrandTokens.solaceSoft
-        : isFamilyChannel(thread)
-            ? BrandTokens.hair
-            : BrandTokens.parentB;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -1003,17 +1074,6 @@ class _UnreadMessageTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              color: tint,
-              child: Text(
-                letter,
-                style: BrandText.h1.copyWith(color: BrandTokens.ink),
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -5,52 +5,53 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('BrandTokens hex equals Teal guidelines v2.0 §3', () {
     test('core palette', () {
-      expect(_hex(BrandTokens.bg), 'F5EEE4');
-      expect(_hex(BrandTokens.card), 'D7F7F3');
-      expect(_hex(BrandTokens.ink), '1D1B17');
+      expect(_hex(BrandTokens.bg), 'F9F5EF');
+      expect(_hex(BrandTokens.card), 'F5EEE4');
+      expect(_hex(BrandTokens.ink), '082D28');
       expect(_hex(BrandTokens.muted), '393630');
-      expect(_hex(BrandTokens.lineColor), '7AE6D8');
+      expect(_hex(BrandTokens.lineColor), '115A51');
       expect(_hex(BrandTokens.brand), '115A51');
-      expect(_hex(BrandTokens.onBrand), 'F5EEE4');
-      expect(_hex(BrandTokens.onBrand2), 'D7F7F3');
+      expect(_hex(BrandTokens.onBrand), 'F9F5EF');
+      expect(_hex(BrandTokens.onBrand2), '91E4E1');
       expect(_hex(BrandTokens.rowHair), 'D7F7F3');
       expect(_hex(BrandTokens.accent), 'F97154');
+      expect(_hex(BrandTokens.highlight), 'FED2BF');
       expect(_hex(BrandTokens.success), '198779');
       expect(_hex(BrandTokens.warn), '993002');
       expect(_hex(BrandTokens.error), 'A12106');
       expect(_hex(BrandTokens.parentA), '115A51');
       expect(_hex(BrandTokens.parentASoft), '7AE6D8');
-      expect(_hex(BrandTokens.parentB), 'D7F7F3');
+      expect(_hex(BrandTokens.parentB), '91E4E1');
       expect(_hex(BrandTokens.parentBSoft), 'D7F7F3');
     });
 
     test('palette-F aliases map to Teal values', () {
-      expect(_hex(BrandTokens.paper), 'F5EEE4');
-      expect(_hex(BrandTokens.creamLight), 'F5EEE4');
-      expect(_hex(BrandTokens.cream), 'D7F7F3');
-      expect(_hex(BrandTokens.olive), '1D1B17');
-      expect(_hex(BrandTokens.hair), '7AE6D8');
+      expect(_hex(BrandTokens.paper), 'F9F5EF');
+      expect(_hex(BrandTokens.creamLight), 'F9F5EF');
+      expect(_hex(BrandTokens.cream), 'F5EEE4');
+      expect(_hex(BrandTokens.olive), '082D28');
+      expect(_hex(BrandTokens.hair), '115A51');
       expect(_hex(BrandTokens.action), '115A51');
-      expect(_hex(BrandTokens.actionFg), 'F5EEE4');
+      expect(_hex(BrandTokens.actionFg), 'F9F5EF');
       expect(_hex(BrandTokens.acqua), '198779');
       expect(_hex(BrandTokens.solace), '7AE6D8');
-      expect(_hex(BrandTokens.solaceSoft), 'F5EEE4');
-      expect(_hex(BrandTokens.rejectSoft), 'F5EEE4');
+      expect(_hex(BrandTokens.solaceSoft), 'F9F5EF');
+      expect(_hex(BrandTokens.rejectSoft), 'F9F5EF');
       expect(_hex(BrandTokens.gold), '393630');
       expect(_hex(BrandTokens.plus), '115A51');
-      expect(_hex(BrandTokens.onColor), '1D1B17');
+      expect(_hex(BrandTokens.onColor), '082D28');
     });
 
     test('header tints §3.3 (T3 dark A)', () {
       expect(_hex(BrandTokens.headerParentA), '115A51');
-      expect(_hex(BrandTokens.headerParentB), 'D7F7F3');
+      expect(_hex(BrandTokens.headerParentB), 'F5EEE4');
     });
 
     test('dark ground §3.2', () {
       expect(_hex(BrandTokens.darkGround), '115A51');
-      expect(_hex(BrandTokens.darkText), 'F5EEE4');
-      expect(_hex(BrandTokens.darkText2), 'D7F7F3');
-      expect(_hex(BrandTokens.darkLine), '7AE6D8');
+      expect(_hex(BrandTokens.darkText), 'F9F5EF');
+      expect(_hex(BrandTokens.darkText2), '91E4E1');
+      expect(_hex(BrandTokens.darkLine), '115A51');
     });
 
     test('DATA palette TD6', () {
@@ -65,7 +66,7 @@ void main() {
       expect(_hex(BrandTokens.childSecond), '198779');
       expect(_hex(BrandTokens.childThird), '6B2102');
       expect(_hex(BrandTokens.childFourth), '393630');
-      expect(_hex(BrandTokens.childBoth), '1D1B17');
+      expect(_hex(BrandTokens.childBoth), '082D28');
     });
 
     test('spacing / radius / tap / lines', () {

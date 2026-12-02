@@ -1862,7 +1862,7 @@ class _LoginPrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: BrandTokens.action,
           foregroundColor: BrandTokens.actionFg,
-          disabledBackgroundColor: BrandTokens.hair,
+          disabledBackgroundColor: BrandTokens.parentASoft,
           disabledForegroundColor: BrandTokens.muted,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1902,9 +1902,10 @@ class _DemoLaunchButton extends StatelessWidget {
         ),
         label: Text(label),
         style: ElevatedButton.styleFrom(
-          backgroundColor: enabled ? BrandTokens.action : BrandTokens.hair,
+          backgroundColor:
+              enabled ? BrandTokens.action : BrandTokens.parentASoft,
           foregroundColor: BrandTokens.actionFg,
-          disabledBackgroundColor: BrandTokens.hair,
+          disabledBackgroundColor: BrandTokens.parentASoft,
           disabledForegroundColor: BrandTokens.muted,
           elevation: 0,
           shape: RoundedRectangleBorder(

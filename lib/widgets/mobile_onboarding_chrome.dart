@@ -16,9 +16,9 @@ class MobileOnboarding {
 
   static ButtonStyle primaryButton({bool enabled = true}) {
     return ElevatedButton.styleFrom(
-      backgroundColor: enabled ? blue : BrandTokens.hair,
+      backgroundColor: enabled ? blue : BrandTokens.parentASoft,
       foregroundColor: enabled ? BrandTokens.actionFg : BrandTokens.muted,
-      disabledBackgroundColor: BrandTokens.hair,
+      disabledBackgroundColor: BrandTokens.parentASoft,
       disabledForegroundColor: BrandTokens.muted,
       elevation: 0,
       minimumSize: const Size.fromHeight(52),
@@ -90,7 +90,7 @@ class OnboardingProgressHeader extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0),
             minHeight: 6,
-            backgroundColor: BrandTokens.hair,
+            backgroundColor: BrandTokens.parentASoft,
             color: MobileOnboarding.blue,
           ),
         ),

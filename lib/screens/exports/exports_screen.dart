@@ -473,7 +473,7 @@ class _ExportConfigSheetState extends State<_ExportConfigSheet> {
               LinearProgressIndicator(
                 value: (progressCurrent ?? 0) / progressTotal,
                 color: BrandTokens.action,
-                backgroundColor: BrandTokens.hair,
+                backgroundColor: BrandTokens.parentASoft,
                 minHeight: 4,
               ),
             ],

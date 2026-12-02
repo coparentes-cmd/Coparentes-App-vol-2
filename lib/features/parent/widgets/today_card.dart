@@ -32,7 +32,7 @@ class TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: BrandTokens.paper,
+      color: BrandTokens.highlight,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(

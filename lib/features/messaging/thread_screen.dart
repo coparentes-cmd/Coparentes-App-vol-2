@@ -18,6 +18,7 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
+import 'widgets/chat_scroll_to_bottom_button.dart';
 import 'widgets/e2e_chat_gate.dart';
 import 'widgets/thread_messages_list.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -341,13 +342,27 @@ class ThreadScreenState extends State<ThreadScreen> {
             Expanded(
               child: ColoredBox(
                 color: imessageChatBackground,
-                child: ThreadMessagesList(
-                  messages: thread.messages,
-                  threadId: widget.threadId,
-                  threadCategory: thread.category,
-                  viewerUserId: user?.id,
-                  scrollController: _scrollController,
-                  allowPrivateTags: widget.allowPrivateTags,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ThreadMessagesList(
+                        messages: thread.messages,
+                        threadId: widget.threadId,
+                        threadCategory: thread.category,
+                        viewerUserId: user?.id,
+                        scrollController: _scrollController,
+                        allowPrivateTags: widget.allowPrivateTags,
+                        showSenderNames: isFamilyChannel(thread),
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      bottom: 12,
+                      child: ChatScrollToBottomButton(
+                        controller: _scrollController,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

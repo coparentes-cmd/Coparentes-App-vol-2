@@ -17,6 +17,7 @@ class ThreadMessagesList extends StatelessWidget {
   final String? threadCategory;
   final String? viewerUserId;
   final bool allowPrivateTags;
+  final bool showSenderNames;
   final ScrollController? scrollController;
 
   const ThreadMessagesList({
@@ -26,6 +27,7 @@ class ThreadMessagesList extends StatelessWidget {
     this.threadCategory,
     required this.viewerUserId,
     this.allowPrivateTags = false,
+    this.showSenderNames = false,
     this.scrollController,
   });
 
@@ -79,6 +81,7 @@ class ThreadMessagesList extends StatelessWidget {
           isMe: isMe,
           group: group,
           allowPrivateTags: allowPrivateTags,
+          showSenderName: showSenderNames,
           keyboardAcceptAutofocus: index == lastActionableIndex,
         );
       },
@@ -101,33 +104,24 @@ class _DaySeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = _dayLabel(context, day);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Divider(
-              height: 1,
-              thickness: BrandTokens.hairlineWidth,
-              color: BrandTokens.hair,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: const BoxDecoration(
+            color: BrandTokens.paper,
+            border: Border.fromBorderSide(BrandTokens.hairline),
+          ),
+          child: Text(
+            _dayLabel(context, day),
+            style: BrandText.xs.copyWith(
+              color: BrandTokens.muted,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              label,
-              style: BrandText.xs.copyWith(color: BrandTokens.muted),
-            ),
-          ),
-          const Expanded(
-            child: Divider(
-              height: 1,
-              thickness: BrandTokens.hairlineWidth,
-              color: BrandTokens.hair,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -137,26 +131,26 @@ class _DaySeparator extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     if (isSameCalendarDay(day, today)) {
-      return context.tr('DZIŚ');
+      return context.tr('Dziś');
     }
     if (isSameCalendarDay(day, yesterday)) {
-      return context.tr('WCZORAJ');
+      return context.tr('Wczoraj');
     }
     const months = [
-      'STY',
-      'LUT',
-      'MAR',
-      'KWI',
-      'MAJ',
-      'CZE',
-      'LIP',
-      'SIE',
-      'WRZ',
-      'PAŹ',
-      'LIS',
-      'GRU',
+      'stycznia',
+      'lutego',
+      'marca',
+      'kwietnia',
+      'maja',
+      'czerwca',
+      'lipca',
+      'sierpnia',
+      'września',
+      'października',
+      'listopada',
+      'grudnia',
     ];
-    final month = context.tr(months[day.month - 1]);
-    return '${day.day} $month';
+    final label = '${day.day} ${context.tr(months[day.month - 1])}';
+    return day.year == now.year ? label : '$label ${day.year}';
   }
 }

@@ -33,6 +33,7 @@ class MessageBubble extends StatefulWidget {
   final bool isMe;
   final bool allowPrivateTags;
   final MessageGroupInfo group;
+  final bool showSenderName;
   final bool keyboardAcceptAutofocus;
 
   const MessageBubble({
@@ -44,6 +45,7 @@ class MessageBubble extends StatefulWidget {
     required this.isMe,
     this.allowPrivateTags = false,
     required this.group,
+    this.showSenderName = false,
     this.keyboardAcceptAutofocus = false,
   });
 
@@ -125,17 +127,9 @@ class MessageBubbleState extends State<MessageBubble> {
         : const <String>{};
     final reactions = messaging.reactionsForMessage(widget.message.id);
     final isReadOnly = app.currentUser?.role == UserRole.observer;
-    final reactAsUserId = (!isReadOnly) ? viewerUserId : null;
+    final String? reactAsUserId = (!isReadOnly) ? viewerUserId : null;
     final canReact = reactAsUserId != null;
-    final myReaction = canReact
-        ? messaging.myReactionEmoji(
-            messageId: widget.message.id,
-            userId: reactAsUserId,
-          )
-        : null;
-    // Leave room for the 🙂 control beside the bubble so the row never
-    // overflows the phone width.
-    final maxBubbleWidth = chatBubbleMaxWidthFor(context) - (canReact ? 40 : 0);
+    final maxBubbleWidth = chatBubbleMaxWidthFor(context);
 
     if (isSystemCard) {
       return _buildSystemCard(
@@ -157,7 +151,9 @@ class MessageBubbleState extends State<MessageBubble> {
             widget.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.group.showSenderName && !widget.isMe)
+          if (widget.showSenderName &&
+              widget.group.showSenderName &&
+              !widget.isMe)
             Padding(
               padding: const EdgeInsets.only(left: 6, bottom: 4),
               child: Text(
@@ -169,40 +165,31 @@ class MessageBubbleState extends State<MessageBubble> {
                 ),
               ),
             ),
-          // WhatsApp-style: smiley sits beside the bubble (outer/center side).
           Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (canReact && widget.isMe) ...[
-                _buildReactionFaceButton(
-                  context,
-                  viewerUserId: reactAsUserId,
-                  myReaction: myReaction,
-                ),
-                const SizedBox(width: 6),
-              ],
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxBubbleWidth),
                 child: GestureDetector(
                   // Mobile: long-press. Desktop web: right-click.
-                  onLongPressStart: canReact
-                      ? (details) => _showReactionPicker(
+                  onLongPressStart: reactAsUserId == null
+                      ? null
+                      : (details) => _showReactionPicker(
                             context,
                             details.globalPosition,
                             viewerUserId: reactAsUserId,
-                          )
-                      : null,
-                  onSecondaryTapDown: canReact
-                      ? (details) => _showReactionPicker(
+                          ),
+                  onSecondaryTapDown: reactAsUserId == null
+                      ? null
+                      : (details) => _showReactionPicker(
                             context,
                             details.globalPosition,
                             viewerUserId: reactAsUserId,
-                          )
-                      : null,
+                          ),
                   child: IntrinsicWidth(
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
+                      padding: const EdgeInsets.fromLTRB(10, 6, 8, 4),
                       decoration: BoxDecoration(
                         color: bubbleStyle.backgroundColor,
                         border: bubbleStyle.borderColor == Colors.transparent
@@ -333,14 +320,6 @@ class MessageBubbleState extends State<MessageBubble> {
                   ),
                 ),
               ),
-              if (canReact && !widget.isMe) ...[
-                const SizedBox(width: 6),
-                _buildReactionFaceButton(
-                  context,
-                  viewerUserId: reactAsUserId,
-                  myReaction: myReaction,
-                ),
-              ],
             ],
           ),
           if (reactions.isNotEmpty) ...[
@@ -709,57 +688,6 @@ class MessageBubbleState extends State<MessageBubble> {
         setState(() => _respondingToException = false);
       }
     }
-  }
-
-  /// WhatsApp-like circular smiley beside the bubble.
-  /// Uses a Unicode face (not Material Icons) — outlined icons were blank on
-  /// Flutter web release after icon tree-shaking.
-  Widget _buildReactionFaceButton(
-    BuildContext context, {
-    required String viewerUserId,
-    required String? myReaction,
-  }) {
-    return Tooltip(
-      message: context.tr('Reakcja'),
-      child: Builder(
-        builder: (buttonContext) {
-          return Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                final box = buttonContext.findRenderObject() as RenderBox?;
-                final origin = box?.localToGlobal(
-                      Offset((box.size.width) / 2, 0),
-                    ) ??
-                    Offset.zero;
-                _showReactionPicker(
-                  context,
-                  origin,
-                  viewerUserId: viewerUserId,
-                );
-              },
-              child: Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: BrandTokens.paper,
-                  border: Border.all(
-                    color: BrandTokens.hair,
-                    width: BrandTokens.hairlineWidth,
-                  ),
-                ),
-                child: Text(
-                  myReaction ?? '🙂',
-                  style: const TextStyle(fontSize: 16, height: 1.1),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 
   Future<void> _showReactionPicker(

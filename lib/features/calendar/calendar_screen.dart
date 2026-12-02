@@ -38,6 +38,9 @@ class CalendarScreen extends StatefulWidget {
   final int focusRequestId;
   final VoidCallback? onScheduleRejected;
 
+  /// Parent dashboard: leave calendar tab (tab history / Start).
+  final VoidCallback? onBack;
+
   /// Child panel only: replaces [ParentTabScaffold] header. Default null =
   /// today's parent widget tree.
   final ChildCalendarHeaderBuilder? childHeaderBuilder;
@@ -47,18 +50,23 @@ class CalendarScreen extends StatefulWidget {
     this.focusDay,
     this.focusRequestId = 0,
     this.onScheduleRejected,
+    this.onBack,
     this.childHeaderBuilder,
   });
 
   @override
-  State<CalendarScreen> createState() => _CalendarScreenState();
+  State<CalendarScreen> createState() => CalendarScreenState();
 }
 
-class _CalendarScreenState extends State<CalendarScreen> {
+class CalendarScreenState extends State<CalendarScreen> {
   DateTime _focusedDay = DemoTime.now();
   DateTime _selectedDay = DemoTime.now();
+  /// Mobile: „Wybrany dzień” only after the user taps a day (mockup).
+  bool _showSelectedDayCard = false;
   CalendarViewMode _viewMode = CalendarViewMode.month;
   Timer? _liveRefreshTimer;
+  final ScrollController _mobileScrollController = ScrollController();
+  final GlobalKey _selectedDaySectionKey = GlobalKey();
 
   static const _liveRefreshInterval = Duration(seconds: 12);
   static const _pendingLiveRefreshInterval = Duration(seconds: 4);
@@ -81,12 +89,53 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  void _jumpToDay(DateTime day) {
+  void _jumpToDay(DateTime day, {bool showSelectedDayCard = true}) {
     final normalized = DateTime(day.year, day.month, day.day);
     setState(() {
       _focusedDay = normalized;
       _selectedDay = normalized;
+      // Deep-link from Start opens the card; plain tab entry does not.
+      if (showSelectedDayCard) {
+        _showSelectedDayCard = true;
+      }
     });
+  }
+
+  /// Mobile: card only after a tap, and only if that day is still in view.
+  bool get _mobileShowsSelectedDayCard {
+    if (!_showSelectedDayCard) return false;
+    if (_viewMode != CalendarViewMode.week) return true;
+    return weekDaysContaining(_focusedDay).any(
+      (d) =>
+          d.year == _selectedDay.year &&
+          d.month == _selectedDay.month &&
+          d.day == _selectedDay.day,
+    );
+  }
+
+  void _setViewMode(CalendarViewMode mode) {
+    setState(() {
+      _viewMode = mode;
+      _showSelectedDayCard = false;
+    });
+  }
+
+  void _closeSelectedDayCard() {
+    if (!_showSelectedDayCard) return;
+    setState(() => _showSelectedDayCard = false);
+  }
+
+  /// Closes the day card first; otherwise leaves the calendar tab.
+  bool handleBack() {
+    if (_showSelectedDayCard) {
+      _closeSelectedDayCard();
+      return true;
+    }
+    if (widget.onBack != null) {
+      widget.onBack!();
+      return true;
+    }
+    return false;
   }
 
   Duration _currentLiveRefreshInterval() {
@@ -131,7 +180,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void dispose() {
     _liveRefreshTimer?.cancel();
+    _mobileScrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollSelectedDayIntoView() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _selectedDaySectionKey.currentContext;
+      if (ctx == null || !mounted) {
+        return;
+      }
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+        alignment: 0.05,
+      );
+    });
   }
 
   @override
@@ -180,7 +245,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             childHeaderBuilder(
               context,
               _viewMode,
-              (mode) => setState(() => _viewMode = mode),
+              _setViewMode,
             ),
             Expanded(child: calendarBody),
           ],
@@ -191,16 +256,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final actions = isChild || isReadOnly
         ? null
         : <Widget>[
-            _CalendarHeaderIconButton(
-              tooltip: context.tr('Grafik opieki'),
-              icon: Icons.volunteer_activism,
-              backgroundColor: BrandTokens.parentA,
+            ParentHeaderActionButton(
+              label: context.tr('Zmiana grafiku'),
+              foregroundColor: BrandTokens.creamLight,
               onPressed: () => _openScheduleWizard(context),
             ),
-            _CalendarHeaderIconButton(
-              tooltip: context.tr('Nowe zdarzenie'),
-              icon: Icons.add,
-              backgroundColor: BrandTokens.action,
+            ParentHeaderActionButton(
+              label: context.tr('Dodaj'),
+              foregroundColor: BrandTokens.creamLight,
               onPressed: () => _addEvent(context),
             ),
           ];
@@ -220,14 +283,45 @@ class _CalendarScreenState extends State<CalendarScreen> {
               backgroundColor: Colors.transparent,
               foregroundColor: BrandTokens.creamLight,
               toolbarHeight: titleRowHeight,
+              leading: widget.onBack == null
+                  ? null
+                  : IconButton(
+                      tooltip: context.tr('Wróć'),
+                      onPressed: handleBack,
+                      icon: const Icon(Icons.arrow_back),
+                      color: BrandTokens.creamLight,
+                      constraints: const BoxConstraints(
+                        minWidth: BrandTokens.tap,
+                        minHeight: BrandTokens.tap,
+                      ),
+                    ),
               title: Text(
                 context.tr('Kalendarz opieki'),
                 style: BrandText.h2.copyWith(
                   color: BrandTokens.creamLight,
                   fontSize: 22,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              actions: actions,
+              actions: actions == null
+                  ? null
+                  : [
+                      // Cap width so textScale 1.3/2.0 does not overflow AppBar.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.52,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: actions,
+                          ),
+                        ),
+                      ),
+                    ],
             ),
           ),
           SizedBox(
@@ -250,8 +344,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     const SizedBox(width: BrandTokens.space16),
                     LegendItem(
-                      color: BrandTokens.card,
-                      markerBorder: BrandTokens.lineColor,
+                      color: BrandTokens.parentB,
+                      markerBorder: BrandTokens.brand,
                       label:
                           '${context.tr('Tata')}: ${dayCounts.parentB} ${context.tr('dni')}',
                       labelColor: BrandTokens.creamLight,
@@ -261,7 +355,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(width: BrandTokens.space16),
                     MonthWeekToggle(
                       mode: _viewMode,
-                      onChanged: (mode) => setState(() => _viewMode = mode),
+                      onChanged: _setViewMode,
                     ),
                   ],
                 ),
@@ -337,13 +431,90 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ],
                 )
-              : _buildCalendarBody(
+              : _buildMobileCalendarStack(
                   context,
                   calendar,
                   isReadOnly,
-                  openDaySheet: true,
                 ),
         ),
+      ],
+    );
+  }
+
+  /// Phone layout: one scroll — calendar + „Wybrany dzień” move up together.
+  Widget _buildMobileCalendarStack(
+    BuildContext context,
+    CalendarProvider calendar,
+    bool isReadOnly,
+  ) {
+    final day = _selectedDay;
+    final slots = calendar.getSlotsForDay(day);
+    final events = calendar.getEventsForDay(day);
+    final slot = slots.isNotEmpty ? slots.first : null;
+    final isPending = calendar.hasPendingExceptionForDay(day);
+    final isException = calendar.isExceptionDay(day);
+    final media = MediaQuery.of(context);
+    // Body is shorter than the full screen (header + floating nav). Size the
+    // grid from the viewport, not raw screen height — otherwise the card sits
+    // under the nav and the list only "bounces".
+    final bodyH = media.size.height - media.padding.vertical - 160;
+    final showDayCard = _mobileShowsSelectedDayCard;
+    final textScale = media.textScaler.scale(1);
+    // Month grid needs header + weekday row + 6 rows. At large textScale the
+    // month title alone eats the short "card open" height — keep the grid tall
+    // enough and let the day card scroll below.
+    final calendarHeight = (!showDayCard || textScale >= 1.5)
+        ? bodyH.clamp(360.0, 560.0)
+        : (_viewMode == CalendarViewMode.week
+            ? (bodyH * 0.62).clamp(280.0, 400.0)
+            : (bodyH * 0.58).clamp(340.0, 420.0));
+
+    return ListView(
+      controller: _mobileScrollController,
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
+      padding: EdgeInsets.only(
+        bottom: media.padding.bottom + BrandTokens.space24,
+      ),
+      children: [
+        SizedBox(
+          height: calendarHeight,
+          child: _buildCalendarBody(
+            context,
+            calendar,
+            isReadOnly,
+            openDaySheet: false,
+            highlightSelection: showDayCard,
+            onDayPicked: () {
+              setState(() => _showSelectedDayCard = true);
+              _scrollSelectedDayIntoView();
+            },
+          ),
+        ),
+        if (showDayCard)
+          Padding(
+            key: _selectedDaySectionKey,
+            padding: const EdgeInsets.fromLTRB(
+              BrandTokens.gutter,
+              BrandTokens.space12,
+              BrandTokens.gutter,
+              BrandTokens.space16,
+            ),
+            child: _buildDayDetailBody(
+              context: context,
+              calendar: calendar,
+              day: day,
+              slot: slot,
+              events: events,
+              isException: isException,
+              isPending: isPending,
+              isReadOnly: isReadOnly,
+              onBeforeAction: null,
+              onClose: _closeSelectedDayCard,
+              onAddEvent: isReadOnly ? null : () => _addEvent(context),
+            ),
+          ),
       ],
     );
   }
@@ -353,11 +524,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
     CalendarProvider calendar,
     bool isReadOnly, {
     required bool openDaySheet,
+    bool highlightSelection = true,
+    VoidCallback? onDayPicked,
   }) {
+    final selectedForUi =
+        highlightSelection ? _selectedDay : DateTime(1900, 1, 1);
     if (_viewMode == CalendarViewMode.week) {
       return CalendarWeekView(
         focusedDay: _focusedDay,
-        selectedDay: _selectedDay,
+        selectedDay: selectedForUi,
         getSlotsForDay: calendar.getSlotsForDay,
         getEventsForDay: calendar.getEventsForDay,
         onDaySelected: (day) {
@@ -365,6 +540,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             _selectedDay = day;
             _focusedDay = day;
           });
+          onDayPicked?.call();
           if (openDaySheet) {
             _showDayDetailSheet(context, calendar, day, isReadOnly);
           }
@@ -372,11 +548,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
         onPreviousWeek: () {
           setState(() {
             _focusedDay = _focusedDay.subtract(const Duration(days: 7));
+            _showSelectedDayCard = false;
           });
         },
         onNextWeek: () {
           setState(() {
             _focusedDay = _focusedDay.add(const Duration(days: 7));
+            _showSelectedDayCard = false;
           });
         },
         onTodayPressed: () {
@@ -385,6 +563,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             _focusedDay = today;
             _selectedDay = today;
           });
+          onDayPicked?.call();
         },
       );
     }
@@ -393,6 +572,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       calendar,
       isReadOnly,
       openDaySheet: openDaySheet,
+      selectedForUi: selectedForUi,
+      onDayPicked: onDayPicked,
     );
   }
 
@@ -401,6 +582,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     CalendarProvider calendar,
     bool isReadOnly, {
     required bool openDaySheet,
+    required DateTime selectedForUi,
+    VoidCallback? onDayPicked,
   }) {
     return GoogleStyleMonthCalendar(
       key: ValueKey(
@@ -412,7 +595,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         '${calendar.loadedFromApi}',
       ),
       focusedDay: _focusedDay,
-      selectedDay: _selectedDay,
+      selectedDay: selectedForUi,
       accentColor: AppTheme.accentColor,
       getSlotsForDay: calendar.getSlotsForDay,
       getEventsForDay: calendar.getEventsForDay,
@@ -429,6 +612,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           _selectedDay = day;
           _focusedDay = day;
         });
+        onDayPicked?.call();
         if (openDaySheet) {
           _showDayDetailSheet(context, calendar, day, isReadOnly);
         }
@@ -445,6 +629,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           _focusedDay = today;
           _selectedDay = today;
         });
+        onDayPicked?.call();
       },
     );
   }
@@ -462,7 +647,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final isException = calendar.isExceptionDay(day);
 
     return ColoredBox(
-      color: BrandTokens.paper,
+      color: BrandTokens.bg,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: _buildDayDetailBody(
@@ -491,6 +676,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     required bool isPending,
     required bool isReadOnly,
     required VoidCallback? onBeforeAction,
+    VoidCallback? onClose,
     VoidCallback? onAddEvent,
   }) {
     return Column(
@@ -503,6 +689,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           isException: isException,
           isPending: isPending,
           isReadOnly: isReadOnly,
+          onClose: onClose,
           onAddEvent: onAddEvent == null
               ? null
               : () {
@@ -764,46 +951,5 @@ class _CalendarScreenState extends State<CalendarScreen> {
               appProvider.notifyMessages && !appProvider.highConflictMode,
           silent: true,
         );
-  }
-}
-
-class _CalendarHeaderIconButton extends StatelessWidget {
-  static const double _size = BrandTokens.tap;
-
-  final String tooltip;
-  final IconData icon;
-  final Color backgroundColor;
-  final VoidCallback onPressed;
-
-  const _CalendarHeaderIconButton({
-    required this.tooltip,
-    required this.icon,
-    required this.backgroundColor,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: BrandTokens.space8),
-      child: Center(
-        child: Tooltip(
-          message: tooltip,
-          child: Material(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onPressed,
-              child: SizedBox(
-                width: _size,
-                height: _size,
-                child: Icon(icon, color: BrandTokens.creamLight, size: 22),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

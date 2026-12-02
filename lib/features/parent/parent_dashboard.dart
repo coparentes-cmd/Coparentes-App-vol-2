@@ -9,7 +9,6 @@ import '../../../theme/brand_tokens.dart';
 import '../../../config/feature_flags.dart';
 import '../../../config/messaging_categories.dart';
 import '../../../utils/app_browser_back.dart';
-import '../../../utils/demo_time.dart';
 import '../../../utils/layout_utils.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../utils/tab_history_stack.dart';
@@ -33,7 +32,8 @@ class ParentDashboard extends StatefulWidget {
 class _ParentDashboardState extends State<ParentDashboard> {
   int _selectedIndex = 0;
   final TabHistoryStack _tabHistory = TabHistoryStack();
-  DateTime _calendarFocusDay = DemoTime.now();
+  /// Set only by [_openCalendarOnDay] (e.g. Start → day). Null = open grid only.
+  DateTime? _calendarFocusDay;
   int _calendarFocusRequestId = 0;
   String? _pendingOpenThreadId;
   int _openThreadRequestId = 0;
@@ -43,6 +43,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
   int _openExpenseRequestId = 0;
   final GlobalKey<MessagingScreenState> _messagingKey = GlobalKey();
   final GlobalKey<FinanceScreenState> _financeScreenKey = GlobalKey();
+  final GlobalKey<CalendarScreenState> _calendarKey = GlobalKey();
 
   void _navigateToTab(int index) {
     if (index == _selectedIndex) {
@@ -126,6 +127,12 @@ class _ParentDashboardState extends State<ParentDashboard> {
       }
     }
 
+    if (_selectedIndex == 2) {
+      if (_calendarKey.currentState?.handleBack() ?? false) {
+        return true;
+      }
+    }
+
     if (_selectedIndex == 3) {
       if (_financeScreenKey.currentState?.handleBack() ?? false) {
         return true;
@@ -204,8 +211,13 @@ class _ParentDashboardState extends State<ParentDashboard> {
         onReturnTab: _returnFromChatThread,
       ),
       CalendarScreen(
+        key: _calendarKey,
         focusDay: _calendarFocusDay,
         focusRequestId: _calendarFocusRequestId,
+        onBack: () {
+          final previous = _tabHistory.pop() ?? 0;
+          setState(() => _selectedIndex = previous);
+        },
         onScheduleRejected: () =>
             _openChatCategory(scheduleCategoryChannel),
       ),

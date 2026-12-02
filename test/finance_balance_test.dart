@@ -42,7 +42,7 @@ void main() {
     );
   });
 
-  test('Kinga 500 / Lukasz 1100 → Kinga winna 600 (not 1100)', () {
+  test('Kinga 500 / Lukasz 1100 → Kinga winna 300 (Phase D × splitRatio)', () {
     finance.debugReplaceExpenses([
       _expense(
         id: 'ubrania',
@@ -74,7 +74,8 @@ void main() {
     expect(balance, isNotNull);
     expect(balance!.debtorId, 'kinga');
     expect(balance.creditorId, 'lukasz');
-    expect(balance.amount, 600);
+    // (1100 - 500) * 0.5
+    expect(balance.amount, 300);
     expect(
       finance.balanceHeadline(
         parentAId: 'kinga',
@@ -82,11 +83,11 @@ void main() {
         parentAName: 'Kinga Staszewska',
         parentBName: 'Lukasz Nowak',
       ),
-      'Kinga winien Lukasz: 600 PLN',
+      'Kinga winien Lukasz: 300 PLN',
     );
   });
 
-  test('settled payments still count toward paid difference', () {
+  test('settled expenses are excluded from open saldo (Phase D)', () {
     finance.debugReplaceExpenses([
       _expense(
         id: 'a',
@@ -111,11 +112,11 @@ void main() {
             parentBName: 'Lukasz',
           )
           ?.amount,
-      600,
+      550,
     );
   });
 
-  test('balance is difference of accepted paid totals (1000 - 300 = 700)', () {
+  test('balance uses accepted × splitRatio (1000 - 300) * 0.5 = 350', () {
     finance.debugReplaceExpenses([
       _expense(
         id: 'k',
@@ -141,7 +142,7 @@ void main() {
     expect(balance, isNotNull);
     expect(balance!.debtorId, 'kinga');
     expect(balance.creditorId, 'lukasz');
-    expect(balance.amount, 700);
+    expect(balance.amount, 350);
     expect(
       finance.balanceHeadline(
         parentAId: 'kinga',
@@ -149,7 +150,7 @@ void main() {
         parentAName: 'Kinga Staszewska',
         parentBName: 'Lukasz Nowak',
       ),
-      'Kinga winien Lukasz: 700 PLN',
+      'Kinga winien Lukasz: 350 PLN',
     );
   });
 
@@ -184,7 +185,7 @@ void main() {
             parentBName: 'Lukasz',
           )
           ?.amount,
-      600,
+      300,
     );
 
     finance.debugReplaceExpenses([
@@ -208,7 +209,7 @@ void main() {
       ),
     ]);
 
-    // Lukasz 1100 − Kinga 700 = 400
+    // (Lukasz 1100 − Kinga 700) * 0.5 = 200
     expect(
       finance
           .netBalanceBetweenParents(
@@ -218,7 +219,7 @@ void main() {
             parentBName: 'Lukasz',
           )
           ?.amount,
-      400,
+      200,
     );
   });
 

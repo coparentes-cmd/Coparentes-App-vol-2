@@ -67,7 +67,9 @@ class _Segment extends StatelessWidget {
               child: Text(
                 label,
                 style: BrandText.tabActive.copyWith(
-                  color: selected ? BrandTokens.creamLight : BrandTokens.olive,
+                  color: selected
+                      ? BrandTokens.creamLight
+                      : BrandTokens.creamLight.withValues(alpha: 0.85),
                 ),
               ),
             ),

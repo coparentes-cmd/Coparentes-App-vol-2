@@ -51,20 +51,23 @@ class CalendarWeekView extends StatelessWidget {
                 icon: const Icon(Icons.chevron_left),
                 tooltip: context.tr('Poprzedni tydzień'),
                 onPressed: onPreviousWeek,
-                color: BrandTokens.olive,
+                color: BrandTokens.ink,
               ),
               Expanded(
                 child: Text(
-                  context.tr('Tydzień'),
+                  weekRangeLabel(days),
                   textAlign: TextAlign.center,
-                  style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
+                  style: BrandText.hero.copyWith(
+                    color: BrandTokens.ink,
+                    fontSize: 22,
+                  ),
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
                 tooltip: context.tr('Następny tydzień'),
                 onPressed: onNextWeek,
-                color: BrandTokens.olive,
+                color: BrandTokens.ink,
               ),
               if (onTodayPressed != null)
                 TextButton(
@@ -134,8 +137,8 @@ class _WeekDayRow extends StatelessWidget {
     final slot = slots.isNotEmpty ? slots.first : null;
     final isParentA = slot?.custodian == UserRole.parentA;
     final softFill = slot == null
-        ? BrandTokens.paper
-        : (isParentA ? BrandTokens.parentASoft : BrandTokens.parentBSoft);
+        ? BrandTokens.bg
+        : (isParentA ? BrandTokens.parentASoft : BrandTokens.parentB);
     final parentLabel = slot == null
         ? null
         : (isParentA ? context.tr('Mama') : context.tr('Tata'));
@@ -164,12 +167,12 @@ class _WeekDayRow extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(
-                color: isToday
-                    ? BrandTokens.brand
-                    : isSelected
+                color: isSelected
+                    ? BrandTokens.accent
+                    : isToday
                         ? BrandTokens.brand
                         : BrandTokens.lineColor,
-                width: isToday || isSelected ? 2 : 1,
+                width: isSelected ? 3 : (isToday ? 2 : 1),
               ),
             ),
             child: Padding(

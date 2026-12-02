@@ -36,7 +36,7 @@ class CategoryChip extends StatelessWidget {
           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.zero,
           side: BorderSide(
             color: selected ? accent : AppTheme.dividerColor,
           ),
