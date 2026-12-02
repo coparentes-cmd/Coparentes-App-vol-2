@@ -14,6 +14,7 @@ import 'package:coparentes/features/messaging/widgets/message_bubble.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_text.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/messaging_helpers.dart';
 import 'package:coparentes/utils/swap_message_utils.dart';
@@ -52,15 +53,23 @@ void main() {
 
   late GoldenFileComparator previousComparator;
 
-  setUpAll(() {
+  setUpAll(() async {
     previousComparator = goldenFileComparator;
     final base = goldenFileComparator;
     if (base is LocalFileComparator) {
       goldenFileComparator = _TolerantGoldenComparator(
         Uri.parse('${base.basedir}/stage_10_czat_test.dart'),
-        maxDiffPercent: 0.02,
+        // Linux CI font AA ~3–5% vs macOS goldens (same as stage_r2).
+        maxDiffPercent: 0.06,
       );
     }
+    // Brand faces used by BrandText (Hanken / Newsreader).
+    final hanken = FontLoader(BrandText.sans)
+      ..addFont(rootBundle.load('assets/fonts/HankenGrotesk[wght].ttf'));
+    await hanken.load();
+    final newsreader = FontLoader(BrandText.serif)
+      ..addFont(rootBundle.load('assets/fonts/Newsreader[opsz,wght].ttf'));
+    await newsreader.load();
   });
 
   tearDownAll(() {
