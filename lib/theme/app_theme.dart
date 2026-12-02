@@ -9,17 +9,8 @@ class AppTheme {
   @Deprecated('Use BrandTokens.action')
   static const Color primaryTeal = BrandTokens.action;
 
-  @Deprecated('Use BrandTokens.olive')
-  static const Color primaryDark = BrandTokens.olive;
-
-  @Deprecated('Use BrandTokens.cream')
-  static const Color primaryLight = BrandTokens.cream;
-
   @Deprecated('Use BrandTokens.acqua')
   static const Color accentColor = BrandTokens.acqua;
-
-  @Deprecated('Use BrandTokens.headerParentA')
-  static const Color brandHeaderBlue = BrandTokens.headerParentA;
 
   @Deprecated('Use BrandTokens.rejectSoft')
   static const Color coralColor = BrandTokens.rejectSoft;
@@ -32,9 +23,6 @@ class AppTheme {
 
   @Deprecated('Use BrandTokens.bg')
   static const Color surfaceColor = BrandTokens.bg;
-
-  @Deprecated('Use BrandTokens.paper')
-  static const Color cardColor = BrandTokens.paper;
 
   @Deprecated('Use BrandTokens.action')
   static const Color errorColor = BrandTokens.action;
@@ -57,9 +45,6 @@ class AppTheme {
   @Deprecated('Use BrandTokens.hair')
   static const Color dividerColor = BrandTokens.hair;
 
-  @Deprecated('Use BrandTokens.acqua')
-  static const Color immutableBadge = BrandTokens.acqua;
-
   @Deprecated('Use BrandTokens.action')
   static const Color highConflictColor = BrandTokens.action;
 
@@ -72,18 +57,9 @@ class AppTheme {
   @Deprecated('Use BrandTokens.solace')
   static const Color childColor = BrandTokens.solace;
 
-  @Deprecated('Use BrandTokens.muted')
-  static const Color observerColor = BrandTokens.muted;
-
   /// Aliases aligned with [BrandTokens.radius] (kept for existing call sites).
   @Deprecated('Use BrandTokens.radius')
   static const double radiusMd = BrandTokens.radius;
-
-  @Deprecated('Use BrandTokens.radius')
-  static const double radiusLg = BrandTokens.radius;
-
-  @Deprecated('Use BrandTokens.radius')
-  static const double radiusXl = BrandTokens.radius;
 
   /// Solid brand fill stand-in (gradients removed from shared widgets).
   @Deprecated('Use BrandTokens.action — gradients removed from shared UI')
