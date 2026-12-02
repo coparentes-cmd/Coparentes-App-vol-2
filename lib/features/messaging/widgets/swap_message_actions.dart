@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/models.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../widgets/common_widgets.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -29,48 +30,52 @@ class SwapMessageActions extends StatelessWidget {
       onAccept: onAccept,
       enabled: !isLoading,
       autofocus: autofocus,
-      child: Align(
-        alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            OutlinedButton(
-              onPressed: isLoading ? null : onReject,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.errorColor,
-                side: BorderSide(color: AppTheme.errorColor.withValues(alpha: 0.45)),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-              child: Text(context.tr('Odrzuć')),
-            ),
-            SizedBox(width: 8),
-            ElevatedButton(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 46,
+            width: double.infinity,
+            child: FilledButton(
               onPressed: isLoading ? null : onAccept,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.successColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                elevation: 0,
+              style: FilledButton.styleFrom(
+                backgroundColor: BrandTokens.action,
+                foregroundColor: BrandTokens.actionFg,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+                textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
               ),
               child: isLoading
                   ? SizedBox(
-                      width: 14,
-                      height: 14,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: BrandTokens.actionFg,
                       ),
                     )
                   : Text(context.tr('Akceptuj')),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 46,
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: isLoading ? null : onReject,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: BrandTokens.olive,
+                side: const BorderSide(color: BrandTokens.olive),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+                textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
+              ),
+              child: Text(context.tr('Odrzuć')),
+            ),
+          ),
+        ],
       ),
     );
   }

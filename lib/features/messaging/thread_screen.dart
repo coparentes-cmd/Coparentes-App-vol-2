@@ -12,6 +12,8 @@ import '../../../providers/messaging_provider.dart';
 import '../../../providers/offline_sync_provider.dart';
 import '../../../services/message_attachment_service.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
@@ -226,46 +228,114 @@ class ThreadScreenState extends State<ThreadScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: BrandTokens.bg,
         body: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                clipBehavior: Clip.antiAlias,
-                child: SizedBox(
-                  height: 44,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back, size: 22),
-                        color: AppTheme.textPrimary,
-                        tooltip: context.tr('Wróć'),
-                        onPressed: _handleBack,
+            Container(
+              color: BrandTokens.bg,
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+              child: Row(
+                children: [
+                  Semantics(
+                    button: true,
+                    label: context.tr('Wróć'),
+                    child: InkWell(
+                      onTap: _handleBack,
+                      child: const SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: Text(
+                            '←',
+                            style: TextStyle(
+                              fontSize: 22,
+                              color: BrandTokens.ink,
+                              height: 1,
+                            ),
+                          ),
+                        ),
                       ),
-                      Expanded(
-                        child: Text(
+                    ),
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    color: isParentsInboxChannel(thread)
+                        ? BrandTokens.parentB
+                        : isScheduleChannel(thread)
+                            ? BrandTokens.solaceSoft
+                            : isFamilyChannel(thread)
+                                ? BrandTokens.hair
+                                : BrandTokens.cream,
+                    child: Text(
+                      threadListTitle(thread).isEmpty
+                          ? '?'
+                          : threadListTitle(thread)
+                              .characters
+                              .first
+                              .toUpperCase(),
+                      style: BrandText.h1.copyWith(
+                        color: BrandTokens.ink,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
                           context.tr(threadListTitle(thread)),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                          style: BrandText.h1.copyWith(color: BrandTokens.ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          isParentsInboxChannel(thread)
+                              ? context.tr('drugi rodzic')
+                              : context.tr(
+                                  categoryChannelSubtitle(
+                                    isCategoryChannel(thread) ||
+                                            isScheduleChannel(thread) ||
+                                            isFamilyChannel(thread)
+                                        ? (thread.category == 'Finansowe'
+                                            ? 'Finanse'
+                                            : thread.category)
+                                        : thread.category,
+                                  ),
+                                ),
+                          style: BrandText.xs.copyWith(
+                            color: BrandTokens.muted,
+                            letterSpacing: 0,
+                            fontWeight: FontWeight.w400,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 22),
-                        color: AppTheme.textSecondary,
-                        tooltip: context.tr('Eksportuj wątek'),
-                        onPressed: () => _exportThread(context),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  Semantics(
+                    button: true,
+                    label: context.tr('Eksportuj wątek'),
+                    child: InkWell(
+                      onTap: () => _exportThread(context),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: Text(
+                            '→',
+                            style: BrandText.m.copyWith(color: BrandTokens.olive),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(

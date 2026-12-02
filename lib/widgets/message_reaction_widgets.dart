@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../config/message_reactions.dart';
 import '../models/models.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 
 /// WhatsApp-style quick reaction bar.
 class MessageReactionPicker extends StatelessWidget {
@@ -20,11 +20,16 @@ class MessageReactionPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: 8,
-      borderRadius: BorderRadius.circular(28),
-      color: Colors.white,
-      shadowColor: Colors.black26,
-      child: Padding(
+      elevation: 0,
+      color: BrandTokens.paper,
+      child: Container(
+        decoration: BoxDecoration(
+          color: BrandTokens.paper,
+          border: Border.all(
+            color: BrandTokens.hair,
+            width: BrandTokens.hairlineWidth,
+          ),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -65,9 +70,8 @@ class _ReactionEmojiButton extends StatelessWidget {
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: selected
-                ? AppTheme.primaryTeal.withValues(alpha: 0.16)
+                ? BrandTokens.action.withValues(alpha: 0.14)
                 : Colors.transparent,
-            shape: BoxShape.circle,
           ),
           child: Text(emoji, style: const TextStyle(fontSize: 22)),
         ),
@@ -153,13 +157,11 @@ class _ReactionCountChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: mine
-            ? AppTheme.primaryTeal.withValues(alpha: 0.14)
-            : const Color(0xFFF0F2F5),
-        borderRadius: BorderRadius.circular(999),
+            ? BrandTokens.action.withValues(alpha: 0.14)
+            : BrandTokens.paper,
         border: Border.all(
-          color: mine
-              ? AppTheme.primaryTeal.withValues(alpha: 0.45)
-              : const Color(0xFFD0D5DD),
+          color: mine ? BrandTokens.action : BrandTokens.hair,
+          width: BrandTokens.hairlineWidth,
         ),
       ),
       child: Row(
@@ -173,7 +175,7 @@ class _ReactionCountChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: mine ? AppTheme.primaryTeal : AppTheme.textSecondary,
+                color: mine ? BrandTokens.action : BrandTokens.muted,
               ),
             ),
           ],
@@ -189,7 +191,6 @@ class _ReactionCountChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
         child: chip,
       ),
     );

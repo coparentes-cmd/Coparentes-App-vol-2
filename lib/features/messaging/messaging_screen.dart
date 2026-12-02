@@ -8,6 +8,8 @@ import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/messaging_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/app_browser_back.dart';
 import '../../utils/layout_utils.dart';
 import '../../utils/message_tag_search.dart';
@@ -265,38 +267,75 @@ class MessagingScreenState extends State<MessagingScreen>
     required BuildContext context,
     required String title,
     required VoidCallback onBack,
+    String? subtitle,
+    String? letter,
+    Color? letterTint,
   }) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          height: 44,
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back, size: 22),
-                color: AppTheme.textPrimary,
-                tooltip: context.tr('Wróć'),
-                onPressed: onBack,
-              ),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+    final initial = (letter ?? title).trim();
+    final glyph = initial.isEmpty ? '?' : initial.characters.first.toUpperCase();
+    return Container(
+      color: BrandTokens.bg,
+      padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+      child: Row(
+        children: [
+          Semantics(
+            button: true,
+            label: context.tr('Wróć'),
+            child: InkWell(
+              onTap: onBack,
+              child: const SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: Text(
+                    '←',
+                    style: TextStyle(
+                      fontSize: 22,
+                      color: BrandTokens.ink,
+                      height: 1,
+                    ),
                   ),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            color: letterTint ?? BrandTokens.parentB,
+            child: Text(
+              glyph,
+              style: BrandText.h1.copyWith(color: BrandTokens.ink, fontSize: 20),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: BrandText.h1.copyWith(color: BrandTokens.ink),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+                if (subtitle != null && subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: BrandText.xs.copyWith(
+                      color: BrandTokens.muted,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -381,6 +420,16 @@ class MessagingScreenState extends State<MessagingScreen>
               title: context.tr(
                 messagingCategoryLabel(_conversationCategory!),
               ),
+              subtitle: _conversationCategory == allTabLabel
+                  ? context.tr('drugi rodzic')
+                  : context.tr(
+                      categoryChannelSubtitle(_conversationCategory!),
+                    ),
+              letterTint: _conversationCategory == scheduleCategoryChannel
+                  ? BrandTokens.solaceSoft
+                  : _conversationCategory == familyCategoryChannel
+                      ? BrandTokens.hair
+                      : BrandTokens.parentB,
               onBack: _closeConversation,
             ),
             Expanded(
@@ -448,6 +497,16 @@ class MessagingScreenState extends State<MessagingScreen>
             title: context.tr(
               messagingCategoryLabel(_conversationCategory!),
             ),
+            subtitle: _conversationCategory == allTabLabel
+                ? context.tr('drugi rodzic')
+                : context.tr(
+                    categoryChannelSubtitle(_conversationCategory!),
+                  ),
+            letterTint: _conversationCategory == scheduleCategoryChannel
+                ? BrandTokens.solaceSoft
+                : _conversationCategory == familyCategoryChannel
+                    ? BrandTokens.hair
+                    : BrandTokens.parentB,
             onBack: _closeConversation,
           ),
           Expanded(
@@ -528,52 +587,81 @@ class MessagingScreenState extends State<MessagingScreen>
 
     return ParentTabScaffold(
       headerHeight: titleRowHeight,
-      header: Padding(
+      headerColor: BrandTokens.bg,
+      floatingActionButton: isReadOnly
+          ? null
+          : _buildNewThreadButton(context),
+      header: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: BrandTokens.acqua, width: 2),
+          ),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
             Text(
               context.tr('Czat'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
+              style: BrandText.h1.copyWith(color: BrandTokens.ink),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
-                  widthFactor: 0.5,
+                  widthFactor: 0.55,
                   alignment: Alignment.centerLeft,
                   child: _buildHeaderSearchField(context),
                 ),
               ),
             ),
-            if (!isReadOnly) ...[
-              const SizedBox(width: 8),
-              _buildNewThreadButton(context),
-            ],
           ],
         ),
       ),
-      // Same chrome as Finanse: frosted track + white selected pill.
       tabBar: TabBar(
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        unselectedLabelColor: Colors.white70,
+        labelColor: BrandTokens.ink,
+        unselectedLabelColor: BrandTokens.muted,
+        labelStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
+        unselectedLabelStyle: BrandText.s,
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: BrandTokens.olive, width: 2),
+        ),
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: Colors.transparent,
         tabs: [
           Tab(text: context.tr(allTabDisplayLabel)),
           Tab(
             child: ListenableBuilder(
               listenable: _tabController,
-              builder: (_, __) => ParentHeaderTabLabel(
-                label: context.tr('Nieprzeczytane'),
-                selected: _tabController.index == 1,
-                badgeCount: unreadCount,
-              ),
+              builder: (_, __) {
+                final selected = _tabController.index == 1;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.tr('Nieprzeczytane'),
+                      style: BrandText.s.copyWith(
+                        color: selected ? BrandTokens.ink : BrandTokens.muted,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                    ),
+                    if (unreadCount > 0) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        '$unreadCount',
+                        style: BrandText.xs.copyWith(
+                          color: BrandTokens.action,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
           Tab(text: context.tr(familyCategoryDisplayLabel)),
@@ -600,41 +688,39 @@ class MessagingScreenState extends State<MessagingScreen>
 
   Widget _buildHeaderSearchField(BuildContext context) {
     return SizedBox(
-      height: 34,
+      height: 36,
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+        style: BrandText.s.copyWith(color: BrandTokens.ink),
         decoration: InputDecoration(
           hintText: context.tr('Szukaj'),
-          hintStyle: const TextStyle(fontSize: 13, color: AppTheme.textHint),
-          prefixIcon: const Icon(Icons.search, size: 18, color: AppTheme.textHint),
-          prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 34),
+          hintStyle: BrandText.s.copyWith(color: BrandTokens.muted),
+          isDense: true,
+          filled: false,
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
           suffixIcon: _searchController.text.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.clear, size: 16),
+                  icon: Text(
+                    '×',
+                    style: BrandText.m.copyWith(color: BrandTokens.muted),
+                  ),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 34),
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  tooltip: context.tr('Wyczyść'),
                   onPressed: () {
                     _searchController.clear();
                     setState(() {});
                   },
                 ),
-          filled: true,
-          fillColor: Colors.white,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: BrandTokens.olive, width: 1),
           ),
         ),
       ),
@@ -642,24 +728,23 @@ class MessagingScreenState extends State<MessagingScreen>
   }
 
   Widget _buildNewThreadButton(BuildContext context) {
-    return Tooltip(
-      message: context.tr('Nowy wątek'),
-      child: Material(
-        color: AppTheme.purpleColor,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => _newThread(context),
-          child: const SizedBox(
-            width: 34,
-            height: 34,
-            child: Icon(
-              Icons.add,
-              color: Colors.white,
-              size: 20,
+    return Semantics(
+      button: true,
+      label: context.tr('Nowy wątek'),
+      child: SizedBox(
+        height: 52,
+        child: FilledButton(
+          onPressed: () => _newThread(context),
+          style: FilledButton.styleFrom(
+            backgroundColor: BrandTokens.action,
+            foregroundColor: BrandTokens.actionFg,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
           ),
+          child: Text('+  ${context.tr('Nowy wątek')}'),
         ),
       ),
     );
@@ -677,6 +762,8 @@ class MessagingScreenState extends State<MessagingScreen>
           _buildConversationBackHeader(
             context: context,
             title: context.tr(familyCategoryDisplayLabel),
+            subtitle: context.tr(categoryChannelSubtitle(familyCategoryChannel)),
+            letterTint: BrandTokens.hair,
             onBack: () => handleBack(),
           ),
           const Expanded(
@@ -694,6 +781,8 @@ class MessagingScreenState extends State<MessagingScreen>
         _buildConversationBackHeader(
           context: context,
           title: context.tr(scheduleCategoryChannel),
+          subtitle: context.tr(categoryChannelSubtitle(scheduleCategoryChannel)),
+          letterTint: BrandTokens.solaceSoft,
           onBack: () => handleBack(),
         ),
         Expanded(
@@ -852,8 +941,9 @@ class MessagingScreenState extends State<MessagingScreen>
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.zero,
       ),
+      backgroundColor: BrandTokens.paper,
       builder: (_) => const NewThreadSheet(),
     );
 
@@ -889,38 +979,48 @@ class _UnreadMessageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title = threadListTitle(thread);
+    final letter = title.trim().isEmpty
+        ? '?'
+        : title.characters.first.toUpperCase();
+    final tint = isScheduleChannel(thread)
+        ? BrandTokens.solaceSoft
+        : isFamilyChannel(thread)
+            ? BrandTokens.hair
+            : BrandTokens.parentB;
     return InkWell(
       onTap: onTap,
-      child: Padding(
+      child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: BrandTokens.hair,
+              width: BrandTokens.hairlineWidth,
+            ),
+          ),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: thread.categoryColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                thread.categoryIcon,
-                color: thread.categoryColor,
-                size: 20,
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              color: tint,
+              child: Text(
+                letter,
+                style: BrandText.h1.copyWith(color: BrandTokens.ink),
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    context.tr(threadListTitle(thread)),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
+                    context.tr(title),
+                    style: BrandText.h1.copyWith(color: BrandTokens.ink),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -930,10 +1030,7 @@ class _UnreadMessageTile extends StatelessWidget {
                     children: [
                       Text(
                         '${message.senderName}: ',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textSecondary,
-                        ),
+                        style: BrandText.s.copyWith(color: BrandTokens.muted),
                       ),
                       Expanded(
                         child: message.needsDecryption
@@ -941,9 +1038,8 @@ class _UnreadMessageTile extends StatelessWidget {
                                 message: message,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppTheme.textSecondary,
+                                style: BrandText.s.copyWith(
+                                  color: BrandTokens.muted,
                                 ),
                               )
                             : Text(
@@ -952,9 +1048,8 @@ class _UnreadMessageTile extends StatelessWidget {
                                         ? context.tr('Załącznik')
                                         : '…')
                                     : message.content,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppTheme.textSecondary,
+                                style: BrandText.s.copyWith(
+                                  color: BrandTokens.muted,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -968,9 +1063,9 @@ class _UnreadMessageTile extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               _formatUnreadTime(message.sentAt),
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppTheme.textHint,
+              style: BrandText.xs.copyWith(
+                color: BrandTokens.action,
+                letterSpacing: 0,
               ),
             ),
           ],

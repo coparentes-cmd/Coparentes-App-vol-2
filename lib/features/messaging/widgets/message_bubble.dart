@@ -9,6 +9,8 @@ import '../../../providers/calendar_provider.dart';
 import '../../../providers/messaging_provider.dart';
 import '../../../services/message_attachment_service.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/file_download.dart';
 import '../../../utils/layout_utils.dart';
@@ -27,6 +29,7 @@ class MessageBubble extends StatefulWidget {
   final Message message;
   final String threadId;
   final String? threadCategory;
+  final List<Message>? threadMessages;
   final bool isMe;
   final bool allowPrivateTags;
   final MessageGroupInfo group;
@@ -37,6 +40,7 @@ class MessageBubble extends StatefulWidget {
     required this.message,
     required this.threadId,
     this.threadCategory,
+    this.threadMessages,
     required this.isMe,
     this.allowPrivateTags = false,
     required this.group,
@@ -59,8 +63,15 @@ class MessageBubbleState extends State<MessageBubble> {
     final app = context.watch<AppProvider>();
     final workspace = app.currentWorkspace;
     final senderRole = senderRoleForMessage(widget.message, workspace);
-    final bubbleStyle = messageBubbleStyleForRole(senderRole);
+    final bubbleStyle = messageBubbleStyleForRole(
+      senderRole,
+      isMe: widget.isMe,
+    );
     final viewerUserId = app.currentUser?.id;
+    final isSystemCard = widget.message.messageType == 'system' ||
+        isSwapRequestMessage(widget.message.content) ||
+        isScheduleProposalMessage(widget.message.content) ||
+        isExceptionRequestMessage(widget.message.content);
     final swap = isSwapScheduleThread(widget.threadCategory)
         ? findPendingSwapForMessage(
             messageContent: widget.message.content,
@@ -73,6 +84,8 @@ class MessageBubbleState extends State<MessageBubble> {
             messageContent: widget.message.content,
             messageSenderId: widget.message.senderId,
             schedule: calendar.custodySchedule,
+            messageSentAt: widget.message.sentAt,
+            threadMessages: widget.threadMessages,
           )
         : null;
     final exception = isSwapScheduleThread(widget.threadCategory)
@@ -97,6 +110,15 @@ class MessageBubbleState extends State<MessageBubble> {
           exception: exception,
           viewerUserId: viewerUserId,
         );
+    final resolvedStatus =
+        (!showSwapActions && !showScheduleActions && !showExceptionActions)
+            ? _resolvedNonPendingStatus(
+                message: widget.message,
+                swaps: calendar.swapRequests,
+                schedule: calendar.custodySchedule,
+                exceptions: calendar.custodyExceptions,
+              )
+            : null;
     final messaging = context.watch<MessagingProvider>();
     final messageTags = widget.allowPrivateTags
         ? messaging.tagsForMessage(widget.message.id)
@@ -115,6 +137,19 @@ class MessageBubbleState extends State<MessageBubble> {
     // overflows the phone width.
     final maxBubbleWidth = chatBubbleMaxWidthFor(context) - (canReact ? 40 : 0);
 
+    if (isSystemCard) {
+      return _buildSystemCard(
+        context: context,
+        showSwapActions: showSwapActions,
+        showScheduleActions: showScheduleActions,
+        showExceptionActions: showExceptionActions,
+        swap: swap,
+        schedule: schedule,
+        exception: exception,
+        resolvedStatus: resolvedStatus,
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.only(top: widget.group.topSpacing),
       child: Column(
@@ -127,9 +162,9 @@ class MessageBubbleState extends State<MessageBubble> {
               padding: const EdgeInsets.only(left: 6, bottom: 4),
               child: Text(
                 widget.message.senderName,
-                style: TextStyle(
-                  fontSize: 11,
+                style: BrandText.xs.copyWith(
                   color: bubbleStyle.senderNameColor,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -170,7 +205,9 @@ class MessageBubbleState extends State<MessageBubble> {
                       padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
                       decoration: BoxDecoration(
                         color: bubbleStyle.backgroundColor,
-                        border: Border.all(color: bubbleStyle.borderColor),
+                        border: bubbleStyle.borderColor == Colors.transparent
+                            ? null
+                            : Border.all(color: bubbleStyle.borderColor),
                         borderRadius: imessageBubbleRadius(
                           isMe: widget.isMe,
                           isFirstInGroup: widget.group.isFirstInGroup,
@@ -185,9 +222,7 @@ class MessageBubbleState extends State<MessageBubble> {
                               widget.message.needsDecryption)
                             E2eMessageText(
                               message: widget.message,
-                              style: TextStyle(
-                                fontSize: 16,
-                                height: 1.35,
+                              style: BrandText.m.copyWith(
                                 color: bubbleStyle.textColor,
                               ),
                             ),
@@ -201,7 +236,6 @@ class MessageBubbleState extends State<MessageBubble> {
                                   onTap: _downloadingAttachment
                                       ? null
                                       : () => _downloadAttachment(att),
-                                  borderRadius: BorderRadius.circular(8),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
@@ -209,7 +243,10 @@ class MessageBubbleState extends State<MessageBubble> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: bubbleStyle.attachmentBackground,
-                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: BrandTokens.hair,
+                                        width: BrandTokens.hairlineWidth,
+                                      ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -253,19 +290,22 @@ class MessageBubbleState extends State<MessageBubble> {
                                       context,
                                       messageTags,
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
                                     child: Padding(
                                       padding: const EdgeInsets.all(2),
-                                      child: Icon(
-                                        messageTags.isEmpty
-                                            ? Icons.label_outline
-                                            : Icons.label,
-                                        size: 14,
-                                        color: messageTags.isEmpty
-                                            ? bubbleStyle.secondaryTextColor
-                                            : messageTagColor(
-                                                messageTags.first,
-                                              ),
+                                      child: Semantics(
+                                        button: true,
+                                        label: context.tr('Etykiety'),
+                                        child: Icon(
+                                          messageTags.isEmpty
+                                              ? Icons.label_outline
+                                              : Icons.label,
+                                          size: 14,
+                                          color: messageTags.isEmpty
+                                              ? bubbleStyle.secondaryTextColor
+                                              : messageTagColor(
+                                                  messageTags.first,
+                                                ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -375,6 +415,197 @@ class MessageBubbleState extends State<MessageBubble> {
         ],
       ),
     );
+  }
+
+  Widget _buildSystemCard({
+    required BuildContext context,
+    required bool showSwapActions,
+    required bool showScheduleActions,
+    required bool showExceptionActions,
+    required SwapRequest? swap,
+    required CustodySchedule? schedule,
+    required CustodyException? exception,
+    required ({String label, Color color})? resolvedStatus,
+  }) {
+    final lines = widget.message.content
+        .split('\n')
+        .map((line) => line.trimRight())
+        .toList();
+    final nonEmpty = lines.where((line) => line.trim().isNotEmpty).toList();
+    final title = nonEmpty.isNotEmpty ? nonEmpty.first : '';
+    final bodyLines = nonEmpty.length > 1 ? nonEmpty.sublist(1) : const <String>[];
+    final firstName = widget.message.senderName.split(' ').first;
+
+    return Padding(
+      padding: EdgeInsets.only(top: widget.group.topSpacing, bottom: 4),
+      child: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          color: BrandTokens.paper,
+          border: Border(
+            top: BorderSide(color: BrandTokens.solace, width: 2),
+            left: BorderSide(color: BrandTokens.hair, width: 1),
+            right: BorderSide(color: BrandTokens.hair, width: 1),
+            bottom: BorderSide(color: BrandTokens.hair, width: 1),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${context.tr('Z KALENDARZA')} · $firstName',
+              style: BrandText.xs.copyWith(color: BrandTokens.warn),
+            ),
+            if (title.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: BrandText.h1.copyWith(color: BrandTokens.ink),
+              ),
+            ],
+            if (bodyLines.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                bodyLines.join('\n'),
+                style: BrandText.s.copyWith(color: BrandTokens.ink),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              _formatTime(widget.message.sentAt),
+              style: BrandText.xs.copyWith(
+                color: BrandTokens.muted,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            if (resolvedStatus != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                context.tr(resolvedStatus.label),
+                style: BrandText.s.copyWith(color: resolvedStatus.color),
+              ),
+            ],
+            if (showSwapActions) ...[
+              const SizedBox(height: 10),
+              SwapMessageActions(
+                swap: swap!,
+                alignEnd: false,
+                isLoading: _respondingToSwap,
+                autofocus: widget.keyboardAcceptAutofocus,
+                onAccept: () => _respondToSwap(swap, SwapStatus.accepted),
+                onReject: () => _respondToSwap(swap, SwapStatus.rejected),
+              ),
+            ],
+            if (showScheduleActions) ...[
+              const SizedBox(height: 10),
+              ScheduleMessageActions(
+                alignEnd: false,
+                isLoading: _respondingToSchedule,
+                autofocus: widget.keyboardAcceptAutofocus,
+                onAccept: () => _respondToSchedule(schedule!, approve: true),
+                onReject: () => _respondToSchedule(schedule!, approve: false),
+              ),
+            ],
+            if (showExceptionActions) ...[
+              const SizedBox(height: 10),
+              ScheduleMessageActions(
+                alignEnd: false,
+                isLoading: _respondingToException,
+                autofocus: widget.keyboardAcceptAutofocus,
+                onAccept: () => _respondToException(exception!, approve: true),
+                onReject: () => _respondToException(exception!, approve: false),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  ({String label, Color color})? _resolvedNonPendingStatus({
+    required Message message,
+    required List<SwapRequest> swaps,
+    required CustodySchedule? schedule,
+    required List<CustodyException> exceptions,
+  }) {
+    if (isSwapRequestMessage(message.content)) {
+      DateTime? original;
+      DateTime? proposed;
+      for (final line in message.content.split('\n')) {
+        final trimmed = line.trim();
+        if (trimmed.startsWith('Oryginalny dzień:')) {
+          original = parsePlDateFromText(trimmed);
+        } else if (trimmed.startsWith('Proponowany dzień:')) {
+          proposed = parsePlDateFromText(trimmed);
+        }
+      }
+      if (original == null || proposed == null) {
+        return null;
+      }
+      for (final swap in swaps) {
+        if (swap.requesterId != message.senderId) {
+          continue;
+        }
+        if (!isSameCalendarDay(swap.originalDate, original) ||
+            !isSameCalendarDay(swap.proposedDate, proposed)) {
+          continue;
+        }
+        if (swap.status == SwapStatus.accepted) {
+          return (label: 'Zaakceptowany', color: BrandTokens.plus);
+        }
+        if (swap.status == SwapStatus.rejected) {
+          return (label: 'Odrzucony', color: BrandTokens.muted);
+        }
+        return null;
+      }
+      return null;
+    }
+
+    if (isExceptionRequestMessage(message.content)) {
+      DateTime? rangeStart;
+      for (final line in message.content.split('\n')) {
+        final trimmed = line.trim();
+        if (!trimmed.startsWith('Okres:')) {
+          continue;
+        }
+        rangeStart = parsePlDateFromText(
+          trimmed.substring('Okres:'.length).trim().split('–').first,
+        );
+      }
+      if (rangeStart == null) {
+        return null;
+      }
+      for (final item in exceptions) {
+        if (item.requesterId != message.senderId) {
+          continue;
+        }
+        if (!isSameCalendarDay(item.fromDate, rangeStart)) {
+          continue;
+        }
+        if (item.status == CustodyExceptionStatus.accepted) {
+          return (label: 'Zaakceptowany', color: BrandTokens.plus);
+        }
+        if (item.status == CustodyExceptionStatus.rejected) {
+          return (label: 'Odrzucony', color: BrandTokens.muted);
+        }
+        return null;
+      }
+      return null;
+    }
+
+    if (isScheduleProposalMessage(message.content) && schedule != null) {
+      if (schedule.proposedById != message.senderId) {
+        return null;
+      }
+      // No dedicated "rejected" schedule status — only surface accepted when
+      // the live schedule is active and still attributed to this proposer.
+      if (schedule.status == CustodyScheduleStatus.active) {
+        return (label: 'Zaakceptowany', color: BrandTokens.plus);
+      }
+    }
+    return null;
   }
 
   Future<void> _respondToSchedule(
@@ -488,7 +719,6 @@ class MessageBubbleState extends State<MessageBubble> {
     required String viewerUserId,
     required String? myReaction,
   }) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
       message: context.tr('Reakcja'),
       child: Builder(
@@ -508,28 +738,16 @@ class MessageBubbleState extends State<MessageBubble> {
                   viewerUserId: viewerUserId,
                 );
               },
-              customBorder: const CircleBorder(),
               child: Container(
                 width: 30,
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: dark ? const Color(0xFF2A2F3A) : Colors.white,
+                  color: BrandTokens.paper,
                   border: Border.all(
-                    color: dark
-                        ? const Color(0xFF3D4450)
-                        : const Color(0xFFCED4DA),
+                    color: BrandTokens.hair,
+                    width: BrandTokens.hairlineWidth,
                   ),
-                  boxShadow: dark
-                      ? null
-                      : const [
-                          BoxShadow(
-                            color: Color(0x14000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
                 ),
                 child: Text(
                   myReaction ?? '🙂',
@@ -609,8 +827,9 @@ class MessageBubbleState extends State<MessageBubble> {
     final updated = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: BrandTokens.paper,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.zero,
       ),
       builder: (_) => MessageTagEditorSheet(
         initialTags: currentTags.toList(),

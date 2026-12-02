@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/calendar_date_utils.dart';
 
 /// WhatsApp-style receipt: two gray ticks = sent, two blue ticks = read.
@@ -19,13 +19,11 @@ class MessageReceiptFooter extends StatelessWidget {
     this.onColoredBubble = false,
   });
 
-  static const Color _readBlue = Color(0xFF34B7F1);
-
   @override
   Widget build(BuildContext context) {
     final timeColor = onColoredBubble
-        ? Colors.white.withValues(alpha: 0.78)
-        : AppTheme.textHint;
+        ? BrandTokens.actionFg.withValues(alpha: 0.78)
+        : BrandTokens.muted;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -44,11 +42,11 @@ class MessageReceiptFooter extends StatelessWidget {
 
   Widget _buildReceiptIcon() {
     final pendingColor = onColoredBubble
-        ? Colors.white.withValues(alpha: 0.65)
-        : AppTheme.textHint;
+        ? BrandTokens.actionFg.withValues(alpha: 0.65)
+        : BrandTokens.muted;
     final sentColor = onColoredBubble
-        ? Colors.white.withValues(alpha: 0.85)
-        : AppTheme.textSecondary;
+        ? BrandTokens.actionFg.withValues(alpha: 0.85)
+        : BrandTokens.muted;
 
     if (!message.isDelivered) {
       return Icon(
@@ -58,11 +56,11 @@ class MessageReceiptFooter extends StatelessWidget {
       );
     }
 
-    // Read = blue double ticks. Sent/delivered (not yet read) = gray double ticks.
+    // Read = action teal ticks. Sent/delivered = muted ticks.
     return Icon(
       Icons.done_all,
       size: 14,
-      color: message.isRead ? _readBlue : sentColor,
+      color: message.isRead ? BrandTokens.action : sentColor,
     );
   }
 

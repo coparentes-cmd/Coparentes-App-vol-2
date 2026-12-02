@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../config/messaging_categories.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../models/models.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
+import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/messaging_helpers.dart';
+import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_tag_widgets.dart';
 import 'e2e_message_text.dart';
 
@@ -32,40 +34,82 @@ class ThreadTile extends StatelessWidget {
     return threadHasUnreadForViewer(thread, viewerUserId!);
   }
 
+  int get _unreadCount {
+    if (viewerUserId == null) {
+      return thread.hasUnread ? 1 : 0;
+    }
+    return thread.messages
+        .where((m) => messageIsUnreadForViewer(m, viewerUserId!))
+        .length;
+  }
+
+  Color get _avatarTint {
+    if (isScheduleChannel(thread)) {
+      return BrandTokens.solaceSoft;
+    }
+    if (isFamilyChannel(thread)) {
+      return BrandTokens.hair;
+    }
+    if (isParentsInboxChannel(thread)) {
+      return BrandTokens.parentB;
+    }
+    if (isCustomUserThread(thread)) {
+      return BrandTokens.cream;
+    }
+    return BrandTokens.parentB;
+  }
+
+  String get _letter {
+    final title = threadListTitle(thread).trim();
+    if (title.isEmpty) {
+      return '?';
+    }
+    return title.characters.first.toUpperCase();
+  }
+
+  bool _isSystemPreview(Message? message) {
+    if (message == null) {
+      return false;
+    }
+    if (message.messageType == 'system') {
+      return true;
+    }
+    return isSwapRequestMessage(message.content) ||
+        isScheduleProposalMessage(message.content) ||
+        isExceptionRequestMessage(message.content);
+  }
+
   @override
   Widget build(BuildContext context) {
     final lastMsg = thread.messages.isNotEmpty ? thread.messages.last : null;
-    final theme = Theme.of(context).textTheme;
+    final unread = _hasUnread;
+    final unreadCount = _unreadCount;
+
     return Material(
-      color: selected ? AppTints.tealBg : Colors.white,
+      color: selected ? BrandTokens.card.withValues(alpha: 0.35) : BrandTokens.bg,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.cardPaddingH,
-            vertical: 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: const BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: AppTints.threadDivider, width: 1),
+              bottom: BorderSide(
+                color: BrandTokens.hair,
+                width: BrandTokens.hairlineWidth,
+              ),
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: thread.categoryColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: selected
-                      ? Border.all(color: AppTheme.primaryTeal, width: 2)
-                      : null,
-                ),
-                child: Icon(
-                  thread.categoryIcon,
-                  color: thread.categoryColor,
-                  size: 22,
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                color: _avatarTint,
+                child: Text(
+                  _letter,
+                  style: BrandText.h1.copyWith(color: BrandTokens.ink),
                 ),
               ),
               const SizedBox(width: 12),
@@ -73,39 +117,32 @@ class ThreadTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            context.tr(threadListTitle(thread)),
-                            style: theme.bodyLarge?.copyWith(
-                              fontWeight: _hasUnread
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          _formatThreadListTime(thread.lastActivity),
-                          style: theme.bodySmall,
-                        ),
-                      ],
+                    Text(
+                      context.tr(threadListTitle(thread)),
+                      style: BrandText.h1.copyWith(color: BrandTokens.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     if (lastMsg != null)
                       Row(
                         children: [
-                          Text(
-                            '${lastMsg.senderName}: ',
-                            style: theme.bodyMedium,
-                          ),
+                          if (_isSystemPreview(lastMsg))
+                            Text(
+                              '${context.tr('Z kalendarza:')} ',
+                              style: BrandText.s.copyWith(
+                                color: BrandTokens.muted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           Expanded(
                             child: E2eMessageText(
                               message: lastMsg,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.bodyMedium,
+                              style: BrandText.s.copyWith(
+                                color: BrandTokens.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -129,39 +166,52 @@ class ThreadTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              if (_hasUnread)
-                Container(
-                  constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryTeal,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    '${thread.messages.length}',
-                    style: theme.labelMedium?.copyWith(
-                      color: AppTints.onTeal,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _formatThreadListTime(context, thread.lastActivity),
+                    style: BrandText.xs.copyWith(
+                      color: unread ? BrandTokens.action : BrandTokens.muted,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
+                  if (unread && unreadCount > 0) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      color: BrandTokens.action,
+                      child: Text(
+                        unreadCount > 99 ? '99+' : '$unreadCount',
+                        style: BrandText.xs.copyWith(
+                          color: BrandTokens.actionFg,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-String _formatThreadListTime(DateTime dt) {
-  final now = DateTime.now();
-  final diff = now.difference(dt);
-  if (diff.inMinutes < 60) {
-    return '${diff.inMinutes}m';
+  String _formatThreadListTime(BuildContext context, DateTime dt) {
+    final now = DateTime.now();
+    final local = dt.toLocal();
+    if (isSameCalendarDay(local, now)) {
+      return formatClockTime(local);
+    }
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (isSameCalendarDay(local, yesterday)) {
+      return context.tr('Wczoraj');
+    }
+    return '${local.day.toString().padLeft(2, '0')}.${local.month.toString().padLeft(2, '0')}';
   }
-  if (diff.inHours < 24) {
-    return '${diff.inHours}h';
-  }
-  return '${diff.inDays}d';
 }

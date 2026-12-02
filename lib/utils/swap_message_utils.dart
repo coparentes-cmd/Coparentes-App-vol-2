@@ -77,15 +77,19 @@ SwapRequest? findPendingSwapForMessage({
     return null;
   }
 
-  if (original != null && proposed != null) {
+  final hasDates = original != null && proposed != null;
+  if (hasDates) {
     for (final swap in pending) {
       if (isSameCalendarDay(swap.originalDate, original) &&
           isSameCalendarDay(swap.proposedDate, proposed)) {
         return swap;
       }
     }
+    // Dates present but no exact match — do not fall back to newest pending.
+    return null;
   }
 
+  // No dates in message body: keep newest-pending fallback.
   pending.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return pending.first;
 }
@@ -94,6 +98,8 @@ CustodySchedule? findPendingScheduleForMessage({
   required String messageContent,
   required String messageSenderId,
   required CustodySchedule? schedule,
+  DateTime? messageSentAt,
+  List<Message>? threadMessages,
 }) {
   if (!isScheduleProposalMessage(messageContent)) {
     return null;
@@ -102,6 +108,28 @@ CustodySchedule? findPendingScheduleForMessage({
       schedule.status != CustodyScheduleStatus.pendingApproval ||
       schedule.proposedById != messageSenderId) {
     return null;
+  }
+  // When the thread is known: buttons only on the newest proposal from this
+  // proposer. Without threadMessages, keep prior behaviour (callers that only
+  // know a single body, e.g. messageHasActionableResponse).
+  if (threadMessages != null && messageSentAt != null) {
+    Message? newestProposal;
+    for (final message in threadMessages) {
+      if (message.senderId != messageSenderId) {
+        continue;
+      }
+      if (!isScheduleProposalMessage(message.content)) {
+        continue;
+      }
+      if (newestProposal == null ||
+          message.sentAt.isAfter(newestProposal.sentAt)) {
+        newestProposal = message;
+      }
+    }
+    if (newestProposal != null &&
+        newestProposal.sentAt != messageSentAt) {
+      return null;
+    }
   }
   return schedule;
 }
@@ -134,8 +162,11 @@ CustodyException? findPendingExceptionForMessage({
         return item;
       }
     }
+    // "Okres:" present but no exact match — do not fall back to newest.
+    return null;
   }
 
+  // No period in message body: keep newest-pending fallback.
   pending.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return pending.first;
 }
