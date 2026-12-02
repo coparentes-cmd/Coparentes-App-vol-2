@@ -18,6 +18,7 @@ import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/services/message_attachment_service.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_text.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/messaging_helpers.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
@@ -689,5 +690,130 @@ void main() {
       }
     }
     expect(hits, isEmpty, reason: hits.join(', '));
+  });
+
+  testWidgets('k) Czat list title uses BrandText.hero (Newsreader)',
+      (tester) async {
+    final deps = await boot();
+    await deps.app.enterDemoRole(UserRole.parentA);
+    deps.messaging.initializeSampleData();
+    deps.calendar.initializeSampleData();
+
+    await pumpMessaging(
+      tester,
+      app: deps.app,
+      calendar: deps.calendar,
+      messaging: deps.messaging,
+      finance: deps.finance,
+    );
+
+    final czat = tester.widget<Text>(find.text('Czat').first);
+    expect(czat.style?.fontFamily, BrandText.hero.fontFamily);
+  });
+
+  testWidgets(
+      'l) Czat card has lineColor h3 + accent 22×11 brand line',
+      (tester) async {
+    final deps = await boot();
+    await deps.app.enterDemoRole(UserRole.parentA);
+    deps.messaging.initializeSampleData();
+    deps.calendar.initializeSampleData();
+
+    await pumpMessaging(
+      tester,
+      app: deps.app,
+      calendar: deps.calendar,
+      messaging: deps.messaging,
+      finance: deps.finance,
+    );
+
+    final czatText = find.text('Czat').first;
+    final headerStack = find
+        .ancestor(
+          of: czatText,
+          matching: find.byType(Stack),
+        )
+        .first;
+
+    final lineSized = find.descendant(
+      of: headerStack,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is SizedBox &&
+            w.height == 3 &&
+            w.width == null &&
+            w.child is ColoredBox &&
+            (w.child as ColoredBox).color == BrandTokens.lineColor,
+      ),
+    );
+    expect(lineSized, findsOneWidget);
+
+    final accentSized = find.descendant(
+      of: headerStack,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is SizedBox &&
+            w.width == 22 &&
+            w.height == 11 &&
+            w.child is ColoredBox &&
+            (w.child as ColoredBox).color == BrandTokens.accent,
+      ),
+    );
+    expect(accentSized, findsOneWidget);
+  });
+
+  testWidgets(
+      'm) conversation title is hero; brand line ColoredBox height 2',
+      (tester) async {
+    final deps = await boot();
+    await deps.app.enterDemoRole(UserRole.parentA);
+    deps.messaging.initializeSampleData();
+    deps.calendar.initializeSampleData();
+
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844)),
+        child: MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: deps.app),
+            ChangeNotifierProvider.value(value: deps.calendar),
+            ChangeNotifierProvider.value(value: deps.messaging),
+            ChangeNotifierProvider.value(value: deps.finance),
+          ],
+          child: MaterialApp(
+            locale: const Locale('pl'),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: AppTheme.buildLight(BrandTokens.action),
+            home: const Scaffold(
+              body: MessagingScreen(
+                isTabActive: true,
+                openCategory: scheduleCategoryChannel,
+                openCategoryRequestId: 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final title = tester.widget<Text>(find.text('Zmiana grafiku').first);
+    expect(title.style?.fontFamily, BrandText.hero.fontFamily);
+
+    final lineSized = find.byWidgetPredicate(
+      (w) =>
+          w is SizedBox &&
+          w.height == 2 &&
+          w.child is ColoredBox &&
+          (w.child as ColoredBox).color == BrandTokens.lineColor,
+    );
+    expect(lineSized, findsOneWidget);
   });
 }

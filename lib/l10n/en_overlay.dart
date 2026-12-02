@@ -1131,4 +1131,5 @@ const enOverlay = <String, String>{
   'Zamknij wyszukiwanie': 'Close search',
   'Zamknij szukanie': 'Close search',
   'Przewiń na dół': 'Scroll to bottom',
+  '{n} rozmów · {m} nieprzeczytane': '{n} chats · {m} unread',
 };
