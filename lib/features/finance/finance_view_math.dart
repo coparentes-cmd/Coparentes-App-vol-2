@@ -6,10 +6,15 @@ import '../../theme/brand_tokens.dart';
 
 /// Pure presentation helpers for Stage 4 finance UI.
 ///
-/// Balance rules mirror [FinanceProvider] (read-only contract):
-/// - counts toward saldo: [ExpenseStatus.accepted] ∪ [ExpenseStatus.settled]
-/// - uses full [Expense.amount] (not [Expense.amountDue] / splitRatio)
-/// - pending + disputed do not count
+/// Saldo (signed balance) rules mirror [FinanceProvider]:
+/// - counts toward saldo: only [ExpenseStatus.accepted]
+/// - effect = [Expense.amount] × [Expense.splitRatio] (share of the other parent)
+/// - viewer paid → `+share`; other paid → `-share`; round per expense
+/// - settled / pending / disputed do **not** count toward saldo
+/// - pending + disputed: [pendingAcceptanceShareTotal] (outside saldo)
+///
+/// „Kto zapłacił” month charts still use [countsTowardPaidBalance]
+/// (accepted ∪ settled, full amount).
 ///
 /// Multi-child (`Expense.childIds`, no separate ExpenseChild type):
 /// - empty or more than one id → bucket [kAllChildrenBucketId] ("Wszystkie")
@@ -24,8 +29,14 @@ double roundToGrosze(double value) {
   return (value * 100).round() / 100;
 }
 
+/// Accepted ∪ settled — for who-paid charts (money that actually moved).
 bool countsTowardPaidBalance(ExpenseStatus status) {
   return status == ExpenseStatus.accepted || status == ExpenseStatus.settled;
+}
+
+/// Only accepted expenses enter signed saldo.
+bool countsTowardSaldo(ExpenseStatus status) {
+  return status == ExpenseStatus.accepted;
 }
 
 /// Display labels (Stage 4 UI). Model [Expense.statusLabel] stays unchanged.
@@ -42,19 +53,23 @@ String financeStatusDisplayLabel(ExpenseStatus status) {
   }
 }
 
+/// Other parent's share for one expense (grosze).
+double otherParentShare(Expense expense) =>
+    roundToGrosze(expense.amount * expense.splitRatio);
+
 /// Signed effect of one expense on the viewer's saldo.
 ///
-/// If the viewer paid: `+amount`. If the other parent paid: `-amount`.
-/// [countsTowardBalance] is false for pending/disputed (existing provider rule).
+/// `splitRatio` = share of the **other** parent. Viewer paid → `+share`;
+/// other paid → `-share`. [countsTowardBalance] only for accepted.
 ({double signedAmount, bool countsTowardBalance}) rowBalanceEffect({
   required Expense expense,
   required String viewerId,
 }) {
-  final counts = countsTowardPaidBalance(expense.status);
-  final signed = expense.paidBy.trim() == viewerId.trim()
-      ? expense.amount
-      : -expense.amount;
-  return (signedAmount: roundToGrosze(signed), countsTowardBalance: counts);
+  final counts = countsTowardSaldo(expense.status);
+  final share = otherParentShare(expense);
+  final signed =
+      expense.paidBy.trim() == viewerId.trim() ? share : -share;
+  return (signedAmount: share == 0 ? 0.0 : signed, countsTowardBalance: counts);
 }
 
 /// Sum of row effects that count toward saldo — must equal
@@ -62,13 +77,38 @@ String financeStatusDisplayLabel(ExpenseStatus status) {
 double sumCountingRowEffects({
   required List<Expense> expenses,
   required String viewerId,
+  String? currency,
 }) {
   var sum = 0.0;
   for (final expense in expenses) {
+    if (currency != null &&
+        expense.currency.trim().toUpperCase() != currency.trim().toUpperCase()) {
+      continue;
+    }
     final effect = rowBalanceEffect(expense: expense, viewerId: viewerId);
     if (effect.countsTowardBalance) {
       sum += effect.signedAmount;
     }
+  }
+  return roundToGrosze(sum);
+}
+
+/// Pending + disputed share totals (outside saldo), optionally per currency.
+double pendingAcceptanceShareTotal({
+  required List<Expense> expenses,
+  String? currency,
+}) {
+  var sum = 0.0;
+  for (final expense in expenses) {
+    if (expense.status != ExpenseStatus.pending &&
+        expense.status != ExpenseStatus.disputed) {
+      continue;
+    }
+    if (currency != null &&
+        expense.currency.trim().toUpperCase() != currency.trim().toUpperCase()) {
+      continue;
+    }
+    sum += otherParentShare(expense);
   }
   return roundToGrosze(sum);
 }
