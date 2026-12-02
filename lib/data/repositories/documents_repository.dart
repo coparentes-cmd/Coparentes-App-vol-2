@@ -17,7 +17,7 @@ class DocumentsRepository {
         _offlineStore = offlineStore;
 
   Future<List<FamilyDocument>> getDocuments({String? viewerUserId}) async {
-    await syncPendingActions();
+    await _offlineStore.runExclusivePendingSync(syncPendingActions);
 
     try {
       final payload = await _apiClient.getJson('/documents');
@@ -127,7 +127,7 @@ class DocumentsRepository {
   }
 
   Future<void> syncPendingActions() async {
-    final actions = _offlineStore.getPendingActions();
+    final actions = await _offlineStore.ensurePendingActionIds();
     if (actions.isEmpty) {
       return;
     }
@@ -136,19 +136,22 @@ class DocumentsRepository {
         .getDocuments()
         .map(familyDocumentFromJson)
         .toList();
-    final rewrittenQueue = <Map<String, dynamic>>[];
+    final handledActionIds = <String>{};
     var networkFailed = false;
 
     for (final action in actions) {
       final type = action['type'] as String? ?? '';
       if (!type.startsWith('documents.')) {
-        rewrittenQueue.add(action);
+        continue;
+      }
+
+      final actionId = action['actionId'] as String? ?? '';
+      if (actionId.isEmpty) {
         continue;
       }
 
       if (networkFailed) {
-        rewrittenQueue.add(action);
-        continue;
+        break;
       }
 
       try {
@@ -171,22 +174,24 @@ class DocumentsRepository {
             final created = familyDocumentFromJson(response);
             final clientDocumentId = payload['clientDocumentId'] as String;
             _replaceDocumentId(cachedDocuments, clientDocumentId, created);
+            handledActionIds.add(actionId);
             break;
           default:
-            rewrittenQueue.add(action);
+            break;
         }
       } on ApiException catch (error) {
         if (error.statusCode >= 500) {
-          rethrow;
+          networkFailed = true;
+        } else {
+          handledActionIds.add(actionId);
         }
       } catch (_) {
         networkFailed = true;
-        rewrittenQueue.add(action);
       }
     }
 
     await _saveDocuments(cachedDocuments);
-    await _offlineStore.savePendingActions(rewrittenQueue);
+    await _offlineStore.removeHandledPendingActions(handledActionIds);
   }
 
   List<FamilyDocument> _getCachedDocuments({String? viewerUserId}) {

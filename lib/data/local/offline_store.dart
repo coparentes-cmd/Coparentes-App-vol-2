@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import 'secure_offline_codec.dart';
 
@@ -17,9 +19,16 @@ class OfflineStore extends ChangeNotifier {
   static const _messagingThreadIdMapKey = 'coparentes_messaging_thread_id_map_v1';
   static const _messageTagsKey = 'coparentes_cached_message_tags_v1';
   static const _financeExpenseIdMapKey = 'coparentes_finance_expense_id_map_v1';
+  static const _uuid = Uuid();
 
   final SharedPreferences _preferences;
   final SecureOfflineCodec _codec;
+
+  /// Serializes append/save/merge of the pending-actions queue.
+  Future<void> _queueLock = Future<void>.value();
+
+  /// One global pending-actions sync at a time (all repositories).
+  bool _pendingSyncRunning = false;
 
   OfflineStore({
     required SharedPreferences preferences,
@@ -151,19 +160,106 @@ class OfflineStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get isPendingSyncRunning => _pendingSyncRunning;
+
+  /// Skips [body] when another pending-actions sync is already in progress.
+  Future<void> runExclusivePendingSync(Future<void> Function() body) async {
+    if (_pendingSyncRunning) {
+      return;
+    }
+    _pendingSyncRunning = true;
+    try {
+      await body();
+    } finally {
+      _pendingSyncRunning = false;
+    }
+  }
+
+  Future<T> _withQueueLock<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queueLock = _queueLock.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    }).catchError((_) {});
+    return completer.future;
+  }
+
+  String _newActionId() => _uuid.v4();
+
+  Map<String, dynamic> _withActionId(Map<String, dynamic> action) {
+    final next = Map<String, dynamic>.from(action);
+    final id = next['actionId'];
+    if (id is! String || id.isEmpty) {
+      next['actionId'] = _newActionId();
+    }
+    return next;
+  }
+
   List<Map<String, dynamic>> getPendingActions() => _decodeList(
         _preferences.getString(_pendingActionsKey),
       );
 
-  Future<void> savePendingActions(List<Map<String, dynamic>> actions) async {
-    await _preferences.setString(_pendingActionsKey, jsonEncode(actions));
-    notifyListeners();
+  /// Assigns `actionId` to legacy queue rows (migration on first sync/read).
+  Future<List<Map<String, dynamic>>> ensurePendingActionIds() {
+    return _withQueueLock(() async {
+      final actions = getPendingActions();
+      var changed = false;
+      final next = <Map<String, dynamic>>[];
+      for (final raw in actions) {
+        final action = Map<String, dynamic>.from(raw);
+        final id = action['actionId'];
+        if (id is! String || id.isEmpty) {
+          action['actionId'] = _newActionId();
+          changed = true;
+        }
+        next.add(action);
+      }
+      if (changed) {
+        await _preferences.setString(_pendingActionsKey, jsonEncode(next));
+        notifyListeners();
+      }
+      return next;
+    });
   }
 
-  Future<void> appendPendingAction(Map<String, dynamic> action) async {
-    final actions = List<Map<String, dynamic>>.from(getPendingActions())
-      ..add(action);
-    await savePendingActions(actions);
+  Future<void> savePendingActions(List<Map<String, dynamic>> actions) {
+    return _withQueueLock(() async {
+      final withIds = actions.map(_withActionId).toList();
+      await _preferences.setString(_pendingActionsKey, jsonEncode(withIds));
+      notifyListeners();
+    });
+  }
+
+  Future<void> appendPendingAction(Map<String, dynamic> action) {
+    return _withQueueLock(() async {
+      final actions = List<Map<String, dynamic>>.from(getPendingActions())
+        ..add(_withActionId(action));
+      await _preferences.setString(_pendingActionsKey, jsonEncode(actions));
+      notifyListeners();
+    });
+  }
+
+  /// Drops only successfully handled (or intentionally discarded) actions.
+  /// Rows appended while sync ran stay in the queue.
+  Future<void> removeHandledPendingActions(Set<String> handledActionIds) {
+    if (handledActionIds.isEmpty) {
+      return Future<void>.value();
+    }
+    return _withQueueLock(() async {
+      final current = getPendingActions();
+      final next = current.where((action) {
+        final id = action['actionId'];
+        if (id is! String || id.isEmpty) {
+          return true;
+        }
+        return !handledActionIds.contains(id);
+      }).toList();
+      await _preferences.setString(_pendingActionsKey, jsonEncode(next));
+      notifyListeners();
+    });
   }
 
   Map<String, String> getMessagingThreadIdMap() {

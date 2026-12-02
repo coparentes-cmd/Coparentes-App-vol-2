@@ -35,7 +35,7 @@ class MessagingRepository {
 
   Future<MessagingLoadResult> getThreads() async {
     if (_offlineStore.getPendingActions().isNotEmpty) {
-      await syncPendingActions();
+      await _offlineStore.runExclusivePendingSync(syncPendingActions);
     }
 
     try {
@@ -244,7 +244,7 @@ class MessagingRepository {
     }
 
     if (_offlineStore.getPendingActions().isNotEmpty) {
-      await syncPendingActions();
+      await _offlineStore.runExclusivePendingSync(syncPendingActions);
     }
 
     final mapped = _offlineStore.getMessagingThreadIdMap()[threadId];
@@ -481,13 +481,13 @@ class MessagingRepository {
   }
 
   Future<void> syncPendingActions() async {
-    final actions = _offlineStore.getPendingActions();
+    final actions = await _offlineStore.ensurePendingActionIds();
     if (actions.isEmpty) {
       return;
     }
 
     final cachedThreads = _cache.getCachedThreads();
-    final rewrittenQueue = <Map<String, dynamic>>[];
+    final handledActionIds = <String>{};
     final localThreadIdMap = Map<String, String>.from(
       _offlineStore.getMessagingThreadIdMap(),
     );
@@ -496,13 +496,16 @@ class MessagingRepository {
     for (final action in actions) {
       final type = action['type'] as String? ?? '';
       if (!type.startsWith('messaging.')) {
-        rewrittenQueue.add(action);
+        continue;
+      }
+
+      final actionId = action['actionId'] as String? ?? '';
+      if (actionId.isEmpty) {
         continue;
       }
 
       if (networkFailed) {
-        rewrittenQueue.add(action);
-        continue;
+        break;
       }
 
       try {
@@ -518,6 +521,7 @@ class MessagingRepository {
             final clientThreadId = payload['clientThreadId'] as String;
             localThreadIdMap[clientThreadId] = createdThread.id;
             _cache.replaceThreadId(cachedThreads, clientThreadId, createdThread);
+            handledActionIds.add(actionId);
             break;
           case 'messaging.sendMessage':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
@@ -527,6 +531,7 @@ class MessagingRepository {
             final content = payload['content'] as String?;
             if (content == null || content.isEmpty) {
               // Drop obsolete ciphertext-only pending actions from old clients.
+              handledActionIds.add(actionId);
               break;
             }
             final updatedThread = await _remote.sendMessageWithApiTone(
@@ -541,6 +546,7 @@ class MessagingRepository {
               clientMessageId: payload['clientMessageId'] as String?,
             );
             _cache.replaceThreadId(cachedThreads, resolvedThreadId, updatedThread);
+            handledActionIds.add(actionId);
             break;
           case 'messaging.markThreadRead':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
@@ -553,18 +559,21 @@ class MessagingRepository {
               resolvedThreadId,
               updatedThread,
             );
+            handledActionIds.add(actionId);
             break;
           default:
-            rewrittenQueue.add(action);
+            break;
         }
       } on ApiException catch (error) {
         if (error.statusCode >= 500) {
-          rethrow;
+          networkFailed = true;
+          continue;
         }
 
         // Mark-as-read is best-effort: permanent client errors must not block
         // the offline banner forever ("Synchronizuj" looking broken).
         if (type == 'messaging.markThreadRead') {
+          handledActionIds.add(actionId);
           continue;
         }
 
@@ -575,22 +584,22 @@ class MessagingRepository {
               localThreadIdMap[requestedThreadId] ?? requestedThreadId;
           if (requestedThreadId.startsWith('local_') &&
               resolvedThreadId == requestedThreadId) {
-            rewrittenQueue.add(action);
+            // Keep — local thread not mapped yet.
             continue;
           }
           // Thread gone on server — drop stale send instead of looping forever.
+          handledActionIds.add(actionId);
           continue;
         }
 
-        rewrittenQueue.add(action);
+        // Other 4xx: keep for retry / inspection.
       } catch (_) {
         networkFailed = true;
-        rewrittenQueue.add(action);
       }
     }
 
     await _cache.saveThreads(cachedThreads);
     await _offlineStore.saveMessagingThreadIdMap(localThreadIdMap);
-    await _offlineStore.savePendingActions(rewrittenQueue);
+    await _offlineStore.removeHandledPendingActions(handledActionIds);
   }
 }

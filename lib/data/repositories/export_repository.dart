@@ -14,7 +14,7 @@ class ExportRepository {
         _offlineStore = offlineStore;
 
   Future<List<ExportJob>> getExports() async {
-    await syncPendingActions();
+    await _offlineStore.runExclusivePendingSync(syncPendingActions);
 
     try {
       final payload = await _apiClient.getJson('/exports');
@@ -97,25 +97,28 @@ class ExportRepository {
   }
 
   Future<void> syncPendingActions() async {
-    final actions = _offlineStore.getPendingActions();
+    final actions = await _offlineStore.ensurePendingActionIds();
     if (actions.isEmpty) {
       return;
     }
 
     final cachedJobs = _getCachedJobs();
-    final rewrittenQueue = <Map<String, dynamic>>[];
+    final handledActionIds = <String>{};
     var networkFailed = false;
 
     for (final action in actions) {
       final type = action['type'] as String? ?? '';
       if (!type.startsWith('exports.')) {
-        rewrittenQueue.add(action);
+        continue;
+      }
+
+      final actionId = action['actionId'] as String? ?? '';
+      if (actionId.isEmpty) {
         continue;
       }
 
       if (networkFailed) {
-        rewrittenQueue.add(action);
-        continue;
+        break;
       }
 
       try {
@@ -131,22 +134,24 @@ class ExportRepository {
             final createdJob = exportJobFromJson(response);
             final clientExportId = payload['clientExportId'] as String;
             _replaceJob(cachedJobs, clientExportId, createdJob);
+            handledActionIds.add(actionId);
             break;
           default:
-            rewrittenQueue.add(action);
+            break;
         }
       } on ApiException catch (error) {
         if (error.statusCode >= 500) {
-          rethrow;
+          networkFailed = true;
+        } else {
+          handledActionIds.add(actionId);
         }
       } catch (_) {
         networkFailed = true;
-        rewrittenQueue.add(action);
       }
     }
 
     await _saveJobs(cachedJobs);
-    await _offlineStore.savePendingActions(rewrittenQueue);
+    await _offlineStore.removeHandledPendingActions(handledActionIds);
   }
 
   List<ExportJob> _getCachedJobs() {
