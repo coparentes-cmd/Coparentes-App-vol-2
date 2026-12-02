@@ -115,7 +115,8 @@ void main() {
         parentAId: 'user_demo_parent_a',
         parentBId: 'user_demo_parent_b',
       );
-      expect(net, closeTo(280.0, 0.0001));
+      // Phase D: accepted × splitRatio (same baseline as stage 0c).
+      expect(net, closeTo(230.0, 0.0001));
     });
 
     test('period boundary includes first/last day, excludes outside', () {
