@@ -277,59 +277,87 @@ class MessagingScreenState extends State<MessagingScreen>
   }) {
     // letter / letterTint kept for call-site compatibility; initials removed.
     final _ = (letter, letterTint);
-    return Container(
-      color: BrandTokens.bg,
-      padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: context.tr('Wróć'),
-            child: InkWell(
-              onTap: onBack,
-              child: const SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(
-                  child: Text(
-                    '←',
-                    style: TextStyle(
-                      fontSize: 22,
-                      color: BrandTokens.ink,
-                      height: 1,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          decoration: const BoxDecoration(color: BrandTokens.bg),
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+          child: Row(
+            children: [
+              Semantics(
+                button: true,
+                label: context.tr('Wróć'),
+                child: InkWell(
+                  onTap: onBack,
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Text(
+                        '←',
+                        style: TextStyle(
+                          fontSize: 22,
+                          color: BrandTokens.ink,
+                          height: 1,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: BrandText.h1.copyWith(color: BrandTokens.ink),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (subtitle != null && subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    style: BrandText.xs.copyWith(
-                      color: BrandTokens.muted,
-                      letterSpacing: 0,
-                      fontWeight: FontWeight.w400,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: BrandText.hero.copyWith(
+                        color: BrandTokens.ink,
+                        fontSize: 26,
+                        height: 1.1,
+                        letterSpacing: -0.26,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-              ],
-            ),
+                    if (subtitle != null && subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: BrandText.xs.copyWith(
+                          color: BrandTokens.muted,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SizedBox(
+            height: 2,
+            child: ColoredBox(color: BrandTokens.lineColor),
+          ),
+        ),
+        const Positioned(
+          left: 0,
+          bottom: -3,
+          child: SizedBox(
+            width: 16,
+            height: 8,
+            child: ColoredBox(color: BrandTokens.accent),
+          ),
+        ),
+      ],
     );
   }
 
@@ -584,20 +612,45 @@ class MessagingScreenState extends State<MessagingScreen>
     );
 
     return ParentTabScaffold(
-      headerHeight: titleRowHeight,
-      headerColor: BrandTokens.bg,
-      header: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: BrandTokens.acqua, width: 2),
+      headerHeight: titleRowHeight + 48,
+      headerColor: BrandTokens.highlight,
+      header: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(
+            left: 16,
+            top: 10,
+            child: Text(
+              context.tr('Czat'),
+              style: BrandText.hero.copyWith(
+                color: BrandTokens.ink,
+                fontSize: 44,
+                height: 1.0,
+                letterSpacing: -0.88,
+              ),
+            ),
           ),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.centerLeft,
-        child: Text(
-          context.tr('Czat'),
-          style: BrandText.h1.copyWith(color: BrandTokens.ink),
-        ),
+          // Turkusowa linia przez całą szerokość karty
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 16,
+            child: SizedBox(
+              height: 3,
+              child: ColoredBox(color: BrandTokens.lineColor),
+            ),
+          ),
+          // Koralowy znacznik na lewym końcu linii
+          const Positioned(
+            left: 0,
+            bottom: 12,
+            child: SizedBox(
+              width: 22,
+              height: 11,
+              child: ColoredBox(color: BrandTokens.accent),
+            ),
+          ),
+        ],
       ),
       tabBar: TabBar(
         controller: _tabController,

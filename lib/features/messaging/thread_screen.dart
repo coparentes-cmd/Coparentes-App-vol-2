@@ -232,112 +232,141 @@ class ThreadScreenState extends State<ThreadScreen> {
         backgroundColor: BrandTokens.bg,
         body: Column(
           children: [
-            Container(
-              color: BrandTokens.bg,
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-              child: Row(
-                children: [
-                  Semantics(
-                    button: true,
-                    label: context.tr('Wróć'),
-                    child: InkWell(
-                      onTap: _handleBack,
-                      child: const SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(
-                          child: Text(
-                            '←',
-                            style: TextStyle(
-                              fontSize: 22,
-                              color: BrandTokens.ink,
-                              height: 1,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: const BoxDecoration(color: BrandTokens.bg),
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: context.tr('Wróć'),
+                        child: InkWell(
+                          onTap: _handleBack,
+                          child: const SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(
+                              child: Text(
+                                '←',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  color: BrandTokens.ink,
+                                  height: 1,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    color: isParentsInboxChannel(thread)
-                        ? BrandTokens.parentB
-                        : isScheduleChannel(thread)
-                            ? BrandTokens.solaceSoft
-                            : isFamilyChannel(thread)
-                                ? BrandTokens.hair
-                                : BrandTokens.cream,
-                    child: Text(
-                      threadListTitle(thread).isEmpty
-                          ? '?'
-                          : threadListTitle(thread)
-                              .characters
-                              .first
-                              .toUpperCase(),
-                      style: BrandText.h1.copyWith(
-                        color: BrandTokens.ink,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          context.tr(threadListTitle(thread)),
-                          style: BrandText.h1.copyWith(color: BrandTokens.ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          isParentsInboxChannel(thread)
-                              ? context.tr('drugi rodzic')
-                              : context.tr(
-                                  categoryChannelSubtitle(
-                                    isCategoryChannel(thread) ||
-                                            isScheduleChannel(thread) ||
-                                            isFamilyChannel(thread)
-                                        ? (thread.category == 'Finansowe'
-                                            ? 'Finanse'
-                                            : thread.category)
-                                        : thread.category,
-                                  ),
-                                ),
-                          style: BrandText.xs.copyWith(
-                            color: BrandTokens.muted,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: context.tr('Eksportuj wątek'),
-                    child: InkWell(
-                      onTap: () => _exportThread(context),
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(
-                          child: Text(
-                            '→',
-                            style: BrandText.m.copyWith(color: BrandTokens.olive),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        color: isParentsInboxChannel(thread)
+                            ? BrandTokens.parentB
+                            : isScheduleChannel(thread)
+                                ? BrandTokens.solaceSoft
+                                : isFamilyChannel(thread)
+                                    ? BrandTokens.hair
+                                    : BrandTokens.cream,
+                        child: Text(
+                          threadListTitle(thread).isEmpty
+                              ? '?'
+                              : threadListTitle(thread)
+                                  .characters
+                                  .first
+                                  .toUpperCase(),
+                          style: BrandText.h1.copyWith(
+                            color: BrandTokens.ink,
+                            fontSize: 20,
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              context.tr(threadListTitle(thread)),
+                              style: BrandText.hero.copyWith(
+                                color: BrandTokens.ink,
+                                fontSize: 26,
+                                height: 1.1,
+                                letterSpacing: -0.26,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              isParentsInboxChannel(thread)
+                                  ? context.tr('drugi rodzic')
+                                  : context.tr(
+                                      categoryChannelSubtitle(
+                                        isCategoryChannel(thread) ||
+                                                isScheduleChannel(thread) ||
+                                                isFamilyChannel(thread)
+                                            ? (thread.category == 'Finansowe'
+                                                ? 'Finanse'
+                                                : thread.category)
+                                            : thread.category,
+                                      ),
+                                    ),
+                              style: BrandText.xs.copyWith(
+                                color: BrandTokens.muted,
+                                letterSpacing: 0,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: context.tr('Eksportuj wątek'),
+                        child: InkWell(
+                          onTap: () => _exportThread(context),
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(
+                              child: Text(
+                                '→',
+                                style: BrandText.m
+                                    .copyWith(color: BrandTokens.olive),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SizedBox(
+                    height: 2,
+                    child: ColoredBox(color: BrandTokens.lineColor),
+                  ),
+                ),
+                const Positioned(
+                  left: 0,
+                  bottom: -3,
+                  child: SizedBox(
+                    width: 16,
+                    height: 8,
+                    child: ColoredBox(color: BrandTokens.accent),
+                  ),
+                ),
+              ],
             ),
             Expanded(
               child: ColoredBox(
