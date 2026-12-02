@@ -32,6 +32,7 @@ class OfflineSyncProvider extends ChangeNotifier {
   static const _financePollInterval = Duration(seconds: 10);
   static const _fullRefreshInterval = Duration(seconds: 30);
   bool _isSyncing = false;
+  bool _pausedAfterLogout = false;
   int _pendingCount = 0;
   String? _lastSyncError;
 
@@ -119,7 +120,7 @@ class OfflineSyncProvider extends ChangeNotifier {
   }
 
   Future<void> pollMessagingNow() async {
-    if (_isPollingMessaging || _refreshMessaging == null) {
+    if (_pausedAfterLogout || _isPollingMessaging || _refreshMessaging == null) {
       return;
     }
 
@@ -136,7 +137,7 @@ class OfflineSyncProvider extends ChangeNotifier {
   }
 
   Future<void> pollFinanceNow() async {
-    if (_isPollingFinance || _refreshFinance == null) {
+    if (_pausedAfterLogout || _isPollingFinance || _refreshFinance == null) {
       return;
     }
 
@@ -151,6 +152,9 @@ class OfflineSyncProvider extends ChangeNotifier {
   }
 
   Future<void> refreshStatus() async {
+    if (_pausedAfterLogout) {
+      return;
+    }
     final previousOnline = _isOnline;
     final previousPendingCount = _pendingCount;
     final online = await _apiClient.pingHealth();
@@ -225,6 +229,27 @@ class OfflineSyncProvider extends ChangeNotifier {
 
   Future<void> _syncPendingCountFromStore() async {
     await _refreshPendingCount();
+    notifyListeners();
+  }
+
+  /// Ignore poll/sync work after logout so expired-session storms stop.
+  void pauseAfterLogout() {
+    _pausedAfterLogout = true;
+    _isSyncing = false;
+    _isPollingMessaging = false;
+    _isPollingFinance = false;
+    _pendingCount = 0;
+    _lastSyncError = null;
+    notifyListeners();
+  }
+
+  /// Re-enable pollers after a fresh login/session apply.
+  void resumeAfterLogin() {
+    if (!_pausedAfterLogout) {
+      return;
+    }
+    _pausedAfterLogout = false;
+    unawaited(refreshStatus());
     notifyListeners();
   }
 
