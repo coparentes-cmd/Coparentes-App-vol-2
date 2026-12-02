@@ -22,9 +22,9 @@ class GeneralInboxTile extends StatelessWidget {
         color: selected
             ? AppTheme.primaryTeal.withValues(alpha: 0.08)
             : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -35,7 +35,7 @@ class GeneralInboxTile extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppTheme.primaryTeal.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                     border: selected
                         ? Border.all(color: AppTheme.primaryTeal, width: 2)
                         : null,

@@ -43,30 +43,6 @@ class ThreadTile extends StatelessWidget {
         .length;
   }
 
-  Color get _avatarTint {
-    if (isScheduleChannel(thread)) {
-      return BrandTokens.solaceSoft;
-    }
-    if (isFamilyChannel(thread)) {
-      return BrandTokens.hair;
-    }
-    if (isParentsInboxChannel(thread)) {
-      return BrandTokens.parentB;
-    }
-    if (isCustomUserThread(thread)) {
-      return BrandTokens.cream;
-    }
-    return BrandTokens.parentB;
-  }
-
-  String get _letter {
-    final title = threadListTitle(thread).trim();
-    if (title.isEmpty) {
-      return '?';
-    }
-    return title.characters.first.toUpperCase();
-  }
-
   bool _isSystemPreview(Message? message) {
     if (message == null) {
       return false;
@@ -86,7 +62,9 @@ class ThreadTile extends StatelessWidget {
     final unreadCount = _unreadCount;
 
     return Material(
-      color: selected ? BrandTokens.card.withValues(alpha: 0.35) : BrandTokens.bg,
+      color: selected
+          ? BrandTokens.ink.withValues(alpha: 0.06)
+          : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -102,17 +80,6 @@ class ThreadTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                color: _avatarTint,
-                child: Text(
-                  _letter,
-                  style: BrandText.h1.copyWith(color: BrandTokens.ink),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

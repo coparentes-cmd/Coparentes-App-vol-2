@@ -16,6 +16,7 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
+import 'chat_scroll_to_bottom_button.dart';
 import 'e2e_chat_gate.dart';
 import 'thread_messages_list.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -562,14 +563,29 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                           ),
                         ),
                       )
-                    : ThreadMessagesList(
-                    messages: visibleMessages,
-                    threadId: thread.id,
-                    threadCategory: panelCategory,
-                    viewerUserId: user?.id,
-                    allowPrivateTags: widget.allowPrivateTags,
-                    scrollController: _scrollController,
-                  ),
+                    : Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ThreadMessagesList(
+                              messages: visibleMessages,
+                              threadId: thread.id,
+                              threadCategory: panelCategory,
+                              viewerUserId: user?.id,
+                              allowPrivateTags: widget.allowPrivateTags,
+                              scrollController: _scrollController,
+                              showSenderNames:
+                                  panelCategory == familyCategoryChannel,
+                            ),
+                          ),
+                          Positioned(
+                            right: 12,
+                            bottom: 12,
+                            child: ChatScrollToBottomButton(
+                              controller: _scrollController,
+                            ),
+                          ),
+                        ],
+                      ),
           ),
         ),
         if (!isReadOnly)

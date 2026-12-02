@@ -155,7 +155,7 @@ class MessageGroupInfo {
   });
 
   bool get showSenderName => isFirstInGroup;
-  double get topSpacing => isFirstInGroup ? 10 : 2;
+  double get topSpacing => isFirstInGroup ? 8 : 2;
 }
 
 MessageGroupInfo messageGroupInfo(List<Message> messages, int index) {
