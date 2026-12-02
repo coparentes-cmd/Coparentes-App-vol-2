@@ -1096,4 +1096,23 @@ const enOverlay = <String, String>{
   'Nie udało się wygenerować raportu.': 'Could not generate the report.',
   'Raporty są dostępne tylko dla rodziców.':
       'Reports are available to parents only.',
+  // Stage 10 — Czat
+  'Z kalendarza:': 'From calendar:',
+  'Z KALENDARZA': 'FROM CALENDAR',
+  'Wczoraj': 'Yesterday',
+  'WCZORAJ': 'YESTERDAY',
+  'DZIŚ': 'TODAY',
+  'Wyczyść': 'Clear',
+  'STY': 'JAN',
+  'LUT': 'FEB',
+  'MAR': 'MAR',
+  'KWI': 'APR',
+  'MAJ': 'MAY',
+  'CZE': 'JUN',
+  'LIP': 'JUL',
+  'SIE': 'AUG',
+  'WRZ': 'SEP',
+  'PAŹ': 'OCT',
+  'LIS': 'NOV',
+  'GRU': 'DEC',
 };

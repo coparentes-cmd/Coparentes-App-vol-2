@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
 
 import '../services/message_attachment_service.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_text.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
 import 'floating_bottom_nav_shell.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -41,7 +42,7 @@ class MessageComposeBar extends StatefulWidget {
 class _MessageComposeBarState extends State<MessageComposeBar>
     with SingleTickerProviderStateMixin {
   static const double _emojiPickerHeight = 256;
-  static const double _sideBtn = 32;
+  static const double _sideBtn = 44;
 
   final FocusNode _focusNode = FocusNode();
   int _hintIndex = 0;
@@ -168,8 +169,11 @@ class _MessageComposeBarState extends State<MessageComposeBar>
         ? safe.bottom
         : FloatingBottomNavShell.contentBottomInset(context);
 
+    final attachEnabled = widget.pendingAttachments.length <
+        maxMessageAttachmentsPerMessage;
+
     return ColoredBox(
-      color: Colors.white,
+      color: BrandTokens.paper,
       child: Padding(
         padding: EdgeInsets.only(bottom: bottomClearance),
         child: Column(
@@ -177,9 +181,9 @@ class _MessageComposeBarState extends State<MessageComposeBar>
           mainAxisSize: MainAxisSize.min,
           children: [
             const Divider(
-              height: 0.5,
-              thickness: 0.5,
-              color: AppTheme.dividerColor,
+              height: 1,
+              thickness: 1,
+              color: BrandTokens.olive,
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -201,12 +205,20 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                         children: widget.pendingAttachments
                             .map(
                               (attachment) => InputChip(
-                                avatar:
-                                    const Icon(Icons.attach_file, size: 16),
+                                avatar: const Icon(
+                                  Icons.attach_file,
+                                  size: 16,
+                                  color: BrandTokens.olive,
+                                ),
                                 label: Text(
                                   '${attachment.name} (${formatAttachmentSize(attachment.sizeBytes)})',
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                  side: BorderSide(color: BrandTokens.hair),
+                                ),
+                                backgroundColor: BrandTokens.paper,
                                 onDeleted: () =>
                                     widget.onRemoveAttachment(attachment.id),
                               ),
@@ -217,158 +229,177 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _ComposeTapIcon(
-                        tooltip: context.tr('Dodaj załącznik'),
-                        icon: Icons.add_circle_outline,
-                        color: widget.pendingAttachments.length >=
-                                maxMessageAttachmentsPerMessage
-                            ? AppTheme.textHint
-                            : AppTheme.textSecondary,
-                        onPressed: widget.pendingAttachments.length >=
-                                maxMessageAttachmentsPerMessage
-                            ? null
-                            : widget.onPickAttachment,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFEFF4),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: const Color(0xFFE0E0E5)),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: Stack(
-                                    children: [
-                                      TextField(
-                                        controller: widget.controller,
-                                        focusNode: _focusNode,
-                                        maxLines: 5,
-                                        minLines:
-                                            _showCyclingPlaceholder ? 2 : 1,
-                                        textAlignVertical:
-                                            TextAlignVertical.top,
-                                        textInputAction: TextInputAction.send,
-                                        onSubmitted: (_) {
-                                          if (_canSend) {
-                                            widget.onSend?.call();
-                                          }
-                                        },
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          height: 1.35,
-                                          color: AppTheme.textPrimary,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText: _showCyclingPlaceholder
-                                              ? null
-                                              : 'Wiadomość',
-                                          hintStyle: const TextStyle(
-                                            color: AppTheme.textHint,
-                                          ),
-                                          border: InputBorder.none,
-                                          enabledBorder: InputBorder.none,
-                                          focusedBorder: InputBorder.none,
-                                          contentPadding:
-                                              const EdgeInsets.fromLTRB(
-                                            10,
-                                            8,
-                                            4,
-                                            8,
-                                          ),
-                                          isDense: true,
-                                        ),
-                                        onChanged: widget.onChanged,
-                                      ),
-                                      if (_showCyclingPlaceholder)
-                                        Positioned.fill(
-                                          child: IgnorePointer(
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                10,
-                                                8,
-                                                4,
-                                                8,
-                                              ),
-                                              child: Align(
-                                                alignment: Alignment.topLeft,
-                                                child: FadeTransition(
-                                                  opacity: _fadeAnim,
-                                                  child: Text(
-                                                    _currentPlaceholder,
-                                                    style: const TextStyle(
-                                                      fontSize: 15,
-                                                      height: 1.3,
-                                                      color: AppTheme.textHint,
-                                                    ),
-                                                    maxLines: 2,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
+                      Semantics(
+                        button: true,
+                        label: context.tr('Dodaj załącznik'),
+                        child: Tooltip(
+                          message: context.tr('Dodaj załącznik'),
+                          child: SizedBox(
+                            width: _sideBtn,
+                            height: _sideBtn,
+                            child: OutlinedButton(
+                              onPressed: attachEnabled
+                                  ? widget.onPickAttachment
+                                  : null,
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                side: BorderSide(
+                                  color: attachEnabled
+                                      ? BrandTokens.olive
+                                      : BrandTokens.hair,
                                 ),
-                                _ComposeTapIcon(
-                                  tooltip: context.tr('Emoji'),
-                                  icon: _emojiShowing
-                                      ? Icons.keyboard_outlined
-                                      : Icons.emoji_emotions_outlined,
-                                  color: _emojiShowing
-                                      ? AppTheme.primaryTeal
-                                      : AppTheme.textSecondary,
-                                  iconSize: 22,
-                                  onPressed: _toggleEmojiPicker,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
                                 ),
-                                const SizedBox(width: 2),
-                                if (widget.sending)
-                                  const SizedBox(
-                                    width: _sideBtn,
-                                    height: _sideBtn,
-                                    child: Padding(
-                                      padding: EdgeInsets.all(6),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  Material(
-                                    color: _canSend
-                                        ? AppTheme.primaryTeal
-                                        : const Color(0xFFD1D5DB),
-                                    shape: const CircleBorder(),
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: _canSend ? widget.onSend : null,
-                                      child: SizedBox(
-                                        width: _sideBtn,
-                                        height: _sideBtn,
-                                        child: Icon(
-                                          Icons.arrow_upward_rounded,
-                                          color: _canSend
-                                              ? Colors.white
-                                              : const Color(0xFF9CA3AF),
-                                          size: 18,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
+                              ),
+                              child: Icon(
+                                Icons.attach_file,
+                                size: 20,
+                                color: attachEnabled
+                                    ? BrandTokens.olive
+                                    : BrandTokens.muted,
+                              ),
                             ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            TextField(
+                              controller: widget.controller,
+                              focusNode: _focusNode,
+                              maxLines: 5,
+                              minLines: _showCyclingPlaceholder ? 2 : 1,
+                              textAlignVertical: TextAlignVertical.top,
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) {
+                                if (_canSend) {
+                                  widget.onSend?.call();
+                                }
+                              },
+                              style: BrandText.m.copyWith(color: BrandTokens.ink),
+                              decoration: InputDecoration(
+                                hintText: _showCyclingPlaceholder
+                                    ? null
+                                    : context.tr('Wiadomość'),
+                                hintStyle: BrandText.s.copyWith(
+                                  color: BrandTokens.muted,
+                                ),
+                                filled: false,
+                                isDense: true,
+                                contentPadding: const EdgeInsets.fromLTRB(
+                                  0,
+                                  10,
+                                  40,
+                                  10,
+                                ),
+                                border: const UnderlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: BrandTokens.olive,
+                                    width: 1,
+                                  ),
+                                ),
+                                enabledBorder: const UnderlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: BrandTokens.olive,
+                                    width: 1,
+                                  ),
+                                ),
+                                focusedBorder: const UnderlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: BrandTokens.olive,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                              onChanged: widget.onChanged,
+                            ),
+                            if (_showCyclingPlaceholder)
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      0,
+                                      10,
+                                      40,
+                                      10,
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.topLeft,
+                                      child: FadeTransition(
+                                        opacity: _fadeAnim,
+                                        child: Text(
+                                          _currentPlaceholder,
+                                          style: BrandText.s.copyWith(
+                                            color: BrandTokens.muted,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: _ComposeTapIcon(
+                                tooltip: context.tr('Emoji'),
+                                icon: _emojiShowing
+                                    ? Icons.keyboard_outlined
+                                    : Icons.emoji_emotions_outlined,
+                                color: _emojiShowing
+                                    ? BrandTokens.action
+                                    : BrandTokens.olive,
+                                iconSize: 22,
+                                onPressed: _toggleEmojiPicker,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (widget.sending)
+                        const SizedBox(
+                          width: 64,
+                          height: 44,
+                          child: Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 44,
+                          child: FilledButton(
+                            key: const Key('message_compose_send'),
+                            onPressed: _canSend ? widget.onSend : null,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: BrandTokens.action,
+                              foregroundColor: BrandTokens.actionFg,
+                              disabledBackgroundColor: BrandTokens.hair,
+                              disabledForegroundColor: BrandTokens.muted,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              minimumSize: const Size(64, 44),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              textStyle: BrandText.s.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            child: Text(context.tr('Wyślij')),
+                          ),
+                        ),
                     ],
                   ),
                 ],
@@ -387,7 +418,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                     checkPlatformCompatibility: true,
                     locale: const Locale('en'),
                     emojiViewConfig: EmojiViewConfig(
-                      backgroundColor: const Color(0xFFF7F7F9),
+                      backgroundColor: BrandTokens.paper,
                       emojiSizeMax: 28 *
                           (foundation.defaultTargetPlatform ==
                                   TargetPlatform.iOS
@@ -396,22 +427,22 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                     ),
                     categoryViewConfig: const CategoryViewConfig(
                       initCategory: Category.SMILEYS,
-                      backgroundColor: Color(0xFFF7F7F9),
-                      indicatorColor: AppTheme.primaryTeal,
-                      iconColorSelected: AppTheme.primaryTeal,
-                      backspaceColor: AppTheme.primaryTeal,
+                      backgroundColor: BrandTokens.paper,
+                      indicatorColor: BrandTokens.action,
+                      iconColorSelected: BrandTokens.action,
+                      backspaceColor: BrandTokens.action,
                     ),
                     bottomActionBarConfig: const BottomActionBarConfig(
-                      backgroundColor: AppTheme.primaryTeal,
-                      buttonIconColor: Colors.white,
+                      backgroundColor: BrandTokens.action,
+                      buttonIconColor: BrandTokens.actionFg,
                     ),
                     searchViewConfig: const SearchViewConfig(
-                      backgroundColor: Color(0xFFF7F7F9),
-                      buttonIconColor: AppTheme.textSecondary,
+                      backgroundColor: BrandTokens.paper,
+                      buttonIconColor: BrandTokens.muted,
                       hintText: 'Search emoji',
                     ),
                     skinToneConfig: const SkinToneConfig(
-                      indicatorColor: AppTheme.primaryTeal,
+                      indicatorColor: BrandTokens.action,
                     ),
                   ),
                 ),
@@ -423,7 +454,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
   }
 }
 
-/// Fixed 32×32 tap target — avoids IconButton's default 48px min size on web.
+/// Fixed 44×44 tap target for emoji / keyboard toggle.
 class _ComposeTapIcon extends StatelessWidget {
   final String tooltip;
   final IconData icon;
@@ -443,13 +474,16 @@ class _ComposeTapIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: SizedBox(
-        width: _MessageComposeBarState._sideBtn,
-        height: _MessageComposeBarState._sideBtn,
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: Icon(icon, size: iconSize, color: color),
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: InkWell(
+            onTap: onPressed,
+            child: Icon(icon, size: iconSize, color: color),
+          ),
         ),
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 
 bool messageIsUnreadForViewer(Message message, String viewerUserId) {
   return !message.isRead && message.senderId != viewerUserId;
@@ -176,28 +176,12 @@ BorderRadius imessageBubbleRadius({
   required bool isFirstInGroup,
   required bool isLastInGroup,
 }) {
-  const large = 20.0;
-  const small = 5.0;
-
-  if (isMe) {
-    return BorderRadius.only(
-      topLeft: const Radius.circular(large),
-      topRight: Radius.circular(isFirstInGroup ? large : small),
-      bottomLeft: const Radius.circular(large),
-      bottomRight: Radius.circular(isLastInGroup ? small : small),
-    );
-  }
-
-  return BorderRadius.only(
-    topLeft: Radius.circular(isFirstInGroup ? large : small),
-    topRight: const Radius.circular(large),
-    bottomLeft: Radius.circular(isLastInGroup ? small : small),
-    bottomRight: const Radius.circular(large),
-  );
+  // Stage 10: brand radius 0 (WhatsApp layout kept; iMessage radii removed).
+  return BorderRadius.zero;
 }
 
-/// iMessage-style chat canvas background — light and airy.
-const Color imessageChatBackground = Color(0xFFF6F7FA);
+/// Chat canvas background — brand paper/tint.
+const Color imessageChatBackground = BrandTokens.bg;
 
 UserRole? senderRoleForMessage(Message message, Workspace? workspace) {
   if (workspace == null) {
@@ -231,37 +215,35 @@ class MessageBubbleStyle {
   });
 }
 
-MessageBubbleStyle messageBubbleStyleForRole(UserRole? role) {
-  switch (role) {
-    case UserRole.parentA:
-      return MessageBubbleStyle(
-        backgroundColor: AppTheme.coralColor.withValues(alpha: 0.12),
-        borderColor: AppTheme.coralColor.withValues(alpha: 0.2),
-        textColor: const Color(0xFF3A2A28),
-        secondaryTextColor: const Color(0xFF6E5653),
-        senderNameColor: AppTheme.coralColor,
-        attachmentBackground: AppTheme.coralColor.withValues(alpha: 0.16),
-        attachmentForeground: const Color(0xFF5C3330),
-      );
-    case UserRole.parentB:
-      return MessageBubbleStyle(
-        backgroundColor: AppTheme.accentColor.withValues(alpha: 0.1),
-        borderColor: AppTheme.accentColor.withValues(alpha: 0.22),
-        textColor: const Color(0xFF1A3348),
-        secondaryTextColor: const Color(0xFF4A6278),
-        senderNameColor: AppTheme.accentColor,
-        attachmentBackground: AppTheme.accentColor.withValues(alpha: 0.14),
-        attachmentForeground: const Color(0xFF1A4A7A),
-      );
-    default:
-      return const MessageBubbleStyle(
-        backgroundColor: Color(0xFFF1F3F6),
-        borderColor: Color(0xFFE3E7EE),
-        textColor: AppTheme.textPrimary,
-        secondaryTextColor: AppTheme.textSecondary,
-        senderNameColor: AppTheme.textSecondary,
-        attachmentBackground: Color(0xFFE8ECF2),
-        attachmentForeground: AppTheme.textSecondary,
-      );
+MessageBubbleStyle messageBubbleStyleForRole(
+  UserRole? role, {
+  bool isMe = true,
+}) {
+  // Stage 10: mine = parentASoft (no border); theirs = paper + hair.
+  // Role only tweaks sender-name colour in group chats (never coral as text).
+  final senderName = switch (role) {
+    UserRole.parentA => BrandTokens.parentA,
+    UserRole.parentB => BrandTokens.muted,
+    _ => BrandTokens.muted,
+  };
+  if (isMe) {
+    return MessageBubbleStyle(
+      backgroundColor: BrandTokens.parentASoft,
+      borderColor: Colors.transparent,
+      textColor: BrandTokens.ink,
+      secondaryTextColor: BrandTokens.muted,
+      senderNameColor: senderName,
+      attachmentBackground: BrandTokens.paper,
+      attachmentForeground: BrandTokens.olive,
+    );
   }
+  return MessageBubbleStyle(
+    backgroundColor: BrandTokens.paper,
+    borderColor: BrandTokens.hair,
+    textColor: BrandTokens.ink,
+    secondaryTextColor: BrandTokens.muted,
+    senderNameColor: senderName,
+    attachmentBackground: BrandTokens.bg,
+    attachmentForeground: BrandTokens.olive,
+  );
 }

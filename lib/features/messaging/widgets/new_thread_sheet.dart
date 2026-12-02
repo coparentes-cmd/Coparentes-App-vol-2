@@ -5,6 +5,8 @@ import '../../../config/messaging_categories.dart';
 import '../../../providers/app_provider.dart';
 import '../../../providers/messaging_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
@@ -42,22 +44,16 @@ class NewThreadSheetState extends State<NewThreadSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.tr('Nowy wątek'),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
+          Text(
+            context.tr('Nowy wątek'),
+            style: BrandText.h1.copyWith(color: BrandTokens.ink),
           ),
           SizedBox(height: 8),
           Text(
             context.tr(
               'Wątek pojawi się w zakładce Wszystkie. Możesz oznaczać wiadomości prywatnymi etykietami (np. szkoła, zdrowie, finanse).',
             ),
-            style: TextStyle(
-              fontSize: 13,
-              color: AppTheme.textSecondary,
-            ),
+            style: BrandText.s.copyWith(color: BrandTokens.muted),
           ),
           SizedBox(height: 16),
           TextField(

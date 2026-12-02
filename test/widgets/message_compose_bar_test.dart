@@ -41,7 +41,7 @@ void main() {
     await pumpBar(tester, controller: controller);
     await tester.pumpAndSettle();
 
-    final send = find.byIcon(Icons.arrow_upward_rounded);
+    final send = find.byKey(const Key('message_compose_send'));
     expect(send, findsOneWidget);
     final box = tester.getRect(send);
     expect(box.right, lessThanOrEqualTo(320.0 + 0.5));

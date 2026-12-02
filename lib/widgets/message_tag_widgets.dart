@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/message_tags.dart';
 import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 class MessageTagChip extends StatelessWidget {
@@ -18,7 +19,6 @@ class MessageTagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = messageTagColor(tag);
     final padding = compact
         ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2)
         : const EdgeInsets.symmetric(horizontal: 10, vertical: 4);
@@ -26,15 +26,17 @@ class MessageTagChip extends StatelessWidget {
     final chip = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: BrandTokens.paper,
+        border: Border.all(
+          color: BrandTokens.hair,
+          width: BrandTokens.hairlineWidth,
+        ),
       ),
       child: Text(
         messageTagDisplayLabel(tag),
         style: TextStyle(
           fontSize: compact ? 10 : 11,
-          color: color,
+          color: BrandTokens.ink,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -48,7 +50,6 @@ class MessageTagChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
         child: chip,
       ),
     );
