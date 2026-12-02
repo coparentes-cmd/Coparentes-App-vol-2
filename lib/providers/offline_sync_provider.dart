@@ -182,7 +182,9 @@ class OfflineSyncProvider extends ChangeNotifier {
   }
 
   Future<void> syncNow() async {
-    if (_isSyncing || _offlineStore.isPendingSyncRunning) {
+    if (_pausedAfterLogout ||
+        _isSyncing ||
+        _offlineStore.isPendingSyncRunning) {
       return;
     }
 
