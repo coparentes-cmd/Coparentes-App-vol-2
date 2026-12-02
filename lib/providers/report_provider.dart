@@ -35,7 +35,9 @@ List<CalendarEvent> calendarEventsInRange(
   DateTime to,
 ) {
   return events
-      .where((e) => reportDayInRange(e.startDate, from, to))
+      .where(
+        (e) => e.deletedAt == null && reportDayInRange(e.startDate, from, to),
+      )
       .toList(growable: false);
 }
 

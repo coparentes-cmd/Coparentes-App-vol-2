@@ -572,13 +572,21 @@ class CalendarProvider extends ChangeNotifier {
     final proposedDay = normalizeScheduleDate(swap.proposedDate);
     final schedule = _custodySchedule;
 
-    // Exchange the schedule custodians for these two days (idempotent).
-    final originalCustodian = schedule != null
-        ? custodianForScheduleDate(schedule, originalDay)
-        : UserRole.parentA;
-    final proposedCustodian = schedule != null
-        ? custodianForScheduleDate(schedule, proposedDay)
-        : UserRole.parentB;
+    // Prefer live slot custodians (exceptions/prior swaps); fall back to pattern.
+    UserRole custodianOn(DateTime day, UserRole fallback) {
+      final index = _custodySlots.indexWhere(
+        (slot) => isSameCustodyDay(slot.date, day),
+      );
+      if (index >= 0) {
+        return _custodySlots[index].custodian;
+      }
+      return schedule != null
+          ? custodianForScheduleDate(schedule, day)
+          : fallback;
+    }
+
+    final originalCustodian = custodianOn(originalDay, UserRole.parentA);
+    final proposedCustodian = custodianOn(proposedDay, UserRole.parentB);
 
     void upsertSwapOverride(DateTime day, UserRole custodian) {
       final index = _custodySlots.indexWhere(

@@ -1,4 +1,5 @@
 import '../../models/models.dart';
+import '../../utils/calendar_date_utils.dart';
 import '../api/app_api_client.dart';
 import '../local/offline_store.dart';
 import '../serializers/api_serializers.dart';
@@ -45,8 +46,8 @@ class ExportRepository {
     try {
       final payload = await _apiClient.postJson('/exports', {
         'type': exportTypeToApi(type),
-        'fromDate': fromDate.toIso8601String(),
-        'toDate': toDate.toIso8601String(),
+        'fromDate': exportRangeFromApi(fromDate),
+        'toDate': exportRangeToApi(toDate),
         'threadId': threadId,
       });
       final job = exportJobFromJson(payload);
@@ -73,8 +74,8 @@ class ExportRepository {
         'payload': {
           'clientExportId': localJob.id,
           'type': exportTypeToApi(type),
-          'fromDate': fromDate.toIso8601String(),
-          'toDate': toDate.toIso8601String(),
+          'fromDate': exportRangeFromApi(fromDate),
+          'toDate': exportRangeToApi(toDate),
           'threadId': threadId,
         },
       });

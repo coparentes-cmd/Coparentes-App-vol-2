@@ -9,6 +9,7 @@ class MessagingLocalCache {
   /// In-memory copy — web [OfflineStore.saveThreads] is a no-op, but child send
   /// still needs a session-local cache after [getThreads].
   List<MessageThread> _memoryThreads = const [];
+  Map<String, List<MessageReaction>> _memoryReactions = const {};
 
   MessagingLocalCache({required OfflineStore offlineStore})
     : _offlineStore = offlineStore;
@@ -28,6 +29,20 @@ class MessagingLocalCache {
   Future<void> saveThreads(List<MessageThread> threads) async {
     _memoryThreads = List<MessageThread>.from(threads);
     await _offlineStore.saveThreads(threads.map(messageThreadToJson).toList());
+  }
+
+  Map<String, List<MessageReaction>> getCachedReactions() =>
+      Map<String, List<MessageReaction>>.from(
+        _memoryReactions.map(
+          (key, value) => MapEntry(key, List<MessageReaction>.from(value)),
+        ),
+      );
+
+  void saveReactions(Map<String, List<MessageReaction>> reactions) {
+    _memoryReactions = {
+      for (final entry in reactions.entries)
+        entry.key: List<MessageReaction>.from(entry.value),
+    };
   }
 
   Future<void> saveMessageTags(Map<String, Set<String>> tags) {

@@ -248,7 +248,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
         .toUpperCase();
 
     final allEvents = <CalendarEvent>[
-      ...calendar.events,
+      ...calendar.events.where((e) => e.deletedAt == null),
     ];
     final planHint = ChildStoneHints.planAffairs(eventsToday.length);
     final calendarHint = ChildStoneHints.calendarNext(

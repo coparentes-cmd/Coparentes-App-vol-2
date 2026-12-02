@@ -226,6 +226,26 @@ class OfflineSyncProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Stop polling after logout so child/parent APIs are not hit with a dead session.
+  void pauseAfterLogout() {
+    _messagingTimer?.cancel();
+    _messagingTimer = null;
+    _financeTimer?.cancel();
+    _financeTimer = null;
+    _fullRefreshTimer?.cancel();
+    _fullRefreshTimer = null;
+    _isSyncing = false;
+    _pendingCount = 0;
+    _lastSyncError = null;
+    _isOnline = true;
+    notifyListeners();
+  }
+
+  /// Restart timers after a new session is hydrated.
+  void resumeAfterLogin() {
+    unawaited(initialize());
+  }
+
   @override
   void dispose() {
     _messagingTimer?.cancel();

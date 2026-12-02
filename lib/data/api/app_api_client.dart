@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -41,7 +42,21 @@ class AppApiClient {
     _httpClient.close();
   }
 
-  bool isNetworkError(Object error) => error is! ApiException;
+  /// True for clear connectivity failures that mean the request never reached
+  /// (or was not applied by) the server.
+  ///
+  /// [TimeoutException] is excluded: the write may already have succeeded and
+  /// queuing would create duplicates on the next sync.
+  bool isNetworkError(Object error) {
+    if (error is ApiException) return false;
+    if (error is TimeoutException) return false;
+    if (error is http.ClientException) return true;
+    // IO SocketException / HttpException are not importable on web; match by name.
+    final name = error.runtimeType.toString();
+    return name.contains('SocketException') ||
+        name.contains('HttpException') ||
+        name.contains('HandshakeException');
+  }
 
   Future<Map<String, dynamic>> getJson(String path) async {
     final response = await _httpClient

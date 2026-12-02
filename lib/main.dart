@@ -353,6 +353,7 @@ class _AppGate extends StatefulWidget {
 class _AppGateState extends State<_AppGate> {
   String? _hydratedUserId;
   bool _e2eCacheBridgeWired = false;
+  bool _logoutHooksWired = false;
   /// Hold branded splash briefly so cold-start rotation is visible.
   bool _bootSplashMinElapsed = false;
   /// True after spin has finished front-facing and splash may leave.
@@ -371,12 +372,25 @@ class _AppGateState extends State<_AppGate> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_e2eCacheBridgeWired) {
-      return;
+    if (!_e2eCacheBridgeWired) {
+      _e2eCacheBridgeWired = true;
+      context.read<AppProvider>().onE2eSessionChanged =
+          context.read<MessagingProvider>().clearDecryptCaches;
     }
-    _e2eCacheBridgeWired = true;
-    context.read<AppProvider>().onE2eSessionChanged =
-        context.read<MessagingProvider>().clearDecryptCaches;
+    if (!_logoutHooksWired) {
+      _logoutHooksWired = true;
+      final app = context.read<AppProvider>();
+      app.beforeLogout =
+          () => context.read<PushRegistrationService>().unregisterCurrentDevice();
+      app.onLoggedOut = () {
+        context.read<MessagingProvider>().clear();
+        context.read<FinanceProvider>().clear();
+        context.read<CalendarProvider>().clear();
+        context.read<DocumentsProvider>().clear();
+        context.read<ExportsProvider>().clear();
+        context.read<OfflineSyncProvider>().pauseAfterLogout();
+      };
+    }
   }
 
   Widget _bootSplash({required bool settle}) {
@@ -396,11 +410,8 @@ class _AppGateState extends State<_AppGate> {
   Widget _resolveHome(AppProvider appProvider) {
     final user = appProvider.currentUser;
     if (user == null) {
-      if (_hydratedUserId != null) {
-        unawaited(
-          context.read<PushRegistrationService>().unregisterCurrentDevice(),
-        );
-      }
+      // Push unregister + provider clear happen in AppProvider.logout hooks
+      // (beforeLogout / onLoggedOut) while the session token is still usable.
       _hydratedUserId = null;
       AnalyticsService.instance.logScreen('auth');
       return const RoleSelectionScreen();
@@ -540,17 +551,27 @@ class _AppGateState extends State<_AppGate> {
         // Sync GA4 with ANALYTICS consent (no-op for child / denied).
         await appProvider.loadUserConsents();
 
+        offlineProvider.resumeAfterLogin();
+
         if (isChild) {
-          await messagingProvider.loadThreads(
-            viewerUserId: appProvider.currentUser?.id,
-            notifyEnabled: appProvider.notifyMessages,
-          );
+          try {
+            await messagingProvider.loadThreads(
+              viewerUserId: appProvider.currentUser?.id,
+              notifyEnabled: appProvider.notifyMessages,
+            );
+          } catch (_) {
+            // Offline hydrate — keep going with cache/empty.
+          }
           await calendarProvider.load();
         } else {
-          await messagingProvider.loadThreads(
-            viewerUserId: appProvider.currentUser?.id,
-            notifyEnabled: appProvider.notifyMessages,
-          );
+          try {
+            await messagingProvider.loadThreads(
+              viewerUserId: appProvider.currentUser?.id,
+              notifyEnabled: appProvider.notifyMessages,
+            );
+          } catch (_) {
+            // Offline hydrate — keep going with cache/empty.
+          }
           await exportsProvider.loadExports();
           await offlineProvider.refreshStatus();
           await calendarProvider.load();
