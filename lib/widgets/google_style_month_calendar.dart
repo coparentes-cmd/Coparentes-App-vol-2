@@ -133,54 +133,62 @@ class _GoogleStyleMonthCalendarState extends State<GoogleStyleMonthCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _MonthHeader(
-          focusedDay: widget.focusedDay,
-          onPrevious: () => widget.onMonthChanged(
-            DateTime(widget.focusedDay.year, widget.focusedDay.month - 1, 1),
+    // Month grid cannot host textScale 2.0 — cap the whole calendar chrome.
+    final rawScale = MediaQuery.textScalerOf(context).scale(1);
+    final cappedScale = rawScale.clamp(1.0, 1.25);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(cappedScale),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _MonthHeader(
+            focusedDay: widget.focusedDay,
+            onPrevious: () => widget.onMonthChanged(
+              DateTime(widget.focusedDay.year, widget.focusedDay.month - 1, 1),
+            ),
+            onNext: () => widget.onMonthChanged(
+              DateTime(widget.focusedDay.year, widget.focusedDay.month + 1, 1),
+            ),
+            onTodayPressed: widget.onTodayPressed,
           ),
-          onNext: () => widget.onMonthChanged(
-            DateTime(widget.focusedDay.year, widget.focusedDay.month + 1, 1),
-          ),
-          onTodayPressed: widget.onTodayPressed,
-        ),
-        Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: BrandTokens.bg,
-              border: Border.all(
-                color: BrandTokens.lineColor,
-                width: BrandTokens.lineWidth,
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: BrandTokens.bg,
+                border: Border.all(
+                  color: BrandTokens.lineColor,
+                  width: BrandTokens.lineWidth,
+                ),
+              ),
+              child: PageView.builder(
+                controller: _pageController,
+                // Parent ListView owns vertical scroll; month changes via arrows.
+                physics: const NeverScrollableScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                onPageChanged: _onVerticalPageChanged,
+                itemCount: _monthCount,
+                itemBuilder: (context, index) {
+                  final month = _monthByIndex(_firstMonth, index);
+                  return _MonthGrid(
+                    month: month,
+                    selectedDay: widget.selectedDay,
+                    accentColor: widget.accentColor,
+                    getSlotsForDay: widget.getSlotsForDay,
+                    getEventsForDay: widget.getEventsForDay,
+                    isExceptionDay: widget.isExceptionDay,
+                    hasPendingException: widget.hasPendingException,
+                    onDaySelected: widget.onDaySelected,
+                    onDayTap: widget.onDayTap,
+                    onEventDoubleTap: widget.onEventDoubleTap,
+                  );
+                },
               ),
             ),
-            child: PageView.builder(
-              controller: _pageController,
-              // Parent ListView owns vertical scroll; month changes via arrows.
-              physics: const NeverScrollableScrollPhysics(),
-              scrollDirection: Axis.horizontal,
-              onPageChanged: _onVerticalPageChanged,
-              itemCount: _monthCount,
-              itemBuilder: (context, index) {
-                final month = _monthByIndex(_firstMonth, index);
-                return _MonthGrid(
-                  month: month,
-                  selectedDay: widget.selectedDay,
-                  accentColor: widget.accentColor,
-                  getSlotsForDay: widget.getSlotsForDay,
-                  getEventsForDay: widget.getEventsForDay,
-                  isExceptionDay: widget.isExceptionDay,
-                  hasPendingException: widget.hasPendingException,
-                  onDaySelected: widget.onDaySelected,
-                  onDayTap: widget.onDayTap,
-                  onEventDoubleTap: widget.onEventDoubleTap,
-                );
-              },
-            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -214,7 +222,8 @@ class _MonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const daysOfWeekHeight = 30.0;
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final daysOfWeekHeight = (30.0 * textScale).clamp(30.0, 56.0);
         final availableHeight = constraints.maxHeight.isFinite
             ? constraints.maxHeight
             : 600.0;

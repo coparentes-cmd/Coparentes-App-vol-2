@@ -116,7 +116,7 @@ void main() {
     expect(find.text('Kalendarz opieki'), findsOneWidget);
     expect(find.byType(ChildCalendarHeader), findsNothing);
     expect(find.byType(GoogleStyleMonthCalendar), findsOneWidget);
-    expect(find.byTooltip('Nowe zdarzenie'), findsOneWidget);
+    expect(find.text('Dodaj'), findsOneWidget);
   });
 
   testWidgets('child CalendarScreen is read-only month and week', (tester) async {

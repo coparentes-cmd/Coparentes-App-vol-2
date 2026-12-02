@@ -117,13 +117,15 @@ class SelectedDayCard extends StatelessWidget {
             ],
             if (slot != null && label != null) ...[
               const SizedBox(height: BrandTokens.space12),
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: BrandTokens.space8,
+                runSpacing: BrandTokens.space4,
                 children: [
                   Text(
                     context.tr('Opieka'),
                     style: BrandText.small.copyWith(color: BrandTokens.muted),
                   ),
-                  const SizedBox(width: BrandTokens.space8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
@@ -135,19 +137,14 @@ class SelectedDayCard extends StatelessWidget {
                       style: BrandText.tag.copyWith(color: chipFg),
                     ),
                   ),
-                  if (slot!.handoverTime != null) ...[
-                    const SizedBox(width: BrandTokens.space8),
-                    Expanded(
-                      child: Text(
-                        '${context.tr('Przekazanie')}: ${slot!.handoverTime}',
-                        textAlign: TextAlign.end,
-                        overflow: TextOverflow.ellipsis,
-                        style: BrandText.small.copyWith(
-                          color: BrandTokens.muted,
-                        ),
+                  if (slot!.handoverTime != null)
+                    Text(
+                      '${context.tr('Przekazanie')}: ${slot!.handoverTime}',
+                      overflow: TextOverflow.ellipsis,
+                      style: BrandText.small.copyWith(
+                        color: BrandTokens.muted,
                       ),
                     ),
-                  ],
                 ],
               ),
               if (slot!.handoverLocation != null) ...[

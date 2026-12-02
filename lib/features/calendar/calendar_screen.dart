@@ -301,8 +301,27 @@ class CalendarScreenState extends State<CalendarScreen> {
                   color: BrandTokens.creamLight,
                   fontSize: 22,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              actions: actions,
+              actions: actions == null
+                  ? null
+                  : [
+                      // Cap width so textScale 1.3/2.0 does not overflow AppBar.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.52,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: actions,
+                          ),
+                        ),
+                      ),
+                    ],
             ),
           ),
           SizedBox(
@@ -440,13 +459,15 @@ class CalendarScreenState extends State<CalendarScreen> {
     // under the nav and the list only "bounces".
     final bodyH = media.size.height - media.padding.vertical - 160;
     final showDayCard = _mobileShowsSelectedDayCard;
-    // Month grid needs header (~64) + weekday row (30) + 6 rows.
-    // Keep enough height that cells stay usable after the day card opens.
-    final calendarHeight = showDayCard
-        ? (_viewMode == CalendarViewMode.week
+    final textScale = media.textScaler.scale(1);
+    // Month grid needs header + weekday row + 6 rows. At large textScale the
+    // month title alone eats the short "card open" height — keep the grid tall
+    // enough and let the day card scroll below.
+    final calendarHeight = (!showDayCard || textScale >= 1.5)
+        ? bodyH.clamp(360.0, 560.0)
+        : (_viewMode == CalendarViewMode.week
             ? (bodyH * 0.62).clamp(280.0, 400.0)
-            : (bodyH * 0.58).clamp(340.0, 420.0))
-        : bodyH.clamp(360.0, 560.0);
+            : (bodyH * 0.58).clamp(340.0, 420.0));
 
     return ListView(
       controller: _mobileScrollController,
