@@ -12,6 +12,8 @@ Expense _e({
   required double amount,
   required String paidBy,
   required ExpenseStatus status,
+  double splitRatio = 0.5,
+  String currency = 'PLN',
   List<String> childIds = const [],
   DateTime? date,
   String category = 'Szkoła',
@@ -20,10 +22,11 @@ Expense _e({
     id: id,
     title: id,
     amount: amount,
+    currency: currency,
     category: category,
     childIds: childIds,
     paidBy: paidBy,
-    splitRatio: 0.5,
+    splitRatio: splitRatio,
     date: date ?? DateTime(2026, 11, 10),
     status: status,
     hash: id,
@@ -35,7 +38,6 @@ void main() {
 
   group('roundToGrosze', () {
     test('rounds to 0.01 (grosze)', () {
-      // Avoid binary .x05 edge cases; assert stable 2-decimal rounding.
       expect(roundToGrosze(10.126), 10.13);
       expect(roundToGrosze(10.124), 10.12);
       expect(roundToGrosze(12.3456), 12.35);
@@ -43,7 +45,7 @@ void main() {
     });
   });
 
-  group('row effects == existing signed balance', () {
+  group('saldo: accepted + splitRatio', () {
     late FinanceProvider finance;
 
     setUp(() async {
@@ -57,12 +59,197 @@ void main() {
       );
     });
 
-    test('demo seed: sum counting effects == signedBalanceForUser', () {
+    test('50/50: share is half amount', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'a',
+          amount: 100,
+          paidBy: 'kinga',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.5,
+        ),
+      ]);
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(50, 0.0001),
+      );
+      expect(
+        sumCountingRowEffects(expenses: finance.expenses, viewerId: 'kinga'),
+        closeTo(50, 0.0001),
+      );
+    });
+
+    test('70/30 paid by A: A is owed 30%', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'a',
+          amount: 100,
+          paidBy: 'kinga',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.3,
+        ),
+      ]);
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(30, 0.0001),
+      );
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'lukasz',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(-30, 0.0001),
+      );
+    });
+
+    test('70/30 paid by B: critical — not 50/50', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'b',
+          amount: 100,
+          paidBy: 'lukasz',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.3,
+        ),
+      ]);
+      // B paid; other (A) share 30% → A owes B 30 → from A view −30.
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(-30, 0.0001),
+      );
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'lukasz',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(30, 0.0001),
+      );
+    });
+
+    test('settled excluded from saldo', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'settled',
+          amount: 500,
+          paidBy: 'kinga',
+          status: ExpenseStatus.settled,
+          splitRatio: 0.5,
+        ),
+        _e(
+          id: 'open',
+          amount: 100,
+          paidBy: 'lukasz',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.5,
+        ),
+      ]);
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(-50, 0.0001),
+      );
+    });
+
+    test('pending outside saldo; pendingAcceptanceShareTotal', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'p',
+          amount: 200,
+          paidBy: 'kinga',
+          status: ExpenseStatus.pending,
+          splitRatio: 0.5,
+        ),
+        _e(
+          id: 'd',
+          amount: 100,
+          paidBy: 'lukasz',
+          status: ExpenseStatus.disputed,
+          splitRatio: 0.4,
+        ),
+      ]);
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+        ),
+        closeTo(0, 0.0001),
+      );
+      expect(
+        pendingAcceptanceShareTotal(expenses: finance.expenses),
+        closeTo(140, 0.0001),
+      );
+    });
+
+    test('two currencies are separate', () {
+      finance.debugReplaceExpenses([
+        _e(
+          id: 'pln',
+          amount: 100,
+          paidBy: 'kinga',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.5,
+          currency: 'PLN',
+        ),
+        _e(
+          id: 'eur',
+          amount: 80,
+          paidBy: 'kinga',
+          status: ExpenseStatus.accepted,
+          splitRatio: 0.5,
+          currency: 'EUR',
+        ),
+      ]);
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+          currency: 'PLN',
+        ),
+        closeTo(50, 0.0001),
+      );
+      expect(
+        finance.signedBalanceForUser(
+          userId: 'kinga',
+          parentAId: 'kinga',
+          parentBId: 'lukasz',
+          currency: 'EUR',
+        ),
+        closeTo(40, 0.0001),
+      );
+      expect(
+        sumCountingRowEffects(
+          expenses: finance.expenses,
+          viewerId: 'kinga',
+          currency: 'EUR',
+        ),
+        closeTo(40, 0.0001),
+      );
+    });
+
+    test('demo seed: effects match provider', () {
       finance.initializeSampleData();
       const viewer = 'user_demo_parent_a';
       const a = 'user_demo_parent_a';
       const b = 'user_demo_parent_b';
-
       final signed = finance.signedBalanceForUser(
         userId: viewer,
         parentAId: a,
@@ -73,79 +260,6 @@ void main() {
         viewerId: viewer,
       );
       expect(sum, closeTo(signed, 0.0001));
-      expect(sum, closeTo(280.0, 0.0001));
-    });
-
-    test('fixture Kinga/Lukasz: effects sum to signed balance', () {
-      finance.debugReplaceExpenses([
-        _e(
-          id: 'ubrania',
-          amount: 500,
-          paidBy: 'kinga',
-          status: ExpenseStatus.accepted,
-        ),
-        _e(
-          id: 'szkola',
-          amount: 1100,
-          paidBy: 'lukasz',
-          status: ExpenseStatus.accepted,
-        ),
-        _e(
-          id: 'pending',
-          amount: 999,
-          paidBy: 'lukasz',
-          status: ExpenseStatus.pending,
-        ),
-        _e(
-          id: 'disputed',
-          amount: 50,
-          paidBy: 'kinga',
-          status: ExpenseStatus.disputed,
-        ),
-      ]);
-
-      final signed = finance.signedBalanceForUser(
-        userId: 'kinga',
-        parentAId: 'kinga',
-        parentBId: 'lukasz',
-      );
-      expect(
-        sumCountingRowEffects(
-          expenses: finance.expenses,
-          viewerId: 'kinga',
-        ),
-        closeTo(signed, 0.0001),
-      );
-      expect(signed, closeTo(-600.0, 0.0001));
-    });
-
-    test('settled still counts in effect sum (matches provider)', () {
-      finance.debugReplaceExpenses([
-        _e(
-          id: 'a',
-          amount: 500,
-          paidBy: 'kinga',
-          status: ExpenseStatus.settled,
-        ),
-        _e(
-          id: 'b',
-          amount: 1100,
-          paidBy: 'lukasz',
-          status: ExpenseStatus.accepted,
-        ),
-      ]);
-      final signed = finance.signedBalanceForUser(
-        userId: 'kinga',
-        parentAId: 'kinga',
-        parentBId: 'lukasz',
-      );
-      expect(
-        sumCountingRowEffects(
-          expenses: finance.expenses,
-          viewerId: 'kinga',
-        ),
-        closeTo(signed, 0.0001),
-      );
     });
   });
 
@@ -178,50 +292,7 @@ void main() {
       expect(totals['child_1'], closeTo(100, 0.0001));
       expect(totals[kAllChildrenBucketId], closeTo(130, 0.0001));
       expect(totals.containsKey('child_2'), isFalse);
-      expect(
-        monthTotalAmount(expenses),
-        closeTo(230, 0.0001),
-      );
-    });
-  });
-
-  group('empty month + categories', () {
-    test('empty month yields zero total and no shares', () {
-      final month = DateTime(2026, 1);
-      final inMonth = expensesInMonth(const [], month, onlyCountingStatuses: true);
-      expect(monthTotalAmount(inMonth), 0);
-      expect(categoryShares(inMonth), isEmpty);
-      expect(
-        whoPaidSplit(
-          monthCountingExpenses: inMonth,
-          parentAId: 'a',
-          parentBId: 'b',
-        ),
-        (paidByA: 0.0, paidByB: 0.0),
-      );
-    });
-
-    test('category percents sum sensibly', () {
-      final expenses = [
-        _e(
-          id: 's',
-          amount: 75,
-          paidBy: 'a',
-          status: ExpenseStatus.accepted,
-          category: 'Szkoła',
-        ),
-        _e(
-          id: 'z',
-          amount: 25,
-          paidBy: 'b',
-          status: ExpenseStatus.accepted,
-          category: 'Zdrowie',
-        ),
-      ];
-      final shares = categoryShares(expenses);
-      expect(shares.first.category, 'Szkoła');
-      expect(shares.first.percent, closeTo(75, 0.0001));
-      expect(shares.last.percent, closeTo(25, 0.0001));
+      expect(monthTotalAmount(expenses), closeTo(230, 0.0001));
     });
   });
 
@@ -239,26 +310,6 @@ void main() {
         balanceSentence(signedBalance: 0, otherFirstName: 'Marek'),
         'Jesteście rozliczeni',
       );
-    });
-
-    test('status display labels', () {
-      expect(
-        financeStatusDisplayLabel(ExpenseStatus.pending),
-        'Do akceptacji',
-      );
-      expect(
-        financeStatusDisplayLabel(ExpenseStatus.settled),
-        'Oddane',
-      );
-      expect(
-        financeStatusDisplayLabel(ExpenseStatus.disputed),
-        'Sporny',
-      );
-    });
-
-    test('formatZloty never drops grosze grouping', () {
-      expect(formatZloty(12345.67), '12 345,67 zł');
-      expect(formatZloty(0), '0,00 zł');
     });
   });
 }

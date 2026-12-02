@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/repositories/finance_repository.dart';
+import '../features/finance/finance_view_math.dart';
 import '../models/models.dart';
 import '../services/receipt_attachment_service.dart';
 import '../l10n/demo_copy.dart';
@@ -79,11 +80,15 @@ class FinanceProvider extends ChangeNotifier {
     return expense.status == ExpenseStatus.pending && expense.paidBy == userId;
   }
 
-  /// Expenses that count toward who-paid / saldo (confirmed payments).
-  /// Pending and disputed are excluded; settled stays (money was actually paid).
+  /// Who-paid charts: accepted ∪ settled (full amount).
   bool _countsTowardPaidBalance(Expense expense) {
     return expense.status == ExpenseStatus.accepted ||
         expense.status == ExpenseStatus.settled;
+  }
+
+  /// Signed saldo: accepted only (settled drops out of open balance).
+  bool _countsTowardSaldo(Expense expense) {
+    return expense.status == ExpenseStatus.accepted;
   }
 
   int get acceptedCount =>
@@ -207,26 +212,27 @@ class FinanceProvider extends ChangeNotifier {
     return (paidByA: paidByA, paidByB: paidByB);
   }
 
-  /// Positive = parent B owes parent A.
+  /// Positive = parent B owes parent A (open saldo on accepted only).
   ///
-  /// Saldo = |suma zapłaconych przez A − suma zapłaconych przez B|
-  /// na zaakceptowanych i rozliczonych wydatkach (pełna kwota, nie share).
+  /// Each accepted expense contributes `amount * splitRatio` (other parent's
+  /// share): + when A paid, − when B paid. Settled expenses are excluded.
   double netBalanceParentBOwesParentA({
     required String parentAId,
     required String parentBId,
     DateTime? from,
     DateTime? to,
     String? childId,
+    String? currency,
   }) {
-    final totals = paidTotalsForParents(
+    return signedBalanceForUser(
+      userId: parentAId,
       parentAId: parentAId,
       parentBId: parentBId,
       from: from,
       to: to,
       childId: childId,
+      currency: currency,
     );
-    // A paid more → B owes the difference (positive).
-    return totals.paidByA - totals.paidByB;
   }
 
   ParentNetBalance? netBalanceBetweenParents({
@@ -293,23 +299,47 @@ class FinanceProvider extends ChangeNotifier {
     return '$debtorFirst winien $creditorFirst: ${balance.amount.toStringAsFixed(0)} $currencyCode';
   }
 
-  /// Signed amount from the viewer's perspective (positive = others owe the viewer).
+  /// Signed amount from the viewer's perspective (positive = other owes viewer).
+  ///
+  /// Only [ExpenseStatus.accepted]; effect = amount × splitRatio per expense.
   double signedBalanceForUser({
     required String userId,
     required String parentAId,
     required String parentBId,
+    DateTime? from,
+    DateTime? to,
+    String? childId,
+    String? currency,
   }) {
-    final net = netBalanceParentBOwesParentA(
-      parentAId: parentAId,
-      parentBId: parentBId,
-    );
-    if (userId == parentAId) {
-      return net;
+    final id = userId.trim();
+    if (id != parentAId.trim() && id != parentBId.trim()) {
+      return 0;
     }
-    if (userId == parentBId) {
-      return -net;
+
+    final List<Expense> base = from != null && to != null
+        ? expensesInRange(from, to, childId: childId)
+        : List<Expense>.from(_expenses);
+
+    var sum = 0.0;
+    for (final expense in base) {
+      if (!_countsTowardSaldo(expense)) {
+        continue;
+      }
+      if (currency != null &&
+          expense.currency.trim().toUpperCase() !=
+              currency.trim().toUpperCase()) {
+        continue;
+      }
+      if (childId != null &&
+          from == null &&
+          expense.childIds.isNotEmpty &&
+          !expense.childIds.contains(childId)) {
+        continue;
+      }
+      final share = roundToGrosze(expense.amount * expense.splitRatio);
+      sum += expense.paidBy.trim() == id ? share : -share;
     }
-    return 0;
+    return roundToGrosze(sum);
   }
 
   Future<void> load({bool silent = false}) async {
