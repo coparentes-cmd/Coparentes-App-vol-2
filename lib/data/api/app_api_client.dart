@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -16,8 +17,23 @@ class ApiException implements Exception {
   String toString() => 'ApiException($statusCode, $message)';
 }
 
+/// Write may have succeeded on the server; do not offline-queue a duplicate.
+class AmbiguousWriteException implements Exception {
+  final String message;
+  const AmbiguousWriteException([
+    this.message =
+        'Nie wiadomo, czy zapisano. Odśwież listę i sprawdź, zanim spróbujesz ponownie.',
+  ]);
+
+  @override
+  String toString() => message;
+}
+
 class AppApiClient {
   static const _requestTimeout = Duration(seconds: 12);
+
+  /// Large base64 uploads (documents / receipts / chat attachments).
+  static const uploadTimeout = Duration(seconds: 90);
 
   final String baseUrl;
   final http.Client _httpClient;
@@ -41,7 +57,20 @@ class AppApiClient {
     _httpClient.close();
   }
 
-  bool isNetworkError(Object error) => error is! ApiException;
+  /// True for clear connectivity failures that mean the request never reached
+  /// (or was not applied by) the server.
+  ///
+  /// [TimeoutException] is excluded: the write may already have succeeded.
+  bool isNetworkError(Object error) {
+    if (error is ApiException) return false;
+    if (error is TimeoutException) return false;
+    if (error is AmbiguousWriteException) return false;
+    if (error is http.ClientException) return true;
+    final name = error.runtimeType.toString();
+    return name.contains('SocketException') ||
+        name.contains('HttpException') ||
+        name.contains('HandshakeException');
+  }
 
   Future<Map<String, dynamic>> getJson(String path) async {
     final response = await _httpClient
@@ -179,12 +208,12 @@ class AppApiClient {
     if (body.isEmpty) {
       return 'request_failed';
     }
-
     try {
-      final data = jsonDecode(body) as Map<String, dynamic>;
-      return data['error'] as String? ?? 'request_failed';
-    } catch (_) {
-      return 'request_failed';
-    }
+      final decoded = jsonDecode(body);
+      if (decoded is Map && decoded['error'] is String) {
+        return decoded['error'] as String;
+      }
+    } catch (_) {}
+    return 'request_failed';
   }
 }

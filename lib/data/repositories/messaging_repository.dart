@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../config/messaging_categories.dart';
 import '../../config/message_tags.dart';
 import '../../models/models.dart';
@@ -269,12 +271,14 @@ class MessagingRepository {
     required String content,
     required MessageTone tone,
     required List<Map<String, dynamic>> attachments,
+    String? clientMessageId,
   }) async {
     final thread = await _remote.sendMessage(
       threadId: resolvedThreadId,
       content: content,
       tone: tone,
       attachments: attachments,
+      clientMessageId: clientMessageId,
     );
     if (_cache.isLocalThreadId(originalThreadId) && thread.id != originalThreadId) {
       final cachedThreads = _cache.getCachedThreads()
@@ -301,6 +305,7 @@ class MessagingRepository {
       threadId,
       channelCategory: channelCategory,
     );
+    final clientMessageId = 'local_msg_${DateTime.now().microsecondsSinceEpoch}';
 
     try {
       return await _deliverMessageToThread(
@@ -309,6 +314,7 @@ class MessagingRepository {
         content: content,
         tone: tone,
         attachments: attachments,
+        clientMessageId: clientMessageId,
       );
     } on ApiException catch (error) {
       if (channelCategory == null ||
@@ -329,7 +335,13 @@ class MessagingRepository {
         content: content,
         tone: tone,
         attachments: attachments,
+        clientMessageId: clientMessageId,
       );
+    } on TimeoutException {
+      try {
+        await getThreads();
+      } catch (_) {}
+      throw const AmbiguousWriteException();
     } catch (error) {
       if (!_remote.isNetworkError(error)) {
         rethrow;
@@ -340,7 +352,7 @@ class MessagingRepository {
       final threadIndex =
           cachedThreads.indexWhere((thread) => thread.id == resolvedThreadId);
       final optimisticMessage = Message(
-        id: 'local_msg_${now.microsecondsSinceEpoch}',
+        id: clientMessageId,
         threadId: resolvedThreadId,
         senderId: 'local_user',
         senderName: 'Ty',
@@ -398,6 +410,7 @@ class MessagingRepository {
           'threadId': resolvedThreadId,
           'content': content,
           'tone': messageToneToApi(tone),
+          'clientMessageId': clientMessageId,
           if (attachments.isNotEmpty) 'attachments': attachments,
         },
       });
@@ -525,6 +538,7 @@ class MessagingRepository {
                       payload['attachments'] as List,
                     )
                   : const [],
+              clientMessageId: payload['clientMessageId'] as String?,
             );
             _cache.replaceThreadId(cachedThreads, resolvedThreadId, updatedThread);
             break;
