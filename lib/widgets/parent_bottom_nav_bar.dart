@@ -95,7 +95,7 @@ class _ParentBottomNavItem extends StatelessWidget {
     final pillIcon = selected
         ? DecoratedBox(
             decoration: BoxDecoration(
-              color: BrandTokens.card,
+              color: BrandTokens.parentB,
               borderRadius: BorderRadius.circular(BrandTokens.radiusPill),
             ),
             child: Padding(

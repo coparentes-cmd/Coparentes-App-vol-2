@@ -6,6 +6,7 @@ import '../../providers/app_provider.dart';
 import '../../providers/documents_provider.dart';
 import '../../services/document_attachment_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/file_download.dart';
 import '../../utils/layout_utils.dart';
 import '../../widgets/parent_tab_scaffold.dart';
@@ -95,15 +96,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               elevation: 0,
               scrolledUnderElevation: 0,
               backgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
+              foregroundColor: BrandTokens.ink,
               toolbarHeight: titleRowHeight,
-              title: Text(context.tr('Dokumenty')),
+              title: Text(
+                context.tr('Dokumenty'),
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(color: BrandTokens.ink),
+              ),
               actions: [
                 ParentHeaderActionButton(
                   label: context.tr('Dodaj dokument'),
-                  icon: Icons.add,
-                  backgroundColor: AppTheme.purpleColor,
-                  prominent: true,
                   onPressed: documentsProvider.isLoading
                       ? null
                       : () => _showUploadSheet(

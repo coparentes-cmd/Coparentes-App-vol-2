@@ -359,7 +359,7 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: BrandTokens.action,
                                 foregroundColor: BrandTokens.actionFg,
-                                disabledBackgroundColor: BrandTokens.hair,
+                                disabledBackgroundColor: BrandTokens.parentASoft,
                                 disabledForegroundColor: BrandTokens.muted,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(

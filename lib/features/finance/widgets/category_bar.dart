@@ -41,7 +41,7 @@ class CategoryBar extends StatelessWidget {
         const SizedBox(height: 4),
         LinearProgressIndicator(
           value: ratio,
-          backgroundColor: BrandTokens.hair,
+          backgroundColor: BrandTokens.parentASoft,
           color: isDataOtherDot(categoryDotColor(category))
               ? BrandTokens.muted
               : categoryDotColor(category),

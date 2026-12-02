@@ -7,35 +7,38 @@ import 'package:flutter/material.dart';
 abstract final class BrandTokens {
   // --- Core Teal palette (book §3.1 / §3.5) ---
 
-  /// `--bg` (muślin — Kinga 29 Nov 2026 / Stage 8 TD10)
-  static const Color bg = Color(0xFFF5EEE4);
+  /// `--bg` (Variant A — jaśniejszy muślin / Stage W)
+  static const Color bg = Color(0xFFF9F5EF);
 
-  /// `--card`
-  static const Color card = Color(0xFFD7F7F3);
+  /// `--card` (Variant A — zwykłe karty = muślin)
+  static const Color card = Color(0xFFF5EEE4);
 
-  /// `--ink`
-  static const Color ink = Color(0xFF1D1B17);
+  /// `--ink` (Variant A — ciemny turkus)
+  static const Color ink = Color(0xFF082D28);
 
   /// `--muted`
   static const Color muted = Color(0xFF393630);
 
-  /// `--line` (1 px separators). Use this Color; [line] is the BorderSide.
-  static const Color lineColor = Color(0xFF7AE6D8);
+  /// `--line` (1 px separators). Variant A live: dark brand teal (was `#7AE6D8`).
+  static const Color lineColor = Color(0xFF115A51);
 
   /// `--brand`
   static const Color brand = Color(0xFF115A51);
 
   /// `--on-brand` (= `--bg`)
-  static const Color onBrand = Color(0xFFF5EEE4);
+  static const Color onBrand = Color(0xFFF9F5EF);
 
   /// `--on-brand-2`
-  static const Color onBrand2 = Color(0xFFD7F7F3);
+  static const Color onBrand2 = Color(0xFF91E4E1);
 
-  /// `--row-hair`
+  /// `--row-hair` (Q2 open — keep until Kinga decides)
   static const Color rowHair = Color(0xFFD7F7F3);
 
-  /// `--accent` (logo arcs + Czat stone only; never text on light)
+  /// `--accent` (coral — counters / important dots / Czat stone; never text on light)
   static const Color accent = Color(0xFFF97154);
+
+  /// `--highlight` (Variant A — wyróżnione karty, np. „Dziś”, info banners)
+  static const Color highlight = Color(0xFFFED2BF);
 
   /// `--success` (large text / graphics only)
   static const Color success = Color(0xFF198779);
@@ -52,18 +55,18 @@ abstract final class BrandTokens {
   /// `--parent-a-day`
   static const Color parentASoft = Color(0xFF7AE6D8);
 
-  /// `--parent-b`
-  static const Color parentB = Color(0xFFD7F7F3);
+  /// `--parent-b` (Variant A — jasny turkus)
+  static const Color parentB = Color(0xFF91E4E1);
 
-  /// `--parent-b-day`
+  /// `--parent-b-day` (Q2 open — keep until Kinga decides)
   static const Color parentBSoft = Color(0xFFD7F7F3);
 
   // --- Dark ground (§3.2) ---
 
   static const Color darkGround = Color(0xFF115A51);
-  static const Color darkText = Color(0xFFF5EEE4);
-  static const Color darkText2 = Color(0xFFD7F7F3);
-  static const Color darkLine = Color(0xFF7AE6D8);
+  static const Color darkText = Color(0xFFF9F5EF);
+  static const Color darkText2 = Color(0xFF91E4E1);
+  static const Color darkLine = Color(0xFF115A51);
 
   // --- DATA palette (TD3 / TD6, approved Kinga 30 Nov 2026) ---
 
@@ -78,7 +81,7 @@ abstract final class BrandTokens {
   static const Color childSecond = Color(0xFF198779);
   static const Color childThird = Color(0xFF6B2102);
   static const Color childFourth = Color(0xFF393630);
-  static const Color childBoth = Color(0xFF1D1B17);
+  static const Color childBoth = Color(0xFF082D28);
 
   // --- Palette-F aliases (names kept; values = Teal) ---
 
@@ -106,8 +109,8 @@ abstract final class BrandTokens {
   /// palette-F alias → [success]
   static const Color acqua = success;
 
-  /// palette-F alias → [lineColor] (decorative lines only)
-  static const Color solace = lineColor;
+  /// palette-F alias → soft teal fill (kept light; lines use [lineColor]/
+  static const Color solace = parentASoft;
 
   /// palette-F alias → [bg] (pending tag bg; warn border applied in T5)
   static const Color solaceSoft = bg;

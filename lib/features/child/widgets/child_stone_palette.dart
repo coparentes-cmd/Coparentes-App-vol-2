@@ -23,7 +23,7 @@ abstract final class ChildStonePalette {
   static const Color chatText = BrandTokens.ink;
 
   // Lista
-  static const Color listFill = BrandTokens.lineColor; // #7AE6D8
+  static const Color listFill = BrandTokens.parentASoft; // #7AE6D8
   static const Color listTop = Color(0xFF8BE9DD);
   static const Color listShadow = Color(0xFF1C9485);
   static const Color listText = BrandTokens.ink;

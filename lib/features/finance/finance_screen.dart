@@ -223,9 +223,8 @@ class FinanceScreenState extends State<FinanceScreen> {
       title: title,
       actions: [
         if (_pane == _FinancePane.overview && !isReadOnly)
-          IconButton(
-            tooltip: context.tr('Dodaj'),
-            icon: const Icon(Icons.add, color: BrandTokens.ink),
+          ParentHeaderActionButton(
+            label: context.tr('Dodaj'),
             onPressed: () => _addExpense(context, ocrMode: false),
           ),
       ],
@@ -368,7 +367,6 @@ class FinanceScreenState extends State<FinanceScreen> {
               showSettle: signed.abs() >= 0.01,
               settleEnabled: settleEnabled,
               isReadOnly: isReadOnly,
-              onAdd: () => _addExpense(context, ocrMode: false),
               onScan: () => _addExpense(
                 context,
                 ocrMode: true,
@@ -1328,7 +1326,6 @@ class _QuickActions extends StatelessWidget {
   final bool showSettle;
   final bool settleEnabled;
   final bool isReadOnly;
-  final VoidCallback onAdd;
   final VoidCallback onScan;
   final VoidCallback? onSettle;
   final VoidCallback onExport;
@@ -1337,7 +1334,6 @@ class _QuickActions extends StatelessWidget {
     required this.showSettle,
     this.settleEnabled = true,
     required this.isReadOnly,
-    required this.onAdd,
     required this.onScan,
     required this.onSettle,
     required this.onExport,
@@ -1345,8 +1341,8 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // "Dodaj" lives in the header as text CTA — avoid a second entry here.
     final rows = <({String label, VoidCallback? onTap, bool action, bool enabled})>[
-      if (!isReadOnly) (label: 'Dodaj', onTap: onAdd, action: true, enabled: true),
       if (!isReadOnly)
         (label: 'Skanuj paragon', onTap: onScan, action: false, enabled: true),
       if (!isReadOnly && showSettle)

@@ -53,6 +53,34 @@ String weekdayShortLabel(DateTime day) {
   return labels[day.weekday - 1];
 }
 
+const _monthShortPl = [
+  'sty',
+  'lut',
+  'mar',
+  'kwi',
+  'maj',
+  'cze',
+  'lip',
+  'sie',
+  'wrz',
+  'paź',
+  'lis',
+  'gru',
+];
+
+/// e.g. "23 lis – 29 lis 2026" for the week header (mockup).
+String weekRangeLabel(List<DateTime> days) {
+  if (days.isEmpty) {
+    return '';
+  }
+  final start = days.first;
+  final end = days.last;
+  final startLabel = '${start.day} ${_monthShortPl[start.month - 1]}';
+  final endLabel =
+      '${end.day} ${_monthShortPl[end.month - 1]} ${end.year}';
+  return '$startLabel – $endLabel';
+}
+
 String eventCountTagLabel(int count) {
   if (count <= 0) {
     return '';

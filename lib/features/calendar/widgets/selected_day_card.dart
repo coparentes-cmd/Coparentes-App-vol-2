@@ -19,6 +19,7 @@ class SelectedDayCard extends StatelessWidget {
   final bool isReadOnly;
   final ValueChanged<CalendarEvent>? onEventDoubleTap;
   final VoidCallback? onAddEvent;
+  final VoidCallback? onClose;
 
   const SelectedDayCard({
     super.key,
@@ -30,6 +31,7 @@ class SelectedDayCard extends StatelessWidget {
     this.isReadOnly = false,
     this.onEventDoubleTap,
     this.onAddEvent,
+    this.onClose,
   });
 
   @override
@@ -52,7 +54,7 @@ class SelectedDayCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: BrandTokens.paper,
+        color: BrandTokens.highlight,
         border: Border.all(color: BrandTokens.lineColor, width: 1),
       ),
       child: Padding(
@@ -61,9 +63,29 @@ class SelectedDayCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              context.tr('Wybrany dzień'),
-              style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    context.tr('Wybrany dzień'),
+                    style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+                  ),
+                ),
+                if (onClose != null)
+                  IconButton(
+                    tooltip: context.tr('Zamknij'),
+                    onPressed: onClose,
+                    icon: const Icon(Icons.close),
+                    color: BrandTokens.olive,
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
             ),
             const SizedBox(height: BrandTokens.space8),
             Text(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
@@ -195,62 +194,60 @@ class ParentHeaderTabLabel extends StatelessWidget {
   }
 }
 
-/// Compact action on the parent tab header (square, right side).
+/// Header primary action as visible text (not a lone "+").
+///
+/// Brand: Hanken 600 / 15 px, teal [BrandTokens.action], tap ≥ 44 px, radius 0.
 class ParentHeaderActionButton extends StatelessWidget {
-  static const Color buttonColor = BrandTokens.ink;
-
   final String label;
-  final IconData icon;
   final VoidCallback? onPressed;
+
+  /// Kept for call-site compatibility; visual is text-only (no icon tile).
+  final IconData? icon;
   final Color? backgroundColor;
   final bool prominent;
+
+  /// Text colour; default brand teal. Use cream on dark calendar headers.
+  final Color? foregroundColor;
 
   const ParentHeaderActionButton({
     super.key,
     required this.label,
-    required this.icon,
     this.onPressed,
+    this.icon,
     this.backgroundColor,
     this.prominent = false,
+    this.foregroundColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final resolvedBg = backgroundColor ?? BrandTokens.paper.withValues(alpha: 0.55);
-    // ignore: deprecated_member_use_from_same_package
-    final brandFill = backgroundColor == AppTheme.purpleColor ||
-        // ignore: deprecated_member_use_from_same_package
-        backgroundColor == AppTheme.primaryTeal ||
-        // ignore: deprecated_member_use_from_same_package
-        backgroundColor == AppTheme.coralColor ||
-        backgroundColor == BrandTokens.action ||
-        backgroundColor == BrandTokens.gold;
-    final iconColor =
-        brandFill ? AppTheme.onBrandFill(backgroundColor!) : BrandTokens.ink;
-
-    // `prominent` kept for call-site compatibility; square actions are uniform.
-    final _ = prominent;
-
-    final button = Material(
-      color: resolvedBg,
-      borderRadius: BorderRadius.circular(BrandTokens.radius),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
-        child: SizedBox(
-          width: BrandTokens.tap,
-          height: BrandTokens.tap,
-          child: Icon(icon, size: 22, color: iconColor),
-        ),
-      ),
-    );
+    // Call-site compatibility — square/purple tiles retired in favour of text CTA.
+    final _ = (icon, backgroundColor, prominent);
+    final color = foregroundColor ?? BrandTokens.action;
 
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 4),
       child: Center(
-        child: Tooltip(
-          message: label,
-          child: button,
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: color,
+            disabledForegroundColor: color.withValues(alpha: 0.4),
+            minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontFamily: 'HankenGrotesk',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                  color: color,
+                ),
+          ),
         ),
       ),
     );

@@ -326,7 +326,7 @@ class AppTheme {
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? BrandTokens.action.withValues(alpha: 0.45)
-              : BrandTokens.hair,
+              : BrandTokens.parentASoft,
         ),
       ),
     );
