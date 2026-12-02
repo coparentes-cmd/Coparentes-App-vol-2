@@ -191,16 +191,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final actions = isChild || isReadOnly
         ? null
         : <Widget>[
-            _CalendarHeaderIconButton(
-              tooltip: context.tr('Grafik opieki'),
-              icon: Icons.volunteer_activism,
-              backgroundColor: BrandTokens.parentA,
+            ParentHeaderActionButton(
+              label: context.tr('Zmiana grafiku'),
+              foregroundColor: BrandTokens.creamLight,
               onPressed: () => _openScheduleWizard(context),
             ),
-            _CalendarHeaderIconButton(
-              tooltip: context.tr('Nowe zdarzenie'),
-              icon: Icons.add,
-              backgroundColor: BrandTokens.action,
+            ParentHeaderActionButton(
+              label: context.tr('Dodaj'),
+              foregroundColor: BrandTokens.creamLight,
               onPressed: () => _addEvent(context),
             ),
           ];
@@ -764,46 +762,5 @@ class _CalendarScreenState extends State<CalendarScreen> {
               appProvider.notifyMessages && !appProvider.highConflictMode,
           silent: true,
         );
-  }
-}
-
-class _CalendarHeaderIconButton extends StatelessWidget {
-  static const double _size = BrandTokens.tap;
-
-  final String tooltip;
-  final IconData icon;
-  final Color backgroundColor;
-  final VoidCallback onPressed;
-
-  const _CalendarHeaderIconButton({
-    required this.tooltip,
-    required this.icon,
-    required this.backgroundColor,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: BrandTokens.space8),
-      child: Center(
-        child: Tooltip(
-          message: tooltip,
-          child: Material(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onPressed,
-              child: SizedBox(
-                width: _size,
-                height: _size,
-                child: Icon(icon, color: BrandTokens.creamLight, size: 22),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
