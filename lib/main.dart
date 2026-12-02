@@ -165,16 +165,21 @@ class CoparentesApp extends StatelessWidget {
           value: cookieConsentController,
         ),
         ChangeNotifierProvider(
-          create: (_) => AppProvider(
-            authRepository: authRepository,
-            consentRepository: consentRepository,
-            billingRepository: billingRepository,
-            pinLockStore: pinLockStore,
-            preferences: preferences,
-            localeStore: localeStore,
-            initialLocale: localeStore.read(),
-            e2eSessionService: e2eSessionService,
-          ),
+          create: (_) {
+            final appProvider = AppProvider(
+              authRepository: authRepository,
+              consentRepository: consentRepository,
+              billingRepository: billingRepository,
+              pinLockStore: pinLockStore,
+              preferences: preferences,
+              localeStore: localeStore,
+              initialLocale: localeStore.read(),
+              e2eSessionService: e2eSessionService,
+            );
+            apiClient.onUnauthorizedSession =
+                appProvider.handleExpiredSession;
+            return appProvider;
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => MessagingProvider(
@@ -198,7 +203,8 @@ class CoparentesApp extends StatelessWidget {
           create: (_) => ReportProvider(),
         ),
         ChangeNotifierProvider(
-          create: (context) => OfflineSyncProvider(
+          create: (context) {
+            final offlineSync = OfflineSyncProvider(
             apiClient: apiClient,
             messagingRepository: messagingRepository,
             exportRepository: exportRepository,
@@ -237,7 +243,12 @@ class CoparentesApp extends StatelessWidget {
                     viewerUserId: appProvider.currentUser?.id,
                   );
             },
-          ),
+            );
+            final appProvider = context.read<AppProvider>();
+            appProvider.onLoggedOut = offlineSync.pauseAfterLogout;
+            appProvider.onLoggedIn = offlineSync.resumeAfterLogin;
+            return offlineSync;
+          },
         ),
       ],
       child: Consumer<AppProvider>(

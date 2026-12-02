@@ -35,6 +35,10 @@ class AppApiClient {
   /// Large base64 uploads (documents / receipts / chat attachments).
   static const uploadTimeout = Duration(seconds: 90);
 
+  /// Fired only for session-auth failures (`invalid_session` / `missing_token`),
+  /// never for other 401s such as `invalid_credentials`.
+  void Function()? onUnauthorizedSession;
+
   final String baseUrl;
   final http.Client _httpClient;
   String? _token;
@@ -70,6 +74,15 @@ class AppApiClient {
     return name.contains('SocketException') ||
         name.contains('HttpException') ||
         name.contains('HandshakeException');
+  }
+
+  void _maybeNotifyUnauthorized(int statusCode, String message) {
+    if (statusCode != 401) {
+      return;
+    }
+    if (message == 'invalid_session' || message == 'missing_token') {
+      onUnauthorizedSession?.call();
+    }
   }
 
   Future<Map<String, dynamic>> getJson(String path) async {
@@ -148,7 +161,9 @@ class AppApiClient {
         )
         .timeout(_requestTimeout);
     if (response.statusCode >= 400) {
-      throw ApiException(response.statusCode, _parseError(response.body));
+      final message = _parseError(response.body);
+      _maybeNotifyUnauthorized(response.statusCode, message);
+      throw ApiException(response.statusCode, message);
     }
   }
 
@@ -199,6 +214,7 @@ class AppApiClient {
 
     if (response.statusCode >= 400) {
       final message = data['error'] as String? ?? 'request_failed';
+      _maybeNotifyUnauthorized(response.statusCode, message);
       throw ApiException(response.statusCode, message, data: data);
     }
     return data;

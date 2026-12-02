@@ -60,6 +60,11 @@ class AuthRepository {
 
   bool get _usesCookieAuth => kIsWeb;
 
+  bool _isExpiredSessionError(ApiException error) {
+    return error.statusCode == 401 &&
+        (error.message == 'invalid_session' || error.message == 'missing_token');
+  }
+
   void _applyWebSessionToken(Map<String, dynamic> payload) {
     if (!_usesCookieAuth) {
       return;
@@ -110,7 +115,7 @@ class AuthRepository {
         await _offlineStore.saveSessionPayload(payload);
         return authSessionFromJson(payload);
       } on ApiException catch (error) {
-        if (error.statusCode == 401 || error.statusCode == 403) {
+        if (_isExpiredSessionError(error) || error.statusCode == 403) {
           await clearToken();
           await _offlineStore.clearSessionPayload();
           return null;
@@ -144,7 +149,7 @@ class AuthRepository {
       await _offlineStore.saveSessionPayload(payload);
       return authSessionFromJson(payload);
     } on ApiException catch (error) {
-      if (error.statusCode == 401 || error.statusCode == 403) {
+      if (_isExpiredSessionError(error) || error.statusCode == 403) {
         await clearToken();
         await _offlineStore.clearSessionPayload();
         return null;
@@ -374,19 +379,20 @@ class AuthRepository {
     return _saveSession(payload);
   }
 
-  Future<void> changePassword({
+  Future<AuthSession> changePassword({
     required String currentPassword,
     required String newPassword,
     String? newPrivateKeyEnvelope,
     String? newPublicKey,
   }) async {
-    await _apiClient.postJson('/auth/password', {
+    final payload = await _apiClient.postJson('/auth/password', {
       'currentPassword': currentPassword,
       'newPassword': newPassword,
       if (newPrivateKeyEnvelope != null)
         'newPrivateKeyEnvelope': newPrivateKeyEnvelope,
       if (newPublicKey != null) 'newPublicKey': newPublicKey,
     });
+    return _saveSession(payload);
   }
 
   /// Soft-delete + anonymize the authenticated account (password confirmation).

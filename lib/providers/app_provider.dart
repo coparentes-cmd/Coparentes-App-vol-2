@@ -83,6 +83,14 @@ class AppProvider extends ChangeNotifier {
   /// Called after E2E unlock/reset so MessagingProvider can drop decrypt caches.
   VoidCallback? onE2eSessionChanged;
 
+  /// Called when local session is cleared (manual or expired).
+  VoidCallback? onLoggedOut;
+
+  /// Called after a fresh session is applied (login / password change).
+  VoidCallback? onLoggedIn;
+
+  bool _sessionLogoutStarted = false;
+
   /// Held only while an OTP challenge is pending — cleared after unlock / cancel.
   String? _pendingE2ePassword;
 
@@ -828,16 +836,20 @@ class AppProvider extends ChangeNotifier {
   }) async {
     try {
       _authError = null;
-      await _authRepository.changePassword(
+      final session = await _authRepository.changePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
+      _applySession(session);
       // Drop any leftover local E2E material after password change.
       unawaited(_e2eSession?.clearAll());
       onE2eSessionChanged?.call();
+      notifyListeners();
       return true;
     } on ApiException catch (error) {
-      _authError = error.statusCode == 401
+      // Wrong password is invalid_credentials — do not treat as session expiry.
+      _authError = error.message == 'invalid_credentials' ||
+              error.statusCode == 401
           ? 'Aktualne hasło jest nieprawidłowe.'
           : 'Nie udało się zmienić hasła.';
       notifyListeners();
@@ -847,6 +859,15 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  /// Session cookie/bearer is gone — logout once and stop pollers.
+  void handleExpiredSession() {
+    if (_sessionLogoutStarted || _currentUser == null) {
+      return;
+    }
+    _sessionLogoutStarted = true;
+    logout();
   }
 
   /// Orphaned E2E recovery: new X25519 pair under [currentPassword], uploaded
@@ -892,17 +913,12 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Completes the post-forgot-password forced change using the in-memory
-  /// login password as [currentPassword], then re-authenticates (backend
-  /// invalidates sessions on password change).
+  /// login password as [currentPassword]. Backend re-issues a session token.
   Future<bool> completeForcedPasswordChange({
     required String newPassword,
   }) async {
     final current = _pendingLoginPassword;
-    final email = _currentUser?.email;
-    if (current == null ||
-        current.isEmpty ||
-        email == null ||
-        email.isEmpty) {
+    if (current == null || current.isEmpty) {
       _authError = 'Sesja wygasła. Zaloguj się ponownie.';
       notifyListeners();
       return false;
@@ -918,12 +934,6 @@ class AppProvider extends ChangeNotifier {
     }
 
     _pendingLoginPassword = null;
-
-    final loggedIn = await login(email: email, password: newPassword);
-    if (!loggedIn) {
-      logout();
-      return false;
-    }
     return true;
   }
 
@@ -1514,11 +1524,13 @@ class AppProvider extends ChangeNotifier {
     unawaited(AnalyticsService.instance.disable());
     unawaited(_e2eSession?.clearAll());
     onE2eSessionChanged?.call();
+    onLoggedOut?.call();
     unawaited(_authRepository.logout());
     notifyListeners();
   }
 
   void _applySession(AuthSession session) {
+    _sessionLogoutStarted = false;
     _currentUser = session.user;
     _currentWorkspace = session.workspace;
     _highConflictMode = session.user.highConflictMode;
@@ -1529,6 +1541,7 @@ class AppProvider extends ChangeNotifier {
     unawaited(_loadNotifyMessages());
     unawaited(_loadPinSettings());
     unawaited(_syncMobileBilling());
+    onLoggedIn?.call();
   }
 
   /// F3: start one-time trial on first mobile parent session; never gate web.
