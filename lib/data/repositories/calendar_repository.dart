@@ -17,7 +17,7 @@ class CalendarRepository {
         _offlineStore = offlineStore;
 
   Future<CalendarSnapshot> fetchCalendar() async {
-    await syncPendingActions();
+    await _offlineStore.runExclusivePendingSync(syncPendingActions);
 
     try {
       final payload = await _apiClient.getJson('/calendar');
@@ -257,25 +257,28 @@ class CalendarRepository {
   }
 
   Future<void> syncPendingActions() async {
-    final actions = _offlineStore.getPendingActions();
+    final actions = await _offlineStore.ensurePendingActionIds();
     if (actions.isEmpty) {
       return;
     }
 
     var snapshot = _getCachedSnapshot();
-    final rewrittenQueue = <Map<String, dynamic>>[];
+    final handledActionIds = <String>{};
     var networkFailed = false;
 
     for (final action in actions) {
       final type = action['type'] as String? ?? '';
       if (!type.startsWith('calendar.')) {
-        rewrittenQueue.add(action);
+        continue;
+      }
+
+      final actionId = action['actionId'] as String? ?? '';
+      if (actionId.isEmpty) {
         continue;
       }
 
       if (networkFailed) {
-        rewrittenQueue.add(action);
-        continue;
+        break;
       }
 
       try {
@@ -295,6 +298,7 @@ class CalendarRepository {
             final event = calendarEventFromJson(response);
             final clientId = payload['clientEventId'] as String;
             _replaceEventId(snapshot, clientId, event);
+            handledActionIds.add(actionId);
             break;
           case 'calendar.createSwap':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
@@ -308,6 +312,7 @@ class CalendarRepository {
             final swap = swapRequestFromJson(response);
             final clientId = payload['clientSwapId'] as String;
             _replaceSwapId(snapshot, clientId, swap);
+            handledActionIds.add(actionId);
             break;
           case 'calendar.respondToSwap':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
@@ -325,25 +330,26 @@ class CalendarRepository {
             if (index >= 0) {
               snapshot.swapRequests[index] = swap;
             }
+            handledActionIds.add(actionId);
             break;
           default:
-            rewrittenQueue.add(action);
+            break;
         }
       } on ApiException catch (error) {
         if (error.statusCode >= 500) {
           // Keep retrying later — do not block calendar fetch.
           networkFailed = true;
-          rewrittenQueue.add(action);
+        } else {
+          // 4xx: drop the poisoned action so fetch can proceed.
+          handledActionIds.add(actionId);
         }
-        // 4xx: drop the poisoned action so fetch can proceed.
       } catch (_) {
         networkFailed = true;
-        rewrittenQueue.add(action);
       }
     }
 
     await _saveSnapshot(snapshot);
-    await _offlineStore.savePendingActions(rewrittenQueue);
+    await _offlineStore.removeHandledPendingActions(handledActionIds);
   }
 
   CalendarSnapshot _snapshotFromPayload(Map<String, dynamic> payload) {

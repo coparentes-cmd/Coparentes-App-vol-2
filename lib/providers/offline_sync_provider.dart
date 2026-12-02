@@ -178,7 +178,7 @@ class OfflineSyncProvider extends ChangeNotifier {
   }
 
   Future<void> syncNow() async {
-    if (_isSyncing) {
+    if (_isSyncing || _offlineStore.isPendingSyncRunning) {
       return;
     }
 
@@ -187,11 +187,13 @@ class OfflineSyncProvider extends ChangeNotifier {
 
     try {
       _lastSyncError = null;
-      await _messagingRepository.syncPendingActions();
-      await _exportRepository.syncPendingActions();
-      await _calendarRepository.syncPendingActions();
-      await _financeRepository.syncPendingActions();
-      await _documentsRepository.syncPendingActions();
+      await _offlineStore.runExclusivePendingSync(() async {
+        await _messagingRepository.syncPendingActions();
+        await _exportRepository.syncPendingActions();
+        await _calendarRepository.syncPendingActions();
+        await _financeRepository.syncPendingActions();
+        await _documentsRepository.syncPendingActions();
+      });
       _isOnline = await _apiClient.pingHealth();
       await _refreshPendingCount();
       if (_pendingCount > 0 && _isOnline) {

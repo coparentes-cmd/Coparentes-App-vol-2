@@ -17,7 +17,7 @@ class FinanceRepository {
         _offlineStore = offlineStore;
 
   Future<List<Expense>> getExpenses() async {
-    await syncPendingActions();
+    await _offlineStore.runExclusivePendingSync(syncPendingActions);
 
     try {
       final payload = await _apiClient.getJson('/finances/expenses');
@@ -212,13 +212,13 @@ class FinanceRepository {
   }
 
   Future<void> syncPendingActions() async {
-    final actions = _offlineStore.getPendingActions();
+    final actions = await _offlineStore.ensurePendingActionIds();
     if (actions.isEmpty) {
       return;
     }
 
     final cached = _getCachedExpenses();
-    final rewrittenQueue = <Map<String, dynamic>>[];
+    final handledActionIds = <String>{};
     final localExpenseIdMap = Map<String, String>.from(
       _offlineStore.getFinanceExpenseIdMap(),
     );
@@ -227,13 +227,16 @@ class FinanceRepository {
     for (final action in actions) {
       final type = action['type'] as String? ?? '';
       if (!type.startsWith('finances.')) {
-        rewrittenQueue.add(action);
+        continue;
+      }
+
+      final actionId = action['actionId'] as String? ?? '';
+      if (actionId.isEmpty) {
         continue;
       }
 
       if (networkFailed) {
-        rewrittenQueue.add(action);
-        continue;
+        break;
       }
 
       try {
@@ -263,6 +266,7 @@ class FinanceRepository {
             final clientId = payload['clientExpenseId'] as String;
             localExpenseIdMap[clientId] = created.id;
             _replaceExpenseId(cached, clientId, created);
+            handledActionIds.add(actionId);
             break;
           case 'finances.updateExpenseStatus':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
@@ -280,23 +284,25 @@ class FinanceRepository {
             );
             final updated = expenseFromJson(response);
             _replaceExpenseId(cached, expenseId, updated);
+            handledActionIds.add(actionId);
             break;
           default:
-            rewrittenQueue.add(action);
+            break;
         }
       } on ApiException catch (error) {
         if (error.statusCode >= 500) {
-          rethrow;
+          networkFailed = true;
+        } else {
+          handledActionIds.add(actionId);
         }
       } catch (_) {
         networkFailed = true;
-        rewrittenQueue.add(action);
       }
     }
 
     await _saveExpenses(cached);
     await _offlineStore.saveFinanceExpenseIdMap(localExpenseIdMap);
-    await _offlineStore.savePendingActions(rewrittenQueue);
+    await _offlineStore.removeHandledPendingActions(handledActionIds);
   }
 
   /// Stage 5e: list settlements. Returns null when flag OFF (404).
