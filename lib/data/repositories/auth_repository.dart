@@ -11,7 +11,6 @@ import '../models/login_challenge.dart';
 import '../models/user_consent.dart';
 import '../serializers/api_serializers.dart';
 import '../serializers/document_serializers.dart';
-import '../local/secure_offline_codec.dart';
 import '../../utils/calendar_date_utils.dart';
 import '../../utils/secure_storage_options.dart';
 
@@ -116,13 +115,13 @@ class AuthRepository {
           return null;
         }
 
-        if (cachedPayload != null && kDebugMode) {
+        if (cachedPayload != null) {
           _applyWebSessionToken(cachedPayload);
           return _sessionFromCachedPayload(cachedPayload);
         }
         return null;
       } catch (_) {
-        if (cachedPayload != null && kDebugMode) {
+        if (cachedPayload != null) {
           _applyWebSessionToken(cachedPayload);
           return _sessionFromCachedPayload(cachedPayload);
         }
@@ -150,12 +149,12 @@ class AuthRepository {
         return null;
       }
 
-      if (cachedPayload != null && kDebugMode) {
+      if (cachedPayload != null) {
         return _sessionFromCachedPayload(cachedPayload);
       }
       return null;
     } catch (_) {
-      if (cachedPayload != null && kDebugMode) {
+      if (cachedPayload != null) {
         return _sessionFromCachedPayload(cachedPayload);
       }
       return null;

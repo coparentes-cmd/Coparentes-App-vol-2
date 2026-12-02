@@ -83,6 +83,12 @@ class AppProvider extends ChangeNotifier {
   /// Called after E2E unlock/reset so MessagingProvider can drop decrypt caches.
   VoidCallback? onE2eSessionChanged;
 
+  /// Runs while the session token is still valid (push unregister, etc.).
+  Future<void> Function()? beforeLogout;
+
+  /// Clears feature providers / stops offline polling after local logout.
+  VoidCallback? onLoggedOut;
+
   /// Held only while an OTP challenge is pending — cleared after unlock / cancel.
   String? _pendingE2ePassword;
 
@@ -1497,6 +1503,18 @@ class AppProvider extends ChangeNotifier {
   // ── Logout ─────────────────────────────────────────────────────────────────
 
   void logout() {
+    final before = beforeLogout;
+    final after = onLoggedOut;
+    unawaited(() async {
+      if (before != null) {
+        try {
+          await before();
+        } catch (_) {
+          // Best-effort: still clear local session.
+        }
+      }
+      await _authRepository.logout();
+    }());
     _currentUser = null;
     _currentWorkspace = null;
     _userConsents = null;
@@ -1514,7 +1532,7 @@ class AppProvider extends ChangeNotifier {
     unawaited(AnalyticsService.instance.disable());
     unawaited(_e2eSession?.clearAll());
     onE2eSessionChanged?.call();
-    unawaited(_authRepository.logout());
+    after?.call();
     notifyListeners();
   }
 
@@ -1546,9 +1564,13 @@ class AppProvider extends ChangeNotifier {
       return;
     }
 
-    _billingChecked = false;
+    // Keep existing gate state on refresh (e.g. app resume after camera) so
+    // _AppGate does not swap the dashboard for a splash and drop the tab.
+    final alreadyChecked = _billingChecked;
     _mobileAccessAllowed = user.hasMobileEntitlement;
-    notifyListeners();
+    if (!alreadyChecked) {
+      notifyListeners();
+    }
 
     try {
       final BillingEntitlement entitlement;

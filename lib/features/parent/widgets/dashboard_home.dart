@@ -78,7 +78,9 @@ class _DashboardHomeState extends State<DashboardHome> {
 
     final upcomingEvents = calendar.events
         .where(
-          (e) => !calendarDayFrom(e.startDate).isBefore(today),
+          (e) =>
+              e.deletedAt == null &&
+              !calendarDayFrom(e.startDate).isBefore(today),
         )
         .toList()
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));

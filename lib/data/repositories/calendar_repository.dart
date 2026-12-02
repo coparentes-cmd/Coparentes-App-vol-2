@@ -155,6 +155,20 @@ class CalendarRepository {
         deletedAt: existing.deletedAt,
       );
       await _upsertEventInCache(local);
+      await _offlineStore.appendPendingAction({
+        'type': 'calendar.updateEvent',
+        'createdAt': DateTime.now().toIso8601String(),
+        'payload': {
+          'eventId': id,
+          'title': title,
+          'startDate': calendarStartDateToApiIso(startDate),
+          'type': eventTypeToApi(type),
+          if (description != null) 'description': description,
+          if (endDate != null) 'endDate': calendarStartDateToApiIso(endDate),
+          'childId': childId,
+          if (location != null) 'location': location,
+        },
+      });
       return local;
     }
   }
@@ -295,6 +309,22 @@ class CalendarRepository {
             final event = calendarEventFromJson(response);
             final clientId = payload['clientEventId'] as String;
             _replaceEventId(snapshot, clientId, event);
+            break;
+          case 'calendar.updateEvent':
+            final payload = Map<String, dynamic>.from(action['payload'] as Map);
+            final eventId = payload['eventId'] as String;
+            final response = await _apiClient.patchJson('/calendar/events/$eventId', {
+              'title': payload['title'],
+              'startDate': _normalizeApiDateString(payload['startDate'] as String),
+              'type': payload['type'],
+              if (payload['description'] != null) 'description': payload['description'],
+              if (payload['endDate'] != null)
+                'endDate': _normalizeApiDateString(payload['endDate'] as String),
+              'childId': payload['childId'],
+              if (payload['location'] != null) 'location': payload['location'],
+            });
+            final event = calendarEventFromJson(response);
+            _replaceEventId(snapshot, eventId, event);
             break;
           case 'calendar.createSwap':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);

@@ -165,7 +165,8 @@ class ExportsProvider extends ChangeNotifier {
         final ids = (item['childIds'] as List<dynamic>? ?? const [])
             .map((e) => e.toString())
             .toList();
-        return ids.contains(options.childId);
+        // Empty childIds = „wszystkie dzieci” (same rule as FinanceProvider).
+        return ids.isEmpty || ids.contains(options.childId);
       }).toList();
     }
 

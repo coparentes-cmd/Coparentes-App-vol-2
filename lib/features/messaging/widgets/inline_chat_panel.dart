@@ -200,6 +200,9 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     if (userId != null && !appFresh.isDemoMode) {
       await messagingFresh.markThreadRead(thread.id, viewerUserId: userId);
     }
+    if (!mounted) {
+      return;
+    }
 
     final category = widget.category ?? thread.category;
     if (isSwapScheduleThread(category)) {

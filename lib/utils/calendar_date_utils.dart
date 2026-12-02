@@ -4,6 +4,18 @@ String calendarDateToApiIso(DateTime date) {
   return DateTime.utc(local.year, local.month, local.day, 12).toIso8601String();
 }
 
+/// Inclusive export range: local calendar-day start/end as UTC instants with `Z`.
+String exportRangeFromApi(DateTime date) {
+  final local = date.toLocal();
+  return DateTime.utc(local.year, local.month, local.day).toIso8601String();
+}
+
+String exportRangeToApi(DateTime date) {
+  final local = date.toLocal();
+  return DateTime.utc(local.year, local.month, local.day, 23, 59, 59, 999)
+      .toIso8601String();
+}
+
 /// Child date of birth for API — calendar day only (noon UTC).
 /// Never use [DateTime.toUtc] on local midnight: in PL that shifts the day.
 String dateOfBirthToApiIso(DateTime date) => calendarDateToApiIso(date);
@@ -87,7 +99,17 @@ String formatClockTime(DateTime date) {
   return '$hour:$minute';
 }
 
+/// All-day API values use noon UTC ([calendarDateToApiIso]); treat that as
+/// all-day regardless of the device offset (otherwise PL shows 13:00/14:00).
+bool isAllDayCalendarInstant(DateTime date) {
+  final utc = date.isUtc ? date : date.toUtc();
+  return utc.hour == 12 && utc.minute == 0 && utc.second == 0;
+}
+
 String? formatEventTimeLabel(DateTime date) {
+  if (isAllDayCalendarInstant(date)) {
+    return null;
+  }
   final local = date.toLocal();
   if (local.hour == 0 && local.minute == 0) {
     return null;

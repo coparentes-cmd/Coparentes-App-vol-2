@@ -39,6 +39,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
   late bool _ocrMode;
   PendingReceiptImage? _pendingReceipt;
   bool _isParsingReceipt = false;
+  bool _saving = false;
   /// Presentation-only: show “odczytana” hint on amount after OCR prefill.
   bool _ocrPrefillApplied = false;
 
@@ -428,14 +429,16 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _saveExpense,
+                  onPressed: _saving ? null : _saveExpense,
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(44, 48),
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.actionFg,
                     shape: const RoundedRectangleBorder(),
                   ),
-                  child: Text(context.tr('Zapisz wydatek')),
+                  child: Text(
+                    context.tr(_saving ? 'Zapisywanie…' : 'Zapisz wydatek'),
+                  ),
                 ),
               ),
           ],
@@ -445,6 +448,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
   }
 
   Future<void> _saveExpense() async {
+    if (_saving) return;
     final messenger = ScaffoldMessenger.of(context);
     final title = _titleController.text.trim();
     final amount = double.tryParse(_amountController.text.replaceAll(',', '.'));
@@ -475,6 +479,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
     final user = app.currentUser;
     final note = _noteController.text.trim();
 
+    setState(() => _saving = true);
     try {
       await context.read<FinanceProvider>().addExpense(
         Expense(
@@ -496,6 +501,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
       );
     } catch (_) {
       if (!mounted) return;
+      setState(() => _saving = false);
       messenger.showTopSnackBar(
         SnackBar(
           content: Text(context.tr('Nie udało się zapisać wydatku.')),

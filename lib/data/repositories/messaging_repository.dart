@@ -40,6 +40,7 @@ class MessagingRepository {
       final result = await _remote.fetchThreads();
       await _cache.saveThreads(result.threads);
       await _cache.saveMessageTags(result.tags);
+      _cache.saveReactions(result.reactions);
       return MessagingLoadResult(
         threads: result.threads,
         tagsByMessageId: result.tags,
@@ -54,7 +55,8 @@ class MessagingRepository {
         return MessagingLoadResult(
           threads: cached,
           tagsByMessageId: _cache.getCachedMessageTags(),
-          reactionsByMessageId: const {},
+          // Keep last known reactions so offline toggle does not invert server state.
+          reactionsByMessageId: _cache.getCachedReactions(),
         );
       }
       rethrow;
@@ -100,6 +102,14 @@ class MessagingRepository {
         cached[messageId] = normalized.toSet();
       }
       await _cache.saveMessageTags(cached);
+      await _offlineStore.appendPendingAction({
+        'type': 'messaging.updateMessageTags',
+        'createdAt': DateTime.now().toIso8601String(),
+        'payload': {
+          'messageId': messageId,
+          'tags': normalized,
+        },
+      });
       return cached;
     }
   }
@@ -511,8 +521,13 @@ class MessagingRepository {
             final requestedThreadId = payload['threadId'] as String;
             final resolvedThreadId =
                 localThreadIdMap[requestedThreadId] ?? requestedThreadId;
-            final content = payload['content'] as String?;
-            if (content == null || content.isEmpty) {
+            final content = payload['content'] as String? ?? '';
+            final attachments = payload['attachments'] != null
+                ? List<Map<String, dynamic>>.from(
+                    payload['attachments'] as List,
+                  )
+                : const <Map<String, dynamic>>[];
+            if (content.isEmpty && attachments.isEmpty) {
               // Drop obsolete ciphertext-only pending actions from old clients.
               break;
             }
@@ -520,11 +535,7 @@ class MessagingRepository {
               threadId: resolvedThreadId,
               content: content,
               tone: payload['tone'] as String,
-              attachments: payload['attachments'] != null
-                  ? List<Map<String, dynamic>>.from(
-                      payload['attachments'] as List,
-                    )
-                  : const [],
+              attachments: attachments,
             );
             _cache.replaceThreadId(cachedThreads, resolvedThreadId, updatedThread);
             break;
@@ -538,6 +549,16 @@ class MessagingRepository {
               cachedThreads,
               resolvedThreadId,
               updatedThread,
+            );
+            break;
+          case 'messaging.updateMessageTags':
+            final payload = Map<String, dynamic>.from(action['payload'] as Map);
+            final tags = (payload['tags'] as List<dynamic>? ?? const [])
+                .map((t) => t.toString())
+                .toList();
+            await _remote.updateMessageTags(
+              messageId: payload['messageId'] as String,
+              tags: tags,
             );
             break;
           default:
@@ -565,6 +586,11 @@ class MessagingRepository {
             continue;
           }
           // Thread gone on server — drop stale send instead of looping forever.
+          continue;
+        }
+
+        // Permanent client errors should not retry forever (poisoned queue).
+        if (error.statusCode >= 400 && error.statusCode < 500) {
           continue;
         }
 

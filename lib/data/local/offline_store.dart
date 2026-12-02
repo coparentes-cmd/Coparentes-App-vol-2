@@ -152,11 +152,11 @@ class OfflineStore extends ChangeNotifier {
   }
 
   List<Map<String, dynamic>> getPendingActions() => _decodeList(
-        _preferences.getString(_pendingActionsKey),
+        _readSensitiveString(_pendingActionsKey),
       );
 
   Future<void> savePendingActions(List<Map<String, dynamic>> actions) async {
-    await _preferences.setString(_pendingActionsKey, jsonEncode(actions));
+    await _writeSensitiveString(_pendingActionsKey, jsonEncode(actions));
     notifyListeners();
   }
 

@@ -48,6 +48,8 @@ class FinanceScreenState extends State<FinanceScreen> {
   ExpenseStatus? _listStatusFilter;
   String? _listChildId;
   String? _listCategory;
+  String? _settleIdempotencyKey;
+  String? _settleIdsFingerprint;
   String? _listPaidBy;
   bool _settleFocus = false;
 
@@ -1072,11 +1074,19 @@ class FinanceScreenState extends State<FinanceScreen> {
     if (confirmed != true || !context.mounted) return;
 
     try {
-      final ids = candidates.map((e) => e.id).toList();
+      final ids = candidates.map((e) => e.id).toList()..sort();
+      final fingerprint = ids.join(',');
+      if (_settleIdempotencyKey == null ||
+          _settleIdsFingerprint != fingerprint) {
+        _settleIdempotencyKey = const Uuid().v4();
+        _settleIdsFingerprint = fingerprint;
+      }
       await context.read<FinanceProvider>().settleBatch(
             expenseIds: ids,
-            idempotencyKey: const Uuid().v4(),
+            idempotencyKey: _settleIdempotencyKey!,
           );
+      _settleIdempotencyKey = null;
+      _settleIdsFingerprint = null;
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(

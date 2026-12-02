@@ -26,6 +26,7 @@ class MessagingProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   bool _snapshotSeeded = false;
+  int _loadGeneration = 0;
   final Map<String, Set<String>> _knownMessageIds = {};
   String? _pendingNewMessageAlert;
   DateTime? _suppressRemoteLoadUntil;
@@ -226,6 +227,8 @@ class MessagingProvider extends ChangeNotifier {
       return;
     }
 
+    final generation = ++_loadGeneration;
+
     if (!silent) {
       _isLoading = true;
       _error = null;
@@ -234,6 +237,9 @@ class MessagingProvider extends ChangeNotifier {
 
     try {
       final result = await _repository.getThreads();
+      if (generation != _loadGeneration) {
+        return;
+      }
 
       if (!_snapshotSeeded) {
         syncKnownMessageIds(result.threads, _knownMessageIds);
@@ -276,11 +282,15 @@ class MessagingProvider extends ChangeNotifier {
       if (!silent) {
         _error = 'Nie udało się pobrać wiadomości.';
       }
+      // Propagate so OfflineSyncProvider.pollMessagingNow can mark offline.
+      rethrow;
     } finally {
-      if (!silent) {
+      if (!silent && generation == _loadGeneration) {
         _isLoading = false;
       }
-      notifyListeners();
+      if (generation == _loadGeneration) {
+        notifyListeners();
+      }
     }
   }
 
@@ -878,12 +888,16 @@ class MessagingProvider extends ChangeNotifier {
   }
 
   void clear() {
+    _loadGeneration++;
     _threads.clear();
+    _tagsByMessageId.clear();
+    _reactionsByMessageId.clear();
     _error = null;
     _isLoading = false;
     _snapshotSeeded = false;
     _knownMessageIds.clear();
     _pendingNewMessageAlert = null;
+    _suppressRemoteLoadUntil = null;
     notifyListeners();
   }
 
