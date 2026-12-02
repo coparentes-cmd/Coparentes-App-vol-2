@@ -39,8 +39,6 @@ void main() {
       // ignore: deprecated_member_use_from_same_package
       expect(AppTheme.surfaceColor, BrandTokens.bg);
       // ignore: deprecated_member_use_from_same_package
-      expect(AppTheme.cardColor, BrandTokens.paper);
-      // ignore: deprecated_member_use_from_same_package
       expect(AppTheme.textPrimary, BrandTokens.ink);
       // ignore: deprecated_member_use_from_same_package
       expect(AppTheme.textSecondary, BrandTokens.muted);

@@ -568,7 +568,7 @@ class _AppGateState extends State<_AppGate> {
 
 }
 
-/// Registers OFL texts for Stage 1a bundled faces (Newsreader, Hanken, Poppins, Inter).
+/// Registers OFL texts for bundled brand faces (Newsreader, Hanken Grotesk).
 /// GoogleFonts runtime fetch is not used in this app (Kinga decision 2B) — no config needed.
 void _registerBrandFontLicenses() {
   LicenseRegistry.addLicense(() async* {
@@ -579,14 +579,6 @@ void _registerBrandFontLicenses() {
     yield LicenseEntryWithLineBreaks(
       const ['HankenGrotesk'],
       await rootBundle.loadString('assets/fonts/licenses/OFL-HankenGrotesk.txt'),
-    );
-    yield LicenseEntryWithLineBreaks(
-      const ['Poppins'],
-      await rootBundle.loadString('assets/fonts/licenses/OFL-Poppins.txt'),
-    );
-    yield LicenseEntryWithLineBreaks(
-      const ['Inter'],
-      await rootBundle.loadString('assets/fonts/licenses/OFL-Inter.txt'),
     );
   });
 }

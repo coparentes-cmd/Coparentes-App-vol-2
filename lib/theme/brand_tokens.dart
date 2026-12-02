@@ -132,9 +132,6 @@ abstract final class BrandTokens {
 
   // --- Spacing (allowed steps §6: 4/8/12/16/24/32/48) ---
 
-  /// Deprecated (T2): not in book §6 scale. Call sites → [space4].
-  @Deprecated('Use BrandTokens.space4 — book §6 has no 2 px step')
-  static const double space2 = 2;
   static const double space4 = 4;
   static const double space8 = 8;
   static const double space12 = 12;

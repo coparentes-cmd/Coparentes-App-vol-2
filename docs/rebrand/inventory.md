@@ -120,10 +120,9 @@ Docelowe tokeny brandowe będą finalnie dopięte w późniejszych stage’ach. 
 | `AppTheme.warningColor` | `Semantic.Warning` | ostrzeżenia |
 | `AppTheme.successColor` | `Semantic.Success` | sukces |
 
-### EXCEPTIONS list (do zamknięcia w późniejszych stage)
-- `lib/screens/auth/role_selection_screen.dart`: marketing gradient/login shell ma dedykowane kolory i nie powinien automatycznie mapować się na action terracotta.
-- `lib/features/child/child_dashboard.dart`: child animated gradient header ma własne wartości i wymaga osobnej decyzji tokenowej.
-- `lib/widgets/cookie_consent_banner.dart`: semantyczne barwy stanu cookies mogą wymagać wyjątku względem standardowych CTA.
+### EXCEPTIONS list
+**Pusta (Stage 9, 2 Dec 2026 — decyzja Kingi: zostaw kolory które są).**  
+Byłe pozycje przeniesione do `docs/rebrand/final-review.md` (cookie + login colour leftovers → C13/później; child grass overlay = księga §9, nie wyjątek do naprawy).
 
 ## 5) Finance inventory
 - Statusy (`lib/models/finance.dart`):
