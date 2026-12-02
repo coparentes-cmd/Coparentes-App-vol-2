@@ -150,11 +150,11 @@ class ThreadTile extends StatelessWidget {
                       constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      color: BrandTokens.action,
+                      color: BrandTokens.accent,
                       child: Text(
                         unreadCount > 99 ? '99+' : '$unreadCount',
                         style: BrandText.xs.copyWith(
-                          color: BrandTokens.actionFg,
+                          color: BrandTokens.ink,
                           letterSpacing: 0,
                         ),
                       ),

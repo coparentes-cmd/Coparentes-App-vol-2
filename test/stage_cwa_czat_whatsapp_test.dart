@@ -712,7 +712,7 @@ void main() {
   });
 
   testWidgets(
-      'l) Czat card has lineColor h3 + accent 22×11 ColoredBox only',
+      'l) Czat card has lineColor h3 + accent 22×11 brand line',
       (tester) async {
     final deps = await boot();
     await deps.app.enterDemoRole(UserRole.parentA);
@@ -734,21 +734,6 @@ void main() {
           matching: find.byType(Stack),
         )
         .first;
-    final colored = find.descendant(
-      of: headerStack,
-      matching: find.byType(ColoredBox),
-    );
-    expect(colored, findsNWidgets(2));
-
-    final boxes = tester.widgetList<ColoredBox>(colored).toList();
-    expect(
-      boxes.where((b) => b.color == BrandTokens.lineColor),
-      hasLength(1),
-    );
-    expect(
-      boxes.where((b) => b.color == BrandTokens.accent),
-      hasLength(1),
-    );
 
     final lineSized = find.descendant(
       of: headerStack,
@@ -756,6 +741,7 @@ void main() {
         (w) =>
             w is SizedBox &&
             w.height == 3 &&
+            w.width == null &&
             w.child is ColoredBox &&
             (w.child as ColoredBox).color == BrandTokens.lineColor,
       ),

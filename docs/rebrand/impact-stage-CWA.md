@@ -2,11 +2,11 @@
 
 ## PODSUMOWANIE DLA KINGI
 
-1. Lista rozmów: tytuł „Czat” w Newsreaderze + turkusowa linia z koralowym znacznikiem na karcie.
-2. We wnętrzu rozmowy: nazwa wątku też w Newsreaderze + ta sama linia pod nagłówkiem.
-3. Ryzyko: **NISKIE** — tylko wygląd nagłówków czatu, bez API / auth / logiki.
-4. Co mogłoby się zepsuć: złoty zrzut listy / rozmowy (regenerujemy), ucięcie koralowego znacznika (`bottom: -3`) — zostawione z `Clip.none`.
-5. Pytania: brak — czekamy na ręczne SE + 16 Pro i `MERGE OK`.
+1. Lista jak mockup: eyebrow nazwy rodziny, „Czat” Newsreader, paski kolorów, linia + koral, meta „N rozmów · M nieprzeczytane”.
+2. Rozmowa: tytuł Newsreader + linia/koral, bez litery-awatara, SafeArea (nie wchodzi pod zegar).
+3. Ryzyko: **NISKIE** — tylko wygląd czatu.
+4. Nieprzeczytane w liście: badge koralowy (`accent`) z tekstem `ink`.
+5. Pytania: czy zakładki filtrów mają zostać w brzoskwiniowej karcie (mockup ich tam nie ma) — na razie zostają. Merge tylko po `MERGE OK`.
 
 ## Status Tur
 
