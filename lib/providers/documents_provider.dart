@@ -19,6 +19,9 @@ class DocumentsProvider extends ChangeNotifier {
   String? get error => _error;
 
   static String uploadErrorMessage(Object error) {
+    if (error is AmbiguousWriteException) {
+      return error.message;
+    }
     if (error is ApiException) {
       switch (error.message) {
         case 'workspace_document_limit_reached':

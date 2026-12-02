@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import '../../models/models.dart';
+import '../../services/document_attachment_service.dart';
 import '../api/app_api_client.dart';
 import '../local/offline_store.dart';
 import '../serializers/document_serializers.dart';
-import '../../services/document_attachment_service.dart';
 
 class DocumentsRepository {
   final AppApiClient _apiClient;
@@ -49,30 +51,41 @@ class DocumentsRepository {
     String? contentBase64,
     String? uploadedById,
   }) async {
+    final now = DateTime.now();
+    final clientDocumentId = 'local_doc_${now.microsecondsSinceEpoch}';
     try {
       // fileUrl is not sent — server rejects create-by-URL; contentBase64 only.
-      final payload = await _apiClient.postJson('/documents', {
-        'title': title,
-        'category': category,
-        'childId': childId,
-        'fileName': fileName,
-        'mimeType': mimeType,
-        'contentBase64': contentBase64,
-      });
+      final payload = await _apiClient.postJson(
+        '/documents',
+        {
+          'title': title,
+          'category': category,
+          'childId': childId,
+          'fileName': fileName,
+          'mimeType': mimeType,
+          'contentBase64': contentBase64,
+          'clientDocumentId': clientDocumentId,
+        },
+        timeout: AppApiClient.uploadTimeout,
+      );
       final created = familyDocumentFromJson(payload);
       await _upsertDocument(created);
       return created;
+    } on TimeoutException {
+      try {
+        await getDocuments();
+      } catch (_) {}
+      throw const AmbiguousWriteException();
     } catch (error) {
       if (!_apiClient.isNetworkError(error)) {
         rethrow;
       }
 
-      final now = DateTime.now();
       final fileBytesLength = contentBase64 == null
           ? 0
           : decodeDocumentBase64(contentBase64).length;
       final local = FamilyDocument(
-        id: 'local_doc_${now.microsecondsSinceEpoch}',
+        id: clientDocumentId,
         title: title,
         category: category,
         childId: childId,
@@ -142,14 +155,19 @@ class DocumentsRepository {
         switch (type) {
           case 'documents.createDocument':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
-            final response = await _apiClient.postJson('/documents', {
-              'title': payload['title'],
-              'category': payload['category'],
-              'childId': payload['childId'],
-              'fileName': payload['fileName'],
-              'mimeType': payload['mimeType'],
-              'contentBase64': payload['contentBase64'],
-            });
+            final response = await _apiClient.postJson(
+              '/documents',
+              {
+                'title': payload['title'],
+                'category': payload['category'],
+                'childId': payload['childId'],
+                'fileName': payload['fileName'],
+                'mimeType': payload['mimeType'],
+                'contentBase64': payload['contentBase64'],
+                'clientDocumentId': payload['clientDocumentId'],
+              },
+              timeout: AppApiClient.uploadTimeout,
+            );
             final created = familyDocumentFromJson(response);
             final clientDocumentId = payload['clientDocumentId'] as String;
             _replaceDocumentId(cachedDocuments, clientDocumentId, created);

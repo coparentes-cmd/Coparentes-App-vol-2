@@ -494,6 +494,15 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
         receiptContentBase64: _pendingReceipt?.contentBase64,
         receiptMimeType: _pendingReceipt?.mimeType,
       );
+    } on AmbiguousWriteException catch (error) {
+      if (!mounted) return;
+      messenger.showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr(error.message)),
+          backgroundColor: AppTheme.warningColor,
+        ),
+      );
+      return;
     } catch (_) {
       if (!mounted) return;
       messenger.showTopSnackBar(

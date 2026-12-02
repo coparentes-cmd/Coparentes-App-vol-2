@@ -117,12 +117,14 @@ class MessagingRemote {
     required String content,
     required MessageTone tone,
     List<Map<String, dynamic>> attachments = const [],
+    String? clientMessageId,
   }) async {
     return sendMessageWithApiTone(
       threadId: threadId,
       content: content,
       tone: messageToneToApi(tone),
       attachments: attachments,
+      clientMessageId: clientMessageId,
     );
   }
 
@@ -131,6 +133,7 @@ class MessagingRemote {
     required String content,
     required String tone,
     List<Map<String, dynamic>> attachments = const [],
+    String? clientMessageId,
   }) async {
     final payload = await _apiClient.postJson(
       '/threads/$threadId/messages',
@@ -138,7 +141,9 @@ class MessagingRemote {
         'content': content,
         'tone': tone,
         if (attachments.isNotEmpty) 'attachments': attachments,
+        if (clientMessageId != null) 'clientMessageId': clientMessageId,
       },
+      timeout: attachments.isNotEmpty ? AppApiClient.uploadTimeout : null,
     );
     return messageThreadFromJson(payload);
   }

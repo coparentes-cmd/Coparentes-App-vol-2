@@ -770,6 +770,9 @@ class MessagingProvider extends ChangeNotifier {
   }
 
   String _mapSendMessageError(Object error) {
+    if (error is AmbiguousWriteException) {
+      return error.message;
+    }
     if (error is ApiException) {
       switch (error.message) {
         case 'missing_token':

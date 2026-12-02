@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../models/models.dart';
 import '../../services/receipt_attachment_service.dart';
 import '../api/app_api_client.dart';
@@ -62,35 +64,52 @@ class FinanceRepository {
     String? receiptContentBase64,
     String? receiptMimeType,
   }) async {
+    final now = DateTime.now();
+    final clientExpenseId = expense.id.startsWith('local_')
+        ? expense.id
+        : 'local_exp_${now.microsecondsSinceEpoch}';
+    final body = <String, dynamic>{
+      'title': expense.title,
+      'amount': expense.amount,
+      'currency': expense.currency,
+      'category': expense.category,
+      'childIds': expense.childIds,
+      'splitRatio': expense.splitRatio,
+      'date': expenseDateToApi(expense.date),
+      'receiptUrl': expense.receiptUrl,
+      'note': expense.note,
+      'clientExpenseId': clientExpenseId,
+    };
+    if (receiptContentBase64 != null) {
+      body['receiptContentBase64'] = receiptContentBase64;
+      body['receiptMimeType'] = receiptMimeType ?? 'image/jpeg';
+    }
+
     try {
       // paidBy / status are server-enforced (requester + pending); do not send.
-      final body = <String, dynamic>{
-        'title': expense.title,
-        'amount': expense.amount,
-        'currency': expense.currency,
-        'category': expense.category,
-        'childIds': expense.childIds,
-        'splitRatio': expense.splitRatio,
-        'date': expenseDateToApi(expense.date),
-        'receiptUrl': expense.receiptUrl,
-        'note': expense.note,
-      };
-      if (receiptContentBase64 != null) {
-        body['receiptContentBase64'] = receiptContentBase64;
-        body['receiptMimeType'] = receiptMimeType ?? 'image/jpeg';
-      }
-      final payload = await _apiClient.postJson('/finances/expenses', body);
+      final payload = await _apiClient.postJson(
+        '/finances/expenses',
+        body,
+        timeout: receiptContentBase64 != null
+            ? AppApiClient.uploadTimeout
+            : null,
+      );
       final created = expenseFromJson(payload);
       await _upsertExpense(created);
       return created;
+    } on TimeoutException {
+      // May already exist server-side — refresh, do not queue a duplicate.
+      try {
+        await getExpenses();
+      } catch (_) {}
+      throw const AmbiguousWriteException();
     } catch (error) {
       if (!_apiClient.isNetworkError(error)) {
         rethrow;
       }
 
-      final now = DateTime.now();
       final local = Expense(
-        id: 'local_exp_${now.microsecondsSinceEpoch}',
+        id: clientExpenseId,
         title: expense.title,
         amount: expense.amount,
         currency: expense.currency,
@@ -221,19 +240,25 @@ class FinanceRepository {
         switch (type) {
           case 'finances.createExpense':
             final payload = Map<String, dynamic>.from(action['payload'] as Map);
-            final response = await _apiClient.postJson('/finances/expenses', {
-              'title': payload['title'],
-              'amount': payload['amount'],
-              'currency': payload['currency'],
-              'category': payload['category'],
-              'childIds': payload['childIds'],
-              'splitRatio': payload['splitRatio'],
-              'date': payload['date'],
-              'receiptUrl': payload['receiptUrl'],
-              'receiptContentBase64': payload['receiptContentBase64'],
-              'receiptMimeType': payload['receiptMimeType'],
-              'note': payload['note'],
-            });
+            final hasReceipt = payload['receiptContentBase64'] != null;
+            final response = await _apiClient.postJson(
+              '/finances/expenses',
+              {
+                'title': payload['title'],
+                'amount': payload['amount'],
+                'currency': payload['currency'],
+                'category': payload['category'],
+                'childIds': payload['childIds'],
+                'splitRatio': payload['splitRatio'],
+                'date': payload['date'],
+                'receiptUrl': payload['receiptUrl'],
+                'receiptContentBase64': payload['receiptContentBase64'],
+                'receiptMimeType': payload['receiptMimeType'],
+                'note': payload['note'],
+                'clientExpenseId': payload['clientExpenseId'],
+              },
+              timeout: hasReceipt ? AppApiClient.uploadTimeout : null,
+            );
             final created = expenseFromJson(response);
             final clientId = payload['clientExpenseId'] as String;
             localExpenseIdMap[clientId] = created.id;
