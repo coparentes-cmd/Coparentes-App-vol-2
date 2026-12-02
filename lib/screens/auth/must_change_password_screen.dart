@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/password_normalization.dart';
 import '../../utils/app_snackbar.dart';
 
@@ -69,6 +70,7 @@ class _MustChangePasswordScreenState extends State<MustChangePasswordScreen> {
     return PopScope(
       canPop: false,
       child: Scaffold(
+        backgroundColor: BrandTokens.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),

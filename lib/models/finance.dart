@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
 import 'enums.dart';
 
 class Expense {
@@ -37,16 +38,16 @@ class Expense {
 
   double get amountDue => amount * splitRatio;
 
+  /// Presentation colour only. Sporny (disputed) matches pending (warn), not error.
   Color get statusColor {
     switch (status) {
       case ExpenseStatus.pending:
-        return const Color(0xFFF57C00);
-      case ExpenseStatus.accepted:
-        return const Color(0xFF388E3C);
       case ExpenseStatus.disputed:
-        return const Color(0xFFD32F2F);
+        return BrandTokens.warn;
+      case ExpenseStatus.accepted:
+        return BrandTokens.brand;
       case ExpenseStatus.settled:
-        return const Color(0xFF546E7A);
+        return BrandTokens.muted;
     }
   }
 
@@ -80,5 +81,45 @@ class Expense {
       default:
         return Icons.receipt_long;
     }
+  }
+}
+
+/// Stage 5e batch settle record (server). Undo window = 60 minutes from [createdAt].
+class Settlement {
+  final String id;
+  final String workspaceId;
+  final String createdById;
+  final DateTime createdAt;
+  final List<String> expenseIds;
+  final double total;
+  final String currency;
+  final DateTime? undoneAt;
+  final String? undoneById;
+  final DateTime undoExpiresAt;
+
+  const Settlement({
+    required this.id,
+    required this.workspaceId,
+    required this.createdById,
+    required this.createdAt,
+    required this.expenseIds,
+    required this.total,
+    this.currency = 'PLN',
+    this.undoneAt,
+    this.undoneById,
+    required this.undoExpiresAt,
+  });
+
+  bool get isUndone => undoneAt != null;
+
+  bool isUndoAvailableAt(DateTime now) {
+    if (isUndone) return false;
+    return !now.isAfter(undoExpiresAt);
+  }
+
+  int minutesLeftAt(DateTime now) {
+    if (!isUndoAvailableAt(now)) return 0;
+    final ms = undoExpiresAt.difference(now).inMilliseconds;
+    return (ms / 60000).ceil().clamp(0, 60);
   }
 }

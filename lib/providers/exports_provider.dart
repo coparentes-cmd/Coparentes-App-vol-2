@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../data/repositories/export_repository.dart';
@@ -14,6 +17,10 @@ class ExportsProvider extends ChangeNotifier {
   final List<ExportJob> _jobs = [];
   bool _isLoading = false;
   String? _error;
+
+  /// Receipt fetch progress for UI (0…total); null when idle.
+  int? receiptProgressCurrent;
+  int? receiptProgressTotal;
 
   List<ExportJob> get jobs => List.unmodifiable(_jobs);
   bool get isLoading => _isLoading;
@@ -76,11 +83,17 @@ class ExportsProvider extends ChangeNotifier {
     }
   }
 
+  /// [fetchReceipt] — optional; used when [financeOptions.includeReceiptPhotos].
+  /// Returns API map with `contentBase64` or null on failure.
   Future<bool> saveExportAsPdf(
     ExportJob job, {
     String languageCode = 'pl',
+    FinancePdfOptions? financeOptions,
+    Future<Map<String, dynamic>?> Function(String expenseId)? fetchReceipt,
   }) async {
     _error = null;
+    receiptProgressCurrent = null;
+    receiptProgressTotal = null;
     notifyListeners();
 
     if (job.status != 'completed') {
@@ -101,28 +114,111 @@ class ExportsProvider extends ChangeNotifier {
       return false;
     }
 
+    var options = financeOptions;
+    if (options != null &&
+        options.includeReceiptPhotos &&
+        job.type == ExportType.finances) {
+      options = await _attachReceiptImages(
+        data,
+        options,
+        fetchReceipt: fetchReceipt,
+      );
+    }
+
     try {
       final bytes = await ExportPdfService.buildPdf(
         data,
         languageCode: languageCode,
+        financeOptions: options,
       );
       await saveBytesAsFile(
         fileName: ExportPdfService.fileNameForJob(job),
         mimeType: 'application/pdf',
         bytes: bytes,
       );
+      receiptProgressCurrent = null;
+      receiptProgressTotal = null;
+      notifyListeners();
       return true;
     } catch (error) {
       _error = 'Nie udało się zapisać PDF: $error';
+      receiptProgressCurrent = null;
+      receiptProgressTotal = null;
       notifyListeners();
       return false;
     }
+  }
+
+  Future<FinancePdfOptions> _attachReceiptImages(
+    Map<String, dynamic> data,
+    FinancePdfOptions options, {
+    Future<Map<String, dynamic>?> Function(String expenseId)? fetchReceipt,
+  }) async {
+    final payload = Map<String, dynamic>.from(data['payload'] as Map? ?? {});
+    final items = (payload['items'] as List<dynamic>? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+
+    var filtered = items;
+    if (options.childId != null) {
+      filtered = items.where((item) {
+        final ids = (item['childIds'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList();
+        return ids.contains(options.childId);
+      }).toList();
+    }
+
+    final ids = filtered
+        .where((item) => item['hasReceipt'] == true)
+        .map((item) => item['id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toList();
+
+    final images = Map<String, Uint8List?>.from(options.receiptImages);
+    receiptProgressTotal = ids.length;
+    receiptProgressCurrent = 0;
+    notifyListeners();
+
+    for (var i = 0; i < ids.length; i++) {
+      final id = ids[i];
+      receiptProgressCurrent = i + 1;
+      notifyListeners();
+
+      if (images.containsKey(id)) {
+        continue;
+      }
+
+      if (fetchReceipt == null) {
+        images[id] = null;
+        continue;
+      }
+
+      try {
+        final raw = await fetchReceipt(id);
+        final b64 = raw?['contentBase64'] as String?;
+        if (b64 == null || b64.isEmpty) {
+          images[id] = null;
+          continue;
+        }
+        final bytes = base64Decode(b64);
+        images[id] =
+            ExportPdfService.compressReceiptImage(Uint8List.fromList(bytes)) ??
+                Uint8List.fromList(bytes);
+      } catch (_) {
+        images[id] = null;
+      }
+    }
+
+    return options.copyWith(receiptImages: images);
   }
 
   void clear() {
     _jobs.clear();
     _error = null;
     _isLoading = false;
+    receiptProgressCurrent = null;
+    receiptProgressTotal = null;
     notifyListeners();
   }
 

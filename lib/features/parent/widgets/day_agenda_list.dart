@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_strings.dart';
 import '../../../models/models.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 
-/// Day schedule rows as a simple timeline (Wariant A).
+/// Day schedule rows as a simple timeline (kept; Start uses NAJBLIŻSZE section).
 class DayAgendaList extends StatelessWidget {
   final List<CalendarEvent> events;
   final VoidCallback? onEmptyTap;
@@ -22,7 +23,6 @@ class DayAgendaList extends StatelessWidget {
   Widget build(BuildContext context) {
     final sorted = List<CalendarEvent>.from(events)
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
-    final theme = Theme.of(context).textTheme;
 
     if (sorted.isEmpty) {
       return Material(
@@ -30,10 +30,10 @@ class DayAgendaList extends StatelessWidget {
         child: InkWell(
           onTap: onEmptyTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: BrandTokens.space8),
             child: Text(
               context.tr('Brak wydarzeń na dziś'),
-              style: theme.bodyMedium,
+              style: BrandText.body.copyWith(color: BrandTokens.muted),
             ),
           ),
         ),
@@ -67,7 +67,6 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     final timeLabel = formatAgendaTimeColumn(
       start: event.startDate,
       end: event.endDate,
@@ -87,8 +86,8 @@ class _TimelineRow extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     timeLabel,
-                    style: theme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: BrandText.bodyStrong.copyWith(
+                      color: BrandTokens.olive,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -101,29 +100,19 @@ class _TimelineRow extends StatelessWidget {
                     Container(
                       width: 14,
                       height: 14,
-                      decoration: BoxDecoration(
-                        color: event.typeColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: event.typeColor.withValues(alpha: 0.35),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
+                      color: event.typeColor,
                     ),
                     if (!isLast)
                       Expanded(
                         child: Container(
                           width: 2,
-                          color: AppTints.timelineLine,
+                          color: BrandTokens.hair,
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: BrandTokens.space8),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
@@ -132,7 +121,7 @@ class _TimelineRow extends StatelessWidget {
                     children: [
                       Text(
                         event.title,
-                        style: theme.bodyLarge,
+                        style: BrandText.body.copyWith(color: BrandTokens.olive),
                       ),
                       if (event.location != null &&
                           event.location!.isNotEmpty)
@@ -140,7 +129,9 @@ class _TimelineRow extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
                             event.location!,
-                            style: theme.bodyMedium,
+                            style: BrandText.small.copyWith(
+                              color: BrandTokens.muted,
+                            ),
                           ),
                         ),
                     ],

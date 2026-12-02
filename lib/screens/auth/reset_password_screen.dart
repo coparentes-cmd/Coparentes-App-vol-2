@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/password_normalization.dart';
 import '../../utils/app_snackbar.dart';
 
@@ -87,6 +88,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final color = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
+      backgroundColor: BrandTokens.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),

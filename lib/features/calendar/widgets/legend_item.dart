@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 
 class LegendItem extends StatelessWidget {
   final Color color;
@@ -8,6 +9,7 @@ class LegendItem extends StatelessWidget {
   final IconData? icon;
   final bool dot;
   final Color? labelColor;
+  final Color? markerBorder;
   final double fontSize;
   final double markerSize;
 
@@ -18,6 +20,7 @@ class LegendItem extends StatelessWidget {
     this.icon,
     this.dot = false,
     this.labelColor,
+    this.markerBorder,
     this.fontSize = 13,
     this.markerSize = 16,
   });
@@ -34,7 +37,9 @@ class LegendItem extends StatelessWidget {
             height: marker * 0.5,
             decoration: BoxDecoration(
               color: color,
-              shape: BoxShape.circle,
+              border: markerBorder == null
+                  ? null
+                  : Border.all(color: markerBorder!, width: 1),
             ),
           )
         else if (icon != null)
@@ -44,18 +49,19 @@ class LegendItem extends StatelessWidget {
             width: marker,
             height: marker,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: 2),
+              color: color,
+              border: markerBorder == null
+                  ? null
+                  : Border.all(color: markerBorder!, width: 1),
             ),
           ),
-        const SizedBox(width: 6),
+        const SizedBox(width: BrandTokens.space8),
         Text(
           label,
-          style: TextStyle(
+          style: BrandText.small.copyWith(
             fontSize: fontSize,
             fontWeight: FontWeight.w600,
-            color: labelColor ?? AppTheme.textSecondary,
+            color: labelColor ?? BrandTokens.muted,
           ),
         ),
       ],

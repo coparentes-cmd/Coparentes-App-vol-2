@@ -1,26 +1,19 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
+
 import '../../../../data/api/app_api_client.dart';
 import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
-import '../../../../providers/exports_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../services/receipt_attachment_service.dart';
-import '../../../../widgets/common_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-
-import 'status_count_chip.dart';
-import 'period_chip.dart';
-import 'summary_card.dart';
-import 'category_bar.dart';
-import 'split_overview_card.dart';
-import 'expense_card.dart';
-import 'dispute_expense_sheet.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
+
+import 'expense_split_selector.dart';
 
 class AddExpenseSheet extends StatefulWidget {
   final bool initialOcrMode;
@@ -46,6 +39,8 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
   late bool _ocrMode;
   PendingReceiptImage? _pendingReceipt;
   bool _isParsingReceipt = false;
+  /// Presentation-only: show “odczytana” hint on amount after OCR prefill.
+  bool _ocrPrefillApplied = false;
 
   static const _categories = [
     'Szkoła',
@@ -68,6 +63,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
   void initState() {
     super.initState();
     _ocrMode = widget.initialOcrMode;
+    _amountController.addListener(_onAmountEdited);
     if (widget.autoLaunchSource != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -77,12 +73,38 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
     }
   }
 
+  void _onAmountEdited() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _amountController.removeListener(_onAmountEdited);
     _titleController.dispose();
     _amountController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  /// First name of the other parent (payer on create is always current user).
+  /// Empty → [ExpenseSplitSelector] falls back to translated „drugi rodzic”.
+  String _otherParentFirstName(AppProvider app) {
+    final myId = app.currentUser?.id;
+    final members = app.currentWorkspace?.members ?? const <AppUser>[];
+    for (final member in members) {
+      if (myId != null && member.id == myId) continue;
+      if (member.role == UserRole.parentA || member.role == UserRole.parentB) {
+        final first = member.name.split(' ').first.trim();
+        if (first.isNotEmpty) return first;
+      }
+    }
+    return '';
+  }
+
+  double? _parsedAmount() {
+    final raw = _amountController.text.trim().replaceAll(',', '.');
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw);
   }
 
   Future<void> _pickDate() async {
@@ -140,6 +162,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
       setState(() {
         _ocrMode = false;
         _isParsingReceipt = false;
+        _ocrPrefillApplied = true;
         if (parsed.title != null && parsed.title!.trim().isNotEmpty) {
           _titleController.text = parsed.title!.trim();
         }
@@ -216,92 +239,31 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _ocrMode ? 'Wydatek z paragonu' : context.tr('Nowy wydatek'),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
+              _ocrMode
+                  ? context.tr('Wydatek z paragonu')
+                  : context.tr('Nowy wydatek'),
+              style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             if (_ocrMode) ...[
-              if (_pendingReceipt != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(
-                    _pendingReceipt!.bytes,
-                    height: 140,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                SizedBox(height: 12),
-              ],
-              if (_isParsingReceipt)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Column(
-                    children: [
-                      CircularProgressIndicator(strokeWidth: 2),
-                      SizedBox(height: 12),
-                      Text(context.tr('Odczytuję paragon…'),
-                        style: TextStyle(
-                          color: AppTheme.primaryTeal,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () =>
-                        _pickAndParseReceipt(ReceiptImageSource.camera),
-                    icon: const Icon(Icons.camera_alt),
-                    label: Text(context.tr('Zrób zdjęcie aparatem')),
-                  ),
-                ),
-                SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () =>
-                        _pickAndParseReceipt(ReceiptImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: Text(context.tr('Dodaj załącznik')),
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(context.tr('Po zrobieniu zdjęcia odczytamy kwotę, sklep i datę z paragonu.'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
+              _ReceiptOcrDropZone(
+                isParsing: _isParsingReceipt,
+                pending: _pendingReceipt,
+                onCamera: () =>
+                    _pickAndParseReceipt(ReceiptImageSource.camera),
+                onGallery: () =>
+                    _pickAndParseReceipt(ReceiptImageSource.gallery),
+              ),
             ] else ...[
               if (_pendingReceipt != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(
-                    _pendingReceipt!.bytes,
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
+                _ReceiptOcrResultRow(
+                  pending: _pendingReceipt!,
+                  confirmHint: context.tr(
+                    'Sprawdź odczytane pola przed zapisem.',
                   ),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  '${context.tr('Paragon')}: ${_pendingReceipt!.fileName}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                SizedBox(height: 12),
+                const SizedBox(height: BrandTokens.space16),
               ],
               TextField(
                 controller: _titleController,
@@ -314,12 +276,15 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                 builder: (context) {
                   final currencyCode =
                       context.watch<AppProvider>().currencyCode;
+                  final amountLabel = _ocrPrefillApplied
+                      ? '${context.tr('Kwota')} ($currencyCode) — ${context.tr('odczytana, do sprawdzenia')}'
+                      : '${context.tr('Kwota')} ($currencyCode)';
                   return TextField(
                     controller: _amountController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: '${context.tr('Kwota')} ($currencyCode)',
+                      labelText: amountLabel,
                       suffixText: currencyCode,
                     ),
                   );
@@ -436,32 +401,17 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                     .toList(),
               ),
               SizedBox(height: 12),
-              Text(context.tr('Podział kosztów (udział drugiego rodzica)'),
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: _splitPresets
-                    .map(
-                      (preset) => ChoiceChip(
-                        label: Text(
-                          preset.label,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                        selected: _splitRatio == preset.ratio,
-                        onSelected: (_) =>
-                            setState(() => _splitRatio = preset.ratio),
-                        selectedColor:
-                            AppTheme.primaryTeal.withValues(alpha: 0.15),
-                        checkmarkColor: AppTheme.primaryTeal,
-                      ),
-                    )
-                    .toList(),
+              Builder(
+                builder: (context) {
+                  final app = context.watch<AppProvider>();
+                  return ExpenseSplitSelector(
+                    splitRatio: _splitRatio,
+                    onChanged: (ratio) => setState(() => _splitRatio = ratio),
+                    amount: _parsedAmount(),
+                    otherParentFirstName: _otherParentFirstName(app),
+                    presets: _splitPresets,
+                  );
+                },
               ),
               SizedBox(height: 12),
               TextField(
@@ -479,6 +429,12 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _saveExpense,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(44, 48),
+                    backgroundColor: BrandTokens.action,
+                    foregroundColor: BrandTokens.actionFg,
+                    shape: const RoundedRectangleBorder(),
+                  ),
                   child: Text(context.tr('Zapisz wydatek')),
                 ),
               ),
@@ -560,5 +516,228 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
         backgroundColor: AppTheme.successColor,
       ),
     );
+  }
+}
+
+/// Presentation-only OCR picker (guidelines §8.5 dashed drop-zone; mock finanse-E).
+/// Photo only — PDF is backlog (Stage 5d option A).
+class _ReceiptOcrDropZone extends StatelessWidget {
+  const _ReceiptOcrDropZone({
+    required this.isParsing,
+    required this.pending,
+    required this.onCamera,
+    required this.onGallery,
+  });
+
+  final bool isParsing;
+  final PendingReceiptImage? pending;
+  final VoidCallback onCamera;
+  final VoidCallback onGallery;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: context.tr('Zrób zdjęcie paragonu albo dodaj z galerii'),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: BrandTokens.space16,
+          vertical: BrandTokens.space24,
+        ),
+        decoration: const BoxDecoration(color: BrandTokens.paper),
+        foregroundDecoration: const _DashedOliveBorder(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (pending != null) ...[
+              Center(
+                child: SizedBox(
+                  width: 44,
+                  height: 56,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: BrandTokens.olive),
+                      color: BrandTokens.bg,
+                    ),
+                    child: Image.memory(
+                      pending!.bytes,
+                      fit: BoxFit.cover,
+                      semanticLabel: context.tr('Paragon'),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: BrandTokens.space12),
+            ] else ...[
+              Icon(
+                Icons.photo_camera_outlined,
+                size: 26,
+                color: BrandTokens.olive,
+                semanticLabel: context.tr('Paragon'),
+              ),
+              const SizedBox(height: BrandTokens.space8),
+            ],
+            Text(
+              context.tr('Zrób zdjęcie paragonu albo dodaj z galerii'),
+              textAlign: TextAlign.center,
+              style: BrandText.body.copyWith(
+                fontWeight: FontWeight.w700,
+                color: BrandTokens.olive,
+              ),
+            ),
+            const SizedBox(height: BrandTokens.space4),
+            Text(
+              context.tr(
+                'Po zrobieniu zdjęcia odczytamy kwotę, sklep i datę z paragonu.',
+              ),
+              textAlign: TextAlign.center,
+              style: BrandText.small.copyWith(color: BrandTokens.muted),
+            ),
+            const SizedBox(height: BrandTokens.space16),
+            if (isParsing)
+              Column(
+                children: [
+                  const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: BrandTokens.acqua,
+                    ),
+                  ),
+                  const SizedBox(height: BrandTokens.space12),
+                  Text(
+                    context.tr('Odczytuję paragon…'),
+                    style: BrandText.small.copyWith(color: BrandTokens.acqua),
+                  ),
+                ],
+              )
+            else ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: onCamera,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(BrandTokens.tap, 48),
+                    backgroundColor: BrandTokens.action,
+                    foregroundColor: BrandTokens.actionFg,
+                    shape: const RoundedRectangleBorder(),
+                  ),
+                  child: Text(context.tr('Zrób zdjęcie aparatem')),
+                ),
+              ),
+              const SizedBox(height: BrandTokens.space8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: onGallery,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(BrandTokens.tap, 48),
+                    foregroundColor: BrandTokens.olive,
+                    side: const BorderSide(color: BrandTokens.olive),
+                    shape: const RoundedRectangleBorder(),
+                  ),
+                  child: Text(context.tr('Wybierz z galerii')),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReceiptOcrResultRow extends StatelessWidget {
+  const _ReceiptOcrResultRow({
+    required this.pending,
+    required this.confirmHint,
+  });
+
+  final PendingReceiptImage pending;
+  final String confirmHint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '${context.tr('Paragon')}: ${pending.fileName}. $confirmHint',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 44,
+            height: 56,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: BrandTokens.olive),
+                color: BrandTokens.bg,
+              ),
+              child: Image.memory(
+                pending.bytes,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+          const SizedBox(width: BrandTokens.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pending.fileName,
+                  style: BrandText.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: BrandTokens.olive,
+                  ),
+                ),
+                const SizedBox(height: BrandTokens.space4),
+                Text(
+                  confirmHint,
+                  style: BrandText.small.copyWith(color: BrandTokens.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 1.5 px dashed olive border on paper (guidelines §8.5).
+class _DashedOliveBorder extends Decoration {
+  const _DashedOliveBorder();
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) {
+    return _DashedOliveBorderPainter();
+  }
+}
+
+class _DashedOliveBorderPainter extends BoxPainter {
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final size = configuration.size;
+    if (size == null) return;
+    final rect = offset & size;
+    final paint = Paint()
+      ..color = BrandTokens.olive
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    const dash = 5.0;
+    const gap = 4.0;
+    final path = Path()..addRect(rect.deflate(0.75));
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = distance + dash;
+        canvas.drawPath(
+          metric.extractPath(distance, next.clamp(0, metric.length)),
+          paint,
+        );
+        distance = next + gap;
+      }
+    }
   }
 }

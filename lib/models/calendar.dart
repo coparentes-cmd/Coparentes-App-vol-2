@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_tokens.dart';
 import 'enums.dart';
 
 class CustodySlot {
@@ -165,20 +166,18 @@ class CalendarEvent {
     this.deletedAt,
   });
 
+  /// Presentation colour only (TD2: enums/icons/labels unchanged).
+  /// Handover = brand; other types = muted dot (+ icon + name in UI).
   Color get typeColor {
     switch (type) {
-      case EventType.school:
-        return const Color(0xFF1565C0);
-      case EventType.medical:
-        return const Color(0xFFD32F2F);
-      case EventType.activity:
-        return const Color(0xFFF57C00);
       case EventType.handover:
-        return const Color(0xFF00897B);
+        return BrandTokens.brand;
+      case EventType.school:
+      case EventType.medical:
+      case EventType.activity:
       case EventType.holiday:
-        return const Color(0xFF6A1B9A);
       case EventType.other:
-        return const Color(0xFF546E7A);
+        return BrandTokens.muted;
     }
   }
 
@@ -223,16 +222,16 @@ class SwapRequest {
     this.responseNote,
   });
 
+  /// Presentation colour only (TD2).
   Color get statusColor {
     switch (status) {
       case SwapStatus.pending:
-        return const Color(0xFFF57C00);
-      case SwapStatus.accepted:
-        return const Color(0xFF388E3C);
-      case SwapStatus.rejected:
-        return const Color(0xFFD32F2F);
       case SwapStatus.counterProposed:
-        return const Color(0xFF1565C0);
+        return BrandTokens.warn;
+      case SwapStatus.accepted:
+        return BrandTokens.success;
+      case SwapStatus.rejected:
+        return BrandTokens.error;
     }
   }
 

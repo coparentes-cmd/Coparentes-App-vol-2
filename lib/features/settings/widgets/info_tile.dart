@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 
 class InfoTile extends StatelessWidget {
   final IconData icon;
@@ -20,29 +21,36 @@ class InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Never put unbounded Text in ListTile.trailing — on narrow phones that
-    // asserts "Trailing widget consumes the entire tile width" and white-screens.
-    return ListTile(
-      leading: Icon(
-        icon,
-        color: isDark ? Colors.white54 : AppTheme.textSecondary,
-        size: 20,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: BrandTokens.gutter,
+        vertical: BrandTokens.space12,
       ),
-      title: Text(
-        label,
-        style: TextStyle(
-          fontSize: 14,
-          color: isDark ? Colors.white70 : AppTheme.textSecondary,
-        ),
-      ),
-      subtitle: Text(
-        value,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: valueColor ??
-              (isDark ? Colors.white : AppTheme.textPrimary),
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: BrandTokens.muted, size: 20),
+          const SizedBox(width: BrandTokens.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: BrandText.s.copyWith(color: BrandTokens.muted),
+                ),
+                const SizedBox(height: BrandTokens.space4),
+                Text(
+                  value,
+                  style: BrandText.m.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: valueColor ?? BrandTokens.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

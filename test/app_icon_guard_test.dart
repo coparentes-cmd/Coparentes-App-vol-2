@@ -33,7 +33,8 @@ void main() {
   test('branding 1024 is Coparentes source art', () {
     _assertNotFlutterDefault(
       File('assets/branding/coparentes-app-icon-1024.png'),
-      minBytes: 40000,
+      // Muslin + logo sign compresses smaller than the old dark source art.
+      minBytes: 25000,
     );
   });
 
@@ -42,7 +43,7 @@ void main() {
       File(
         'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png',
       ),
-      minBytes: 40000,
+      minBytes: 25000,
     );
   });
 

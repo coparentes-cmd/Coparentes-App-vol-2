@@ -1,51 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'dart:async';
-import '../../../../models/models.dart';
-import '../../../../providers/app_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../../utils/calendar_date_utils.dart';
-import '../../../../config/messaging_categories.dart';
-import '../../../../utils/messaging_helpers.dart';
-import '../../../../utils/layout_utils.dart';
-import '../../../../utils/app_browser_back.dart';
-import '../../../../widgets/brand_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-import '../../../screens/messaging/messaging_screen.dart';
-import '../../../screens/calendar/calendar_screen.dart';
-import '../../../screens/finance/finance_screen.dart';
-import '../../../screens/exports/exports_screen.dart';
-import '../../../screens/documents/documents_screen.dart';
-import '../../../screens/settings/settings_screen.dart';
 
-import 'dashboard_home.dart';
-import 'today_card.dart';
-import 'stat_card.dart';
-import 'message_thread_preview.dart';
-import 'finance_snapshot_card.dart';
+import '../../../../models/models.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 
 class ChildChip extends StatelessWidget {
   final ChildProfile child;
 
-  const ChildChip({required this.child});
+  const ChildChip({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 140,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.childColor.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      margin: const EdgeInsets.only(right: BrandTokens.space12),
+      padding: const EdgeInsets.all(BrandTokens.space12),
+      decoration: const BoxDecoration(
+        color: BrandTokens.paper,
+        border: Border.fromBorderSide(BrandTokens.hairline),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -54,31 +26,21 @@ class ChildChip extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.childColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
+            color: BrandTokens.solaceSoft,
             child: const Icon(
               Icons.child_care,
-              color: AppTheme.childColor,
+              color: BrandTokens.solace,
               size: 20,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: BrandTokens.space8),
           Text(
             child.name.split(' ').first,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
+            style: BrandText.bodyStrong.copyWith(color: BrandTokens.olive),
           ),
           Text(
             '${child.age} lat · ${child.school?.split(' ').take(2).join(' ') ?? ''}',
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppTheme.textSecondary,
-            ),
+            style: BrandText.small.copyWith(color: BrandTokens.muted),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

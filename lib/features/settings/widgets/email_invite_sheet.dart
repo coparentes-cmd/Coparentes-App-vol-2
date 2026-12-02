@@ -8,6 +8,8 @@ import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_text.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
 class EmailInviteSheet extends StatefulWidget {
@@ -71,7 +73,7 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
       'Zapraszam Cię do wspólnej przestrzeni „$workspaceName” w Coparentes.\n\n'
       'Kod dołączenia: $inviteCode\n\n'
       '1. Otwórz https://getcoparentes.app\n'
-      '2. Wybierz zakładkę Dołączanie\n'
+      '2. Wybierz zakładkę Zaproszenie\n'
       '3. Wpisz kod i załóż konto\n\n'
       'Do zobaczenia w aplikacji!',
     );
@@ -189,12 +191,16 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.tr('Zaproś partnera e-mailem'),
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          Text(
+            context.tr('Zaproś partnera e-mailem'),
+            style: BrandText.bodyStrong.copyWith(fontSize: 18),
           ),
-          SizedBox(height: 8),
-          Text(context.tr('Wyślemy kod dołączenia na podany adres. Jeśli automatyczna wysyłka nie zadziała, kod trafi do schowka — wklej go w mailu.'),
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          const SizedBox(height: 8),
+          Text(
+            context.tr(
+              'Wyślemy kod dołączenia na podany adres. Jeśli automatyczna wysyłka nie zadziała, kod trafi do schowka — wklej go w mailu.',
+            ),
+            style: BrandText.small.copyWith(color: BrandTokens.muted),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -208,56 +214,72 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
             },
             decoration: InputDecoration(
               labelText: context.tr('E-mail partnera'),
-              prefixIcon: Icon(Icons.email_outlined),
+              prefixIcon: const Icon(Icons.email_outlined),
+              filled: true,
+              fillColor: BrandTokens.paper,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(BrandTokens.radius),
+              ),
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
+            height: BrandTokens.tap,
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(backgroundColor: widget.color),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: BrandTokens.action,
+                foregroundColor: BrandTokens.actionFg,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(BrandTokens.radius),
+                ),
+              ),
               child: _submitting
-                  ? SizedBox(
+                  ? const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: BrandTokens.actionFg,
                       ),
                     )
-                  : Text(context.tr('Wyślij zaproszenie'),
-                      style: TextStyle(color: Colors.white),
-                    ),
+                  : Text(context.tr('Wyślij zaproszenie')),
             ),
           ),
           if (_resolveInviteCode().isNotEmpty) ...[
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
+              height: BrandTokens.tap,
               child: OutlinedButton.icon(
                 key: const Key('email_invite_copy_code'),
                 onPressed: _submitting ? null : _copyInviteCode,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: widget.color,
-                  side: BorderSide(color: widget.color),
+                  foregroundColor: BrandTokens.olive,
+                  side: BrandTokens.line,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(BrandTokens.radius),
+                  ),
                 ),
                 icon: const Icon(Icons.copy_outlined),
                 label: Text(context.tr('Skopiuj')),
               ),
             ),
           ],
-          SizedBox(height: 20),
-          const Text(
-            'Ostatnie zaproszenia',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          const SizedBox(height: 20),
+          Text(
+            context.tr('Ostatnie zaproszenia'),
+            style: BrandText.bodyStrong,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           if (_loadingInvites)
-            Center(child: CircularProgressIndicator())
+            const Center(child: CircularProgressIndicator())
           else if (_invites.isEmpty)
-            Text(context.tr('Brak wysłanych zaproszeń.'),
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            Text(
+              context.tr('Brak wysłanych zaproszeń.'),
+              style: BrandText.small.copyWith(color: BrandTokens.muted),
             )
           else
             ..._invites.take(5).map(

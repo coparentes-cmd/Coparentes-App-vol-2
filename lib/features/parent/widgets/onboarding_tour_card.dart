@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/app_browser_back.dart';
 import '../../settings/settings_screen.dart';
 import '../../settings/widgets/email_invite_sheet.dart';
@@ -17,11 +17,11 @@ import '../../../screens/auth/child_onboarding_sheet.dart';
 Color _tourAccent(UserRole? role) {
   switch (role) {
     case UserRole.parentA:
-      return AppTheme.parentAColor;
+      return BrandTokens.parentA;
     case UserRole.parentB:
-      return AppTheme.parentBColor;
+      return BrandTokens.parentB;
     default:
-      return AppTheme.primaryTeal;
+      return BrandTokens.acqua;
   }
 }
 
@@ -50,7 +50,9 @@ Future<void> presentParentInviteFromTour(
         context: context,
         isScrollControlled: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(BrandTokens.radius),
+          ),
         ),
         builder: (_) => EmailInviteSheet(
           color: color,
@@ -244,7 +246,7 @@ class _OnboardingTourDialog extends StatelessWidget {
         : context.tr('Dodaj dziecko');
     // After retiring E2E step 1: invite = krok 1, add child = krok 2.
     final stepLabel = step == 2 ? 'krok 1' : 'krok 2';
-    const bannerColor = AppTheme.primaryTeal;
+    const bannerColor = BrandTokens.action;
 
     return PopScope(
       canPop: false,
@@ -255,7 +257,7 @@ class _OnboardingTourDialog extends StatelessWidget {
           color: bannerColor,
           elevation: 12,
           shadowColor: Colors.black54,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
@@ -274,7 +276,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: BrandTokens.actionFg.withValues(alpha: 0.85),
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -284,7 +286,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: BrandTokens.actionFg,
                             height: 1.25,
                           ),
                         ),
@@ -295,7 +297,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               height: 1.45,
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: BrandTokens.actionFg.withValues(alpha: 0.92),
                             ),
                           ),
                         ],
@@ -306,11 +308,13 @@ class _OnboardingTourDialog extends StatelessWidget {
                             key: const Key('onboarding_tour_action'),
                             onPressed: onAction,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
+                              backgroundColor: BrandTokens.creamLight,
                               foregroundColor: bannerColor,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(
+                                  BrandTokens.radius,
+                                ),
                               ),
                               textStyle: const TextStyle(
                                 fontSize: 16,
@@ -329,7 +333,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                 top: 8,
                 right: 8,
                 child: Material(
-                  color: Colors.white,
+                  color: BrandTokens.creamLight,
                   shape: const CircleBorder(),
                   elevation: 1,
                   child: InkWell(
@@ -342,7 +346,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                       child: Icon(
                         Icons.close,
                         size: 22,
-                        color: AppTheme.textPrimary,
+                        color: BrandTokens.olive,
                       ),
                     ),
                   ),

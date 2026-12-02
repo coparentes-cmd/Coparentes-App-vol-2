@@ -11,6 +11,7 @@ import '../../../config/legal_config.dart';
 import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/client_platform.dart';
 import '../../../widgets/mobile_onboarding_chrome.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -94,10 +95,10 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         child: Material(
-          color: MobileOnboarding.blueSoft,
-          borderRadius: BorderRadius.circular(14),
+          color: BrandTokens.parentASoft,
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
             onTap: () => _setCollapsed(ws.id, false),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -108,11 +109,11 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
                       context.tr('Zaproś drugiego rodzica'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: MobileOnboarding.blue,
+                        color: BrandTokens.parentA,
                       ),
                     ),
                   ),
-                  const Icon(Icons.expand_more, color: MobileOnboarding.blue),
+                  const Icon(Icons.expand_more, color: BrandTokens.parentA),
                 ],
               ),
             ),
@@ -124,14 +125,14 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Material(
-        color: Colors.white,
+        color: BrandTokens.paper,
         elevation: 0,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            border: const Border.fromBorderSide(BrandTokens.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,13 +145,14 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
+                        color: BrandTokens.olive,
                       ),
                     ),
                   ),
                   TextButton(
                     onPressed: () => _setCollapsed(ws.id, true),
                     style: TextButton.styleFrom(
-                      foregroundColor: MobileOnboarding.blue,
+                      foregroundColor: BrandTokens.action,
                     ),
                     child: Text(context.tr('Zwiń')),
                   ),

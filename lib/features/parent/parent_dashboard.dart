@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
-import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
 import '../../../providers/offline_sync_provider.dart';
 import '../../../theme/app_theme.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../config/feature_flags.dart';
 import '../../../config/messaging_categories.dart';
 import '../../../utils/app_browser_back.dart';
@@ -14,6 +14,7 @@ import '../../../utils/layout_utils.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../utils/tab_history_stack.dart';
 import '../../../widgets/floating_bottom_nav_shell.dart';
+import '../../../widgets/parent_bottom_nav_bar.dart';
 import '../../screens/messaging/messaging_screen.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/finance/finance_screen.dart';
@@ -91,6 +92,19 @@ class _ParentDashboardState extends State<ParentDashboard> {
         _financeScreenKey.currentState?.openExpense(expenseId);
       });
     });
+  }
+
+  void _openMessagingTab() {
+    _pendingOpenThreadId = null;
+    _pendingOpenCategory = null;
+    _navigateToTab(1);
+    context.read<OfflineSyncProvider>().pollMessagingNow();
+  }
+
+  void _openFinanceTab() {
+    _pendingOpenExpenseId = null;
+    _navigateToTab(3);
+    _refreshFinanceNow();
   }
 
   void _returnFromChatThread() {
@@ -177,6 +191,8 @@ class _ParentDashboardState extends State<ParentDashboard> {
         onOpenChatThread: _openChatThread,
         onOpenFinanceExpense: _openFinanceExpense,
         onOpenChatCategory: _openChatCategory,
+        onOpenMessagingTab: _openMessagingTab,
+        onOpenFinanceTab: _openFinanceTab,
       ),
       MessagingScreen(
         key: _messagingKey,
@@ -204,8 +220,8 @@ class _ParentDashboardState extends State<ParentDashboard> {
 
     final railDestinations = <NavigationRailDestination>[
       NavigationRailDestination(
-        icon: Icon(Icons.dashboard_outlined),
-        selectedIcon: Icon(Icons.dashboard),
+        icon: const Icon(Icons.dashboard_outlined),
+        selectedIcon: const Icon(Icons.dashboard),
         label: Text(context.tr('Start')),
       ),
       NavigationRailDestination(
@@ -214,91 +230,60 @@ class _ParentDashboardState extends State<ParentDashboard> {
         label: Text(context.tr('Czat')),
       ),
       NavigationRailDestination(
-        icon: Icon(Icons.calendar_month_outlined),
-        selectedIcon: Icon(Icons.calendar_month),
+        icon: const Icon(Icons.calendar_month_outlined),
+        selectedIcon: const Icon(Icons.calendar_month),
         label: Text(context.tr('Kalendarz')),
       ),
       NavigationRailDestination(
-        icon: Icon(Icons.account_balance_wallet_outlined),
-        selectedIcon: Icon(Icons.account_balance_wallet),
+        icon: const Icon(Icons.account_balance_wallet_outlined),
+        selectedIcon: const Icon(Icons.account_balance_wallet),
         label: Text(context.tr('Finanse')),
       ),
       NavigationRailDestination(
-        icon: Icon(Icons.folder_open_outlined),
-        selectedIcon: Icon(Icons.folder_open),
+        icon: const Icon(Icons.folder_open_outlined),
+        selectedIcon: const Icon(Icons.folder_open),
         label: Text(context.tr('Dokumenty')),
       ),
       if (FeatureFlags.showExportsTab)
         NavigationRailDestination(
-          icon: Icon(Icons.folder_special_outlined),
-          selectedIcon: Icon(Icons.folder_special),
+          icon: const Icon(Icons.folder_special_outlined),
+          selectedIcon: const Icon(Icons.folder_special),
           label: Text(context.tr('Eksporty')),
         ),
     ];
 
-    final bottomItems = <BottomNavigationBarItem>[
-      BottomNavigationBarItem(
-        icon: Icon(Icons.dashboard_outlined),
-        activeIcon: Icon(Icons.dashboard),
+    final bottomDestinations = <ParentBottomNavDestination>[
+      ParentBottomNavDestination(
         label: context.tr('Start'),
+        icon: Icons.dashboard_outlined,
+        activeIcon: Icons.dashboard,
       ),
-      BottomNavigationBarItem(
-        icon: Stack(
-          children: [
-            const Icon(Icons.chat_bubble_outline),
-            Positioned(
-              right: 0,
-              top: 0,
-              child: Consumer2<MessagingProvider, AppProvider>(
-                builder: (_, mp, ap, __) {
-                  final userId = ap.currentUser?.id;
-                  if (userId == null) {
-                    return const SizedBox.shrink();
-                  }
-                  final unread = countUnreadThreadsForViewer(
-                    mp.threads,
-                    userId,
-                  );
-                  if (unread == 0) {
-                    return const SizedBox.shrink();
-                  }
-                  return Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: AppTheme.errorColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        activeIcon: const Icon(Icons.chat_bubble),
+      ParentBottomNavDestination(
         label: context.tr('Czat'),
+        icon: Icons.chat_bubble_outline,
+        activeIcon: Icons.chat_bubble,
+        badge: const _ChatUnreadBadge(size: 10, bordered: true),
       ),
-      BottomNavigationBarItem(
-        icon: Icon(Icons.calendar_month_outlined),
-        activeIcon: Icon(Icons.calendar_month),
+      ParentBottomNavDestination(
         label: context.tr('Kalendarz'),
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month,
       ),
-      BottomNavigationBarItem(
-        icon: Icon(Icons.account_balance_wallet_outlined),
-        activeIcon: Icon(Icons.account_balance_wallet),
+      ParentBottomNavDestination(
         label: context.tr('Finanse'),
+        icon: Icons.account_balance_wallet_outlined,
+        activeIcon: Icons.account_balance_wallet,
       ),
-      BottomNavigationBarItem(
-        icon: Icon(Icons.folder_open_outlined),
-        activeIcon: Icon(Icons.folder_open),
+      ParentBottomNavDestination(
         label: context.tr('Dokumenty'),
+        icon: Icons.folder_open_outlined,
+        activeIcon: Icons.folder_open,
       ),
       if (FeatureFlags.showExportsTab)
-        BottomNavigationBarItem(
-          icon: Icon(Icons.folder_special_outlined),
-          activeIcon: Icon(Icons.folder_special),
+        ParentBottomNavDestination(
           label: context.tr('Eksporty'),
+          icon: Icons.folder_special_outlined,
+          activeIcon: Icons.folder_special,
         ),
     ];
 
@@ -333,24 +318,23 @@ class _ParentDashboardState extends State<ParentDashboard> {
                   NavigationRail(
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _navigateToTab,
-                    backgroundColor: Colors.white,
-                    selectedIconTheme:
-                        const IconThemeData(color: AppTints.tealFg),
-                    unselectedIconTheme:
-                        const IconThemeData(color: AppTheme.textHint),
-                    selectedLabelTextStyle: const TextStyle(
-                      color: AppTints.tealFg,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
+                    backgroundColor: BrandTokens.paper,
+                    selectedIconTheme: const IconThemeData(
+                      color: BrandTokens.brand,
                     ),
-                    unselectedLabelTextStyle: const TextStyle(
-                      color: AppTheme.textHint,
-                      fontSize: 12.5,
+                    unselectedIconTheme: const IconThemeData(
+                      color: BrandTokens.muted,
+                    ),
+                    selectedLabelTextStyle: BrandText.tabActive.copyWith(
+                      color: BrandTokens.brand,
+                    ),
+                    unselectedLabelTextStyle: BrandText.tab.copyWith(
+                      color: BrandTokens.muted,
                     ),
                     labelType: NavigationRailLabelType.all,
                     destinations: railDestinations,
                   ),
-                  const VerticalDivider(width: 1),
+                  const VerticalDivider(width: 1, color: BrandTokens.hair),
                   Expanded(child: content),
                 ],
               )
@@ -358,25 +342,10 @@ class _ParentDashboardState extends State<ParentDashboard> {
         bottomNavigationBar: useRail
             ? null
             : FloatingBottomNavShell(
-                child: Theme(
-                  data: Theme.of(context).copyWith(
-                    splashColor: AppTints.tealBg,
-                    highlightColor: AppTints.tealBg.withValues(alpha: 0.4),
-                  ),
-                  child: BottomNavigationBar(
-                    currentIndex: _selectedIndex,
-                    onTap: _navigateToTab,
-                    type: BottomNavigationBarType.fixed,
-                    backgroundColor: Colors.white,
-                    selectedItemColor: AppTints.tealFg,
-                    unselectedItemColor: AppTheme.textHint,
-                    showSelectedLabels: false,
-                    showUnselectedLabels: false,
-                    selectedFontSize: 12.5,
-                    unselectedFontSize: 12.5,
-                    elevation: 0,
-                    items: bottomItems,
-                  ),
+                child: ParentBottomNavBar(
+                  currentIndex: _selectedIndex,
+                  onTap: _navigateToTab,
+                  destinations: bottomDestinations,
                 ),
               ),
       ),
@@ -384,37 +353,51 @@ class _ParentDashboardState extends State<ParentDashboard> {
   }
 }
 
+class _ChatUnreadBadge extends StatelessWidget {
+  final double size;
+  final bool bordered;
+
+  const _ChatUnreadBadge({required this.size, this.bordered = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<MessagingProvider, AppProvider>(
+      builder: (_, mp, ap, __) {
+        final userId = ap.currentUser?.id;
+        if (userId == null) {
+          return const SizedBox.shrink();
+        }
+        final unread = countUnreadThreadsForViewer(mp.threads, userId);
+        if (unread == 0) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppTheme.errorColor,
+            shape: BoxShape.circle,
+            border: bordered
+                ? Border.all(color: BrandTokens.paper, width: 2)
+                : null,
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ChatRailIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return const Stack(
       clipBehavior: Clip.none,
       children: [
-        const Icon(Icons.chat_bubble_outline),
+        Icon(Icons.chat_bubble_outline),
         Positioned(
           right: -2,
           top: -2,
-          child: Consumer2<MessagingProvider, AppProvider>(
-            builder: (_, mp, ap, __) {
-              final userId = ap.currentUser?.id;
-              if (userId == null) {
-                return const SizedBox.shrink();
-              }
-              final unread =
-                  countUnreadThreadsForViewer(mp.threads, userId);
-              if (unread == 0) {
-                return const SizedBox.shrink();
-              }
-              return Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppTheme.errorColor,
-                  shape: BoxShape.circle,
-                ),
-              );
-            },
-          ),
+          child: _ChatUnreadBadge(size: 8),
         ),
       ],
     );

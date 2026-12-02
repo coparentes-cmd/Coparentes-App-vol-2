@@ -1,38 +1,42 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
-/// Visual tokens for Etap A mobile onboarding (mockups 1–12).
+/// Visual tokens for mobile onboarding — Stage 1b maps onto brand palette.
 class MobileOnboarding {
-  static const Color blue = Color(0xFF2F6FED);
-  static const Color blueSoft = Color(0xFFE8F0FE);
-  static const Color greenSoft = Color(0xFFE7F7EE);
-  static const Color greenFg = Color(0xFF1B7A45);
-  static const Color amberSoft = Color(0xFFFFF3E0);
-  static const Color amberFg = Color(0xFFB45309);
-  static const Color pageBg = Color(0xFFF4F6F9);
-  static const Color dashed = Color(0xFF9BB6E8);
+  static const Color blue = BrandTokens.action;
+  static const Color blueSoft = BrandTokens.creamLight;
+  static const Color greenSoft = BrandTokens.parentBSoft;
+  static const Color greenFg = BrandTokens.plus;
+  static const Color amberSoft = BrandTokens.solaceSoft;
+  static const Color amberFg = BrandTokens.warn;
+  static const Color pageBg = BrandTokens.bg;
+  static const Color dashed = BrandTokens.acqua;
 
   static ButtonStyle primaryButton({bool enabled = true}) {
     return ElevatedButton.styleFrom(
-      backgroundColor: enabled ? blue : AppTheme.dividerColor,
-      foregroundColor: enabled ? Colors.white : AppTheme.textHint,
-      disabledBackgroundColor: AppTheme.dividerColor,
-      disabledForegroundColor: AppTheme.textHint,
+      backgroundColor: enabled ? blue : BrandTokens.hair,
+      foregroundColor: enabled ? BrandTokens.actionFg : BrandTokens.muted,
+      disabledBackgroundColor: BrandTokens.hair,
+      disabledForegroundColor: BrandTokens.muted,
       elevation: 0,
       minimumSize: const Size.fromHeight(52),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
+      ),
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
     );
   }
 
   static ButtonStyle outlineButton() {
     return OutlinedButton.styleFrom(
-      foregroundColor: blue,
-      side: const BorderSide(color: blue, width: 1.4),
+      foregroundColor: BrandTokens.olive,
+      side: BrandTokens.line,
       minimumSize: const Size.fromHeight(48),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
+      ),
       textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
     );
   }
@@ -63,7 +67,7 @@ class OnboardingProgressHeader extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back, size: 18),
                 label: Text(context.tr('Wstecz')),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.textSecondary,
+                  foregroundColor: BrandTokens.muted,
                   padding: EdgeInsets.zero,
                 ),
               )
@@ -75,18 +79,18 @@ class OnboardingProgressHeader extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textSecondary,
+                color: BrandTokens.muted,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           child: LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0),
             minHeight: 6,
-            backgroundColor: AppTheme.dividerColor,
+            backgroundColor: BrandTokens.hair,
             color: MobileOnboarding.blue,
           ),
         ),
@@ -140,7 +144,7 @@ class OnboardingInfoBox extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,18 +248,18 @@ class OnboardingRoleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? MobileOnboarding.blueSoft : Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      color: selected ? BrandTokens.olive : BrandTokens.paper,
+      borderRadius: BorderRadius.circular(BrandTokens.radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
             border: Border.all(
-              color: selected ? MobileOnboarding.blue : AppTheme.dividerColor,
+              color: selected ? BrandTokens.olive : BrandTokens.hair,
               width: selected ? 1.6 : 1,
             ),
           ),
@@ -263,7 +267,7 @@ class OnboardingRoleChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: selected ? MobileOnboarding.blue : AppTheme.textPrimary,
+              color: selected ? BrandTokens.creamLight : BrandTokens.ink,
             ),
           ),
         ),

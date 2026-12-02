@@ -5,7 +5,8 @@ import '../../config/legal_config.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/app_snackbar.dart';
 import '../../utils/open_url.dart';
 import '../../widgets/brand_widgets.dart';
@@ -41,7 +42,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
           content: Text(
             ap.authError ?? context.tr('Nie udało się otworzyć płatności.'),
           ),
-          backgroundColor: AppTheme.errorColor,
+          backgroundColor: BrandTokens.error,
         ),
       );
       return;
@@ -66,7 +67,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ap.authError ??
                 context.tr('Nie udało się otworzyć portalu subskrypcji.'),
           ),
-          backgroundColor: AppTheme.errorColor,
+          backgroundColor: BrandTokens.error,
         ),
       );
       return;
@@ -89,95 +90,122 @@ class _PaywallScreenState extends State<PaywallScreen> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: MobileOnboarding.pageBg,
+        backgroundColor: BrandTokens.bg,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const BrandLogo(width: 160, height: 44),
-                const Spacer(),
-                Text(
-                  context.tr('Twój okres próbny się skończył!'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  context.tr('29,99 zł miesięcznie, zawiera VAT'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                OnboardingInfoBox(
-                  text: context.tr(
-                    'Aplikacja webowa Coparentes pozostaje bez płatności. '
-                    'Na telefonie subskrypcja odblokowuje pełny dostęp.',
-                  ),
-                ),
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: _busy ? null : _startCheckout,
-                  style: MobileOnboarding.primaryButton(enabled: !_busy),
-                  child: _checkoutLoading
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const BrandLogo(width: 160, height: 44),
+                        const Spacer(),
+                        Text(
+                          context.tr('Twój okres próbny się skończył!'),
+                          textAlign: TextAlign.center,
+                          style: BrandText.l.copyWith(color: BrandTokens.ink),
+                        ),
+                        const SizedBox(height: BrandTokens.space12),
+                        Text(
+                          context.tr('29,99 zł miesięcznie, zawiera VAT'),
+                          textAlign: TextAlign.center,
+                          style: BrandText.m.copyWith(color: BrandTokens.muted),
+                        ),
+                        const SizedBox(height: BrandTokens.space24),
+                        OnboardingInfoBox(
+                          text: context.tr(
+                            'Aplikacja webowa Coparentes pozostaje bez płatności. '
+                            'Na telefonie subskrypcja odblokowuje pełny dostęp.',
                           ),
-                        )
-                      : Text(context.tr('Zamawiam i płacę')),
+                        ),
+                        const Spacer(),
+                        ElevatedButton(
+                          onPressed: _busy ? null : _startCheckout,
+                          style: MobileOnboarding.primaryButton(enabled: !_busy),
+                          child: _checkoutLoading
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: BrandTokens.onBrand,
+                                  ),
+                                )
+                              : Text(
+                                  context.tr('Zamawiam i płacę'),
+                                  style: BrandText.button.copyWith(
+                                    color: BrandTokens.onBrand,
+                                  ),
+                                ),
+                        ),
+                        if (hasStripeCustomer) ...[
+                          const SizedBox(height: BrandTokens.space8),
+                          OutlinedButton(
+                            onPressed: _busy ? null : _openPortal,
+                            style: MobileOnboarding.outlineButton(),
+                            child: _portalLoading
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: BrandTokens.brand,
+                                    ),
+                                  )
+                                : Text(
+                                    context.tr('Zarządzaj subskrypcją'),
+                                    style: BrandText.button.copyWith(
+                                      color: BrandTokens.ink,
+                                    ),
+                                  ),
+                          ),
+                        ],
+                        const SizedBox(height: BrandTokens.space8),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => openExternalUrl(LegalConfig.websiteUrl),
+                          style: TextButton.styleFrom(
+                            foregroundColor: BrandTokens.brand,
+                            minimumSize:
+                                const Size(BrandTokens.tap, BrandTokens.tap),
+                          ),
+                          child: Text(
+                            context.tr(
+                              'Korzystaj dalej w przeglądarce za darmo',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: BrandText.bodyStrong.copyWith(
+                              color: BrandTokens.brand,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => context.read<AppProvider>().logout(),
+                          style: TextButton.styleFrom(
+                            foregroundColor: BrandTokens.error,
+                            minimumSize:
+                                const Size(BrandTokens.tap, BrandTokens.tap),
+                          ),
+                          child: Text(
+                            context.tr('Wyloguj'),
+                            style: BrandText.button.copyWith(
+                              color: BrandTokens.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                if (hasStripeCustomer) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _openPortal,
-                    style: MobileOnboarding.outlineButton(),
-                    child: _portalLoading
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(context.tr('Zarządzaj subskrypcją')),
-                  ),
-                ],
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => openExternalUrl(LegalConfig.websiteUrl),
-                  style: TextButton.styleFrom(
-                    foregroundColor: MobileOnboarding.blue,
-                  ),
-                  child: Text(
-                    context.tr('Korzystaj dalej w przeglądarce za darmo'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () => context.read<AppProvider>().logout(),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppTheme.errorColor,
-                  ),
-                  child: Text(context.tr('Wyloguj')),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

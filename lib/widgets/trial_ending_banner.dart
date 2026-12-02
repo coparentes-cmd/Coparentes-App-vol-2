@@ -6,10 +6,10 @@ import '../l10n/app_strings.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/auth/paywall_screen.dart';
-import '../theme/app_theme.dart';
+import '../theme/brand_text.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/client_platform.dart';
 import '../utils/open_url.dart';
-import 'mobile_onboarding_chrome.dart';
 
 /// In-app D−3 notice when mobile trial ends within 3 days (mockup 10).
 class TrialEndingBanner extends StatefulWidget {
@@ -94,8 +94,14 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Material(
-        color: MobileOnboarding.amberSoft,
-        borderRadius: BorderRadius.circular(16),
+        color: BrandTokens.bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          side: const BorderSide(
+            color: BrandTokens.warn,
+            width: BrandTokens.lineWidth,
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Column(
@@ -106,18 +112,15 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                 children: [
                   const Icon(
                     Icons.warning_amber_rounded,
-                    color: MobileOnboarding.amberFg,
+                    color: BrandTokens.warn,
                     size: 22,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: BrandTokens.space8),
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.ink,
                       ),
                     ),
                   ),
@@ -125,24 +128,33 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                     tooltip: context.tr('Zamknij'),
                     onPressed: () => setState(() => _dismissed = true),
                     icon: const Icon(Icons.close, size: 18),
-                    color: AppTheme.textSecondary,
+                    color: BrandTokens.muted,
                     visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Row(
+              const SizedBox(height: BrandTokens.space8),
+              Wrap(
+                spacing: BrandTokens.space8,
+                runSpacing: BrandTokens.space8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ElevatedButton(
                     onPressed: _loading ? null : _order,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: MobileOnboarding.amberFg,
-                      foregroundColor: Colors.white,
+                      backgroundColor: BrandTokens.warn,
+                      foregroundColor: BrandTokens.onBrand,
                       elevation: 0,
-                      minimumSize: const Size(96, 40),
+                      minimumSize: const Size(96, BrandTokens.tap),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius:
+                            BorderRadius.circular(BrandTokens.radius),
                       ),
+                      textStyle: BrandText.button,
                     ),
                     child: _loading
                         ? const SizedBox(
@@ -150,12 +162,11 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: BrandTokens.onBrand,
                             ),
                           )
                         : Text(context.tr('Zamów')),
                   ),
-                  const SizedBox(width: 8),
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).push(
@@ -165,9 +176,16 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                       );
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: MobileOnboarding.amberFg,
+                      foregroundColor: BrandTokens.warn,
+                      minimumSize:
+                          const Size(BrandTokens.tap, BrandTokens.tap),
                     ),
-                    child: Text(context.tr('Zobacz szczegóły')),
+                    child: Text(
+                      context.tr('Zobacz szczegóły'),
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.warn,
+                      ),
+                    ),
                   ),
                 ],
               ),

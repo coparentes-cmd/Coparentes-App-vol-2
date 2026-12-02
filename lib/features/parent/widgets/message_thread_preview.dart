@@ -1,31 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'dart:async';
-import '../../../../models/models.dart';
-import '../../../../providers/app_provider.dart';
-import '../../../../providers/offline_sync_provider.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../../utils/calendar_date_utils.dart';
+
 import '../../../../config/messaging_categories.dart';
+import '../../../../l10n/app_strings.dart';
+import '../../../../models/models.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../utils/messaging_helpers.dart';
 import '../../messaging/widgets/e2e_message_text.dart';
-import 'package:coparentes/l10n/app_strings.dart';
-import '../../../../utils/layout_utils.dart';
-import '../../../../utils/app_browser_back.dart';
-import '../../../../widgets/brand_widgets.dart';
-import '../../../../widgets/parent_tab_scaffold.dart';
-import '../../../screens/messaging/messaging_screen.dart';
-import '../../../screens/calendar/calendar_screen.dart';
-import '../../../screens/finance/finance_screen.dart';
-import '../../../screens/exports/exports_screen.dart';
-import '../../../screens/documents/documents_screen.dart';
-import '../../../screens/settings/settings_screen.dart';
-
-import 'dashboard_home.dart';
-import 'today_card.dart';
-import 'stat_card.dart';
-import 'finance_snapshot_card.dart';
-import 'child_chip.dart';
 
 class MessageThreadPreview extends StatelessWidget {
   final MessageThread thread;
@@ -33,6 +14,7 @@ class MessageThreadPreview extends StatelessWidget {
   final VoidCallback onTap;
 
   const MessageThreadPreview({
+    super.key,
     required this.thread,
     this.viewerUserId,
     required this.onTap,
@@ -49,106 +31,104 @@ class MessageThreadPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final lastMsg = thread.messages.isNotEmpty ? thread.messages.last : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: BrandTokens.gutter,
+        vertical: BrandTokens.space4,
+      ),
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: BrandTokens.paper,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+            child: Padding(
+              padding: const EdgeInsets.all(BrandTokens.space12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
                     color: thread.categoryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    child: Icon(
+                      thread.categoryIcon,
+                      color: thread.categoryColor,
+                      size: 20,
+                    ),
                   ),
-                  child: Icon(
-                    thread.categoryIcon,
-                    color: thread.categoryColor,
-                    size: 20,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            context.tr(threadListTitle(thread)),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: _hasUnread
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            _formatTime(thread.lastActivity),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textHint,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      if (lastMsg != null)
+                  const SizedBox(width: BrandTokens.space12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              '${lastMsg.senderName}: ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: _hasUnread
-                                    ? AppTheme.textPrimary
-                                    : AppTheme.textSecondary,
-                                fontWeight: _hasUnread
-                                    ? FontWeight.w500
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                            Expanded(
-                              child: E2eMessageText(
-                                message: lastMsg,
+                            Flexible(
+                              child: Text(
+                                context.tr(threadListTitle(thread)),
+                                style: BrandText.bodyStrong.copyWith(
+                                  fontWeight: _hasUnread
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: BrandTokens.olive,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              _formatTime(thread.lastActivity),
+                              style: BrandText.tag.copyWith(
+                                color: BrandTokens.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: BrandTokens.space4),
+                        if (lastMsg != null)
+                          Row(
+                            children: [
+                              Text(
+                                '${lastMsg.senderName}: ',
+                                style: BrandText.small.copyWith(
                                   color: _hasUnread
-                                      ? AppTheme.textPrimary
-                                      : AppTheme.textSecondary,
+                                      ? BrandTokens.olive
+                                      : BrandTokens.muted,
                                   fontWeight: _hasUnread
                                       ? FontWeight.w500
                                       : FontWeight.normal,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-                if (_hasUnread) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.primaryTeal,
-                      shape: BoxShape.circle,
+                              Expanded(
+                                child: E2eMessageText(
+                                  message: lastMsg,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: BrandText.small.copyWith(
+                                    color: _hasUnread
+                                        ? BrandTokens.olive
+                                        : BrandTokens.muted,
+                                    fontWeight: _hasUnread
+                                        ? FontWeight.w500
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
+                  if (_hasUnread) ...[
+                    const SizedBox(width: BrandTokens.space8),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      color: BrandTokens.action,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

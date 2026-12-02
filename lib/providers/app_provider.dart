@@ -237,6 +237,9 @@ class AppProvider extends ChangeNotifier {
   static String parentFamilyRolePrefsKey(String userId) =>
       'parent_family_role_$userId';
 
+  static String notifyMessagesPrefsKey(String userId) =>
+      'notify_messages_$userId';
+
   LoginChallenge? get pendingLoginChallenge => _pendingLoginChallenge;
   bool get needsOtpVerification => _pendingLoginChallenge != null;
   int? get otpAttemptsRemaining => _otpAttemptsRemaining;
@@ -1200,6 +1203,7 @@ class AppProvider extends ChangeNotifier {
     _currentWorkspace = workspace;
     _currentUser = _buildDemoUser(role);
     _highConflictMode = role == UserRole.parentB;
+    await _loadNotifyMessages();
 
     notifyListeners();
   }
@@ -1284,9 +1288,24 @@ class AppProvider extends ChangeNotifier {
 
   // ── Notifications ──────────────────────────────────────────────────────────
 
-  void setNotifyMessages(bool v) {
+  Future<void> _loadNotifyMessages() async {
+    final userId = _currentUser?.id;
+    if (userId == null) {
+      _notifyMessages = true;
+      return;
+    }
+    _notifyMessages =
+        _preferences.getBool(notifyMessagesPrefsKey(userId)) ?? true;
+  }
+
+  Future<void> setNotifyMessages(bool v) async {
     _notifyMessages = v;
     notifyListeners();
+    final userId = _currentUser?.id;
+    if (userId == null) {
+      return;
+    }
+    await _preferences.setBool(notifyMessagesPrefsKey(userId), v);
   }
 
   void setNotifyCalendar(bool v) {
@@ -1488,6 +1507,7 @@ class AppProvider extends ChangeNotifier {
     _billingChecked = true;
     _setDemoMode(false);
     _onboardingTourStep = null;
+    _notifyMessages = true;
     _requirePinOnResume = false;
     _hasPinSet = false;
     _isPinLocked = false;
@@ -1506,6 +1526,7 @@ class AppProvider extends ChangeNotifier {
     _colorScheme = session.user.colorScheme;
     _isPinLocked = false;
     _loadOnboardingTourStep(session.user.id);
+    unawaited(_loadNotifyMessages());
     unawaited(_loadPinSettings());
     unawaited(_syncMobileBilling());
   }

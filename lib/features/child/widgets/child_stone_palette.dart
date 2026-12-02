@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+
+import '../../../theme/brand_tokens.dart';
+
+/// Child-panel stone fills / gradients / shadows (Teal book §9 / T6).
+abstract final class ChildStonePalette {
+  // Plan na dziś
+  static const Color planFill = BrandTokens.brand; // #115A51
+  static const Color planTop = Color(0xFF177A6E);
+  static const Color planShadow = Color(0xFF082D28);
+  static const Color planText = BrandTokens.onBrand; // #FBF9F7
+
+  // Kalendarz
+  static const Color calendarFill = BrandTokens.card; // #D7F7F3
+  static const Color calendarTop = Color(0xFFE2F9F6);
+  static const Color calendarShadow = Color(0xFF26C1AD);
+  static const Color calendarText = BrandTokens.ink; // #1D1B17
+
+  // Czat (coral accent — only logo + this stone)
+  static const Color chatFill = BrandTokens.accent; // #F97154
+  static const Color chatTop = Color(0xFFFA846B);
+  static const Color chatShadow = Color(0xFFA12106);
+  static const Color chatText = BrandTokens.ink;
+
+  // Lista
+  static const Color listFill = BrandTokens.lineColor; // #7AE6D8
+  static const Color listTop = Color(0xFF8BE9DD);
+  static const Color listShadow = Color(0xFF1C9485);
+  static const Color listText = BrandTokens.ink;
+
+  /// Top grass overlay start (guidelines §9 — unchanged).
+  static const Color grassOverlay = Color(0x8C181A0C); // rgba(24,26,12,.55)
+}

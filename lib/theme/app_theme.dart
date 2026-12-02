@@ -1,122 +1,163 @@
 import 'package:flutter/material.dart';
 
-import 'app_tokens.dart';
+import 'brand_text.dart';
+import 'brand_tokens.dart';
 
 class AppTheme {
-  static const Color primaryTeal = Color(0xFF00C896);
-  static const Color primaryDark = Color(0xFF009C75);
-  static const Color primaryLight = Color(0xFF63E0BC);
-  static const Color accentColor = Color(0xFF0080FF);
-  /// Średnio ciemny niebieski nagłówka Start — ciemniejszy odcień accentColor.
-  static const Color brandHeaderBlue = Color(0xFF006BB3);
-  static const Color coralColor = Color(0xFFFF6B68);
-  static const Color yellowColor = Color(0xFFFDD835);
-  static const Color purpleColor = Color(0xFF9C27B0);
-  static const Color surfaceColor = Color(0xFFF8F8FB);
-  static const Color cardColor = Colors.white;
-  static const Color errorColor = Color(0xFFD32F2F);
-  static const Color warningColor = Color(0xFFF59E0B);
-  static const Color successColor = Color(0xFF00A37A);
-  /// Wariant A: darker ink for contrast on light surfaces (table 2.2).
-  static const Color textPrimary = AppTints.ink;
-  static const Color textSecondary = AppTints.inkMuted;
-  static const Color textHint = Color(0xFF94A3B8);
-  static const Color dividerColor = Color(0xFFE5ECF5);
-  static const Color immutableBadge = primaryTeal;
-  static const Color highConflictColor = coralColor;
+  // --- Deprecated aliases → BrandTokens (Stage 1b). Call sites migrate later. ---
 
-  static const Color parentAColor = primaryTeal;
-  static const Color parentBColor = accentColor;
-  static const Color childColor = coralColor;
-  static const Color observerColor = purpleColor;
+  @Deprecated('Use BrandTokens.action')
+  static const Color primaryTeal = BrandTokens.action;
 
-  /// Aliases aligned with [AppRadius] (kept for existing call sites).
-  static const double radiusMd = AppRadius.md;
-  static const double radiusLg = AppRadius.xl;
-  static const double radiusXl = 36;
+  @Deprecated('Use BrandTokens.acqua')
+  static const Color accentColor = BrandTokens.acqua;
 
+  @Deprecated('Use BrandTokens.rejectSoft')
+  static const Color coralColor = BrandTokens.rejectSoft;
+
+  @Deprecated('Use BrandTokens.solace')
+  static const Color yellowColor = BrandTokens.solace;
+
+  @Deprecated('Use BrandTokens.gold')
+  static const Color purpleColor = BrandTokens.gold;
+
+  @Deprecated('Use BrandTokens.bg')
+  static const Color surfaceColor = BrandTokens.bg;
+
+  @Deprecated('Use BrandTokens.action')
+  static const Color errorColor = BrandTokens.action;
+
+  @Deprecated('Use BrandTokens.warn')
+  static const Color warningColor = BrandTokens.warn;
+
+  @Deprecated('Use BrandTokens.plus')
+  static const Color successColor = BrandTokens.plus;
+
+  @Deprecated('Use BrandTokens.ink')
+  static const Color textPrimary = BrandTokens.ink;
+
+  @Deprecated('Use BrandTokens.muted')
+  static const Color textSecondary = BrandTokens.muted;
+
+  @Deprecated('Use BrandTokens.muted')
+  static const Color textHint = BrandTokens.muted;
+
+  @Deprecated('Use BrandTokens.hair')
+  static const Color dividerColor = BrandTokens.hair;
+
+  @Deprecated('Use BrandTokens.action')
+  static const Color highConflictColor = BrandTokens.action;
+
+  @Deprecated('Use BrandTokens.parentA')
+  static const Color parentAColor = BrandTokens.parentA;
+
+  @Deprecated('Use BrandTokens.parentB')
+  static const Color parentBColor = BrandTokens.parentB;
+
+  @Deprecated('Use BrandTokens.solace')
+  static const Color childColor = BrandTokens.solace;
+
+  /// Aliases aligned with [BrandTokens.radius] (kept for existing call sites).
+  @Deprecated('Use BrandTokens.radius')
+  static const double radiusMd = BrandTokens.radius;
+
+  /// Solid brand fill stand-in (gradients removed from shared widgets).
+  @Deprecated('Use BrandTokens.action — gradients removed from shared UI')
   static const LinearGradient brandGradient = LinearGradient(
-    colors: [primaryTeal, accentColor],
+    colors: [BrandTokens.action, BrandTokens.action],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
 
-  static List<BoxShadow> get softShadow => AppShadows.card;
+  /// Brand has no elevation shadows in the parent app.
+  @Deprecated('Brand uses no shadows — prefer an empty list')
+  static List<BoxShadow> get softShadow => const <BoxShadow>[];
 
-  /// Dark ink on filled brand buttons (section 7).
+  /// Cream / light text on filled brand actions.
   static Color onBrandFill(Color fill) {
-    if (fill == primaryTeal || fill == primaryDark || fill == successColor) {
-      return AppTints.onTeal;
+    if (fill == BrandTokens.action ||
+        fill == BrandTokens.parentA ||
+        fill == BrandTokens.plus ||
+        // ignore: deprecated_member_use_from_same_package
+        fill == primaryTeal ||
+        // ignore: deprecated_member_use_from_same_package
+        fill == coralColor ||
+        // ignore: deprecated_member_use_from_same_package
+        fill == highConflictColor) {
+      return BrandTokens.actionFg;
     }
-    if (fill == coralColor || fill == highConflictColor) {
-      return AppTints.onCoral;
+    if (fill == BrandTokens.parentB || fill == BrandTokens.solace) {
+      return BrandTokens.olive;
     }
-    return Colors.white;
+    return BrandTokens.actionFg;
   }
 
   static ThemeData buildLight(Color primary) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: primary,
+    // C7: callers still pass AppColorScheme.primary; all schemes resolve to brand.
+    final resolvedPrimary =
+        primary == BrandTokens.action ? primary : BrandTokens.action;
+    final scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: primary,
-      secondary: accentColor,
-      surface: surfaceColor,
-      error: errorColor,
+      primary: resolvedPrimary,
+      onPrimary: BrandTokens.actionFg,
+      secondary: BrandTokens.olive,
+      onSecondary: BrandTokens.creamLight,
+      error: BrandTokens.action,
+      onError: BrandTokens.actionFg,
+      surface: BrandTokens.paper,
+      onSurface: BrandTokens.ink,
+      outline: BrandTokens.olive,
+      outlineVariant: BrandTokens.hair,
     );
-    final onPrimary = onBrandFill(primary);
-    final fieldRadius = BorderRadius.circular(AppRadius.sm);
+
+    const zero = BorderRadius.all(Radius.circular(BrandTokens.radius));
+    const fieldBorder = OutlineInputBorder(
+      borderRadius: zero,
+      borderSide: BorderSide(color: BrandTokens.brand, width: 1),
+    );
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'DMSans',
-      colorScheme: scheme.copyWith(onPrimary: onPrimary),
-      scaffoldBackgroundColor: surfaceColor,
-      canvasColor: surfaceColor,
+      fontFamily: BrandText.sans,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: BrandTokens.bg,
+      canvasColor: BrandTokens.bg,
       splashFactory: InkRipple.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
+        backgroundColor: BrandTokens.olive,
+        foregroundColor: BrandTokens.creamLight,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          color: Colors.white,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        titleTextStyle: BrandText.l.copyWith(color: BrandTokens.creamLight),
+        iconTheme: const IconThemeData(color: BrandTokens.creamLight),
       ),
       cardTheme: CardThemeData(
-        color: cardColor,
+        color: BrandTokens.paper,
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide.none,
+        shape: const RoundedRectangleBorder(
+          borderRadius: zero,
+          side: BrandTokens.hairline,
         ),
         margin: const EdgeInsets.symmetric(
-          horizontal: AppSpace.md,
-          vertical: AppSpace.xxs,
+          horizontal: BrandTokens.space16,
+          vertical: BrandTokens.space4,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: onPrimary,
+          backgroundColor: BrandTokens.action,
+          foregroundColor: BrandTokens.actionFg,
           elevation: 0,
           shadowColor: Colors.transparent,
-          minimumSize: const Size(AppSpace.touchTarget, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          minimumSize: const Size(BrandTokens.tap, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+          shape: const RoundedRectangleBorder(borderRadius: zero),
           textStyle: const TextStyle(
-            fontFamily: 'DMSans',
-            fontSize: 16,
+            fontFamily: 'HankenGrotesk',
+            fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 0,
           ),
@@ -124,283 +165,187 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppTints.tealFg,
-          side: const BorderSide(color: AppTints.secondaryOutline, width: 1.5),
-          minimumSize: const Size(AppSpace.touchTarget, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          foregroundColor: BrandTokens.olive,
+          side: BrandTokens.line,
+          minimumSize: const Size(BrandTokens.tap, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+          shape: const RoundedRectangleBorder(borderRadius: zero),
           backgroundColor: Colors.transparent,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: accentColor,
+          foregroundColor: BrandTokens.olive,
           textStyle: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: 'HankenGrotesk',
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: const InputDecorationTheme(
         filled: true,
-        fillColor: AppTints.fieldFill,
-        border: OutlineInputBorder(
-          borderRadius: fieldRadius,
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: fieldRadius,
-          borderSide: BorderSide.none,
-        ),
+        fillColor: BrandTokens.paper,
+        border: fieldBorder,
+        enabledBorder: fieldBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: fieldRadius,
-          borderSide: const BorderSide(color: brandHeaderBlue, width: 1.5),
+          borderRadius: zero,
+          borderSide: BorderSide(color: BrandTokens.brand, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: fieldRadius,
-          borderSide: const BorderSide(color: AppTints.redFg, width: 1.5),
+          borderRadius: zero,
+          borderSide: BorderSide(color: BrandTokens.action, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: fieldRadius,
-          borderSide: const BorderSide(color: AppTints.redFg, width: 1.5),
+          borderRadius: zero,
+          borderSide: BorderSide(color: BrandTokens.action, width: 1.5),
         ),
-        errorStyle: const TextStyle(color: AppTints.redFg),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        labelStyle: const TextStyle(color: textSecondary),
-        hintStyle: const TextStyle(color: textHint),
+        errorStyle: TextStyle(color: BrandTokens.action),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        labelStyle: TextStyle(color: BrandTokens.muted),
+        hintStyle: TextStyle(color: BrandTokens.muted),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white,
-        selectedColor: textPrimary,
-        disabledColor: AppTints.grayBg,
-        labelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-          color: textPrimary,
-        ),
-        secondaryLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          color: Colors.white,
-        ),
+        backgroundColor: BrandTokens.creamLight,
+        selectedColor: BrandTokens.solaceSoft,
+        disabledColor: BrandTokens.hair,
+        labelStyle: BrandText.tab.copyWith(color: BrandTokens.ink),
+        secondaryLabelStyle: BrandText.tab.copyWith(color: BrandTokens.olive),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         showCheckmark: false,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          side: BorderSide.none,
+        shape: const RoundedRectangleBorder(
+          borderRadius: zero,
+          side: BrandTokens.hairline,
         ),
-        side: BorderSide.none,
+        side: BrandTokens.hairline,
         elevation: 0,
         pressElevation: 0,
       ),
       tabBarTheme: TabBarThemeData(
         dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        // Selected tab: white pill on frosted header track (mobile + web).
-        labelColor: brandHeaderBlue,
-        unselectedLabelColor: Colors.white.withValues(alpha: 0.85),
-        labelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-        indicator: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A16202B),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
+        indicatorSize: TabBarIndicatorSize.label,
+        labelColor: BrandTokens.ink,
+        unselectedLabelColor: BrandTokens.muted,
+        labelStyle: BrandText.tabActive,
+        unselectedLabelStyle: BrandText.tab,
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: BrandTokens.solace, width: 2),
         ),
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: Colors.white,
+      dialogTheme: const DialogThemeData(
+        backgroundColor: BrandTokens.paper,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: zero,
+          side: BrandTokens.hairline,
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: BrandTokens.paper,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(BrandTokens.radius),
+          ),
         ),
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: textPrimary,
-        contentTextStyle: const TextStyle(color: Colors.white),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: BrandTokens.brand,
+        circularTrackColor: BrandTokens.card,
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: BrandTokens.olive,
+        contentTextStyle: TextStyle(color: BrandTokens.creamLight),
+        shape: RoundedRectangleBorder(borderRadius: zero),
         behavior: SnackBarBehavior.floating,
       ),
       dividerTheme: const DividerThemeData(
-        color: dividerColor,
-        thickness: 1,
+        color: BrandTokens.hair,
+        thickness: BrandTokens.hairlineWidth,
         space: 1,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: Colors.white,
-        selectedItemColor: primary,
-        unselectedItemColor: textHint,
+        backgroundColor: BrandTokens.paper,
+        selectedItemColor: BrandTokens.ink,
+        unselectedItemColor: BrandTokens.muted,
         elevation: 0,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-        ),
+        selectedLabelStyle: BrandText.tabActive,
+        unselectedLabelStyle: BrandText.tab,
       ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 30,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        headlineMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        headlineSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: -0.3,
-        ),
-        titleLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
-        titleMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-          letterSpacing: 0,
-        ),
-        titleSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          height: 1.3,
-          letterSpacing: 0,
-        ),
-        bodyLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        bodyMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: textSecondary,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        bodySmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: textHint,
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          height: 1.4,
-          letterSpacing: 0,
-        ),
-        labelLarge: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
-        labelMedium: TextStyle(
-          fontFamily: 'DMSans',
-          color: textPrimary,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          height: 1.2,
-          letterSpacing: 0,
-        ),
-        labelSmall: TextStyle(
-          fontFamily: 'DMSans',
-          color: textSecondary,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          height: 1.3,
-          letterSpacing: 0.8,
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: BrandTokens.paper,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        height: 64,
+        indicatorColor: Colors.transparent,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final active = states.contains(WidgetState.selected);
+          final base = active ? BrandText.tabActive : BrandText.tab;
+          return base.copyWith(
+            color: active ? BrandTokens.ink : BrandTokens.muted,
+            decoration: active ? TextDecoration.underline : TextDecoration.none,
+            decorationColor: BrandTokens.solace,
+            decorationThickness: 2,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final active = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: active ? BrandTokens.ink : BrandTokens.muted,
+            size: 22,
+          );
+        }),
+      ),
+      textTheme: TextTheme(
+        displayLarge: BrandText.hero.copyWith(color: BrandTokens.ink),
+        displayMedium: BrandText.hero.copyWith(color: BrandTokens.ink),
+        displaySmall: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineLarge: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineMedium: BrandText.l.copyWith(color: BrandTokens.ink),
+        headlineSmall: BrandText.l.copyWith(color: BrandTokens.ink),
+        titleLarge: BrandText.l.copyWith(color: BrandTokens.ink),
+        titleMedium: BrandText.m.copyWith(color: BrandTokens.ink),
+        titleSmall: BrandText.m.copyWith(color: BrandTokens.ink),
+        bodyLarge: BrandText.m.copyWith(color: BrandTokens.ink),
+        bodyMedium: BrandText.s.copyWith(color: BrandTokens.muted),
+        bodySmall: BrandText.s.copyWith(color: BrandTokens.muted),
+        labelLarge: BrandText.button.copyWith(color: BrandTokens.ink),
+        labelMedium: BrandText.tab.copyWith(color: BrandTokens.ink),
+        labelSmall: BrandText.xs.copyWith(color: BrandTokens.muted),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: BrandTokens.action,
+        foregroundColor: BrandTokens.actionFg,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: zero),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? primary : Colors.white,
+          (states) => states.contains(WidgetState.selected)
+              ? BrandTokens.action
+              : BrandTokens.paper,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? primary.withValues(alpha: 0.45)
-              : const Color(0xFFCBD5E1),
+              ? BrandTokens.action.withValues(alpha: 0.45)
+              : BrandTokens.hair,
         ),
       ),
     );
   }
 
+  /// Kept for C8 / stored preference; app forces [ThemeMode.light] in Stage 1b.
   static ThemeData buildDark(Color primary) {
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.dark,
       primary: primary,
-      secondary: accentColor,
+      secondary: BrandTokens.acqua,
       surface: const Color(0xFF161C28),
-      error: errorColor,
+      error: BrandTokens.action,
     );
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'DMSans',
+      fontFamily: 'HankenGrotesk',
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F1521),
       canvasColor: const Color(0xFF0F1521),
@@ -411,7 +356,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -425,7 +370,7 @@ class AppTheme {
         elevation: 0,
         shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radiusLg)),
+          borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
           side: BorderSide(color: Color(0xFF243145)),
         ),
         margin: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -436,7 +381,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -444,7 +389,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           side: BorderSide(color: primary.withValues(alpha: 0.35), width: 1.2),
           minimumSize: const Size.fromHeight(56),
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
           backgroundColor: const Color(0xFF161C28),
         ),
       ),
@@ -452,15 +397,15 @@ class AppTheme {
         filled: true,
         fillColor: const Color(0xFF161C28),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           borderSide: const BorderSide(color: Color(0xFF243145)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           borderSide: const BorderSide(color: Color(0xFF243145)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
+          borderRadius: BorderRadius.circular(BrandTokens.radius),
           borderSide: BorderSide(color: primary, width: 1.8),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -474,13 +419,13 @@ class AppTheme {
         elevation: 0,
         type: BottomNavigationBarType.fixed,
         selectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
@@ -488,7 +433,7 @@ class AppTheme {
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 30,
           fontWeight: FontWeight.w600,
@@ -496,7 +441,7 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         headlineMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -504,7 +449,7 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         headlineSmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 26,
           fontWeight: FontWeight.w600,
@@ -512,55 +457,55 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 24,
           fontWeight: FontWeight.w600,
           height: 1.2,
         ),
         titleMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           height: 1.3,
         ),
         bodyLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 16,
           fontWeight: FontWeight.w500,
           height: 1.4,
         ),
         bodyMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 14,
           fontWeight: FontWeight.w400,
           height: 1.4,
         ),
         bodySmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white54,
           fontSize: 12,
           fontWeight: FontWeight.w400,
           height: 1.4,
         ),
         labelLarge: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
         labelMedium: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white,
           fontSize: 12.5,
           fontWeight: FontWeight.w500,
           height: 1.2,
         ),
         labelSmall: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: 'HankenGrotesk',
           color: Colors.white70,
           fontSize: 12,
           fontWeight: FontWeight.w500,
@@ -577,10 +522,12 @@ class AppTheme {
         backgroundColor: primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
       ),
     );
   }
 
-  static ThemeData get lightTheme => buildLight(primaryTeal);
+  static ThemeData get lightTheme => buildLight(BrandTokens.action);
 }
+
+const BorderRadius zeroRadius = BorderRadius.all(Radius.circular(0));

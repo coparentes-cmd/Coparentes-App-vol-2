@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/app_snackbar.dart';
 import '../../utils/open_url.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
@@ -52,7 +53,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ap.authError ??
                 context.tr('Nie udało się otworzyć portalu subskrypcji.'),
           ),
-          backgroundColor: AppTheme.errorColor,
+          backgroundColor: BrandTokens.error,
         ),
       );
       return;
@@ -68,75 +69,96 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final nextPay = user?.currentPeriodEnd ?? user?.trialEndsAt;
 
     return Scaffold(
-      backgroundColor: MobileOnboarding.pageBg,
+      backgroundColor: BrandTokens.bg,
       appBar: AppBar(
-        title: Text(context.tr('Subskrypcja')),
-        backgroundColor: MobileOnboarding.pageBg,
-        foregroundColor: AppTheme.textPrimary,
+        title: Text(
+          context.tr('Subskrypcja'),
+          style: BrandText.m.copyWith(color: BrandTokens.ink),
+        ),
+        backgroundColor: BrandTokens.bg,
+        foregroundColor: BrandTokens.ink,
         elevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  children: [
-                    _Row(
-                      label: context.tr('Status'),
-                      value: active
-                          ? context.tr('Aktywna')
-                          : context.tr(status.name),
-                      valueColor: active
-                          ? MobileOnboarding.greenFg
-                          : AppTheme.textPrimary,
-                    ),
-                    const Divider(height: 24),
-                    _Row(
-                      label: context.tr('Plan'),
-                      value: context.tr('29,99 zł / miesiąc'),
-                    ),
-                    const Divider(height: 24),
-                    _Row(
-                      label: context.tr('Następna płatność'),
-                      value: _formatDate(nextPay),
-                    ),
-                  ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: BrandTokens.paper,
+                          borderRadius:
+                              BorderRadius.circular(BrandTokens.radius),
+                          border: Border.all(
+                            color: BrandTokens.hair,
+                            width: BrandTokens.hairlineWidth,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            _Row(
+                              label: context.tr('Status'),
+                              value: active
+                                  ? context.tr('Aktywna')
+                                  : context.tr(status.name),
+                              valueColor: active
+                                  ? BrandTokens.success
+                                  : BrandTokens.ink,
+                            ),
+                            const Divider(height: 24),
+                            _Row(
+                              label: context.tr('Plan'),
+                              value: context.tr('29,99 zł / miesiąc'),
+                            ),
+                            const Divider(height: 24),
+                            _Row(
+                              label: context.tr('Następna płatność'),
+                              value: _formatDate(nextPay),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: BrandTokens.space12),
+                      Text(
+                        context.tr(
+                          'Potwierdzenia płatności wysyłamy e-mailem. '
+                          'Subskrypcją zarządzasz w Stripe (anulowanie, karta).',
+                        ),
+                        style: BrandText.s.copyWith(color: BrandTokens.muted),
+                      ),
+                      const Spacer(),
+                      OutlinedButton(
+                        onPressed: _loading ? null : _openPortal,
+                        style: MobileOnboarding.outlineButton(),
+                        child: _loading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: BrandTokens.brand,
+                                ),
+                              )
+                            : Text(
+                                context.tr('Zarządzaj subskrypcją'),
+                                style: BrandText.button.copyWith(
+                                  color: BrandTokens.ink,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                context.tr(
-                  'Potwierdzenia płatności wysyłamy e-mailem. '
-                  'Subskrypcją zarządzasz w Stripe (anulowanie, karta).',
-                ),
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              const Spacer(),
-              OutlinedButton(
-                onPressed: _loading ? null : _openPortal,
-                style: MobileOnboarding.outlineButton(),
-                child: _loading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(context.tr('Zarządzaj subskrypcją')),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -157,23 +179,26 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppTheme.textSecondary,
+            style: BrandText.s.copyWith(
+              color: BrandTokens.muted,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: valueColor ?? AppTheme.textPrimary,
+        const SizedBox(width: BrandTokens.space8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: BrandText.s.copyWith(
+              fontWeight: FontWeight.w700,
+              color: valueColor ?? BrandTokens.ink,
+            ),
           ),
         ),
       ],

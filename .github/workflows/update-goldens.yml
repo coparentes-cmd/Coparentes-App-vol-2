@@ -1,0 +1,68 @@
+name: Update Goldens
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to update golden files on"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-goldens:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate branch input
+        shell: bash
+        run: |
+          BRANCH="${{ inputs.branch }}"
+          if [[ ! "$BRANCH" =~ ^rebrand/stage- ]]; then
+            echo "Only rebrand/stage-* branches are allowed. Got: $BRANCH"
+            exit 1
+          fi
+          if [[ "$BRANCH" == "main" || "$BRANCH" == "mobile/main" || "$BRANCH" == "rebrand/integration" ]]; then
+            echo "Branch is blocked for golden updates: $BRANCH"
+            exit 1
+          fi
+
+      - name: Checkout target branch
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Update goldens
+        # Only golden suites — full `flutter test` would exit non-zero on
+        # known_failures and skip the commit step (Stage 0b gate).
+        run: flutter test --update-goldens test/goldens/
+
+      - name: Commit and push changes
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo "No golden changes to commit."
+            exit 0
+          fi
+          git add 'test/**/goldens/**' 'test/**/*.png'
+          if git diff --cached --quiet; then
+            echo "No golden files changed to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: update goldens for ${INPUT_BRANCH}"
+          git push origin "${INPUT_BRANCH}"
+        env:
+          INPUT_BRANCH: ${{ inputs.branch }}

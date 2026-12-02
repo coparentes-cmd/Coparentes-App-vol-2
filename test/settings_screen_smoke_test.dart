@@ -9,6 +9,7 @@ import 'package:coparentes/providers/app_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +20,13 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    PackageInfo.setMockInitialValues(
+      appName: 'Coparentes',
+      packageName: 'app.coparentes',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
@@ -38,9 +46,7 @@ void main() {
       pinLockStore: PinLockStore(preferences: prefs),
       preferences: prefs,
     );
-    for (var i = 0; i < 40 && app.isInitializing; i++) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    // enterDemoRole clears isInitializing; avoid Duration.zero wait in testWidgets.
     await app.enterDemoRole(UserRole.parentA);
   });
 
@@ -66,23 +72,22 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('Profil'), findsWidgets);
-
-    // Expand remaining accordion headers (profile starts open).
-    for (final section in [
-      'Przestrzeń',
-      'Wygląd',
-      'Powiadomienia',
-      'Prywatność i zgody',
-      'Aplikacja',
-    ]) {
-      final finder = find.text(section);
-      if (finder.evaluate().isEmpty) continue;
-      await tester.ensureVisible(finder.first);
-      await tester.tap(finder.first, warnIfMissed: false);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    expect(find.text('Ustawienia'), findsWidgets);
+    expect(find.text('Rodzina'), findsOneWidget);
+    expect(find.byKey(const Key('settings_group_reports')), findsOneWidget);
+    expect(find.text('Powiadomienia'), findsOneWidget);
+    expect(find.text('Konto'), findsOneWidget);
+    expect(find.text('Prywatność'), findsOneWidget);
+    expect(find.text('Aplikacja'), findsOneWidget);
+    expect(find.text('Wyloguj się'), findsOneWidget);
+    // Extra Raporty row pushes footer off the first viewport — scroll to it.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings_delete_account')),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_delete_account')), findsOneWidget);
 
     final bad = exceptions.where((e) {
       final s = e.toString();

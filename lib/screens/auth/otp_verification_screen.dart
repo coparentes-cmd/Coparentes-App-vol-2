@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/login_challenge.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_tokens.dart';
 import '../../utils/layout_utils.dart';
 import '../../widgets/brand_widgets.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -227,7 +228,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: BrandTokens.ink,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -235,7 +236,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.45,
-                          color: AppTheme.textSecondary,
+                          color: BrandTokens.muted,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -274,25 +275,25 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                     style: TextStyle(
                                       fontSize: boxW >= 42 ? 20 : 17,
                                       fontWeight: FontWeight.w700,
-                                      color: AppTheme.textPrimary,
+                                      color: BrandTokens.ink,
                                     ),
                                     decoration: InputDecoration(
                                       counterText: '',
                                       contentPadding: EdgeInsets.zero,
                                       enabledBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(
-                                          AppTheme.radiusMd,
+                                          BrandTokens.radius,
                                         ),
                                         borderSide: BorderSide(
                                           color: focused
                                               ? primary
-                                              : AppTheme.dividerColor,
+                                              : BrandTokens.hair,
                                           width: focused ? 1.8 : 1,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(
-                                          AppTheme.radiusMd,
+                                          BrandTokens.radius,
                                         ),
                                         borderSide: BorderSide(
                                           color: primary,
@@ -319,7 +320,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             : 'Kod wygasa za ${_formatDuration(_remaining)}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: AppTheme.textHint,
+                          color: BrandTokens.muted,
                         ),
                       ),
                       if (_inlineError != null || _locked) ...[
@@ -332,7 +333,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                   : (_inlineError ?? 'Nieprawidłowy kod.'),
                           style: const TextStyle(
                             fontSize: 13,
-                            color: AppTheme.coralColor,
+                            color: BrandTokens.action,
                           ),
                         ),
                       ],

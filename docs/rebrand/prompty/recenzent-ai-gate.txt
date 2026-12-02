@@ -1,0 +1,10 @@
+You are a skeptical senior reviewer. READ ONLY: do not edit files, do not run git commands that change anything, do not merge.
+Review PR <link or branch name> against docs/rebrand/coparentes-rebrand-plan-cursor-v9.md (stage <N>) and the SAFETY PROTOCOL.
+Check: files outside ALLOWED LIST; any change to `main`, web/**, netlify.toml; any change to existing endpoints or response shapes;
+migrations not purely additive; money/balance/hash/integrity logic; transactions, idempotency, race conditions, time zones (server time);
+auth & workspace isolation; tests deleted/skipped/weakened; missing tests from the stage prompt; secrets in code.
+Run flutter analyze / flutter test / npm test (local DB only) and paste raw summaries.
+For 5e backend: ATTACK, do not only read. On a scratch branch (never merged) write at least 5 adversarial tests: parallel settle of the same IDs;
+undo racing an expense edit; undo racing a settle via the web's OLD settle endpoint; undo at exactly 60:00; replayed Idempotency-Key with a different body.
+Any failing test = FAIL.
+Output in Polish for Kinga: first line exactly "WERDYKT: PASS" or "WERDYKT: FAIL", then max 10 findings (file:line, why, fix), most severe first.

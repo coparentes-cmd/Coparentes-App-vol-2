@@ -30,6 +30,9 @@ class FinanceProvider extends ChangeNotifier {
       : _repository = repository;
 
   final List<Expense> _expenses = [];
+  final List<Settlement> _settlements = [];
+  /// null = unknown / not loaded; false = flag OFF (404); true = feature available.
+  bool? _settleBatchEnabled;
   bool _isLoading = false;
   String? _error;
   bool _loadedFromApi = false;
@@ -37,10 +40,36 @@ class FinanceProvider extends ChangeNotifier {
   DateTime? _lastSyncedAt;
 
   List<Expense> get expenses => _expenses;
+  List<Settlement> get settlements => List.unmodifiable(_settlements);
+  bool get settleBatchEnabled => _settleBatchEnabled == true;
   bool get isLoading => _isLoading;
   String? get error => _error;
   bool get loadedFromApi => _loadedFromApi;
   DateTime? get lastSyncedAt => _lastSyncedAt;
+
+  /// Accepted expenses the viewer paid — candidates for settle-batch (payer-only).
+  /// Single-currency only (backend rejects mixed currencies with 409).
+  List<Expense> acceptedUnsettledPaidBy(String userId) {
+    final all = _expenses
+        .where(
+          (e) =>
+              e.status == ExpenseStatus.accepted && e.paidBy.trim() == userId.trim(),
+        )
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    if (all.isEmpty) return all;
+    final currency = all.first.currency;
+    return all.where((e) => e.currency == currency).toList();
+  }
+
+  /// Settlements still within the 1-hour undo window (server expiry).
+  List<Settlement> undoableSettlements({DateTime? now}) {
+    final clock = now ?? DateTime.now();
+    return _settlements
+        .where((s) => s.isUndoAvailableAt(clock))
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
 
   bool canRespondToExpense(Expense expense, String userId) {
     return expense.status == ExpenseStatus.pending && expense.paidBy != userId;
@@ -300,6 +329,7 @@ class FinanceProvider extends ChangeNotifier {
       _expenses
         ..clear()
         ..addAll(items);
+      await _refreshSettlementsQuiet();
       _loadedFromApi = true;
       _lastSyncedAt = DateTime.now();
       _error = null;
@@ -331,6 +361,17 @@ class FinanceProvider extends ChangeNotifier {
       ..addAll(items);
     _loadedFromApi = true;
     _error = null;
+    notifyListeners();
+  }
+
+  @visibleForTesting
+  void debugReplaceSettlements(List<Settlement> items, {bool? batchEnabled}) {
+    _settlements
+      ..clear()
+      ..addAll(items);
+    if (batchEnabled != null) {
+      _settleBatchEnabled = batchEnabled;
+    }
     notifyListeners();
   }
 
@@ -524,5 +565,41 @@ class FinanceProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  Future<void> _refreshSettlementsQuiet() async {
+    try {
+      final list = await _repository.listSettlements();
+      if (list == null) {
+        _settleBatchEnabled = false;
+        _settlements.clear();
+      } else {
+        _settleBatchEnabled = true;
+        _settlements
+          ..clear()
+          ..addAll(list);
+      }
+    } catch (_) {
+      // Keep previous settlement state on transient errors.
+    }
+  }
+
+  Future<Settlement> settleBatch({
+    required List<String> expenseIds,
+    required String idempotencyKey,
+  }) async {
+    final settlement = await _repository.settleBatch(
+      expenseIds: expenseIds,
+      idempotencyKey: idempotencyKey,
+    );
+    _settleBatchEnabled = true;
+    await load(silent: true);
+    return settlement;
+  }
+
+  Future<Settlement> undoSettlement(String settlementId) async {
+    final settlement = await _repository.undoSettlement(settlementId);
+    await load(silent: true);
+    return settlement;
   }
 }

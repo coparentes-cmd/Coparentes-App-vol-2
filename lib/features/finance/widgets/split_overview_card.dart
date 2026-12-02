@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../models/models.dart';
-import '../../../../providers/app_provider.dart';
-import '../../../../providers/finance_provider.dart';
-import '../../../../theme/app_theme.dart';
+
+import '../../../models/models.dart';
+import '../../../providers/app_provider.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
+import '../finance_view_math.dart';
 
 class SplitOverviewCard extends StatelessWidget {
   final FinanceProvider finance;
 
-  const SplitOverviewCard({required this.finance});
+  const SplitOverviewCard({super.key, required this.finance});
 
   @override
   Widget build(BuildContext context) {
     final appProvider = context.watch<AppProvider>();
-    final currencyCode = appProvider.currencyCode;
     final members = appProvider.currentWorkspace?.members ?? [];
 
     AppUser? parentA;
@@ -36,76 +37,43 @@ class SplitOverviewCard extends StatelessWidget {
         : (paidByA: 0.0, paidByB: 0.0);
     final totalA = totals.paidByA;
     final totalB = totals.paidByB;
-    final total = totalA + totalB;
-    final ratioA = total > 0 ? totalA / total : 0.5;
     final nameA = parentA?.name.split(' ').first ?? 'Rodzic A';
     final nameB = parentB?.name.split(' ').first ?? 'Rodzic B';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '$nameA · ${formatZloty(totalA)}',
+              style: BrandText.small.copyWith(color: BrandTokens.parentA),
+            ),
+            Text(
+              '$nameB · ${formatZloty(totalB)}',
+              style: BrandText.small.copyWith(color: BrandTokens.ink),
+            ),
+          ],
+        ),
+        const SizedBox(height: BrandTokens.space8),
+        SizedBox(
+          height: 3,
+          child: Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    nameA,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    '${totalA.toStringAsFixed(0)} $currencyCode',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.parentAColor,
-                    ),
-                  ),
-                ],
+              Expanded(
+                flex: (totalA * 1000).round().clamp(1, 100000),
+                child: const ColoredBox(color: BrandTokens.parentA),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    nameB,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    '${totalB.toStringAsFixed(0)} $currencyCode',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.parentBColor,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 4),
+              Expanded(
+                flex: (totalB * 1000).round().clamp(1, 100000),
+                child: const ColoredBox(color: BrandTokens.parentB),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: ratioA,
-              backgroundColor: AppTheme.parentBColor.withValues(alpha: 0.3),
-              color: AppTheme.parentAColor,
-              minHeight: 10,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

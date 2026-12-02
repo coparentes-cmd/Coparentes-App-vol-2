@@ -5,6 +5,7 @@ import 'package:coparentes/data/repositories/auth_repository.dart';
 import 'package:coparentes/data/repositories/consent_repository.dart';
 import 'package:coparentes/data/repositories/calendar_repository.dart';
 import 'package:coparentes/data/repositories/messaging_repository.dart';
+import 'package:coparentes/features/child/widgets/child_stone.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/providers/messaging_provider.dart';
@@ -20,8 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wspólne elementy UI panelu dziecka — bez personalizacji (powitanie).
 class ChildDashboardSharedUi {
-  final List<String> navLabels;
-  final String? custodianLabel;
+  final List<String> stoneLabels;
+  final String? sleepLine;
   final List<String> planEventTitles;
   final String calendarTitle;
   final bool calendarHasSwapTab;
@@ -29,8 +30,8 @@ class ChildDashboardSharedUi {
   final String listEmptyMessage;
 
   const ChildDashboardSharedUi({
-    required this.navLabels,
-    required this.custodianLabel,
+    required this.stoneLabels,
+    required this.sleepLine,
     required this.planEventTitles,
     required this.calendarTitle,
     required this.calendarHasSwapTab,
@@ -41,8 +42,8 @@ class ChildDashboardSharedUi {
   @override
   bool operator ==(Object other) {
     return other is ChildDashboardSharedUi &&
-        _listEquals(navLabels, other.navLabels) &&
-        custodianLabel == other.custodianLabel &&
+        _listEquals(stoneLabels, other.stoneLabels) &&
+        sleepLine == other.sleepLine &&
         _listEquals(planEventTitles, other.planEventTitles) &&
         calendarTitle == other.calendarTitle &&
         calendarHasSwapTab == other.calendarHasSwapTab &&
@@ -52,8 +53,8 @@ class ChildDashboardSharedUi {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(navLabels),
-        custodianLabel,
+        Object.hashAll(stoneLabels),
+        sleepLine,
         Object.hashAll(planEventTitles),
         calendarTitle,
         calendarHasSwapTab,
@@ -102,7 +103,7 @@ void main() {
 
   group('ChildDashboard — spójność między profilami dziecka', () {
     testWidgets(
-      'Zosia i Tomek widzą ten sam plan, nawigację, kalendarz i czat Rodzina',
+      'Zosia i Tomek widzą ten sam plan, kamienie, kalendarz i czat',
       (tester) async {
         tester.view.physicalSize = const Size(1080, 1920);
         tester.view.devicePixelRatio = 1.0;
@@ -113,12 +114,12 @@ void main() {
         final tomekUi = await _captureChildDashboard(tester, tomek);
         await _disposeDashboard(tester);
 
-        expect(zosiaUi.greeting, 'Cześć, Zosia! 👋');
-        expect(tomekUi.greeting, 'Cześć, Tomek! 👋');
+        expect(zosiaUi.greeting, 'Cześć, Zosia!');
+        expect(tomekUi.greeting, 'Cześć, Tomek!');
 
         expect(zosiaUi.shared, tomekUi.shared);
         expect(zosiaUi.shared.planEventTitles, contains('Trening piłki'));
-        expect(zosiaUi.shared.custodianLabel, isNotNull);
+        expect(zosiaUi.shared.sleepLine, isNotNull);
         expect(zosiaUi.shared.calendarHasSwapTab, isFalse);
       },
     );
@@ -145,61 +146,82 @@ Future<_CapturedChildUi> _captureChildDashboard(
   expect(greetingFinder, findsOneWidget);
   final greeting = tester.widget<Text>(greetingFinder).data!;
 
-  const expectedNav = ['Dzisiaj', 'Kalendarz', 'Z dziećmi', 'Lista'];
-  for (final label in expectedNav) {
-    expect(
-      find.descendant(
-        of: find.byType(BottomNavigationBar),
-        matching: find.text(label),
-      ),
-      findsOneWidget,
-    );
+  expect(find.byType(BottomNavigationBar), findsNothing);
+  expect(find.byIcon(Icons.settings), findsOneWidget);
+
+  const expectedStones = ['Plan na dziś', 'Kalendarz', 'Czat', 'Lista'];
+  expect(find.byType(ChildStone), findsNWidgets(4));
+  for (final label in expectedStones) {
+    expect(find.text(label), findsWidgets);
   }
 
-  expect(find.text('Plan na dziś'), findsOneWidget);
-  expect(find.text('Jak się dzisiaj czujesz?'), findsOneWidget);
-
-  String? custodianLabel;
-  final custodianFinder = find.textContaining('U ');
-  if (custodianFinder.evaluate().isNotEmpty) {
-    custodianLabel = tester.widget<Text>(custodianFinder.first).data;
+  String? sleepLine;
+  final sleepFinder = find.textContaining('Dziś');
+  if (sleepFinder.evaluate().isNotEmpty) {
+    sleepLine = tester.widget<Text>(sleepFinder.first).data;
   }
 
+  await tester.tap(find.text('Plan na dziś').first);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+
+  expect(find.text('Jak się dzisiaj czujesz?'), findsNothing);
   expect(find.textContaining('Trening piłki'), findsWidgets);
+  expect(find.text('← Start'), findsOneWidget);
   final planEventTitles = ['Trening piłki'];
 
-  await tester.tap(_navTab('Kalendarz'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  final calendarTitle = find.text('Kalendarz opieki');
-  expect(calendarTitle, findsOneWidget);
+  await tester.tap(find.text('Kalendarz').first);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+
+  final calendarTitle = find.text('Kalendarz');
+  expect(calendarTitle, findsWidgets);
+  expect(find.text('Kalendarz opieki'), findsNothing);
+  expect(find.text('TYLKO PODGLĄD'), findsOneWidget);
   final calendarHasSwapTab = find.text('Prośby').evaluate().isNotEmpty;
+  expect(find.text('Zmiana opieki'), findsNothing);
+  expect(find.byTooltip('Nowe zdarzenie'), findsNothing);
 
-  await tester.tap(_navTab('Z dziećmi'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+
+  await tester.tap(find.text('Czat').first);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+
+  expect(find.text('Z dziećmi'), findsNothing);
+  expect(find.text('Czat'), findsWidgets);
 
   final familyMessageFinder = find.textContaining('kolacji');
   expect(familyMessageFinder, findsWidgets);
   final familyChatSnippet =
       tester.widget<Text>(familyMessageFinder.first).data!;
 
-  await tester.tap(_navTab('Lista'));
+  await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  const listEmptyMessage = 'Moja lista jest pusta';
+  await tester.tap(find.text('Lista').first);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+
+  const listEmptyMessage = 'Lista jest tylko Twoja.';
   expect(find.text(listEmptyMessage), findsOneWidget);
-  expect(find.text('Nowa lista'), findsOneWidget);
+  expect(find.text('+ Nowa'), findsOneWidget);
+  expect(find.text('Dodaj coś do listy'), findsOneWidget);
 
   return _CapturedChildUi(
     greeting: greeting,
     shared: ChildDashboardSharedUi(
-      navLabels: expectedNav,
-      custodianLabel: custodianLabel,
+      stoneLabels: expectedStones,
+      sleepLine: sleepLine,
       planEventTitles: planEventTitles,
-      calendarTitle: 'Kalendarz opieki',
+      calendarTitle: 'Kalendarz',
       calendarHasSwapTab: calendarHasSwapTab,
       familyChatSnippet: familyChatSnippet,
       listEmptyMessage: listEmptyMessage,
@@ -211,13 +233,6 @@ Future<void> _disposeDashboard(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
-}
-
-Finder _navTab(String label) {
-  return find.descendant(
-    of: find.byType(BottomNavigationBar),
-    matching: find.text(label),
-  );
 }
 
 Future<void> _pumpChildDashboard(WidgetTester tester, AppUser child) async {
@@ -260,7 +275,9 @@ Future<void> _pumpChildDashboard(WidgetTester tester, AppUser child) async {
       providers: [
         ChangeNotifierProvider<AppProvider>.value(value: appProvider),
         ChangeNotifierProvider<CalendarProvider>.value(value: calendarProvider),
-        ChangeNotifierProvider<MessagingProvider>.value(value: messagingProvider),
+        ChangeNotifierProvider<MessagingProvider>.value(
+          value: messagingProvider,
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('pl'),

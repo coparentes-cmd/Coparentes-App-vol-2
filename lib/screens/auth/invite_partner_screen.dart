@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../config/legal_config.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
+import '../../theme/brand_tokens.dart';
 import '../../widgets/brand_widgets.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -32,7 +34,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
     return 'Zapraszam Cię do Coparentes, żebyśmy mieli wspólny kalendarz i czat '
         'w sprawach dziecka. Kod: $code. W aplikacji lub w przeglądarce na '
         '${LegalConfig.websiteUrl.replaceFirst(RegExp(r'^https?://'), '')} '
-        'wybierz „Dołączanie”, a potem „Dorosły”.';
+        'wybierz „Zaproszenie”, a potem „Dorosły”.';
   }
 
   Future<void> _copy() async {
@@ -108,22 +110,14 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                 const SizedBox(height: 20),
                 Text(
                   context.tr('Zaproś drugiego rodzica'),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary,
-                  ),
+                  style: BrandText.h2.copyWith(color: BrandTokens.ink),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   context.tr(
                     'Wspólny kalendarz i czat działają najlepiej, gdy oboje jesteście w przestrzeni.',
                   ),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: BrandText.body.copyWith(color: BrandTokens.muted),
                 ),
                 const SizedBox(height: 28),
                 if (!hasCode)
@@ -160,7 +154,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                 TextButton(
                   onPressed: _continue,
                   style: TextButton.styleFrom(
-                    foregroundColor: MobileOnboarding.blue,
+                    foregroundColor: BrandTokens.action,
                     minimumSize: const Size.fromHeight(48),
                   ),
                   child: Text(

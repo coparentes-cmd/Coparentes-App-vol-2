@@ -1,27 +1,33 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
-import '../../../providers/calendar_provider.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../theme/brand_text.dart';
+import '../../../theme/brand_tokens.dart';
+import '../../../widgets/brand_widgets.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/demo_time.dart';
 import '../../../utils/app_browser_back.dart';
 import '../../../utils/tab_history_stack.dart';
-import '../../../config/messaging_categories.dart';
+import '../../../utils/messaging_helpers.dart';
 import '../../../l10n/locale_policy.dart';
-import '../../../widgets/floating_bottom_nav_shell.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/messaging/messaging_screen.dart';
+import 'screens/child_calendar_header.dart';
 import 'widgets/child_todo_models.dart';
-import 'widgets/mood_button.dart';
+import 'widgets/child_stone.dart';
+import 'widgets/child_stone_hints.dart';
+import 'widgets/child_stone_palette.dart';
+import 'widgets/child_destination_header.dart';
+import 'widgets/child_parent_names.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
+/// Hub = 0, Plan = 1, Kalendarz = 2, Czat = 3, Lista = 4.
 class ChildDashboard extends StatefulWidget {
   const ChildDashboard({super.key});
 
@@ -29,18 +35,25 @@ class ChildDashboard extends StatefulWidget {
   State<ChildDashboard> createState() => _ChildDashboardState();
 }
 
-
-
 class _ChildDashboardState extends State<ChildDashboard> {
-  int _selectedIndex = 0;
+  static const int _hubIndex = 0;
+  static const int _planIndex = 1;
+  static const int _calendarIndex = 2;
+  static const int _chatIndex = 3;
+  static const int _listIndex = 4;
+
+  int _selectedIndex = _hubIndex;
   final TabHistoryStack _tabHistory = TabHistoryStack();
   final GlobalKey<MessagingScreenState> _messagingKey = GlobalKey();
-  int _mood = 3;
   final List<ChildTodoList> _lists = [];
   String? _activeListId;
   final TextEditingController _listItemController = TextEditingController();
   final FocusNode _listItemFocus = FocusNode();
   String? _loadedListUserId;
+  /// Keep calendar/chat mounted after first visit (IndexedStack state), but
+  /// avoid building TableCalendar until the stone is opened (demo-time edge).
+  bool _calendarMounted = false;
+  bool _chatMounted = false;
 
   ChildTodoList? get _activeList {
     if (_activeListId == null) {
@@ -74,7 +87,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
   }
 
   bool _handleDashboardBack() {
-    if (_selectedIndex == 2) {
+    if (_selectedIndex == _chatIndex) {
       if (_messagingKey.currentState?.handleBack() ?? false) {
         return true;
       }
@@ -86,8 +99,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
       return true;
     }
 
-    if (_selectedIndex != 0) {
-      setState(() => _selectedIndex = 0);
+    if (_selectedIndex != _hubIndex) {
+      setState(() => _selectedIndex = _hubIndex);
       return true;
     }
 
@@ -108,90 +121,81 @@ class _ChildDashboardState extends State<ChildDashboard> {
     }
     _tabHistory.push(_selectedIndex);
     markBrowserHistoryForward();
-    setState(() => _selectedIndex = index);
+    setState(() {
+      if (index == _calendarIndex) _calendarMounted = true;
+      if (index == _chatIndex) _chatMounted = true;
+      _selectedIndex = index;
+    });
   }
+
+  void _backToStart() => _navigateToTab(_hubIndex);
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
-    final firstName = user?.name.split(' ').first ?? 'Zosiu';
+    final firstName = ChildParentNames.greetingFirstName(user?.name);
+    final userId = user?.id;
+    if (userId != null && userId != _loadedListUserId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
+    }
 
     return PopScope(
-      canPop: _selectedIndex == 0 && _tabHistory.isEmpty,
+      canPop: _selectedIndex == _hubIndex && _tabHistory.isEmpty,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
           _handleDashboardBack();
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFFF8F0),
-        extendBody: true,
-        body: SafeArea(
-          bottom: false,
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              padding: MediaQuery.paddingOf(context).copyWith(
-                bottom: FloatingBottomNavShell.contentBottomInset(context),
-              ),
-            ),
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: [
-                _buildTodayTab(context, firstName),
-                const CalendarScreen(),
-                MessagingScreen(
-                  key: _messagingKey,
-                  familyOnly: true,
-                  isTabActive: _selectedIndex == 2,
-                ),
-                _buildListTab(),
-              ],
-            ),
-          ),
-        ),
-        bottomNavigationBar: FloatingBottomNavShell(
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              splashColor: AppTints.coralBg,
-              highlightColor: AppTints.coralBg.withValues(alpha: 0.5),
-            ),
-            child: BottomNavigationBar(
-              currentIndex: _selectedIndex,
-              onTap: _navigateToTab,
-              backgroundColor: Colors.white,
-              selectedItemColor: AppTheme.childColor,
-              unselectedItemColor: AppTheme.textHint,
-              type: BottomNavigationBarType.fixed,
-              showSelectedLabels: true,
-              showUnselectedLabels: true,
-              selectedFontSize: 12.5,
-              unselectedFontSize: 12.5,
-              elevation: 0,
-              items: [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.today),
-                  label: context.tr('Dzisiaj'),
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  activeIcon: Icon(Icons.calendar_month),
-                  label: context.tr('Kalendarz'),
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.family_restroom_outlined),
-                  activeIcon: Icon(Icons.family_restroom),
-                  label: familyCategoryDisplayLabel,
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.list_alt_outlined),
-                  activeIcon: Icon(Icons.list_alt),
-                  label: context.tr('Lista'),
-                ),
-              ],
-            ),
-          ),
+        backgroundColor: BrandTokens.olive,
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            _buildHub(context, firstName),
+            _buildPlanScreen(context),
+            _calendarMounted
+                ? CalendarScreen(
+                    childHeaderBuilder:
+                        (context, viewMode, onViewModeChanged) {
+                      return ChildCalendarHeader(
+                        viewMode: viewMode,
+                        onViewModeChanged: onViewModeChanged,
+                        onBackToStart: _backToStart,
+                      );
+                    },
+                  )
+                : const ColoredBox(color: BrandTokens.bg),
+            _chatMounted
+                ? _buildChatScreen(context)
+                : const ColoredBox(color: BrandTokens.bg),
+            _buildListTab(),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildChatScreen(BuildContext context) {
+    final workspace = context.watch<AppProvider>().currentWorkspace;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChildDestinationHeader(
+          background: ChildStonePalette.chatFill,
+          foreground: ChildStonePalette.chatText,
+          eyebrow: ChildParentNames.chatEyebrow(workspace),
+          title: context.tr('Czat'),
+          subtitle: context.tr('Piszesz do obojga rodziców naraz.'),
+          onBackToStart: _backToStart,
+        ),
+        Expanded(
+          child: MessagingScreen(
+            key: _messagingKey,
+            familyOnly: true,
+            isTabActive: _selectedIndex == _chatIndex,
+          ),
+        ),
+      ],
     );
   }
 
@@ -200,7 +204,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
       context: context,
       builder: (_) => AlertDialog(
         title: Text(context.tr('Zmień profil')),
-        content: Text(context.tr('Czy chcesz wrócić do ekranu wyboru profilu?')),
+        content: Text(
+          context.tr('Czy chcesz wrócić do ekranu wyboru profilu?'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -212,7 +218,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
               context.read<AppProvider>().logout();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
+              backgroundColor: BrandTokens.action,
+              foregroundColor: BrandTokens.actionFg,
             ),
             child: Text(context.tr('Tak, zmień')),
           ),
@@ -221,550 +228,500 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
   }
 
-  Widget _buildTodayTab(BuildContext context, String firstName) {
+  Widget _buildHub(BuildContext context, String firstName) {
     final now = DemoTime.now();
     final locale = dateFormattingLocale(Localizations.localeOf(context));
-    final dayLabel =
-        '${DateFormat('EEEE', locale).format(now)} · ${DateFormat('d MMMM y', locale).format(now)}';
+    final calendar = context.watch<CalendarProvider>();
+    final messaging = context.watch<MessagingProvider>();
+    final workspace = context.watch<AppProvider>().currentWorkspace;
+    final userId = context.watch<AppProvider>().currentUser?.id;
+    final slots = calendar.getSlotsForDay(now);
+    final eventsToday = calendar.getEventsForDay(now);
+    final slot = slots.isNotEmpty ? slots.first : null;
+    final sleepLine = ChildStoneHints.sleepAtParent(
+      slot?.custodian,
+      workspace: workspace,
+    );
+
+    final dateLabel = DateFormat('EEEE d.MM', locale)
+        .format(now)
+        .toUpperCase();
+
+    final allEvents = <CalendarEvent>[
+      ...calendar.events,
+    ];
+    final planHint = ChildStoneHints.planAffairs(eventsToday.length);
+    final calendarHint = ChildStoneHints.calendarNext(
+      allEvents,
+      now,
+      locale: locale,
+    );
+    final unread = userId == null
+        ? 0
+        : countUnreadMessagesForViewer(messaging.threads, userId);
+    final chatHint = ChildStoneHints.chatUnread(unread);
+    final unchecked = _listItems.where((i) => !i.checked).length;
+    final listHint = ChildStoneHints.listOpenItems(unchecked);
+
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW =
+        (MediaQuery.sizeOf(context).width * dpr).round().clamp(320, 1290);
+
+    // Solid fill in widget tests — JPEG decode differs Mac vs Linux CI goldens.
+    final useSolidGrass = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+
+    final greeting = firstName.isEmpty
+        ? '${context.tr('Cześć')}!'
+        : '${context.tr('Cześć')}, $firstName!';
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (useSolidGrass)
+          const ColoredBox(color: BrandTokens.olive)
+        else
+          Image.asset(
+            'assets/branding/grass-olive.jpg',
+            fit: BoxFit.cover,
+            cacheWidth: cacheW,
+            filterQuality: FilterQuality.low,
+            errorBuilder: (_, __, ___) =>
+                const ColoredBox(color: BrandTokens.olive),
+          ),
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 300,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ChildStonePalette.grassOverlay,
+                    Color(0x00181A0C),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final stoneW =
+                  (constraints.maxWidth * 0.78).clamp(220.0, 300.0);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+                    child: Row(
+                      children: [
+                        // Dark grass ground → logo tile (T3 / book §2), not cream pill.
+                        const BrandLogoTile(
+                          tileColor: BrandTokens.card,
+                          size: 36,
+                          padding: 5,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              dateLabel,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: BrandText.sans,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: BrandTokens.creamLight,
+                                fontVariations: const [
+                                  FontVariation('wght', 600),
+                                ],
+                                shadows: [
+                                  Shadow(
+                                    offset: const Offset(0, 1),
+                                    blurRadius: 6,
+                                    color: BrandTokens.ink.withValues(alpha: 0.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: context.tr('Zmień profil'),
+                          onPressed: () => _showExitDialog(context),
+                          icon: const Icon(
+                            Icons.settings,
+                            color: BrandTokens.creamLight,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: BrandTokens.tap,
+                            minHeight: BrandTokens.tap,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            greeting,
+                            style: TextStyle(
+                              fontFamily: BrandText.sans,
+                              fontSize: 40,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -1.2,
+                              color: BrandTokens.creamLight,
+                              height: 1.05,
+                              fontVariations: const [
+                                FontVariation('wght', 700),
+                              ],
+                              shadows: [
+                                Shadow(
+                                  offset: const Offset(0, 2),
+                                  blurRadius: 10,
+                                  color: BrandTokens.ink.withValues(alpha: 0.5),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          context.tr(sleepLine),
+                          style: TextStyle(
+                            fontFamily: BrandText.sans,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: BrandTokens.creamLight,
+                            fontVariations: const [
+                              FontVariation('wght', 600),
+                            ],
+                            shadows: [
+                              Shadow(
+                                offset: const Offset(0, 1),
+                                blurRadius: 6,
+                                color: BrandTokens.ink.withValues(alpha: 0.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(top: 8, bottom: 24),
+                      child: SizedBox(
+                        height: stoneW * 3.15,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              top: 8,
+                              right: -stoneW * 0.18,
+                              child: ChildStone(
+                                label: context.tr('Plan na dziś'),
+                                hint: planHint,
+                                fill: ChildStonePalette.planFill,
+                                gradientTop: ChildStonePalette.planTop,
+                                shadowTint: ChildStonePalette.planShadow,
+                                textColor: ChildStonePalette.planText,
+                                rotationDegrees: 6,
+                                width: stoneW,
+                                semanticsLabel:
+                                    '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_planIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 0.62,
+                              left: -stoneW * 0.16,
+                              child: ChildStone(
+                                label: context.tr('Kalendarz'),
+                                hint: calendarHint,
+                                fill: ChildStonePalette.calendarFill,
+                                gradientTop: ChildStonePalette.calendarTop,
+                                shadowTint: ChildStonePalette.calendarShadow,
+                                textColor: ChildStonePalette.calendarText,
+                                rotationDegrees: -5,
+                                width: stoneW,
+                                semanticsLabel: calendarHint.isEmpty
+                                    ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_calendarIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 1.28,
+                              right: -stoneW * 0.14,
+                              child: ChildStone(
+                                label: context.tr('Czat'),
+                                hint: chatHint,
+                                fill: ChildStonePalette.chatFill,
+                                gradientTop: ChildStonePalette.chatTop,
+                                shadowTint: ChildStonePalette.chatShadow,
+                                textColor: ChildStonePalette.chatText,
+                                rotationDegrees: 4,
+                                width: stoneW,
+                                semanticsLabel: chatHint.isEmpty
+                                    ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_chatIndex),
+                              ),
+                            ),
+                            Positioned(
+                              top: stoneW * 1.95,
+                              left: -stoneW * 0.12,
+                              child: ChildStone(
+                                label: context.tr('Lista'),
+                                hint: listHint,
+                                fill: ChildStonePalette.listFill,
+                                gradientTop: ChildStonePalette.listTop,
+                                shadowTint: ChildStonePalette.listShadow,
+                                textColor: ChildStonePalette.listText,
+                                rotationDegrees: -4,
+                                width: stoneW,
+                                semanticsLabel: listHint.isEmpty
+                                    ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_listIndex),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlanScreen(BuildContext context) {
+    final now = DemoTime.now();
+    final locale = dateFormattingLocale(Localizations.localeOf(context));
     final calendar = context.watch<CalendarProvider>();
     final workspace = context.watch<AppProvider>().currentWorkspace;
     final slots = calendar.getSlotsForDay(now);
     final events = calendar.getEventsForDay(now);
     final slot = slots.isNotEmpty ? slots.first : null;
-    final custodianLabel = _custodianLabel(slot?.custodian);
+    final sleepLine = ChildParentNames.sleepAtLine(workspace, slot?.custodian);
     final handoverHint = _handoverHint(slots, now, workspace);
+    final dayLabel = DateFormat('EEEE d.MM', locale)
+        .format(now)
+        .toUpperCase();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F0),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header — animated teal/blue/green gradient (CSS-parity)
-              _AnimatedGradientHeader(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${context.tr('Cześć')}, $firstName! 👋',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                dayLabel,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Fox sits left of the top-right profile control.
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 36),
-                          child: Lottie.asset(
-                            'assets/lottie/avocado_workout.lottie',
-                            width: 112,
-                            height: 112,
-                            repeat: true,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      top: -8,
-                      right: -8,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.switch_account,
-                          color: Colors.white,
-                        ),
-                        tooltip: context.tr('Zmień profil'),
-                        onPressed: () => _showExitDialog(context),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 40,
-                          minHeight: 40,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              _buildTodayPlanSection(
-                slot: slot,
-                events: events,
-                custodianLabel: custodianLabel,
-                handoverHint: handoverHint,
-              ),
-
-              const SizedBox(height: 16),
-
-              // Mood
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.tr('Jak się dzisiaj czujesz?'),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(context.tr('To tylko dla Ciebie – rodzice tego nie widzą 🔒'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        MoodButton(
-                            emoji: '😢',
-                            value: 1,
-                            selected: _mood == 1,
-                            onTap: () => setState(() => _mood = 1)),
-                        MoodButton(
-                            emoji: '😕',
-                            value: 2,
-                            selected: _mood == 2,
-                            onTap: () => setState(() => _mood = 2)),
-                        MoodButton(
-                            emoji: '😊',
-                            value: 3,
-                            selected: _mood == 3,
-                            onTap: () => setState(() => _mood = 3)),
-                        MoodButton(
-                            emoji: '😄',
-                            value: 4,
-                            selected: _mood == 4,
-                            onTap: () => setState(() => _mood = 4)),
-                        MoodButton(
-                            emoji: '🤩',
-                            value: 5,
-                            selected: _mood == 5,
-                            onTap: () => setState(() => _mood = 5)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      backgroundColor: BrandTokens.bg,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChildDestinationHeader(
+            background: ChildStonePalette.planFill,
+            foreground: ChildStonePalette.planText,
+            eyebrow: dayLabel,
+            title: context.tr('Plan na dziś'),
+            subtitle: context.tr(sleepLine),
+            onBackToStart: _backToStart,
           ),
-        ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: _buildTodayPlanSection(
+                  events: events,
+                  handoverHint: handoverHint,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildTodayPlanSection({
-    required CustodySlot? slot,
     required List<CalendarEvent> events,
-    required String custodianLabel,
     required String? handoverHint,
   }) {
-    final isParentA = slot?.custodian == UserRole.parentA;
-    final baseColor = slot == null
-        ? AppTheme.textSecondary
-        : (isParentA ? AppTheme.parentAColor : AppTheme.parentBColor);
-    // Soften fill for kids; keep accents readable. Does not change AppTheme globals.
-    final planFill = Color.lerp(baseColor, Colors.white, 0.92)!;
-    final planBorder = Color.lerp(baseColor, Colors.white, 0.72)!;
-    const planTextColor = AppTheme.textPrimary;
     final sortedEvents = List<CalendarEvent>.from(events)
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
-    final hasPlan = slot != null || sortedEvents.isNotEmpty;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: slot != null ? planFill : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: slot != null ? Border.all(color: planBorder) : null,
-        boxShadow: [
-          BoxShadow(
-            color: (slot != null ? baseColor : AppTheme.childColor)
-                .withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    if (sortedEvents.isEmpty && handoverHint == null) {
+      return Text(
+        context.tr(
+          'Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.',
+        ),
+        style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
+      );
+    }
+
+    final children = <Widget>[];
+    for (var i = 0; i < sortedEvents.length; i++) {
+      final event = sortedEvents[i];
+      final timeLabel = formatEventTimeLabel(event.startDate);
+      children.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.today, color: planTextColor, size: 22),
-              SizedBox(width: 8),
-              Text(context.tr('Plan na dziś'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: planTextColor,
+              if (timeLabel != null)
+                Text(
+                  timeLabel,
+                  style: BrandTextChild.bodyStrong.copyWith(
+                    color: BrandTokens.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              Text(
+                event.title,
+                style: BrandTextChild.bodyStrong.copyWith(
+                  color: BrandTokens.ink,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              if (event.location != null && event.location!.isNotEmpty)
+                Text(
+                  event.location!,
+                  style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
+                ),
             ],
           ),
-          if (!hasPlan) ...[
-            SizedBox(height: 12),
-            Text(context.tr('Brak planu na dziś — rodzice mogą dodać coś w kalendarzu.'),
-              style: const TextStyle(
-                fontSize: 14,
-                color: planTextColor,
-              ),
-            ),
-          ] else ...[
-            if (slot != null) ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(Icons.home, color: planTextColor, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      custodianLabel,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: planTextColor,
-                      ),
-                    ),
-                  ),
-                  if (slot.handoverTime != null)
-                    Text(
-                      'Przekazanie: ${slot.handoverTime}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: planTextColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
-              ),
-              if (slot.handoverLocation != null) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 14,
-                      color: planTextColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        slot.handoverLocation!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: planTextColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ] else if (handoverHint != null) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.schedule,
-                      size: 14,
-                      color: planTextColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        handoverHint,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: planTextColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-            if (sortedEvents.isNotEmpty) ...[
-              if (slot != null) ...[
-                const SizedBox(height: 12),
-                Divider(
-                  height: 1,
-                  color: AppTheme.dividerColor.withValues(alpha: 0.6),
-                ),
-              ],
-              const SizedBox(height: 12),
-              ...sortedEvents.map(
-                (event) {
-                  final timeLabel = formatEventTimeLabel(event.startDate);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: event.typeColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            event.typeIcon,
-                            size: 16,
-                            color: event.typeColor,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                timeLabel == null
-                                    ? event.title
-                                    : '$timeLabel  ${event.title}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: planTextColor,
-                                ),
-                              ),
-                              if (event.location != null &&
-                                  event.location!.isNotEmpty)
-                                Text(
-                                  event.location!,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: planTextColor,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ],
-        ],
-      ),
+        ),
+      );
+      if (i < sortedEvents.length - 1 || handoverHint != null) {
+        children.add(
+          const Divider(height: 1, thickness: 1, color: BrandTokens.olive),
+        );
+      }
+    }
+
+    if (handoverHint != null) {
+      children.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            handoverHint,
+            style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
+          ),
+        ),
+      );
+      children.add(
+        const Divider(height: 2, thickness: 2, color: BrandTokens.action),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     );
   }
 
   Widget _buildListTab() {
-    final userId = context.watch<AppProvider>().currentUser?.id;
-    if (userId != null && userId != _loadedListUserId) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
-    }
-
     final activeList = _activeList;
-    final checkedCount = _listItems.where((item) => item.checked).length;
-    final listTitle = activeList?.title ?? 'Lista';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F0),
-      appBar: AppBar(
-        backgroundColor: AppTheme.childColor,
-        foregroundColor: const Color(0xFF16202B),
-        elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-        ),
-        title: Row(
-          children: [
-            const Text('📝', style: TextStyle(fontSize: 20)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                listTitle,
-                style: const TextStyle(
-                  color: Color(0xFF16202B),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 22,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.switch_account, color: Color(0xFF16202B)),
-            tooltip: context.tr('Zmień profil'),
-            onPressed: () => _showExitDialog(context),
-          ),
-        ],
-        automaticallyImplyLeading: false,
-      ),
+      backgroundColor: BrandTokens.bg,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_lists.length > 1)
-            SizedBox(
-              height: 48,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                itemCount: _lists.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final list = _lists[index];
-                  final selected = list.id == _activeListId;
-                  return ChoiceChip(
-                    label: Text(list.title),
-                    selected: selected,
-                    selectedColor: AppTheme.childColor.withValues(alpha: 0.22),
-                    labelStyle: TextStyle(
-                      color: selected ? AppTheme.childColor : AppTheme.textPrimary,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                    side: BorderSide(
-                      color: selected
-                          ? AppTheme.childColor
-                          : AppTheme.dividerColor.withValues(alpha: 0.9),
-                    ),
-                    onSelected: (_) => _switchList(list.id),
-                  );
-                },
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: OutlinedButton.icon(
-              onPressed: _showNewListDialog,
-              icon: const Icon(Icons.add),
-              label: Text(context.tr('Nowa lista')),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.childColor,
-                side: BorderSide(color: AppTheme.childColor.withValues(alpha: 0.55)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
+          ChildDestinationHeader(
+            background: ChildStonePalette.listFill,
+            foreground: ChildStonePalette.listText,
+            eyebrow: context.tr('MOJE LISTY'),
+            title: context.tr('Lista'),
+            onBackToStart: _backToStart,
+            belowTitle: _buildListTabs(),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Material(
-              elevation: 1,
-              shadowColor: Colors.black26,
-              borderRadius: BorderRadius.circular(16),
-              color: Colors.white,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.add,
-                      color: AppTheme.childColor.withValues(alpha: 0.85),
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _listItemController,
-                        focusNode: _listItemFocus,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          hintText: context.tr('Dodaj element listy…'),
-                          border: InputBorder.none,
-                        ),
-                        onSubmitted: _addListItem,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _listItemController,
+                    focusNode: _listItemFocus,
+                    textInputAction: TextInputAction.done,
+                    style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Dodaj coś do listy'),
+                      hintStyle:
+                          BrandTextChild.body.copyWith(color: BrandTokens.muted),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: BrandTokens.olive),
                       ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: BrandTokens.acqua,
+                          width: 1.5,
+                        ),
+                      ),
+                      border: const UnderlineInputBorder(),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    IconButton(
-                      tooltip: context.tr('Dodaj'),
-                      icon: const Icon(Icons.arrow_upward_rounded),
-                      color: AppTheme.childColor,
-                      onPressed: () => _addListItem(_listItemController.text),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_listItems.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '$checkedCount / ${_listItems.length} gotowych',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
+                    onSubmitted: _addListItem,
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                TextButton(
+                  onPressed: () => _addListItem(_listItemController.text),
+                  style: TextButton.styleFrom(
+                    foregroundColor: BrandTokens.acqua,
+                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
+                  ),
+                  child: Text(
+                    context.tr('Dodaj'),
+                    style: BrandTextChild.bodyStrong.copyWith(
+                      color: BrandTokens.acqua,
+                    ),
+                  ),
+                ),
+              ],
             ),
+          ),
           Expanded(
             child: _listItems.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.checklist_rtl,
-                            size: 56,
-                            color: AppTheme.childColor.withValues(alpha: 0.35),
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            '$listTitle jest pusta',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(context.tr('Wpisz coś powyżej.'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        context.tr('Wpisz coś powyżej.'),
+                        textAlign: TextAlign.center,
+                        style: BrandTextChild.body.copyWith(color: BrandTokens.muted),
                       ),
                     ),
                   )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                     itemCount: _listItems.length,
+                    separatorBuilder: (_, __) => const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: BrandTokens.olive,
+                    ),
                     itemBuilder: (context, index) {
                       final item = _listItems[index];
                       return Dismissible(
@@ -773,55 +730,131 @@ class _ChildDashboardState extends State<ChildDashboard> {
                         background: Container(
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: 20),
-                          margin: const EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.errorColor.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(14),
+                          color: BrandTokens.action.withValues(alpha: 0.85),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: BrandTokens.creamLight,
                           ),
-                          child: const Icon(Icons.delete_outline, color: Colors.white),
                         ),
                         onDismissed: (_) => _removeListItem(index),
-                        child: Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(color: AppTheme.dividerColor.withValues(alpha: 0.8)),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: BrandTokens.tap,
                           ),
-                          child: CheckboxListTile(
-                            value: item.checked,
-                            activeColor: AppTheme.childColor,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            title: Text(
-                              item.text,
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: item.checked
-                                    ? AppTheme.textHint
-                                    : AppTheme.textPrimary,
-                                decoration: item.checked
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                          child: Row(
+                            children: [
+                              _ListCheckbox(
+                                checked: item.checked,
+                                onChanged: (value) =>
+                                    _toggleListItem(index, value),
                               ),
-                            ),
-                            secondary: IconButton(
-                              tooltip: context.tr('Edytuj'),
-                              icon: Icon(
-                                Icons.edit_outlined,
-                                color: AppTheme.childColor.withValues(alpha: 0.9),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Semantics(
+                                  label: item.checked
+                                      ? '${item.text}, ${context.tr('zrobione')}'
+                                      : item.text,
+                                  child: Text(
+                                    item.text,
+                                    style: BrandTextChild.body.copyWith(
+                                      color: item.checked
+                                          ? BrandTokens.muted
+                                          : BrandTokens.ink,
+                                      decoration: item.checked
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
+                                ),
                               ),
-                              onPressed: () => _editListItem(index),
-                            ),
-                            onChanged: (value) =>
-                                _toggleListItem(index, value ?? false),
+                              IconButton(
+                                tooltip: context.tr('Edytuj'),
+                                icon: const Icon(Icons.edit_outlined),
+                                color: BrandTokens.acqua,
+                                onPressed: () => _editListItem(index),
+                              ),
+                            ],
                           ),
                         ),
                       );
                     },
                   ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Text(
+              context.tr('Lista jest tylko Twoja.'),
+              style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildListTabs() {
+    final tabs = <Widget>[];
+    for (final list in _lists) {
+      final selected = list.id == _activeListId;
+      tabs.add(
+        Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: InkWell(
+            onTap: () => _switchList(list.id),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    list.title,
+                    style: BrandTextChild.body.copyWith(
+                      color: BrandTokens.onColor,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    height: 2,
+                    width: 28,
+                    color: selected ? BrandTokens.onColor : Colors.transparent,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    tabs.add(
+      InkWell(
+        onTap: _showNewListDialog,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('+ Nowa'),
+                style: BrandTextChild.body.copyWith(
+                  color: BrandTokens.onColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const SizedBox(height: 2, width: 28),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: tabs),
     );
   }
 
@@ -849,8 +882,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
-              foregroundColor: Colors.white,
+              backgroundColor: BrandTokens.acqua,
+              foregroundColor: BrandTokens.onColor,
             ),
             child: Text(context.tr('Utwórz')),
           ),
@@ -1019,7 +1052,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.childColor,
+              backgroundColor: BrandTokens.acqua,
             ),
             child: Text(context.tr('Zapisz')),
           ),
@@ -1053,20 +1086,6 @@ class _ChildDashboardState extends State<ChildDashboard> {
     _persistLists();
   }
 
-  /// Same wording as calendar [SelectedDayCard]: Mama = parentA, Tata = parentB.
-  String _custodianLabel(UserRole? role) {
-    if (role == null) {
-      return context.tr('Brak informacji');
-    }
-    if (role == UserRole.parentA) {
-      return context.tr('U Mamy');
-    }
-    if (role == UserRole.parentB) {
-      return context.tr('U Taty');
-    }
-    return context.tr('Brak informacji');
-  }
-
   String? _handoverHint(
     List<CustodySlot> slots,
     DateTime day,
@@ -1093,83 +1112,46 @@ class _ChildDashboardState extends State<ChildDashboard> {
       return null;
     }
 
-    final nextParent = _custodianLabel(tomorrowSlot.custodian);
+    final nextParent =
+        ChildParentNames.custodianAtLabel(workspace, tomorrowSlot.custodian);
     return 'Jutro: $nextParent';
   }
 }
 
-/// Child greeting card: CSS-like animated gradient
-/// (`linear-gradient(45deg, #22c995, #1672d9, #4f9535)`, 8s ease infinite).
-class _AnimatedGradientHeader extends StatefulWidget {
-  const _AnimatedGradientHeader({required this.child});
+class _ListCheckbox extends StatelessWidget {
+  final bool checked;
+  final ValueChanged<bool> onChanged;
 
-  final Widget child;
-
-  @override
-  State<_AnimatedGradientHeader> createState() =>
-      _AnimatedGradientHeaderState();
-}
-
-class _AnimatedGradientHeaderState extends State<_AnimatedGradientHeader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  static const _colors = [
-    Color(0xFF22C995),
-    Color(0xFF1672D9),
-    Color(0xFF4F9535),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 8),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const _ListCheckbox({
+    required this.checked,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        // Mimic background-position: 0% 50% → 100% 50% → 0% 50% with ease.
-        final t = _controller.value;
-        final progress = t <= 0.5
-            ? Curves.easeInOut.transform(t * 2)
-            : Curves.easeInOut.transform(2 - t * 2);
-        final shift = progress * 2 - 1; // -1 … 1
-
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: _colors[1].withValues(alpha: 0.35),
-                blurRadius: 28,
-                offset: const Offset(0, 14),
-                spreadRadius: -14,
-              ),
-            ],
-            gradient: LinearGradient(
-              // ~45deg, oversized travel like background-size: 200% 200%
-              begin: Alignment(-1.5 + shift, -1.0),
-              end: Alignment(1.5 + shift, 1.0),
-              colors: _colors,
+    return InkWell(
+      onTap: () => onChanged(!checked),
+      child: SizedBox(
+        width: BrandTokens.tap,
+        height: BrandTokens.tap,
+        child: Center(
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: checked ? BrandTokens.olive : Colors.transparent,
+              border: Border.all(color: BrandTokens.olive, width: 1.5),
             ),
+            child: checked
+                ? const Icon(
+                    Icons.check,
+                    size: 16,
+                    color: BrandTokens.creamLight,
+                  )
+                : null,
           ),
-          child: child,
-        );
-      },
-      child: widget.child,
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_text.dart';
+import '../../../../theme/brand_tokens.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 class DayActionButtons extends StatelessWidget {
@@ -20,13 +21,25 @@ class DayActionButtons extends StatelessWidget {
           context.tr(
             'Zmiany w zatwierdzonym grafiku wymagają akceptacji drugiego rodzica.',
           ),
-          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          style: BrandText.small.copyWith(color: BrandTokens.muted),
         ),
-        SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: onRequestSwap,
-          icon: const Icon(Icons.swap_horiz, size: 18),
-          label: Text(context.tr('Zmiana opieki')),
+        const SizedBox(height: BrandTokens.space12),
+        SizedBox(
+          height: BrandTokens.tap,
+          child: FilledButton(
+            onPressed: onRequestSwap,
+            style: FilledButton.styleFrom(
+              backgroundColor: BrandTokens.action,
+              foregroundColor: BrandTokens.creamLight,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+              ),
+            ),
+            child: Text(
+              context.tr('Zmiana opieki'),
+              style: BrandText.button.copyWith(color: BrandTokens.creamLight),
+            ),
+          ),
         ),
       ],
     );

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/brand_tokens.dart';
 
-/// Floating white capsule around an existing [BottomNavigationBar].
+/// Floating bar around an existing [BottomNavigationBar].
 /// Keeps the bar widget type so tests and semantics stay stable.
 class FloatingBottomNavShell extends StatelessWidget {
   final Widget child;
@@ -33,17 +34,20 @@ class FloatingBottomNavShell extends StatelessWidget {
         AppSpace.navMargin + safeBottom,
       ),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: AppShadows.nav,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          child: Material(
-            color: Colors.white,
-            child: child,
+        decoration: const BoxDecoration(
+          color: BrandTokens.paper,
+          borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+          // Top edge uses brand `--line` (book §8 / T4); sides/bottom hair.
+          border: Border(
+            top: BrandTokens.line,
+            left: BrandTokens.hairline,
+            right: BrandTokens.hairline,
+            bottom: BrandTokens.hairline,
           ),
+        ),
+        child: Material(
+          color: BrandTokens.paper,
+          child: child,
         ),
       ),
     );

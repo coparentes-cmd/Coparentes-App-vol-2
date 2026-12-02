@@ -1,7 +1,7 @@
 name: coparentes
 description: coparentes - AI-first co-parenting app for Poland
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -32,10 +32,11 @@ dependencies:
   pdf: ^3.11.3
   url_launcher: ^6.3.2
   cryptography: ^2.9.0
-  lottie: ^3.6.1
   emoji_picker_flutter: ^4.5.4
   firebase_core: ^5.1.0
   firebase_messaging: ^17.0.1
+  package_info_plus: ^9.0.1
+  share_plus: ^12.0.2
 
 dev_dependencies:
   flutter_test:
@@ -46,7 +47,7 @@ dev_dependencies:
 # Regenerate platform icons from branding (never ship Flutter defaults):
 #   dart run flutter_launcher_icons
 flutter_launcher_icons:
-  android: true
+  android: false
   ios: true
   image_path: assets/branding/coparentes-app-icon-1024.png
   remove_alpha_ios: true
@@ -57,9 +58,15 @@ flutter:
   assets:
     - assets/icon/
     - assets/branding/
-    - assets/lottie/
+    # Resolution variants for Stage 1c logo PNGs (Flutter dirs are not recursive).
+    - assets/branding/2.0x/
+    - assets/branding/3.0x/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
+    # Stage 5f — static Hanken for PDF embed only (UI Theme stays on variable family).
+    - assets/fonts/HankenGrotesk-Regular.ttf
+    - assets/fonts/HankenGrotesk-Bold.ttf
+    - assets/fonts/licenses/
   fonts:
     - family: DMSans
       fonts:
@@ -69,3 +76,13 @@ flutter:
           weight: 500
         - asset: assets/fonts/DMSans-SemiBold.ttf
           weight: 600
+    # Stage 1a brand faces (unused by screens yet). Variable Newsreader
+    # keeps optical size 6..72 per guidelines §5.
+    - family: Newsreader
+      fonts:
+        - asset: "assets/fonts/Newsreader[opsz,wght].ttf"
+        - asset: "assets/fonts/Newsreader-Italic[opsz,wght].ttf"
+          style: italic
+    - family: HankenGrotesk
+      fonts:
+        - asset: "assets/fonts/HankenGrotesk[wght].ttf"

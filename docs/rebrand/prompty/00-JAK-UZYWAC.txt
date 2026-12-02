@@ -1,0 +1,8 @@
+JAK UŻYWAĆ (dla Kingi)
+1. Nowy czat w Cursorze dla każdego etapu.
+2. Otwórz plik etapu (np. etap-0a.txt), zaznacz wszystko (Cmd+A), skopiuj (Cmd+C), wklej do Cursora i wyślij. To jest tura A.
+3. Cursor odpisze raportem i zdaniem "WAITING FOR KINGA: GO / NO-GO". Przeczytaj polskie podsumowanie u góry.
+4. Napisz: GO stage 0a (i odpowiedzi na pytania, jeśli były). To jest tura B.
+5. Gdy PR jest gotowy: zielony znaczek + liczba plików + zrzuty. Potem napisz MERGE OK.
+6. recenzent-ai-gate.txt: tylko dla etapu 5e, etapu 6 (jeśli więcej niż wygląd), trudnego SYNC i wydania. Wklejasz w NOWYM czacie, z innym modelem.
+Kolejność: 0a, 0b, 0c, 1a, 1b, 1c, 2, 3, 4, 5a, 5b, 5d, 5e, 5f, 6, 7, 8, 9. SYNC co poniedziałek.

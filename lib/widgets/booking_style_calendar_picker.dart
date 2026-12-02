@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -151,16 +152,9 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
         autofocus: true,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.dividerColor),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: BrandTokens.paper,
+            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            border: Border.all(color: BrandTokens.olive),
           ),
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
@@ -197,9 +191,9 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    _LegendChip(color: AppTheme.parentAColor, label: context.tr('Mama')),
+                    _LegendChip(color: BrandTokens.parentA, label: context.tr('Mama')),
                     SizedBox(width: 12),
-                    _LegendChip(color: AppTheme.parentBColor, label: context.tr('Tata')),
+                    _LegendChip(color: BrandTokens.parentB, label: context.tr('Tata')),
                   ],
                 ),
               ],
@@ -369,23 +363,23 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
               ? widget.accentColor
               : widget.accentColor);
       background = fill;
-      textColor = Colors.white;
-      radius = BorderRadius.circular(8);
+      textColor = BrandTokens.creamLight;
+      radius = BorderRadius.circular(BrandTokens.radius);
     }
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _handleDayTap(day),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
           height: 40,
           margin: const EdgeInsets.symmetric(horizontal: 1),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: radius ?? BorderRadius.circular(8),
+            borderRadius: radius ?? BorderRadius.circular(BrandTokens.radius),
             border: isToday && !selected
-                ? Border.all(color: widget.accentColor, width: 1.5)
+                ? Border.all(color: BrandTokens.olive, width: 1.5)
                 : null,
           ),
           alignment: Alignment.center,
@@ -458,10 +452,7 @@ class _LegendChip extends StatelessWidget {
         Container(
           width: 14,
           height: 14,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
+          color: color,
         ),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontSize: 13)),

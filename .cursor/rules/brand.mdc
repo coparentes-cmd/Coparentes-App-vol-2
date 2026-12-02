@@ -1,0 +1,21 @@
+---
+description: Coparentes brand — Teal opiekuńczy (v2.0) tokens and decisions
+alwaysApply: true
+---
+
+# Brand rules (rebrand — Teal v2.0)
+
+Follow `docs/rebrand/coparentes-brand-guidelines.md` (v2.0) including **§14 Decisions log**.
+Palette F archive: `docs/rebrand/coparentes-brand-guidelines-v1-paleta-F.md` — do not use as current source.
+
+- **Tokens only** — no new hard-coded colours, fonts, radii or gradients in screens.
+- **Brand teal** (`#115A51` / `BrandTokens.brand` / `action`) = actions (primary buttons, "+", Accept, active tab, links) **and Parent A**.
+- **Light teal** (`#D7F7F3` / `BrandTokens.card` / `parentB`) = Parent B everywhere.
+- **Warn orange** (`#993002` / `BrandTokens.warn`) **only** for “waiting for you” meta lines.
+- **Coral** (`#F97154` / `accent`) and **purple** only in the **logo**; coral also on the child-panel **Czat** stone. Never coral as text on light.
+- **Radius** = `0`, except book §7 (dots, logo tile 10, active-tab pill 16, child-panel stones).
+- **Type (parent app):** five sizes only — 13 / 15 / 17 / 22 / 34 (T2). Newsreader 500 only for the single hero line per screen; else Hanken Grotesk.
+- **Dark theme** stays forced off (TD5 / C8). Colour-scheme picker stays hidden (C7).
+- **DATA colours** (TD3 / TD6): dots / thin bars / left stripe only; name always shown as text.
+
+Precedence when sources disagree: **(1) §14 Decisions log → (2) brand guidelines v2.0 → (3) dashboard v7 / mock-ups → (4) palette F.**
