@@ -1,0 +1,23 @@
+---
+description: Skąd brać aktualną wersję aplikacji do App Store / TestFlight
+alwaysApply: true
+---
+
+# Wersja do Apple (App Store / TestFlight) — skąd ją brać
+
+Gdy Kinga mówi o wysłaniu aplikacji do Apple, TestFlight, App Store, „puszczeniu apki”, archiwum lub `flutter build ipa`:
+
+1. **Jedyne źródło: gałąź `rebrand/integration` na GitHubie (`origin/rebrand/integration`).**
+   Nie `main` (z `main` idzie tylko web na Netlify), nie gałęzie robocze `rebrand/<zadanie>`,
+   nie lokalne, niezacommitowane zmiany, nie wersje z innych folderów ani eksperymentów.
+2. **Folder do budowania: `~/development/Coparentes-App-vol-2-main`.**
+   Nigdy `~/Desktop/...` — iCloud psuje podpisywanie (codesign).
+3. **Zanim cokolwiek zbudujesz, sprawdź i pokaż Kindze wynik:**
+   - `git fetch origin`
+   - `git status --short` musi być PUSTY. Jeśli są niezacommitowane zmiany lub obce pliki —
+     **STOP**, wypisz je Kindze i zapytaj, co z nimi zrobić. Nie stashuj, nie resetuj, nie usuwaj sam.
+   - `git switch rebrand/integration && git pull --ff-only`
+   - `git rev-parse HEAD` musi być równe `git rev-parse origin/rebrand/integration` — podaj ten hash Kindze.
+4. **Numer builda:** sprawdź `version:` w `pubspec.yaml`. Jeśli ten numer był już wgrany do TestFlight,
+   zaproponuj podbicie numeru po `+` (np. `1.1.0+1` → `1.1.0+2`) jako osobny PR do `rebrand/integration` — zapytaj Kingę.
+5. Dalsze kroki: `docs/rebrand/release.md`. **Cursor niczego nie wgrywa do Apple sam** — robi to Kinga.
