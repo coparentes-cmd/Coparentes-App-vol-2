@@ -188,6 +188,7 @@ class ThreadScreenState extends State<ThreadScreen> {
 
     final user = context.watch<AppProvider>().currentUser;
     final isReadOnly = user?.role == UserRole.observer;
+    final childPanelChrome = user?.role == UserRole.child;
     final thread = context.watch<MessagingProvider>().getThreadById(widget.threadId);
 
     if (thread == null) {
@@ -374,6 +375,7 @@ class ThreadScreenState extends State<ThreadScreen> {
                 ? MessageSendCountdownBar(
                     secondsRemaining: _hcSecondsRemaining,
                     onCancel: _cancelHcCountdown,
+                    childPanelChrome: childPanelChrome,
                   )
                 : MessageComposeBar(
                     controller: _controller,
@@ -383,6 +385,7 @@ class ThreadScreenState extends State<ThreadScreen> {
                     onSend: _handleSendTap,
                     sending: _sending,
                     onChanged: (_) => setState(() {}),
+                    childPanelChrome: childPanelChrome,
                   ),
         ],
       ),

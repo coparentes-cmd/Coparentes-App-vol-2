@@ -218,14 +218,27 @@ class MessageBubbleStyle {
 MessageBubbleStyle messageBubbleStyleForRole(
   UserRole? role, {
   bool isMe = true,
+  bool forChildViewer = false,
 }) {
-  // Mine = parentASoft; other parent = parentB turquoise (Variant A).
   // Role only tweaks sender-name colour in group chats (never coral as text).
   final senderName = switch (role) {
     UserRole.parentA => BrandTokens.parentA,
     UserRole.parentB => BrandTokens.muted,
     _ => BrandTokens.muted,
   };
+  // Child panel Czat: peach bubbles (Kinga, 3 Dec 2026).
+  if (forChildViewer) {
+    return MessageBubbleStyle(
+      backgroundColor: BrandTokens.highlight,
+      borderColor: Colors.transparent,
+      textColor: BrandTokens.ink,
+      secondaryTextColor: BrandTokens.muted,
+      senderNameColor: senderName,
+      attachmentBackground: BrandTokens.paper,
+      attachmentForeground: BrandTokens.olive,
+    );
+  }
+  // Parent: mine = parentASoft; other = parentB turquoise (Variant A).
   if (isMe) {
     return MessageBubbleStyle(
       backgroundColor: BrandTokens.parentASoft,

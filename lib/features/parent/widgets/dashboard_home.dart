@@ -16,6 +16,7 @@ import '../../../../widgets/app_content_shell.dart';
 import '../../../../widgets/brand_widgets.dart';
 import '../../../../widgets/trial_ending_banner.dart';
 import '../../../screens/settings/settings_screen.dart';
+import '../../settings/sections/settings_handlers.dart';
 
 import 'dashboard_nav_row.dart';
 import 'dashboard_start_labels.dart';
@@ -158,14 +159,41 @@ class _DashboardHomeState extends State<DashboardHome> {
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        dashboardEyebrowLabel(
-                                          today,
-                                          languageCode: languageCode,
+                                    Semantics(
+                                      button: true,
+                                      label: context.tr('Wróć do logowania'),
+                                      child: InkWell(
+                                        onTap: () =>
+                                            showLogoutDialog(context),
+                                        child: SizedBox(
+                                          width: BrandTokens.tap,
+                                          height: BrandTokens.tap,
+                                          child: Center(
+                                            child: Text(
+                                              '←',
+                                              style: TextStyle(
+                                                fontSize: 22,
+                                                color: heroFg,
+                                                height: 1,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        style: BrandText.eyebrow.copyWith(
-                                          color: labelFg,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 12,
+                                        ),
+                                        child: Text(
+                                          dashboardEyebrowLabel(
+                                            today,
+                                            languageCode: languageCode,
+                                          ),
+                                          style: BrandText.eyebrow.copyWith(
+                                            color: labelFg,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -190,7 +218,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                                       ),
                                     InkWell(
                                       onTap: () => _openSettings(context),
-                                      child: const SizedBox(
+                                      child: SizedBox(
                                         width: BrandTokens.tap,
                                         height: BrandTokens.tap,
                                         child: Icon(

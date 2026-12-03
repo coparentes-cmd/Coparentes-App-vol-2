@@ -389,6 +389,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
     final isReadOnly = user?.role == UserRole.observer;
+    final childPanelChrome = user?.role == UserRole.child;
     final messaging = context.watch<MessagingProvider>();
     final thread = _threadId == null
         ? null
@@ -593,6 +594,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
               ? MessageSendCountdownBar(
                   secondsRemaining: _hcSecondsRemaining,
                   onCancel: _cancelHcCountdown,
+                  childPanelChrome: childPanelChrome,
                 )
               : MessageComposeBar(
                   controller: _controller,
@@ -602,6 +604,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                   onSend: _handleSendTap,
                   sending: _sending,
                   onChanged: (_) => setState(() {}),
+                  childPanelChrome: childPanelChrome,
                 ),
       ],
     );

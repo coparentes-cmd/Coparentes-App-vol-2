@@ -103,7 +103,6 @@ class CookieConsentBanner extends StatelessWidget {
                                     14,
                                   ),
                                   child: Column(
-                                    mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
@@ -119,7 +118,7 @@ class CookieConsentBanner extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      Flexible(
+                                      Expanded(
                                         child: SingleChildScrollView(
                                           child: Column(
                                             crossAxisAlignment:

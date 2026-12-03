@@ -56,7 +56,6 @@ class ChildCalendarHeader extends StatelessWidget {
         return ChildDestinationHeader(
           background: ChildStonePalette.calendarFill,
           foreground: ChildStonePalette.calendarText,
-          eyebrow: context.tr('TYLKO PODGLĄD'),
           title: context.tr('Kalendarz'),
           onBackToStart: onBackToStart,
           trailing: narrow ? null : toggle,

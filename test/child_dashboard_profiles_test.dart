@@ -181,7 +181,7 @@ Future<_CapturedChildUi> _captureChildDashboard(
   final calendarTitle = find.text('Kalendarz');
   expect(calendarTitle, findsWidgets);
   expect(find.text('Kalendarz opieki'), findsNothing);
-  expect(find.text('TYLKO PODGLĄD'), findsOneWidget);
+  expect(find.text('TYLKO PODGLĄD'), findsNothing);
   final calendarHasSwapTab = find.text('Prośby').evaluate().isNotEmpty;
   expect(find.text('Zmiana opieki'), findsNothing);
   expect(find.byTooltip('Nowe zdarzenie'), findsNothing);
