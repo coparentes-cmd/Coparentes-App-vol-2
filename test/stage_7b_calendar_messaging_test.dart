@@ -113,7 +113,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kalendarz opieki'), findsOneWidget);
+    expect(find.text('Kalendarz'), findsOneWidget);
     expect(find.byType(ChildCalendarHeader), findsNothing);
     expect(find.byType(GoogleStyleMonthCalendar), findsOneWidget);
     expect(find.text('Dodaj'), findsOneWidget);
