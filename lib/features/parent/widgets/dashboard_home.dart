@@ -274,7 +274,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                                 const SizedBox(width: BrandTokens.space12),
                                 const BrandLogoTile(
                                   tileColor: logoTileColor,
-                                  size: 52,
+                                  size: 60,
                                   padding: 7,
                                   radius: 0,
                                 ),

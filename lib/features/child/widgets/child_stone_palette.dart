@@ -10,8 +10,8 @@ abstract final class ChildStonePalette {
   static const Color planShadow = Color(0xFF082D28);
   static const Color planText = BrandTokens.onBrand; // #FBF9F7
 
-  // Kalendarz
-  static const Color calendarFill = BrandTokens.card; // #D7F7F3
+  // Kalendarz — book §9 `#D7F7F3` (not Variant A `card` muslin).
+  static const Color calendarFill = BrandTokens.parentBSoft; // #D7F7F3
   static const Color calendarTop = Color(0xFFE2F9F6);
   static const Color calendarShadow = Color(0xFF26C1AD);
   static const Color calendarText = BrandTokens.ink; // #1D1B17

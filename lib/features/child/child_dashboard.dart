@@ -313,8 +313,10 @@ class _ChildDashboardState extends State<ChildDashboard> {
         SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
+              // Placement/size only (web ref stone-area): clamp(228, 74vw, 286).
+              // Looks (palette, path, height 0.72) stay book §9 / ChildStone.
               final stoneW =
-                  (constraints.maxWidth * 0.78).clamp(220.0, 300.0);
+                  (constraints.maxWidth * 0.74).clamp(228.0, 286.0);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -424,85 +426,98 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     ),
                   ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(top: 8, bottom: 24),
-                      child: SizedBox(
-                        height: stoneW * 3.15,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              top: 8,
-                              right: -stoneW * 0.18,
-                              child: ChildStone(
-                                label: context.tr('Plan na dziś'),
-                                hint: planHint,
-                                fill: ChildStonePalette.planFill,
-                                gradientTop: ChildStonePalette.planTop,
-                                shadowTint: ChildStonePalette.planShadow,
-                                textColor: ChildStonePalette.planText,
-                                rotationDegrees: 6,
-                                width: stoneW,
-                                semanticsLabel:
-                                    '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_planIndex),
-                              ),
-                            ),
-                            Positioned(
-                              top: stoneW * 0.62,
-                              left: -stoneW * 0.16,
-                              child: ChildStone(
-                                label: context.tr('Kalendarz'),
-                                hint: calendarHint,
-                                fill: ChildStonePalette.calendarFill,
-                                gradientTop: ChildStonePalette.calendarTop,
-                                shadowTint: ChildStonePalette.calendarShadow,
-                                textColor: ChildStonePalette.calendarText,
-                                rotationDegrees: -5,
-                                width: stoneW,
-                                semanticsLabel: calendarHint.isEmpty
-                                    ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_calendarIndex),
-                              ),
-                            ),
-                            Positioned(
-                              top: stoneW * 1.28,
-                              right: -stoneW * 0.14,
-                              child: ChildStone(
-                                label: context.tr('Czat'),
-                                hint: chatHint,
-                                fill: ChildStonePalette.chatFill,
-                                gradientTop: ChildStonePalette.chatTop,
-                                shadowTint: ChildStonePalette.chatShadow,
-                                textColor: ChildStonePalette.chatText,
-                                rotationDegrees: 4,
-                                width: stoneW,
-                                semanticsLabel: chatHint.isEmpty
-                                    ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_chatIndex),
-                              ),
-                            ),
-                            Positioned(
-                              top: stoneW * 1.95,
-                              left: -stoneW * 0.12,
-                              child: ChildStone(
-                                label: context.tr('Lista'),
-                                hint: listHint,
-                                fill: ChildStonePalette.listFill,
-                                gradientTop: ChildStonePalette.listTop,
-                                shadowTint: ChildStonePalette.listShadow,
-                                textColor: ChildStonePalette.listText,
-                                rotationDegrees: -4,
-                                width: stoneW,
-                                semanticsLabel: listHint.isEmpty
-                                    ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_listIndex),
-                              ),
-                            ),
-                          ],
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        // stone-area: width min(100%, 420); height from available.
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: LayoutBuilder(
+                          builder: (context, area) {
+                            final h = area.maxHeight;
+                            // CSS clamp(min*stoneW, %h, max*stoneW) per stone.
+                            final topCalendar =
+                                (h * 0.20).clamp(stoneW * 0.32, stoneW * 0.42);
+                            final topChat =
+                                (h * 0.40).clamp(stoneW * 0.64, stoneW * 0.84);
+                            final topList =
+                                (h * 0.63).clamp(stoneW * 1.008, stoneW * 1.323);
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned(
+                                  top: 4,
+                                  right: 2,
+                                  child: ChildStone(
+                                    label: context.tr('Plan na dziś'),
+                                    hint: planHint,
+                                    fill: ChildStonePalette.planFill,
+                                    gradientTop: ChildStonePalette.planTop,
+                                    shadowTint: ChildStonePalette.planShadow,
+                                    textColor: ChildStonePalette.planText,
+                                    rotationDegrees: 6,
+                                    width: stoneW,
+                                    semanticsLabel:
+                                        '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
+                                    onTap: () => _navigateToTab(_planIndex),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: topCalendar,
+                                  left: 2,
+                                  child: ChildStone(
+                                    label: context.tr('Kalendarz'),
+                                    hint: calendarHint,
+                                    fill: ChildStonePalette.calendarFill,
+                                    gradientTop: ChildStonePalette.calendarTop,
+                                    shadowTint: ChildStonePalette.calendarShadow,
+                                    textColor: ChildStonePalette.calendarText,
+                                    rotationDegrees: -5,
+                                    width: stoneW,
+                                    semanticsLabel: calendarHint.isEmpty
+                                        ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
+                                        : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
+                                    onTap: () => _navigateToTab(_calendarIndex),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: topChat,
+                                  right: 2,
+                                  child: ChildStone(
+                                    label: context.tr('Czat'),
+                                    hint: chatHint,
+                                    fill: ChildStonePalette.chatFill,
+                                    gradientTop: ChildStonePalette.chatTop,
+                                    shadowTint: ChildStonePalette.chatShadow,
+                                    textColor: ChildStonePalette.chatText,
+                                    rotationDegrees: 4,
+                                    width: stoneW,
+                                    semanticsLabel: chatHint.isEmpty
+                                        ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
+                                        : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
+                                    onTap: () => _navigateToTab(_chatIndex),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: topList,
+                                  right: 2,
+                                  child: ChildStone(
+                                    label: context.tr('Lista'),
+                                    hint: listHint,
+                                    fill: ChildStonePalette.listFill,
+                                    gradientTop: ChildStonePalette.listTop,
+                                    shadowTint: ChildStonePalette.listShadow,
+                                    textColor: ChildStonePalette.listText,
+                                    rotationDegrees: -4,
+                                    width: stoneW,
+                                    semanticsLabel: listHint.isEmpty
+                                        ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
+                                        : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
+                                    onTap: () => _navigateToTab(_listIndex),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -652,7 +667,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             eyebrow: context.tr('MOJE LISTY'),
             title: context.tr('Lista'),
             onBackToStart: _backToStart,
-            belowTitle: _buildListTabs(),
+            belowTitle: _buildListMenuButton(),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -664,11 +679,17 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     controller: _listItemController,
                     focusNode: _listItemFocus,
                     textInputAction: TextInputAction.done,
-                    style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
+                    style: BrandTextChild.body.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: 17,
+                      height: 1.4,
+                    ),
                     decoration: InputDecoration(
                       hintText: context.tr('Dodaj coś do listy'),
-                      hintStyle:
-                          BrandTextChild.body.copyWith(color: BrandTokens.muted),
+                      hintStyle: BrandTextChild.body.copyWith(
+                        color: BrandTokens.muted,
+                        fontSize: 17,
+                      ),
                       enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: BrandTokens.olive),
                       ),
@@ -696,6 +717,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     context.tr('Dodaj'),
                     style: BrandTextChild.bodyStrong.copyWith(
                       color: BrandTokens.acqua,
+                      fontSize: 17,
                     ),
                   ),
                 ),
@@ -757,6 +779,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                   child: Text(
                                     item.text,
                                     style: BrandTextChild.body.copyWith(
+                                      fontSize: 17,
+                                      height: 1.4,
                                       color: item.checked
                                           ? BrandTokens.muted
                                           : BrandTokens.ink,
@@ -792,113 +816,195 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
   }
 
-  Widget _buildListTabs() {
-    final tabs = <Widget>[];
-    for (final list in _lists) {
-      final selected = list.id == _activeListId;
-      tabs.add(
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: InkWell(
-            onTap: () => _switchList(list.id),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    list.title,
-                    style: BrandTextChild.body.copyWith(
-                      color: BrandTokens.onColor,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    height: 2,
-                    width: 28,
-                    color: selected ? BrandTokens.onColor : Colors.transparent,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    tabs.add(
-      InkWell(
-        onTap: _showNewListDialog,
+  /// Current list name + hamburger; lists open only after tap (not always on screen).
+  Widget _buildListMenuButton() {
+    final title = _activeList?.title ?? context.tr('Moja lista');
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openListMenu,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(
-                context.tr('+ Nowa'),
-                style: BrandTextChild.body.copyWith(
-                  color: BrandTokens.onColor,
-                  fontWeight: FontWeight.w500,
+              const Icon(
+                Icons.menu,
+                color: BrandTokens.onColor,
+                size: 22,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BrandTextChild.body.copyWith(
+                    color: BrandTokens.onColor,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              const SizedBox(height: 2, width: 28),
+              const Icon(
+                Icons.expand_more,
+                color: BrandTokens.onColor,
+                size: 22,
+              ),
             ],
           ),
         ),
       ),
     );
+  }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: tabs),
+  Future<void> _openListMenu() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: BrandTokens.bg,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  child: Text(
+                    context.tr('Moje listy'),
+                    style: BrandTextChild.bodyStrong.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: 17,
+                    ),
+                  ),
+                ),
+                ListTile(
+                  minVerticalPadding: 12,
+                  leading: const Icon(Icons.add, color: BrandTokens.acqua),
+                  title: Text(
+                    context.tr('+ Nowa'),
+                    style: BrandTextChild.body.copyWith(
+                      color: BrandTokens.acqua,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showNewListDialog();
+                  },
+                ),
+                for (final list in _lists)
+                  ListTile(
+                    minVerticalPadding: 12,
+                    selected: list.id == _activeListId,
+                    selectedTileColor: BrandTokens.parentBSoft,
+                    title: Text(
+                      list.title,
+                      style: BrandTextChild.body.copyWith(
+                        color: BrandTokens.ink,
+                        fontSize: 17,
+                        fontWeight: list.id == _activeListId
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _switchList(list.id);
+                    },
+                    trailing: IconButton(
+                      tooltip: context.tr('Usuń listę'),
+                      icon: const Icon(Icons.delete_outline),
+                      color: BrandTokens.muted,
+                      onPressed: () {
+                        Navigator.pop(sheetContext);
+                        _confirmDeleteList(list);
+                      },
+                    ),
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Future<void> _showNewListDialog() async {
-    final titleController = TextEditingController();
-    final created = await showDialog<bool>(
+  Future<void> _confirmDeleteList(ChildTodoList list) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(context.tr('Nowa lista')),
-        content: TextField(
-          controller: titleController,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: context.tr('Tytuł listy'),
-            hintText: context.tr('np. Szkoła, Zakupy, Na wakacje'),
-          ),
-          onSubmitted: (_) => Navigator.pop(dialogContext, true),
+        title: Text(context.tr('Usuń listę')),
+        content: Text(
+          context.tr('Usunąć listę „{title}”?').replaceAll('{title}', list.title),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(context.tr('Anuluj')),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: BrandTokens.acqua,
-              foregroundColor: BrandTokens.onColor,
+            style: FilledButton.styleFrom(
+              backgroundColor: BrandTokens.error,
+              foregroundColor: BrandTokens.onBrand,
             ),
-            child: Text(context.tr('Utwórz')),
+            child: Text(context.tr('Usuń')),
           ),
         ],
       ),
     );
 
-    final title = titleController.text.trim();
-    titleController.dispose();
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    _deleteList(list.id);
+  }
 
-    if (created != true || !mounted) {
+  void _deleteList(String listId) {
+    setState(() {
+      _lists.removeWhere((entry) => entry.id == listId);
+      if (_lists.isEmpty) {
+        final fallback = ChildTodoList(
+          id: 'list_default',
+          title: 'Moja lista',
+        );
+        _lists.add(fallback);
+        _activeListId = fallback.id;
+      } else if (_activeListId == listId) {
+        _activeListId = _lists.first.id;
+      }
+      _listItemController.clear();
+    });
+    _persistLists();
+  }
+
+  Future<void> _showNewListDialog() async {
+    // Controller lives in dialog State — disposing here crashed the route
+    // exit animation (TextEditingController used after dispose → red screen).
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => _ChildTextPromptDialog(
+        title: context.tr('Nowa lista'),
+        labelText: context.tr('Tytuł listy'),
+        hintText: context.tr('np. Szkoła, Zakupy, Na wakacje'),
+        confirmLabel: context.tr('Utwórz'),
+        cancelLabel: context.tr('Anuluj'),
+        textCapitalization: TextCapitalization.sentences,
+        confirmBackground: BrandTokens.acqua,
+        confirmForeground: BrandTokens.onColor,
+      ),
+    );
+
+    if (title == null || !mounted) {
       return;
     }
 
-    _createNewList(title.isEmpty ? 'Lista ${_lists.length + 1}' : title);
+    final trimmed = title.trim();
+    _createNewList(trimmed.isEmpty ? 'Lista ${_lists.length + 1}' : trimmed);
   }
 
   void _createNewList(String title) {
@@ -908,7 +1014,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
 
     setState(() {
-      _lists.add(list);
+      // Newest lists sit directly under "+ Nowa" in the hamburger.
+      _lists.insert(0, list);
       _activeListId = list.id;
       _listItemController.clear();
     });
@@ -1030,49 +1137,31 @@ class _ChildDashboardState extends State<ChildDashboard> {
     }
 
     final item = _listItems[index];
-    final controller = TextEditingController(text: item.text);
-    final saved = await showDialog<bool>(
+    final text = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.tr('Edytuj element')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            hintText: context.tr('Treść elementu'),
-          ),
-          onSubmitted: (_) => Navigator.pop(dialogContext, true),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.tr('Anuluj')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: BrandTokens.acqua,
-            ),
-            child: Text(context.tr('Zapisz')),
-          ),
-        ],
+      builder: (dialogContext) => _ChildTextPromptDialog(
+        title: context.tr('Edytuj element'),
+        hintText: context.tr('Treść elementu'),
+        confirmLabel: context.tr('Zapisz'),
+        cancelLabel: context.tr('Anuluj'),
+        initialText: item.text,
+        confirmBackground: BrandTokens.acqua,
+        useFilledConfirm: true,
       ),
     );
 
-    final text = controller.text.trim();
-    controller.dispose();
-    if (saved != true || !mounted) {
+    if (text == null || !mounted) {
       return;
     }
-    if (text.isEmpty || text == item.text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty || trimmed == item.text) {
       return;
     }
     if (index >= _listItems.length || _listItems[index].id != item.id) {
       return;
     }
 
-    setState(() => _listItems[index].text = text);
+    setState(() => _listItems[index].text = trimmed);
     await _persistLists();
   }
 
@@ -1152,6 +1241,98 @@ class _ListCheckbox extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Owns its [TextEditingController] so dispose happens with the route, not
+/// while the dialog exit animation still rebuilds the [TextField].
+class _ChildTextPromptDialog extends StatefulWidget {
+  const _ChildTextPromptDialog({
+    required this.title,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.confirmBackground,
+    this.labelText,
+    this.hintText,
+    this.initialText = '',
+    this.textCapitalization = TextCapitalization.none,
+    this.confirmForeground,
+    this.useFilledConfirm = false,
+  });
+
+  final String title;
+  final String? labelText;
+  final String? hintText;
+  final String confirmLabel;
+  final String cancelLabel;
+  final String initialText;
+  final TextCapitalization textCapitalization;
+  final Color confirmBackground;
+  final Color? confirmForeground;
+  final bool useFilledConfirm;
+
+  @override
+  State<_ChildTextPromptDialog> createState() => _ChildTextPromptDialogState();
+}
+
+class _ChildTextPromptDialogState extends State<_ChildTextPromptDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.pop(context, _controller.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final confirm = widget.useFilledConfirm
+        ? FilledButton(
+            onPressed: _submit,
+            style: FilledButton.styleFrom(
+              backgroundColor: widget.confirmBackground,
+              foregroundColor: widget.confirmForeground,
+            ),
+            child: Text(widget.confirmLabel),
+          )
+        : ElevatedButton(
+            onPressed: _submit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: widget.confirmBackground,
+              foregroundColor: widget.confirmForeground,
+            ),
+            child: Text(widget.confirmLabel),
+          );
+
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: widget.textCapitalization,
+        textInputAction: TextInputAction.done,
+        decoration: InputDecoration(
+          labelText: widget.labelText,
+          hintText: widget.hintText,
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.cancelLabel),
+        ),
+        confirm,
+      ],
     );
   }
 }

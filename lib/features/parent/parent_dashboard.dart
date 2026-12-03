@@ -332,6 +332,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
         }
       },
       child: Scaffold(
+        backgroundColor: BrandTokens.bg,
         extendBody: !useRail,
         body: useRail
             ? Row(
