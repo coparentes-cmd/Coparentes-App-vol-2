@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/brand_tokens.dart';
 
+/// Wspólna minimalna wysokość kolorowej karty nagłówka na Start i Czat
+/// (mierzona od dołu paska statusu). Przy dużym tekście karta może rosnąć.
+const double kBrandHeaderBodyHeight = 224;
+
 class BrandBackdrop extends StatelessWidget {
   final Widget child;
   const BrandBackdrop({super.key, required this.child});
@@ -70,6 +74,7 @@ class BrandLogoTile extends StatelessWidget {
   final Color tileColor;
   final double size;
   final double padding;
+  final double radius;
   final String assetPath;
 
   const BrandLogoTile({
@@ -77,6 +82,7 @@ class BrandLogoTile extends StatelessWidget {
     required this.tileColor,
     this.size = 46,
     this.padding = 7,
+    this.radius = BrandTokens.radiusTile,
     this.assetPath = BrandLogo.logoZnakAsset,
   });
 
@@ -86,7 +92,7 @@ class BrandLogoTile extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tileColor,
-        borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: SizedBox(
         width: size,

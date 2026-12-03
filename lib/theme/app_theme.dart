@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/brand_button.dart';
 import 'brand_text.dart';
 import 'brand_tokens.dart';
 
@@ -146,40 +147,73 @@ class AppTheme {
           vertical: BrandTokens.space4,
         ),
       ),
+      // Przyciski: subtelna głębia + natychmiastowe wciśnięcie (BrandButtonStyles).
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: BrandTokens.action,
-          foregroundColor: BrandTokens.actionFg,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          minimumSize: const Size(BrandTokens.tap, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-          shape: const RoundedRectangleBorder(borderRadius: zero),
-          textStyle: const TextStyle(
-            fontFamily: 'HankenGrotesk',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0,
+        style: BrandButtonStyles.polish(
+          ElevatedButton.styleFrom(
+            backgroundColor: BrandTokens.action,
+            foregroundColor: BrandTokens.actionFg,
+            disabledBackgroundColor: BrandTokens.action.withValues(alpha: 0.4),
+            disabledForegroundColor: BrandTokens.actionFg,
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            minimumSize: const Size(BrandTokens.tap, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+            shape: const RoundedRectangleBorder(borderRadius: zero),
+            textStyle: const TextStyle(
+              fontFamily: 'HankenGrotesk',
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+            ),
           ),
+          BrandButtonVariant.primary,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: BrandButtonStyles.polish(
+          FilledButton.styleFrom(
+            backgroundColor: BrandTokens.action,
+            foregroundColor: BrandTokens.actionFg,
+            disabledBackgroundColor: BrandTokens.action.withValues(alpha: 0.4),
+            disabledForegroundColor: BrandTokens.actionFg,
+            minimumSize: const Size(BrandTokens.tap, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+            shape: const RoundedRectangleBorder(borderRadius: zero),
+            textStyle: const TextStyle(
+              fontFamily: 'HankenGrotesk',
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+            ),
+          ),
+          BrandButtonVariant.primary,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: BrandTokens.olive,
-          side: BrandTokens.line,
-          minimumSize: const Size(BrandTokens.tap, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-          shape: const RoundedRectangleBorder(borderRadius: zero),
-          backgroundColor: Colors.transparent,
+        style: BrandButtonStyles.polish(
+          OutlinedButton.styleFrom(
+            foregroundColor: BrandTokens.olive,
+            disabledForegroundColor: BrandTokens.olive.withValues(alpha: 0.4),
+            side: BrandTokens.line,
+            minimumSize: const Size(BrandTokens.tap, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+            shape: const RoundedRectangleBorder(borderRadius: zero),
+            backgroundColor: BrandTokens.bg,
+          ),
+          BrandButtonVariant.secondary,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: BrandTokens.olive,
-          textStyle: const TextStyle(
-            fontFamily: 'HankenGrotesk',
-            fontWeight: FontWeight.w600,
+        style: BrandButtonStyles.polish(
+          TextButton.styleFrom(
+            foregroundColor: BrandTokens.olive,
+            textStyle: const TextStyle(
+              fontFamily: 'HankenGrotesk',
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          BrandButtonVariant.text,
         ),
       ),
       inputDecorationTheme: const InputDecorationTheme(
@@ -408,7 +442,8 @@ class AppTheme {
           borderRadius: BorderRadius.circular(BrandTokens.radius),
           borderSide: BorderSide(color: primary, width: 1.8),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         labelStyle: const TextStyle(color: Colors.white70),
         hintStyle: const TextStyle(color: Colors.white38),
       ),

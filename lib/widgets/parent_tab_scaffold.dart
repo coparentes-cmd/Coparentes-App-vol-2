@@ -22,6 +22,9 @@ class ParentTabScaffold extends StatelessWidget {
   final Widget body;
   final Widget? floatingActionButton;
 
+  /// Extra gap between the status bar and the header card (default none).
+  final double extraTopGap;
+
   const ParentTabScaffold({
     super.key,
     this.header,
@@ -32,6 +35,7 @@ class ParentTabScaffold extends StatelessWidget {
     this.headerColor,
     required this.body,
     this.floatingActionButton,
+    this.extraTopGap = 0,
   }) : assert(header != null || title != null);
 
   @override
@@ -58,7 +62,7 @@ class ParentTabScaffold extends StatelessWidget {
             Padding(
               padding: EdgeInsets.fromLTRB(
                 sideInset,
-                topPadding + topGap,
+                topPadding + topGap + extraTopGap,
                 sideInset,
                 0,
               ),
