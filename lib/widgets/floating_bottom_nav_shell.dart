@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_tokens.dart';
 import '../theme/brand_tokens.dart';
 
-/// Floating bar around an existing [BottomNavigationBar].
+/// Floating translucent bar around the parent phone bottom nav (no frost blur).
+///
 /// Keeps the bar widget type so tests and semantics stay stable.
 class FloatingBottomNavShell extends StatelessWidget {
   final Widget child;
@@ -18,9 +19,8 @@ class FloatingBottomNavShell extends StatelessWidget {
   static double contentBottomInset(BuildContext context) {
     final safe =
         MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
-    // Material 3 BottomNavigationBar (~80) + capsule bottom margin + gap
-    // above the pill so compose / send are not flush with the bar shadow.
-    return 80 + AppSpace.navMargin + safe + 28;
+    // Icon-only bar ([BrandTokens.tabHeight]) + capsule margin + gap above.
+    return BrandTokens.tabHeight + AppSpace.navMargin + safe + 28;
   }
 
   @override
@@ -34,19 +34,16 @@ class FloatingBottomNavShell extends StatelessWidget {
         AppSpace.navMargin + safeBottom,
       ),
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: BrandTokens.paper,
-          borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
-          // Top edge uses brand `--line` (book §8 / T4); sides/bottom hair.
-          border: Border(
-            top: BrandTokens.line,
-            left: BrandTokens.hairline,
-            right: BrandTokens.hairline,
-            bottom: BrandTokens.hairline,
+        decoration: BoxDecoration(
+          color: BrandTokens.paper.withValues(alpha: 0.28),
+          borderRadius: BorderRadius.zero,
+          border: Border.all(
+            color: BrandTokens.brand.withValues(alpha: 0.35),
+            width: BrandTokens.lineWidth,
           ),
         ),
         child: Material(
-          color: BrandTokens.paper,
+          color: Colors.transparent,
           child: child,
         ),
       ),
