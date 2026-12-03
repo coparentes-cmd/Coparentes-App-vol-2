@@ -3,12 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../theme/brand_text.dart';
-import 'plush_render.dart';
+import 'plush_fur.dart';
 
-/// Child-hub entry stone (guidelines §9 colours + Genspark plush §11–15).
-///
-/// Shape/texture follow the onboarding plush renderer (superellipse + radial
-/// fur). Palette fills stay brand tokens from [ChildStonePalette].
+/// Irregular pebble entry point for the child hub (guidelines §9).
 class ChildStone extends StatelessWidget {
   const ChildStone({
     super.key,
@@ -39,8 +36,6 @@ class ChildStone extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = width * 0.72;
     final radians = rotationDegrees * math.pi / 180;
-    // Stable seed per label so the pile doesn't reshuffle every rebuild.
-    final seed = label.hashCode == 0 ? 7 : label.hashCode.abs();
 
     return Semantics(
       button: true,
@@ -54,10 +49,10 @@ class ChildStone extends StatelessWidget {
             width: width,
             height: height,
             child: CustomPaint(
-              painter: _StonePainter(
+              painter: _PlushStonePainter(
                 fill: fill,
+                gradientTop: gradientTop,
                 shadowTint: shadowTint,
-                seed: seed,
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -134,48 +129,63 @@ TextStyle _stoneHintStyle(Color color) {
   );
 }
 
-/// Public silhouette (tests / hit helpers). Same superellipse as plush body.
-Path childStonePath(Size size) => PlushRender.silhouette(size);
+Path childStonePath(Size size) {
+  final w = size.width;
+  final h = size.height;
+  final path = Path();
+  path.moveTo(w * 0.52, h * 0.06);
+  path.cubicTo(w * 0.88, h * 0.00, w * 1.02, h * 0.32, w * 0.96, h * 0.55);
+  path.cubicTo(w * 0.90, h * 0.88, w * 0.62, h * 1.02, w * 0.38, h * 0.96);
+  path.cubicTo(w * 0.10, h * 0.90, w * -0.02, h * 0.58, w * 0.06, h * 0.34);
+  path.cubicTo(w * 0.12, h * 0.12, w * 0.28, h * 0.08, w * 0.52, h * 0.06);
+  path.close();
+  return path;
+}
 
-class _StonePainter extends CustomPainter {
-  _StonePainter({
+/// Plush pebble: same silhouette, drop shadow and size as before; the
+/// fill is a cached fur texture (see [paintPlushShape]).
+class _PlushStonePainter extends CustomPainter {
+  _PlushStonePainter({
     required this.fill,
+    required this.gradientTop,
     required this.shadowTint,
-    required this.seed,
   });
 
   final Color fill;
+  final Color gradientTop;
   final Color shadowTint;
-  final int seed;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = PlushRender.silhouette(size);
+    final path = childStonePath(size);
 
     canvas.drawShadow(
       path.shift(const Offset(0, 10)),
-      shadowTint.withValues(alpha: 0.55),
-      14,
+      shadowTint.withValues(alpha: 0.65),
+      11,
       false,
     );
-    final contact = Paint()
-      ..color = const Color(0x55000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4);
-    canvas.drawPath(path.shift(const Offset(0, 2)), contact);
 
-    // Cached plush picture (Genspark §11–15) — transform only, no re-strand.
-    final picture = PlushRender.pictureFor(
-      color: fill,
-      size: size,
-      seed: seed,
+    final picture = PlushPictureCache.obtain(
+      'stone-${fill.toARGB32()}-${gradientTop.toARGB32()}',
+      size,
+      (c) => paintPlushShape(
+        c,
+        size,
+        path,
+        base: fill,
+        lightTint: gradientTop,
+        // Stable seed per stone colour → identical fur on every build.
+        seed: fill.toARGB32(),
+      ),
     );
     canvas.drawPicture(picture);
   }
 
   @override
-  bool shouldRepaint(covariant _StonePainter oldDelegate) {
+  bool shouldRepaint(covariant _PlushStonePainter oldDelegate) {
     return fill != oldDelegate.fill ||
-        shadowTint != oldDelegate.shadowTint ||
-        seed != oldDelegate.seed;
+        gradientTop != oldDelegate.gradientTop ||
+        shadowTint != oldDelegate.shadowTint;
   }
 }

@@ -23,6 +23,7 @@ import 'widgets/child_todo_models.dart';
 import 'widgets/child_stone.dart';
 import 'widgets/child_stone_hints.dart';
 import 'widgets/child_stone_palette.dart';
+import 'widgets/plush_fur.dart';
 import 'widgets/child_destination_header.dart';
 import 'widgets/child_parent_names.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -263,15 +264,6 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final unchecked = _listItems.where((i) => !i.checked).length;
     final listHint = ChildStoneHints.listOpenItems(unchecked);
 
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final cacheW =
-        (MediaQuery.sizeOf(context).width * dpr).round().clamp(320, 1290);
-
-    // Solid fill in widget tests — JPEG decode differs Mac vs Linux CI goldens.
-    final useSolidGrass = WidgetsBinding.instance.runtimeType
-        .toString()
-        .contains('TestWidgetsFlutterBinding');
-
     final greeting = firstName.isEmpty
         ? '${context.tr('Cześć')}!'
         : '${context.tr('Cześć')}, $firstName!';
@@ -279,17 +271,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (useSolidGrass)
-          const ColoredBox(color: BrandTokens.olive)
-        else
-          Image.asset(
-            'assets/branding/grass-olive.jpg',
-            fit: BoxFit.cover,
-            cacheWidth: cacheW,
-            filterQuality: FilterQuality.low,
-            errorBuilder: (_, __, ___) =>
-                const ColoredBox(color: BrandTokens.olive),
-          ),
+        const PlushBackground(color: ChildStonePalette.plushGround),
         const Positioned(
           top: 0,
           left: 0,

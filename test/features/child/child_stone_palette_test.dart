@@ -10,10 +10,10 @@ String _hex(Color c) {
 
 void main() {
   test('ChildStonePalette matches Teal book §9', () {
-    expect(_hex(ChildStonePalette.planFill), '115A51');
-    expect(_hex(ChildStonePalette.planTop), '177A6E');
-    expect(_hex(ChildStonePalette.planShadow), '082D28');
-    expect(_hex(ChildStonePalette.planText), _hex(BrandTokens.onBrand));
+    expect(_hex(ChildStonePalette.planFill), 'FED2BF');
+    expect(_hex(ChildStonePalette.planTop), 'FEDBCC');
+    expect(_hex(ChildStonePalette.planShadow), 'C8784B');
+    expect(_hex(ChildStonePalette.planText), _hex(BrandTokens.ink));
 
     expect(_hex(ChildStonePalette.calendarFill), 'D7F7F3');
     expect(_hex(ChildStonePalette.calendarFill), _hex(BrandTokens.parentBSoft));
@@ -31,7 +31,8 @@ void main() {
     expect(_hex(ChildStonePalette.listShadow), '1C9485');
     expect(_hex(ChildStonePalette.listText), _hex(BrandTokens.ink));
 
-    expect(ChildStonePalette.planFill, BrandTokens.brand);
+    expect(ChildStonePalette.planFill, BrandTokens.highlight);
+    expect(ChildStonePalette.plushGround, BrandTokens.brand);
     expect(ChildStonePalette.chatFill, BrandTokens.accent);
     expect(ChildStonePalette.listFill, BrandTokens.parentASoft);
   });
