@@ -4,11 +4,11 @@ import '../../../theme/brand_tokens.dart';
 
 /// Child-panel stone fills / gradients / shadows (Teal book §9 / T6).
 abstract final class ChildStonePalette {
-  // Plan na dziś
-  static const Color planFill = BrandTokens.brand; // #115A51
-  static const Color planTop = Color(0xFF177A6E);
-  static const Color planShadow = Color(0xFF082D28);
-  static const Color planText = BrandTokens.onBrand; // #FBF9F7
+  // Plan na dziś — peach (Kinga, 3 Dec 2026, plush stones)
+  static const Color planFill = BrandTokens.highlight; // #FED2BF
+  static const Color planTop = Color(0xFFFEDBCC);
+  static const Color planShadow = Color(0xFFC8784B);
+  static const Color planText = BrandTokens.ink; // #082D28
 
   // Kalendarz
   static const Color calendarFill = BrandTokens.card; // #D7F7F3
@@ -27,6 +27,9 @@ abstract final class ChildStonePalette {
   static const Color listTop = Color(0xFF8BE9DD);
   static const Color listShadow = Color(0xFF1C9485);
   static const Color listText = BrandTokens.ink;
+
+  /// Plush hub background (Kinga, 3 Dec 2026 — replaces the grass photo).
+  static const Color plushGround = BrandTokens.brand; // #115A51
 
   /// Top grass overlay start (guidelines §9 — unchanged).
   static const Color grassOverlay = Color(0x8C181A0C); // rgba(24,26,12,.55)
