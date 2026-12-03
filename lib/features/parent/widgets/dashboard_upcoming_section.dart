@@ -93,7 +93,7 @@ class DashboardUpcomingSection extends StatelessWidget {
                 const Divider(
                   height: 1,
                   thickness: 1,
-                  color: BrandTokens.rowHair,
+                  color: BrandTokens.brand,
                 ),
               _UpcomingRow(
                 event: items[i],

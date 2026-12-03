@@ -46,24 +46,54 @@ class DashboardNavRow extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: BrandText.l.copyWith(color: BrandTokens.ink),
+                        style: BrandText.hero.copyWith(
+                          color: BrandTokens.ink,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w400,
+                          fontVariations: const [
+                            FontVariation('opsz', 24),
+                            FontVariation('wght', 400),
+                          ],
+                          height: 1.15,
+                          letterSpacing: -0.24,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (showMeta) ...[
-                        const SizedBox(height: BrandTokens.space4),
-                        Text(
-                          meta,
-                          style: BrandText.s.copyWith(
-                            color: metaEmphasized
-                                ? BrandTokens.warn
-                                : BrandTokens.muted,
-                            fontWeight: metaEmphasized
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            if (metaEmphasized) ...[
+                              const SizedBox(
+                                width: 8,
+                                height: 8,
+                                child: ColoredBox(color: BrandTokens.accent),
+                              ),
+                              const SizedBox(width: BrandTokens.space8),
+                            ],
+                            Expanded(
+                              child: Text(
+                                meta,
+                                style: BrandText.s.copyWith(
+                                  color: metaEmphasized
+                                      ? BrandTokens.ink
+                                      : BrandTokens.muted,
+                                  fontWeight: metaEmphasized
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                  fontVariations: [
+                                    FontVariation(
+                                      'wght',
+                                      metaEmphasized ? 700 : 400,
+                                    ),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ],
