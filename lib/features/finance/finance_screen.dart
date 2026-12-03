@@ -16,6 +16,9 @@ import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/app_browser_back.dart';
 import '../../widgets/parent_tab_scaffold.dart';
+import '../../widgets/brand_page_header.dart';
+import '../../widgets/google_style_month_calendar.dart'
+    show CalendarPeriodNavRow;
 import 'finance_view_math.dart';
 import 'widgets/add_expense_sheet.dart';
 import 'widgets/data_dot.dart';
@@ -29,8 +32,12 @@ class FinanceScreen extends StatefulWidget {
   final String? openExpenseId;
   final int openExpenseRequestId;
 
+  /// Powrót z zakładki (strzałka w nagłówku), gdy nie ma już panelu do cofnięcia.
+  final VoidCallback? onBack;
+
   const FinanceScreen({
     super.key,
+    this.onBack,
     this.openExpenseId,
     this.openExpenseRequestId = 0,
   });
@@ -179,8 +186,7 @@ class FinanceScreenState extends State<FinanceScreen> {
     return (parentA, parentB);
   }
 
-  String _firstName(AppUser? user) =>
-      user?.name.split(' ').first ?? 'Rodzic';
+  String _firstName(AppUser? user) => user?.name.split(' ').first ?? 'Rodzic';
 
   String _childLabel(Expense e, List<ChildProfile> children) {
     if (e.childIds.isEmpty || e.childIds.length > 1) {
@@ -219,21 +225,74 @@ class FinanceScreenState extends State<FinanceScreen> {
       _FinancePane.export => context.tr('Eksport PDF'),
     };
 
+    final workspaceName = app.currentWorkspace?.name.trim() ?? '';
+    final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
+    // Strzałka: najpierw cofa panel (lista / szczegół / eksport), potem zakładkę.
+    final canGoBack = _pane != _FinancePane.overview || widget.onBack != null;
+    final onBack = !canGoBack
+        ? null
+        : () {
+            if (!handleBack()) widget.onBack?.call();
+          };
+    // Meta tylko z danych, które już są: liczba wydatków do mojej akceptacji.
+    final toAccept = user == null || _pane != _FinancePane.overview
+        ? 0
+        : finance.expenses
+            .where((e) => finance.canRespondToExpense(e, user.id))
+            .length;
+    final meta = toAccept > 0
+        ? '$toAccept ${context.tr('do akceptacji')}'
+        : context.tr('Wspólne wydatki · rozliczenia');
+    final showAdd = _pane == _FinancePane.overview && !isReadOnly;
+
+    final body = switch (_pane) {
+      _FinancePane.overview => _buildOverview(context, finance, isReadOnly),
+      _FinancePane.list => _buildList(context, finance, isReadOnly),
+      _FinancePane.detail => _buildDetail(context, finance, isReadOnly),
+      _FinancePane.export => _buildExport(context),
+    };
+
     return ParentTabScaffold(
-      title: title,
-      actions: [
-        if (_pane == _FinancePane.overview && !isReadOnly)
-          ParentHeaderActionButton(
-            label: context.tr('Dodaj'),
-            onPressed: () => _addExpense(context, ocrMode: false),
-          ),
-      ],
-      body: switch (_pane) {
-        _FinancePane.overview => _buildOverview(context, finance, isReadOnly),
-        _FinancePane.list => _buildList(context, finance, isReadOnly),
-        _FinancePane.detail => _buildDetail(context, finance, isReadOnly),
-        _FinancePane.export => _buildExport(context),
-      },
+      headerColor: BrandTokens.highlight,
+      extraTopGap: kBrandPageHeaderTopGap,
+      headerHeight: brandPageHeaderHeight(
+        context,
+        hasBack: onBack != null,
+        hasEyebrow: eyebrow.isNotEmpty,
+        hasMeta: true,
+      ),
+      header: BrandPageHeader(
+        title: title,
+        eyebrow: eyebrow,
+        meta: meta,
+        onBack: onBack,
+      ),
+      body: ColoredBox(
+        color: BrandTokens.bg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showAdd)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  BrandTokens.gutter,
+                  BrandTokens.space12,
+                  BrandTokens.gutter,
+                  BrandTokens.space4,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: BrandActionButton(
+                    label: context.tr('Dodaj'),
+                    leadingPlus: true,
+                    onPressed: () => _addExpense(context, ocrMode: false),
+                  ),
+                ),
+              ),
+            Expanded(child: body),
+          ],
+        ),
+      ),
     );
   }
 
@@ -306,25 +365,30 @@ class FinanceScreenState extends State<FinanceScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      // Dolny odstęp = pasek nawigacji + bezpieczny obszar (jak w tygodniu).
+      padding: EdgeInsets.fromLTRB(
         BrandTokens.gutter,
         BrandTokens.space16,
         BrandTokens.gutter,
-        BrandTokens.space48,
+        MediaQuery.paddingOf(context).bottom + BrandTokens.space32,
       ),
       children: [
         Text(
           context.tr('Saldo rozliczeń').toUpperCase(),
-          style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+          style: BrandText.eyebrow.copyWith(color: BrandTokens.ink),
         ),
-        const Divider(height: 24, color: BrandTokens.olive),
+        const Divider(height: 24, thickness: 1, color: BrandTokens.brand),
         Text(
           sentence,
-          style: BrandText.h2.copyWith(
+          style: BrandText.hero.copyWith(
             color: BrandTokens.ink,
-            fontStyle: FontStyle.italic,
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w400,
+            fontVariations: const [
+              FontVariation('opsz', 20),
+              FontVariation('wght', 400),
+            ],
+            height: 1.2,
           ),
         ),
         const SizedBox(height: BrandTokens.space8),
@@ -336,11 +400,27 @@ class FinanceScreenState extends State<FinanceScreen> {
               children: [
                 TextSpan(
                   text: formatZloty(signed.abs(), withCurrency: false),
-                  style: BrandText.hero.copyWith(color: BrandTokens.ink),
+                  style: BrandText.hero.copyWith(
+                    color: BrandTokens.ink,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w400,
+                    fontVariations: const [
+                      FontVariation('opsz', 34),
+                      FontVariation('wght', 400),
+                    ],
+                  ),
                 ),
                 TextSpan(
                   text: ' zł',
-                  style: BrandText.hero.copyWith(color: BrandTokens.ink),
+                  style: BrandText.hero.copyWith(
+                    color: BrandTokens.ink,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w400,
+                    fontVariations: const [
+                      FontVariation('opsz', 34),
+                      FontVariation('wght', 400),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -351,7 +431,10 @@ class FinanceScreenState extends State<FinanceScreen> {
           since == null
               ? context.tr('Brak wydatków do rozliczenia.')
               : '${context.tr('Z zaakceptowanych wydatków od')} ${shortDatePl(since)}, ${context.tr('jeszcze nie oddanych.')}',
-          style: BrandText.small.copyWith(color: BrandTokens.muted),
+          style: BrandText.small.copyWith(
+            color: BrandTokens.muted,
+            fontSize: 14,
+          ),
         ),
         const SizedBox(height: BrandTokens.space24),
         Builder(
@@ -387,9 +470,10 @@ class FinanceScreenState extends State<FinanceScreen> {
         ),
         if (pendingToMe.isNotEmpty || pendingMine.isNotEmpty) ...[
           const SizedBox(height: BrandTokens.space32),
-          _SectionHeader(title: context.tr('Do decyzji'), roman: 'I'),
+          _SectionHeader(title: context.tr('Do decyzji')),
           ...pendingToMe.map(
             (e) => FinanceExpenseRow(
+              lineOnTop: true,
               expense: e,
               viewerId: user?.id,
               childLabel: _childLabel(e, children),
@@ -401,13 +485,13 @@ class FinanceScreenState extends State<FinanceScreen> {
               onAccept: isReadOnly
                   ? null
                   : () => unawaited(_acceptExpense(context, e)),
-              onDispute: isReadOnly
-                  ? null
-                  : () => _showDisputeSheet(context, e),
+              onDispute:
+                  isReadOnly ? null : () => _showDisputeSheet(context, e),
             ),
           ),
           ...pendingMine.map(
             (e) => FinanceExpenseRow(
+              lineOnTop: true,
               expense: e,
               viewerId: user?.id,
               childLabel: _childLabel(e, children),
@@ -422,31 +506,24 @@ class FinanceScreenState extends State<FinanceScreen> {
           ),
         ],
         const SizedBox(height: BrandTokens.space32),
-        _SectionHeader(
-          title: monthTitleLocative(_month),
-          roman: 'II',
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: context.tr('Poprzedni miesiąc'),
-                onPressed: () => setState(() {
-                  _month = DateTime(_month.year, _month.month - 1);
-                }),
-                icon: const Icon(Icons.chevron_left, color: BrandTokens.ink),
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              ),
-              IconButton(
-                tooltip: context.tr('Następny miesiąc'),
-                onPressed: () => setState(() {
-                  _month = DateTime(_month.year, _month.month + 1);
-                }),
-                icon: const Icon(Icons.chevron_right, color: BrandTokens.ink),
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              ),
-            ],
+        // Przełącznik miesiąca jak w Kalendarzu: ‹ tytuł ›, linia marki nad.
+        const Divider(height: 1, thickness: 1, color: BrandTokens.brand),
+        Padding(
+          padding: const EdgeInsets.only(top: BrandTokens.space8),
+          child: CalendarPeriodNavRow(
+            label: monthTitleLocative(_month),
+            fontSize: 22,
+            previousTooltip: context.tr('Poprzedni miesiąc'),
+            nextTooltip: context.tr('Następny miesiąc'),
+            onPrevious: () => setState(() {
+              _month = DateTime(_month.year, _month.month - 1);
+            }),
+            onNext: () => setState(() {
+              _month = DateTime(_month.year, _month.month + 1);
+            }),
           ),
         ),
+        const SizedBox(height: BrandTokens.space8),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -552,7 +629,6 @@ class FinanceScreenState extends State<FinanceScreen> {
         const SizedBox(height: BrandTokens.space32),
         _SectionHeader(
           title: context.tr('Ostatnie operacje'),
-          roman: 'III',
           trailing: TextButton(
             onPressed: () {
               setState(() {
@@ -563,22 +639,19 @@ class FinanceScreenState extends State<FinanceScreen> {
             },
             child: Text(
               context.tr('Wszystkie'),
-              style: BrandText.item.copyWith(
-                color: BrandTokens.ink,
-                fontStyle: FontStyle.italic,
-              ),
+              style: BrandText.item.copyWith(color: BrandTokens.brand),
             ),
           ),
         ),
         if (finance.settleBatchEnabled)
           ...finance.undoableSettlements().map(
-            (s) => _SettlementUndoRow(
-              settlement: s,
-              onUndo: isReadOnly
-                  ? null
-                  : () => unawaited(_undoSettlement(context, s)),
-            ),
-          ),
+                (s) => _SettlementUndoRow(
+                  settlement: s,
+                  onUndo: isReadOnly
+                      ? null
+                      : () => unawaited(_undoSettlement(context, s)),
+                ),
+              ),
         for (final entry in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -690,7 +763,8 @@ class FinanceScreenState extends State<FinanceScreen> {
                     child: Text(
                       '${kMonthNamesNominative[_month.month - 1]} ${_month.year}',
                       textAlign: TextAlign.center,
-                      style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
+                      style:
+                          BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
                     ),
                   ),
                   IconButton(
@@ -773,7 +847,8 @@ class FinanceScreenState extends State<FinanceScreen> {
                     formatZloty(
                       list.fold<double>(0, (s, e) => s + e.amount),
                     ),
-                    style: BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
+                    style:
+                        BrandText.bodyStrong.copyWith(color: BrandTokens.ink),
                   ),
                 ],
               ),
@@ -917,7 +992,8 @@ class FinanceScreenState extends State<FinanceScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: exports.isLoading ? null : () => _exportFinances(context),
+            onPressed:
+                exports.isLoading ? null : () => _exportFinances(context),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(44, 48),
               backgroundColor: BrandTokens.action,
@@ -1169,8 +1245,7 @@ class FinanceScreenState extends State<FinanceScreen> {
             saved
                 ? context.tr('Raport finansowy zapisany jako PDF.')
                 : job.status == 'completed'
-                    ? provider.error ??
-                        context.tr('Nie udało się zapisać PDF.')
+                    ? provider.error ?? context.tr('Nie udało się zapisać PDF.')
                     : context.tr(
                         'Raport finansowy dodany do kolejki eksportów.',
                       ),
@@ -1193,43 +1268,40 @@ class FinanceScreenState extends State<FinanceScreen> {
 
 class _SectionHeader extends StatelessWidget {
   final String title;
-  final String roman;
   final Widget? trailing;
 
-  const _SectionHeader({
-    required this.title,
-    required this.roman,
-    this.trailing,
-  });
+  const _SectionHeader({required this.title, this.trailing});
 
   @override
   Widget build(BuildContext context) {
+    // Jak „Wybrany dzień” w Kalendarzu: linia marki 1 px nad tytułem Newsreader.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Divider(height: 1, thickness: 1, color: BrandTokens.brand),
+        const SizedBox(height: BrandTokens.space12),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$roman.',
-                    style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
-                  ),
-                  Text(
-                    title,
-                    style: BrandText.h2.copyWith(color: BrandTokens.ink),
-                  ),
-                ],
+              child: Text(
+                title,
+                style: BrandText.hero.copyWith(
+                  color: BrandTokens.ink,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w400,
+                  fontVariations: const [
+                    FontVariation('opsz', 24),
+                    FontVariation('wght', 400),
+                  ],
+                  height: 1.15,
+                ),
               ),
             ),
             if (trailing != null) trailing!,
           ],
         ),
-        const SizedBox(height: 8),
-        const Divider(height: 1, color: BrandTokens.olive),
+        const SizedBox(height: BrandTokens.space8),
       ],
     );
   }
@@ -1342,7 +1414,8 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // "Dodaj" lives in the header as text CTA — avoid a second entry here.
-    final rows = <({String label, VoidCallback? onTap, bool action, bool enabled})>[
+    final rows =
+        <({String label, VoidCallback? onTap, bool action, bool enabled})>[
       if (!isReadOnly)
         (label: 'Skanuj paragon', onTap: onScan, action: false, enabled: true),
       if (!isReadOnly && showSettle)
@@ -1356,16 +1429,17 @@ class _QuickActions extends StatelessWidget {
     ];
     return Column(
       children: [
-        const Divider(height: 1, color: BrandTokens.olive),
         for (final row in rows)
           InkWell(
             onTap: row.onTap,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 52),
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: const BoxDecoration(
+                // Linia nad każdym wierszem; pod ostatnim brak, bo następna
+                // sekcja zaczyna się własną linią (bez podwójnej kreski).
                 border: Border(
-                  bottom: BorderSide(color: BrandTokens.hair),
+                  top: BorderSide(color: BrandTokens.brand, width: 1),
                 ),
               ),
               child: Row(
@@ -1373,23 +1447,31 @@ class _QuickActions extends StatelessWidget {
                   Expanded(
                     child: Text(
                       context.tr(row.label),
-                      style: BrandText.h2.copyWith(
+                      // Jak wiersze menu na Start (DashboardNavRow).
+                      style: BrandText.hero.copyWith(
                         color: !row.enabled
                             ? BrandTokens.muted
                             : (row.action
                                 ? BrandTokens.action
                                 : BrandTokens.ink),
-                        fontSize: 20,
+                        fontSize: 24,
                         fontWeight: FontWeight.w400,
+                        fontVariations: const [
+                          FontVariation('opsz', 24),
+                          FontVariation('wght', 400),
+                        ],
+                        height: 1.15,
                       ),
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward,
-                    size: 18,
-                    color: !row.enabled
-                        ? BrandTokens.muted
-                        : (row.action ? BrandTokens.action : BrandTokens.ink),
+                  const SizedBox(width: BrandTokens.space8),
+                  Text(
+                    '→',
+                    style: BrandText.l.copyWith(
+                      color: !row.enabled
+                          ? BrandTokens.muted
+                          : (row.action ? BrandTokens.action : BrandTokens.ink),
+                    ),
                   ),
                 ],
               ),

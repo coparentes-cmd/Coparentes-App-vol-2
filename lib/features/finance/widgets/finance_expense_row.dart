@@ -4,7 +4,6 @@ import '../../../models/models.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../finance_view_math.dart';
-import 'finance_status_tag.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 class FinanceExpenseRow extends StatelessWidget {
@@ -14,11 +13,17 @@ class FinanceExpenseRow extends StatelessWidget {
   final String payerLabel;
   final bool showBalanceEffect;
   final VoidCallback onTap;
+
   /// When set (with [onDispute]), shows inline Accept / dispute actions.
   final VoidCallback? onAccept;
   final VoidCallback? onDispute;
+
   /// Own pending: e.g. "Oczekuje na akceptację od Marek".
   final String? waitingLabel;
+
+  /// Linia marki nad wierszem zamiast pod nim (sekcja „Do decyzji”, żeby
+  /// nie dublować linii z kolejną sekcją).
+  final bool lineOnTop;
 
   const FinanceExpenseRow({
     super.key,
@@ -31,6 +36,7 @@ class FinanceExpenseRow extends StatelessWidget {
     this.onAccept,
     this.onDispute,
     this.waitingLabel,
+    this.lineOnTop = false,
   });
 
   bool get _showActions => onAccept != null && onDispute != null;
@@ -59,11 +65,11 @@ class FinanceExpenseRow extends StatelessWidget {
       semanticsBits.add(waitingLabel!);
     }
 
+    const line = BorderSide(color: BrandTokens.brand, width: 1);
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: BrandTokens.hair),
-        ),
+      decoration: BoxDecoration(
+        border:
+            lineOnTop ? const Border(top: line) : const Border(bottom: line),
       ),
       padding: const EdgeInsets.symmetric(vertical: BrandTokens.space12),
       child: Column(
@@ -78,20 +84,14 @@ class FinanceExpenseRow extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 4,
-                      color: isDataOtherDot(categoryDotColor(expense.category))
-                          ? BrandTokens.muted
-                          : categoryDotColor(expense.category),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             expense.title,
-                            style: BrandText.item.copyWith(color: BrandTokens.ink),
+                            style:
+                                BrandText.item.copyWith(color: BrandTokens.ink),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -100,8 +100,8 @@ class FinanceExpenseRow extends StatelessWidget {
                                 .copyWith(color: BrandTokens.muted),
                           ),
                           if (expense.status != ExpenseStatus.accepted) ...[
-                            const SizedBox(height: 4),
-                            FinanceStatusTag(status: expense.status),
+                            const SizedBox(height: 6),
+                            _StatusMeta(status: expense.status),
                           ],
                           if (expense.status == ExpenseStatus.disputed &&
                               expense.note != null &&
@@ -126,7 +126,9 @@ class FinanceExpenseRow extends StatelessWidget {
                         formatZloty(expense.amount),
                         style: BrandText.item.copyWith(
                           color: BrandTokens.ink,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
+                          fontVariations: const [FontVariation('wght', 600)],
                         ),
                       ),
                   ],
@@ -138,9 +140,9 @@ class FinanceExpenseRow extends StatelessWidget {
             const SizedBox(height: BrandTokens.space8),
             Text(
               waitingLabel!,
-              style: BrandText.item.copyWith(
-                color: BrandTokens.ink,
-                fontStyle: FontStyle.italic,
+              style: BrandText.small.copyWith(
+                color: BrandTokens.muted,
+                fontSize: 14,
               ),
             ),
           ],
@@ -243,6 +245,45 @@ class _EffectAmount extends StatelessWidget {
           textAlign: TextAlign.right,
         ),
       ],
+    );
+  }
+}
+
+/// Status jak wyróżniona meta na Start: kwadrat 8×8 + etykieta Hanken 12 w700.
+class _StatusMeta extends StatelessWidget {
+  final ExpenseStatus status;
+
+  const _StatusMeta({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.tr(financeStatusDisplayLabel(status));
+    // Oddane = spokojny stan (szary kwadrat); reszta wymaga uwagi (koral).
+    final square = status == ExpenseStatus.settled
+        ? BrandTokens.muted
+        : BrandTokens.accent;
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: 8, height: 8, child: ColoredBox(color: square)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                style: BrandText.small.copyWith(
+                  color: BrandTokens.ink,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
