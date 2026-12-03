@@ -107,14 +107,10 @@ class _DashboardHomeState extends State<DashboardHome> {
     final headerDark = user?.role != null &&
         todayCustodian != null &&
         todayCustodian == user!.role;
-    final headerTint =
-        headerDark ? BrandTokens.headerParentA : BrandTokens.headerParentB;
-    final heroFg =
-        headerDark ? BrandTokens.darkText : BrandTokens.ink;
-    final labelFg =
-        headerDark ? BrandTokens.darkText2 : BrandTokens.muted;
-    final logoTileColor =
-        headerDark ? BrandTokens.card : BrandTokens.bg;
+    final headerTint = headerDark ? BrandTokens.highlight : BrandTokens.parentB;
+    const heroFg = BrandTokens.ink;
+    const labelFg = BrandTokens.muted;
+    const logoTileColor = BrandTokens.paper;
 
     final heading = dashboardCustodyHeading(
       childSubject: childSubject,
@@ -140,104 +136,150 @@ class _DashboardHomeState extends State<DashboardHome> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: headerTint,
-                      border: headerDark
-                          ? null
-                          : const Border(
-                              bottom: BorderSide(
-                                color: BrandTokens.brand,
-                                width: 2,
-                              ),
-                            ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        BrandTokens.gutter,
-                        topPadding + BrandTokens.space24,
-                        BrandTokens.gutter,
-                        BrandTokens.space24,
+                  ColoredBox(
+                    color: headerTint,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: topPadding + kBrandHeaderBodyHeight,
                       ),
-                      child: Stack(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      dashboardEyebrowLabel(
-                                        today,
-                                        languageCode: languageCode,
-                                      ),
-                                      style: BrandText.eyebrow.copyWith(
-                                        color: labelFg,
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              BrandTokens.gutter,
+                              topPadding + BrandTokens.space8,
+                              BrandTokens.gutter,
+                              0,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        dashboardEyebrowLabel(
+                                          today,
+                                          languageCode: languageCode,
+                                        ),
+                                        style: BrandText.eyebrow.copyWith(
+                                          color: labelFg,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  if (highConflict)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: BrandTokens.space8,
-                                      ),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
+                                    if (highConflict)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: BrandTokens.space8,
                                         ),
-                                        color: AppTheme.highConflictColor,
-                                        child: Text(
-                                          context.tr('Tryb HC aktywny'),
-                                          style: BrandText.tag.copyWith(
-                                            color: Colors.white,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
+                                          color: AppTheme.highConflictColor,
+                                          child: Text(
+                                            context.tr('Tryb HC aktywny'),
+                                            style: BrandText.tag.copyWith(
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  InkWell(
-                                    onTap: () => _openSettings(context),
-                                    child: SizedBox(
-                                      width: BrandTokens.tap,
-                                      height: BrandTokens.tap,
-                                      child: Icon(
-                                        Icons.settings_outlined,
-                                        color: heroFg,
-                                        size: 24,
+                                    InkWell(
+                                      onTap: () => _openSettings(context),
+                                      child: const SizedBox(
+                                        width: BrandTokens.tap,
+                                        height: BrandTokens.tap,
+                                        child: Icon(
+                                          Icons.settings_outlined,
+                                          color: heroFg,
+                                          size: 24,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: BrandTokens.space12),
-                              Padding(
-                                padding: const EdgeInsets.only(right: 80),
-                                child: Text(
+                                  ],
+                                ),
+                                const SizedBox(height: BrandTokens.space4),
+                                Text(
                                   heading,
-                                  style: BrandText.hero.copyWith(color: heroFg),
-                                ),
-                              ),
-                              const SizedBox(height: BrandTokens.space12),
-                              Padding(
-                                padding: const EdgeInsets.only(right: 80),
-                                child: NextHandoverBar(
-                                  handover: nextHandover,
-                                  whoFirstName: whoBringing,
-                                  foreground: heroFg,
-                                  labelColor: labelFg,
-                                  onTap: () => widget.onOpenCalendarDay(
-                                    nextHandover?.date ?? today,
+                                  style: BrandText.hero.copyWith(
+                                    color: heroFg,
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w400,
+                                    fontVariations: const [
+                                      FontVariation('opsz', 36),
+                                      FontVariation('wght', 400),
+                                    ],
+                                    height: 1.05,
+                                    letterSpacing: -0.54,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: BrandLogoTile(tileColor: logoTileColor),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 11,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 4,
+                                  child: SizedBox(
+                                    height: 3,
+                                    child: ColoredBox(
+                                      color: headerDark
+                                          ? BrandTokens.parentB
+                                          : BrandTokens.brand,
+                                    ),
+                                  ),
+                                ),
+                                const Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  child: SizedBox(
+                                    width: 22,
+                                    height: 11,
+                                    child:
+                                        ColoredBox(color: BrandTokens.accent),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              BrandTokens.gutter,
+                              8,
+                              BrandTokens.gutter,
+                              8,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: NextHandoverBar(
+                                    handover: nextHandover,
+                                    whoFirstName: whoBringing,
+                                    foreground: heroFg,
+                                    labelColor: labelFg,
+                                    onTap: () => widget.onOpenCalendarDay(
+                                      nextHandover?.date ?? today,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: BrandTokens.space12),
+                                const BrandLogoTile(
+                                  tileColor: logoTileColor,
+                                  size: 52,
+                                  padding: 7,
+                                  radius: 0,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -392,7 +434,7 @@ class _HairLine extends StatelessWidget {
     return const Divider(
       height: 1,
       thickness: 1,
-      color: BrandTokens.lineColor,
+      color: BrandTokens.brand,
       indent: BrandTokens.gutter,
       endIndent: BrandTokens.gutter,
     );

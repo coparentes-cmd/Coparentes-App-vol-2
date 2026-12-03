@@ -9,6 +9,8 @@ import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/demo_time.dart';
 import '../../../utils/layout_utils.dart';
+import '../../../widgets/brand_button.dart';
+import '../../../widgets/brand_page_header.dart';
 import '../../../widgets/parent_tab_scaffold.dart';
 import '../../../widgets/google_style_month_calendar.dart';
 import '../../../widgets/custody_schedule_wizard.dart';
@@ -59,8 +61,12 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class CalendarScreenState extends State<CalendarScreen> {
+  /// Legenda (Mama/Tata) pod nawigacją miesiąca — tylko prezentacja.
+  Widget? _legend;
+
   DateTime _focusedDay = DemoTime.now();
   DateTime _selectedDay = DemoTime.now();
+
   /// Mobile: „Wybrany dzień” only after the user taps a day (mockup).
   bool _showSelectedDayCard = false;
   CalendarViewMode _viewMode = CalendarViewMode.month;
@@ -218,12 +224,34 @@ class CalendarScreenState extends State<CalendarScreen> {
       getSlotsForDay: calendar.getSlotsForDay,
     );
 
-    // Match Finanse navy height: title row + second row (tabs there / legend here).
-    final titleRowHeight = parentTabResolvedHeaderHeight(
-      context,
-      ParentTabScaffold.toolbarHeight,
-    );
-    final legendRowHeight = parentTabResolvedTabBarHeight(context);
+    final isChildChrome = widget.childHeaderBuilder != null;
+    final legend = isChildChrome
+        ? null
+        : Wrap(
+            spacing: BrandTokens.space16,
+            runSpacing: BrandTokens.space4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              LegendItem(
+                color: BrandTokens.calendarFillA,
+                markerBorder: BrandTokens.brand,
+                label:
+                    '${context.tr('Mama')}: ${dayCounts.parentA} ${context.tr('dni')}',
+                labelColor: BrandTokens.ink,
+                fontSize: 13,
+                markerSize: 12,
+              ),
+              LegendItem(
+                color: BrandTokens.calendarFillB,
+                markerBorder: BrandTokens.brand,
+                label:
+                    '${context.tr('Tata')}: ${dayCounts.parentB} ${context.tr('dni')}',
+                labelColor: BrandTokens.ink,
+                fontSize: 13,
+                markerSize: 12,
+              ),
+            ],
+          );
     final calendarBody = ColoredBox(
       color: BrandTokens.bg,
       child: _buildCalendarTab(
@@ -232,6 +260,7 @@ class CalendarScreenState extends State<CalendarScreen> {
         roleColor,
         isReadOnly,
         user?.id,
+        legend: legend,
       ),
     );
 
@@ -253,118 +282,79 @@ class CalendarScreenState extends State<CalendarScreen> {
       );
     }
 
-    final actions = isChild || isReadOnly
-        ? null
-        : <Widget>[
-            ParentHeaderActionButton(
-              label: context.tr('Zmiana grafiku'),
-              foregroundColor: BrandTokens.creamLight,
-              onPressed: () => _openScheduleWizard(context),
-            ),
-            ParentHeaderActionButton(
-              label: context.tr('Dodaj'),
-              foregroundColor: BrandTokens.creamLight,
-              onPressed: () => _addEvent(context),
-            ),
-          ];
+    final canEdit = !(isChild || isReadOnly);
+    final workspaceName =
+        context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
+    final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
+    final onBack = widget.onBack == null ? null : () => handleBack();
+    final meta = context.tr('Wspólny kalendarz · plan opieki');
 
-    return ParentTabScaffold(
-      headerColor: BrandTokens.olive,
-      headerHeight: titleRowHeight + legendRowHeight,
-      header: Column(
+    // Pasek akcji pod nagłówkiem: Miesiąc/Tydzień + Zmiana grafiku / Dodaj.
+    final actionBar = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space12,
+        BrandTokens.gutter,
+        BrandTokens.space4,
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: BrandTokens.space8,
         children: [
-          SizedBox(
-            height: titleRowHeight,
-            child: AppBar(
-              primary: false,
-              automaticallyImplyLeading: false,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              backgroundColor: Colors.transparent,
-              foregroundColor: BrandTokens.creamLight,
-              toolbarHeight: titleRowHeight,
-              leading: widget.onBack == null
-                  ? null
-                  : IconButton(
-                      tooltip: context.tr('Wróć'),
-                      onPressed: handleBack,
-                      icon: const Icon(Icons.arrow_back),
-                      color: BrandTokens.creamLight,
-                      constraints: const BoxConstraints(
-                        minWidth: BrandTokens.tap,
-                        minHeight: BrandTokens.tap,
-                      ),
-                    ),
-              title: Text(
-                context.tr('Kalendarz opieki'),
-                style: BrandText.h2.copyWith(
-                  color: BrandTokens.creamLight,
-                  fontSize: 22,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              actions: actions == null
-                  ? null
-                  : [
-                      // Cap width so textScale 1.3/2.0 does not overflow AppBar.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.52,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: actions,
-                          ),
-                        ),
-                      ),
-                    ],
-            ),
+          MonthWeekToggle(
+            mode: _viewMode,
+            onChanged: _setViewMode,
+            onLightGround: true,
           ),
-          SizedBox(
-            height: legendRowHeight,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: BrandTokens.space8),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    LegendItem(
-                      color: BrandTokens.parentA,
-                      label:
-                          '${context.tr('Mama')}: ${dayCounts.parentA} ${context.tr('dni')}',
-                      labelColor: BrandTokens.creamLight,
-                      fontSize: 13,
-                      markerSize: 14,
-                    ),
-                    const SizedBox(width: BrandTokens.space16),
-                    LegendItem(
-                      color: BrandTokens.parentB,
-                      markerBorder: BrandTokens.brand,
-                      label:
-                          '${context.tr('Tata')}: ${dayCounts.parentB} ${context.tr('dni')}',
-                      labelColor: BrandTokens.creamLight,
-                      fontSize: 13,
-                      markerSize: 14,
-                    ),
-                    const SizedBox(width: BrandTokens.space16),
-                    MonthWeekToggle(
-                      mode: _viewMode,
-                      onChanged: _setViewMode,
-                    ),
-                  ],
+          if (canEdit)
+            Wrap(
+              spacing: 6,
+              runSpacing: BrandTokens.space8,
+              children: [
+                _CalendarActionButton(
+                  label: context.tr('Zmiana grafiku'),
+                  filled: false,
+                  onPressed: () => _openScheduleWizard(context),
                 ),
-              ),
+                _CalendarActionButton(
+                  label: context.tr('Dodaj'),
+                  leadingPlus: true,
+                  filled: true,
+                  onPressed: () => _addEvent(context),
+                ),
+              ],
             ),
-          ),
         ],
       ),
-      body: calendarBody,
+    );
+
+    return ParentTabScaffold(
+      headerColor: BrandTokens.highlight,
+      extraTopGap: kBrandPageHeaderTopGap,
+      headerHeight: brandPageHeaderHeight(
+        context,
+        hasBack: onBack != null,
+        hasEyebrow: eyebrow.isNotEmpty,
+        hasMeta: true,
+      ),
+      header: BrandPageHeader(
+        title: context.tr('Kalendarz'),
+        eyebrow: eyebrow,
+        meta: meta,
+        onBack: onBack,
+      ),
+      body: ColoredBox(
+        color: BrandTokens.bg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            actionBar,
+            Expanded(child: calendarBody),
+          ],
+        ),
+      ),
     );
   }
 
@@ -373,8 +363,10 @@ class CalendarScreenState extends State<CalendarScreen> {
     CalendarProvider calendar,
     Color roleColor,
     bool isReadOnly,
-    String? userId,
-  ) {
+    String? userId, {
+    Widget? legend,
+  }) {
+    _legend = legend;
     final twoPane = useTwoPaneLayout(context);
 
     return Column(
@@ -385,12 +377,13 @@ class CalendarScreenState extends State<CalendarScreen> {
             calendar.isEmpty &&
             !calendar.loadedFromApi)
           MaterialBanner(
-            content: Text(context.tr('Nie udało się załadować kalendarza. Sprawdź połączenie i spróbuj ponownie.'),
+            content: Text(
+              context.tr(
+                  'Nie udało się załadować kalendarza. Sprawdź połączenie i spróbuj ponownie.'),
             ),
             actions: [
               TextButton(
-                onPressed: () =>
-                    context.read<CalendarProvider>().load(),
+                onPressed: () => context.read<CalendarProvider>().load(),
                 child: Text(context.tr('Odśwież')),
               ),
             ],
@@ -531,6 +524,7 @@ class CalendarScreenState extends State<CalendarScreen> {
         highlightSelection ? _selectedDay : DateTime(1900, 1, 1);
     if (_viewMode == CalendarViewMode.week) {
       return CalendarWeekView(
+        legend: _legend,
         focusedDay: _focusedDay,
         selectedDay: selectedForUi,
         getSlotsForDay: calendar.getSlotsForDay,
@@ -586,6 +580,7 @@ class CalendarScreenState extends State<CalendarScreen> {
     VoidCallback? onDayPicked,
   }) {
     return GoogleStyleMonthCalendar(
+      legend: _legend,
       key: ValueKey(
         'cal-${calendar.slotsRevision}-'
         '${calendar.displaySlotCount}-'
@@ -617,9 +612,8 @@ class CalendarScreenState extends State<CalendarScreen> {
           _showDayDetailSheet(context, calendar, day, isReadOnly);
         }
       },
-      onEventDoubleTap: isReadOnly
-          ? null
-          : (event) => _showEditEventSheet(context, event),
+      onEventDoubleTap:
+          isReadOnly ? null : (event) => _showEditEventSheet(context, event),
       onMonthChanged: (month) {
         setState(() => _focusedDay = month);
       },
@@ -741,7 +735,10 @@ class CalendarScreenState extends State<CalendarScreen> {
           title: Text(context.tr('Zmiana grafiku wymaga akceptacji')),
           content: Text(
             calendar.hasActiveSchedule
-                ? context.tr('Obecny grafik pozostaje w mocy do czasu akceptacji nowej propozycji przez drugiego rodzica.') : context.tr('Masz już oczekującą propozycję grafiku. Nowa propozycja zastąpi poprzednią w oczekiwaniu.'),
+                ? context.tr(
+                    'Obecny grafik pozostaje w mocy do czasu akceptacji nowej propozycji przez drugiego rodzica.')
+                : context.tr(
+                    'Masz już oczekującą propozycję grafiku. Nowa propozycja zastąpi poprzednią w oczekiwaniu.'),
           ),
           actions: [
             TextButton(
@@ -765,7 +762,9 @@ class CalendarScreenState extends State<CalendarScreen> {
       await _refreshSwapMessaging(context);
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(
-          content: Text(context.tr('Grafik wysłany do akceptacji. Drugi rodzic zobaczy go w banerze kalendarza i w czacie.'),
+          content: Text(
+            context.tr(
+                'Grafik wysłany do akceptacji. Drugi rodzic zobaczy go w banerze kalendarza i w czacie.'),
           ),
           backgroundColor: AppTheme.successColor,
         ),
@@ -805,7 +804,9 @@ class CalendarScreenState extends State<CalendarScreen> {
         SnackBar(
           content: Text(
             approve
-                ? context.tr('Grafik zaakceptowany — kalendarz został zaktualizowany.') : context.tr('Propozycja grafiku została odrzucona.'),
+                ? context.tr(
+                    'Grafik zaakceptowany — kalendarz został zaktualizowany.')
+                : context.tr('Propozycja grafiku została odrzucona.'),
           ),
           backgroundColor: AppTheme.successColor,
         ),
@@ -814,7 +815,8 @@ class CalendarScreenState extends State<CalendarScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(
-          content: Text(context.tr(calendarActionError(error, 'odpowiedzi na grafik'))),
+          content: Text(
+              context.tr(calendarActionError(error, 'odpowiedzi na grafik'))),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -875,9 +877,8 @@ class CalendarScreenState extends State<CalendarScreen> {
                         isPending: isPending,
                         isReadOnly: isReadOnly,
                         onBeforeAction: () => Navigator.pop(ctx),
-                        onAddEvent: isReadOnly
-                            ? null
-                            : () => _addEvent(context),
+                        onAddEvent:
+                            isReadOnly ? null : () => _addEvent(context),
                       ),
                     ),
                   ),
@@ -951,5 +952,32 @@ class CalendarScreenState extends State<CalendarScreen> {
               appProvider.notifyMessages && !appProvider.highConflictMode,
           silent: true,
         );
+  }
+}
+
+/// Kwadratowy przycisk akcji kalendarza (brand; obrys lub wypełnienie).
+class _CalendarActionButton extends StatelessWidget {
+  final String label;
+  final bool leadingPlus;
+  final bool filled;
+  final VoidCallback onPressed;
+
+  const _CalendarActionButton({
+    required this.label,
+    required this.filled,
+    required this.onPressed,
+    this.leadingPlus = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BrandButton(
+      label: label,
+      onPressed: onPressed,
+      leadingPlus: leadingPlus,
+      horizontalPadding: 10,
+      variant:
+          filled ? BrandButtonVariant.primary : BrandButtonVariant.secondary,
+    );
   }
 }

@@ -4,6 +4,7 @@ import '../../../../models/models.dart';
 import '../../../../theme/brand_text.dart';
 import '../../../../theme/brand_tokens.dart';
 import '../../../../utils/demo_time.dart';
+import '../../../../widgets/google_style_month_calendar.dart';
 import '../calendar_helpers.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -18,8 +19,12 @@ class CalendarWeekView extends StatelessWidget {
   final VoidCallback? onNextWeek;
   final VoidCallback? onTodayPressed;
 
+  /// Opcjonalna legenda (Mama/Tata) w rzędzie z przyciskiem „Dziś”.
+  final Widget? legend;
+
   const CalendarWeekView({
     super.key,
+    this.legend,
     required this.focusedDay,
     required this.selectedDay,
     required this.getSlotsForDay,
@@ -38,57 +43,36 @@ class CalendarWeekView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BrandTokens.space4,
-            BrandTokens.space8,
-            BrandTokens.space8,
-            BrandTokens.space8,
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.chevron_left),
-                tooltip: context.tr('Poprzedni tydzień'),
-                onPressed: onPreviousWeek,
-                color: BrandTokens.ink,
-              ),
-              Expanded(
-                child: Text(
-                  weekRangeLabel(days),
-                  textAlign: TextAlign.center,
-                  style: BrandText.hero.copyWith(
-                    color: BrandTokens.ink,
-                    fontSize: 22,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.chevron_right),
-                tooltip: context.tr('Następny tydzień'),
-                onPressed: onNextWeek,
-                color: BrandTokens.ink,
-              ),
-              if (onTodayPressed != null)
-                TextButton(
-                  onPressed: onTodayPressed,
-                  style: TextButton.styleFrom(
-                    foregroundColor: BrandTokens.action,
-                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-                  ),
-                  child: Text(
-                    context.tr('Dziś'),
-                    style: BrandText.button.copyWith(color: BrandTokens.action),
-                  ),
-                ),
-            ],
-          ),
+        CalendarPeriodNavRow(
+          label: weekRangeLabel(days),
+          previousTooltip: context.tr('Poprzedni tydzień'),
+          nextTooltip: context.tr('Następny tydzień'),
+          onPrevious: onPreviousWeek ?? () {},
+          onNext: onNextWeek ?? () {},
+        ),
+        CalendarLegendTodayRow(
+          legend: legend,
+          onTodayPressed: onTodayPressed,
         ),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
+            // Bez sprężystego odbicia przy przewijaniu.
+            physics: const ClampingScrollPhysics(),
+            // Dolny odstęp = wysokość paska nawigacji + bezpieczny obszar
+            // (MediaQuery z Scaffold), żeby niedziela i dolna linia były
+            // w pełni widoczne po przewinięciu do końca.
+            padding: EdgeInsets.fromLTRB(
+              BrandTokens.gutter,
+              0,
+              BrandTokens.gutter,
+              MediaQuery.paddingOf(context).bottom + BrandTokens.space16,
+            ),
             itemCount: days.length,
-            separatorBuilder: (_, __) => const SizedBox(height: BrandTokens.space4),
+            separatorBuilder: (_, __) => const Divider(
+              height: 1,
+              thickness: 1,
+              color: BrandTokens.lineColor,
+            ),
             itemBuilder: (context, index) {
               final day = days[index];
               final slots = getSlotsForDay(day);
@@ -99,13 +83,25 @@ class CalendarWeekView extends StatelessWidget {
               final isSelected = day.year == selectedDay.year &&
                   day.month == selectedDay.month &&
                   day.day == selectedDay.day;
-              return _WeekDayRow(
+              const edge = BorderSide(color: BrandTokens.lineColor, width: 1);
+              final row = _WeekDayRow(
                 day: day,
                 slots: slots,
                 events: events,
                 isToday: isToday,
                 isSelected: isSelected,
                 onTap: () => onDaySelected(day),
+              );
+              // Zewnętrzne linie: nad pierwszym i pod ostatnim dniem tygodnia.
+              return DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: index == 0 ? edge : BorderSide.none,
+                    bottom: index == days.length - 1 ? edge : BorderSide.none,
+                  ),
+                ),
+                child: row,
               );
             },
           ),
@@ -136,16 +132,12 @@ class _WeekDayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final slot = slots.isNotEmpty ? slots.first : null;
     final isParentA = slot?.custodian == UserRole.parentA;
-    final softFill = slot == null
-        ? BrandTokens.bg
-        : (isParentA ? BrandTokens.parentASoft : BrandTokens.parentB);
     final parentLabel = slot == null
         ? null
         : (isParentA ? context.tr('Mama') : context.tr('Tata'));
-    final parentStrong =
-        isParentA ? BrandTokens.parentA : BrandTokens.parentB;
-    final parentFg =
-        isParentA ? BrandTokens.creamLight : BrandTokens.olive;
+    // Mały kwadracik w kolorze rodzica (jak w siatce miesiąca i legendzie).
+    final parentSwatch =
+        isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB;
 
     final eventLabels = events.take(3).map((e) => e.title).toList();
     if (events.length > 3) {
@@ -161,19 +153,16 @@ class _WeekDayRow extends StatelessWidget {
         if (events.isNotEmpty) eventCountTagLabel(events.length),
       ].join(', '),
       child: Material(
-        color: softFill,
+        color: BrandTokens.bg,
         child: InkWell(
           onTap: onTap,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              border: Border.all(
-                color: isSelected
-                    ? BrandTokens.accent
-                    : isToday
-                        ? BrandTokens.brand
-                        : BrandTokens.lineColor,
-                width: isSelected ? 3 : (isToday ? 2 : 1),
-              ),
+              border: isSelected
+                  ? Border.all(color: BrandTokens.brand, width: 2)
+                  : isToday
+                      ? Border.all(color: BrandTokens.ink, width: 1.5)
+                      : null,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -183,43 +172,86 @@ class _WeekDayRow extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 96,
+                  Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${day.day}',
-                          style: BrandText.dateL.copyWith(
-                            color: BrandTokens.olive,
-                            fontSize: 28,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Dziś: numer w kolorze marki, pogrubiony (bez tła).
+                            Text(
+                              '${day.day}',
+                              style: BrandText.hero.copyWith(
+                                color: isToday
+                                    ? BrandTokens.brand
+                                    : BrandTokens.ink,
+                                fontSize: 28,
+                                fontWeight:
+                                    isToday ? FontWeight.w700 : FontWeight.w400,
+                                fontVariations: [
+                                  const FontVariation('opsz', 28),
+                                  FontVariation('wght', isToday ? 700 : 400),
+                                ],
+                                height: 1.15,
+                              ),
+                            ),
+                            if (parentLabel != null)
+                              Flexible(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: BoxDecoration(
+                                          color: parentSwatch,
+                                          border: Border.all(
+                                            color: BrandTokens.brand,
+                                            width: 1,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          parentLabel.toUpperCase(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: BrandText.small.copyWith(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            fontVariations: const [
+                                              FontVariation('wght', 600),
+                                            ],
+                                            letterSpacing: 0.6,
+                                            color: BrandTokens.ink,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         Text(
                           weekdayShortLabel(day),
                           style: BrandText.small.copyWith(
+                            fontSize: 12,
                             color: BrandTokens.muted,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: BrandTokens.space16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (parentLabel != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            color: parentStrong,
-                            child: Text(
-                              parentLabel.toUpperCase(),
-                              style: BrandText.tag.copyWith(color: parentFg),
-                            ),
-                          ),
                         if (eventLabels.isNotEmpty) ...[
                           const SizedBox(height: BrandTokens.space8),
                           ...eventLabels.map(

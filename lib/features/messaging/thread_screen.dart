@@ -18,6 +18,7 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
+import 'widgets/chat_brand_line.dart';
 import 'widgets/chat_scroll_to_bottom_button.dart';
 import 'widgets/e2e_chat_gate.dart';
 import 'widgets/thread_messages_list.dart';
@@ -236,8 +237,9 @@ class ThreadScreenState extends State<ThreadScreen> {
               color: BrandTokens.bg,
               child: SafeArea(
                 bottom: false,
-                child: Stack(
-                  clipBehavior: Clip.none,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -274,6 +276,7 @@ class ThreadScreenState extends State<ThreadScreen> {
                                   style: BrandText.hero.copyWith(
                                     color: BrandTokens.ink,
                                     fontSize: 26,
+                                    fontWeight: FontWeight.w400,
                                     height: 1.1,
                                     letterSpacing: -0.26,
                                   ),
@@ -328,23 +331,10 @@ class ThreadScreenState extends State<ThreadScreen> {
                         ],
                       ),
                     ),
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: SizedBox(
-                        height: 2,
-                        child: ColoredBox(color: BrandTokens.lineColor),
-                      ),
-                    ),
-                    const Positioned(
-                      left: 0,
-                      bottom: -3,
-                      child: SizedBox(
-                        width: 16,
-                        height: 8,
-                        child: ColoredBox(color: BrandTokens.accent),
-                      ),
+                    const ChatBrandLine(
+                      lineHeight: 2,
+                      markerWidth: 16,
+                      markerHeight: 8,
                     ),
                   ],
                 ),

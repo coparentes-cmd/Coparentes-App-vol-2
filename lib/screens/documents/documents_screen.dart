@@ -6,9 +6,10 @@ import '../../providers/app_provider.dart';
 import '../../providers/documents_provider.dart';
 import '../../services/document_attachment_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/file_download.dart';
-import '../../utils/layout_utils.dart';
+import '../../widgets/brand_page_header.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
@@ -43,8 +44,21 @@ String _documentCategoryLabel(String category) {
   }
 }
 
+String _documentsCountLabel(int count) {
+  if (count == 1) return 'dokument';
+  final mod10 = count % 10;
+  final mod100 = count % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return 'dokumenty';
+  }
+  return 'dokumentów';
+}
+
 class DocumentsScreen extends StatefulWidget {
-  const DocumentsScreen({super.key});
+  /// Strzałka ← w nagłówku (powrót do poprzedniej zakładki).
+  final VoidCallback? onBack;
+
+  const DocumentsScreen({super.key, this.onBack});
 
   @override
   State<DocumentsScreen> createState() => _DocumentsScreenState();
@@ -77,237 +91,230 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             .where((document) => document.category == _selectedCategory)
             .toList();
 
-    // Match Finanse / Kalendarz navy height (title row + second row).
-    final titleRowHeight = parentTabResolvedHeaderHeight(
-      context,
-      ParentTabScaffold.toolbarHeight,
-    );
-    final secondRowHeight = parentTabResolvedTabBarHeight(context);
+    final eyebrow = (workspace?.name.trim() ?? '').toUpperCase();
+    final totalCount = documentsProvider.documents.length;
+    final meta = totalCount > 0
+        ? '${context.tr('Sejf rodzinny')} · $totalCount ${context.tr(_documentsCountLabel(totalCount))}'
+        : context.tr('Sejf rodzinny');
+    final onBack = widget.onBack;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return ParentTabScaffold(
-      headerHeight: titleRowHeight + secondRowHeight,
-      header: Column(
-        children: [
-          SizedBox(
-            height: titleRowHeight,
-            child: AppBar(
-              primary: false,
-              automaticallyImplyLeading: false,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              backgroundColor: Colors.transparent,
-              foregroundColor: BrandTokens.ink,
-              toolbarHeight: titleRowHeight,
-              title: Text(
-                context.tr('Dokumenty'),
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(color: BrandTokens.ink),
+      headerColor: BrandTokens.highlight,
+      extraTopGap: kBrandPageHeaderTopGap,
+      headerHeight: brandPageHeaderHeight(
+        context,
+        hasBack: onBack != null,
+        hasEyebrow: eyebrow.isNotEmpty,
+        hasMeta: true,
+      ),
+      header: BrandPageHeader(
+        title: context.tr('Dokumenty'),
+        eyebrow: eyebrow,
+        meta: meta,
+        onBack: onBack,
+      ),
+      body: ColoredBox(
+        color: BrandTokens.bg,
+        child: RefreshIndicator(
+          color: BrandTokens.brand,
+          onRefresh: () => documentsProvider.load(viewerUserId: viewerUserId),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              0,
+              BrandTokens.space12,
+              0,
+              bottomInset + BrandTokens.space24,
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BrandTokens.gutter,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: BrandActionButton(
+                    label: context.tr('Dodaj dokument'),
+                    leadingPlus: true,
+                    onPressed: () {
+                      if (documentsProvider.isLoading) return;
+                      _showUploadSheet(context, workspace, viewerUserId);
+                    },
+                  ),
+                ),
               ),
-              actions: [
-                ParentHeaderActionButton(
-                  label: context.tr('Dodaj dokument'),
-                  onPressed: documentsProvider.isLoading
-                      ? null
-                      : () => _showUploadSheet(
-                            context,
-                            workspace,
-                            viewerUserId,
+              const SizedBox(height: BrandTokens.space12),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BrandTokens.gutter,
+                ),
+                child: Text(
+                  context.tr(
+                    'Przechowuj umowy, dokumenty szkolne, medyczne i wspólne pliki — w jednym miejscu.',
+                  ),
+                  style: BrandText.s.copyWith(
+                    color: BrandTokens.muted,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              if (documentsProvider.error != null) ...[
+                const SizedBox(height: BrandTokens.space12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.gutter,
+                  ),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: BrandTokens.bg,
+                      border: Border.fromBorderSide(
+                        BorderSide(
+                          color: BrandTokens.error,
+                          width: BrandTokens.lineWidth,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(BrandTokens.space12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            color: BrandTokens.error,
+                            size: 20,
                           ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              documentsProvider.error!,
+                              style: BrandText.s.copyWith(
+                                color: BrandTokens.error,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ],
-            ),
-          ),
-          SizedBox(height: secondRowHeight),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => documentsProvider.load(viewerUserId: viewerUserId),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3E5F7),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFEBD3F2)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr('Sejf rodzinny'),
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF6A1B7A),
-                    ),
+              const SizedBox(height: BrandTokens.space16),
+              SizedBox(
+                height: 36,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.gutter,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.tr(
-                      'Przechowuj umowy, dokumenty szkolne, medyczne i wspólne pliki — w jednym miejscu.',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textSecondary,
-                    ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0;
+                          i < _documentCategoryValues.length;
+                          i++) ...[
+                        if (i > 0) const SizedBox(width: BrandTokens.space8),
+                        _DocumentFilterChip(
+                          label: context.tr(
+                            _documentCategoryLabel(_documentCategoryValues[i]),
+                          ),
+                          selected:
+                              _selectedCategory == _documentCategoryValues[i],
+                          onTap: () => setState(
+                            () =>
+                                _selectedCategory = _documentCategoryValues[i],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ),
-            ),
-            if (documentsProvider.error != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFDECEC),
-                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.error_outline,
-                        color: Color(0xFFB71C1C), size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
+              ),
+              if (_selectedCategory == FamilyDocument.privateCategory) ...[
+                const SizedBox(height: BrandTokens.space12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.gutter,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.lock_outline,
+                          size: 18,
+                          color: BrandTokens.ink,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          context.tr(
+                            'Dokumenty prywatne widzi tylko osoba, która je dodała.',
+                          ),
+                          style: BrandText.s.copyWith(
+                            color: BrandTokens.muted,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: BrandTokens.space16),
+              if (documentsProvider.isLoading && documents.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(BrandTokens.space24),
+                    child: CircularProgressIndicator(color: BrandTokens.brand),
+                  ),
+                )
+              else if (documents.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.gutter,
+                  ),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          color: BrandTokens.brand,
+                          width: BrandTokens.lineWidth,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: BrandTokens.space24,
+                      ),
                       child: Text(
-                        documentsProvider.error!,
-                        style: const TextStyle(
-                          color: Color(0xFFB71C1C),
-                          fontSize: 13,
+                        context.tr(
+                          'Brak dokumentów w tej kategorii. Dodaj pierwszy plik.',
                         ),
+                        style: BrandText.s.copyWith(color: BrandTokens.muted),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ],
-            SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _documentCategoryValues
-                  .map(
-                    (category) => ChoiceChip(
-                      label: Text(context.tr(_documentCategoryLabel(category))),
-                      selected: _selectedCategory == category,
-                      onSelected: (_) {
-                        setState(() => _selectedCategory = category);
-                      },
-                    ),
-                  )
-                  .toList(),
-            ),
-            if (_selectedCategory == FamilyDocument.privateCategory) ...[
-              SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.purpleColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppTheme.purpleColor.withValues(alpha: 0.2),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.lock_outline, size: 18, color: AppTheme.purpleColor),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(context.tr('Dokumenty prywatne widzi tylko osoba, która je dodała.'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                )
+              else
+                for (var i = 0; i < documents.length; i++)
+                  _DocumentRow(
+                    document: documents[i],
+                    isFirst: i == 0,
+                    meta:
+                        '${context.tr(_documentCategoryLabel(documents[i].category))} · ${documents[i].childName ?? 'Rodzina'} · ${context.tr(_formatRelative(documents[i].updatedAt))}',
+                    canDelete: documents[i].isPrivate &&
+                        viewerUserId != null &&
+                        documents[i].uploadedById == viewerUserId,
+                    onOpen: () => _openDocument(context, documents[i]),
+                    onDelete: () =>
+                        _confirmDeleteDocument(context, documents[i]),
+                  ),
             ],
-            SizedBox(height: 16),
-            if (documentsProvider.isLoading && documents.isEmpty)
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (documents.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: AppTheme.softShadow,
-                      ),
-                      child: const Icon(
-                        Icons.folder_open_outlined,
-                        size: 32,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.tr(
-                        'Brak dokumentów w tej kategorii. Dodaj pierwszy plik.',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              ...documents.map(
-                (document) {
-                  final canDelete = document.isPrivate &&
-                      viewerUserId != null &&
-                      document.uploadedById == viewerUserId;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      leading: Icon(
-                        document.isPrivate
-                            ? Icons.lock_outline
-                            : Icons.description_outlined,
-                        color: document.isPrivate
-                            ? AppTheme.purpleColor
-                            : AppTheme.textSecondary,
-                      ),
-                      title: Text(document.title),
-                      subtitle: Text(
-                        '${context.tr(_documentCategoryLabel(document.category))} · ${document.childName ?? 'Rodzina'} · ${context.tr(_formatRelative(document.updatedAt))}',
-                      ),
-                      trailing: canDelete
-                          ? IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: AppTheme.errorColor,
-                              ),
-                              tooltip: context.tr('Usuń'),
-                              onPressed: () =>
-                                  _confirmDeleteDocument(context, document),
-                            )
-                          : const Icon(Icons.chevron_right),
-                      onTap: () => _openDocument(context, document),
-                    ),
-                  );
-                },
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -377,7 +384,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     );
   }
 
-  Future<void> _openDocument(BuildContext context, FamilyDocument document) async {
+  Future<void> _openDocument(
+      BuildContext context, FamilyDocument document) async {
     if (document.fileUrl != null && document.fileUrl!.isNotEmpty) {
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(content: Text('Link: ${document.fileUrl}')),
@@ -447,12 +455,171 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   String _formatRelative(DateTime date) {
     final diff = DateTime.now().difference(date);
     if (diff.inDays >= 1) {
-      return diff.inDays == 1 ? context.tr('1 dzień temu') : '${diff.inDays} dni temu';
+      return diff.inDays == 1
+          ? context.tr('1 dzień temu')
+          : '${diff.inDays} dni temu';
     }
     if (diff.inHours >= 1) {
       return diff.inHours == 1 ? '1 godz. temu' : '${diff.inHours} godz. temu';
     }
     return 'dziś';
+  }
+}
+
+/// Filtr kategorii — osobny kwadratowy prostokąt jak filtry Czatu.
+class _DocumentFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DocumentFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? BrandTokens.onBrand : BrandTokens.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? BrandTokens.brand : BrandTokens.bg,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(
+            color: BrandTokens.lineColor,
+            width: BrandTokens.lineWidth,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: BrandText.s.copyWith(
+                  color: fg,
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  height: 1.0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Wiersz dokumentu na tle strony: linia marki 1 px u dołu (i u góry nad
+/// pierwszym), ikona pliku, tytuł Newsreader, meta Hanken, strzałka →.
+class _DocumentRow extends StatelessWidget {
+  final FamilyDocument document;
+  final bool isFirst;
+  final String meta;
+  final bool canDelete;
+  final VoidCallback onOpen;
+  final VoidCallback onDelete;
+
+  const _DocumentRow({
+    required this.document,
+    required this.isFirst,
+    required this.meta,
+    required this.canDelete,
+    required this.onOpen,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const line = BorderSide(
+      color: BrandTokens.brand,
+      width: BrandTokens.lineWidth,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: isFirst ? line : BorderSide.none,
+            bottom: line,
+          ),
+        ),
+        child: InkWell(
+          onTap: onOpen,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(vertical: BrandTokens.space12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    document.isPrivate
+                        ? Icons.lock_outline
+                        : Icons.description_outlined,
+                    size: 22,
+                    color: BrandTokens.ink,
+                  ),
+                  const SizedBox(width: BrandTokens.space12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          document.title,
+                          style: BrandText.hero.copyWith(
+                            color: BrandTokens.ink,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w400,
+                            fontVariations: const [
+                              FontVariation('opsz', 22),
+                              FontVariation('wght', 400),
+                            ],
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          meta,
+                          style: BrandText.s.copyWith(
+                            color: BrandTokens.muted,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: BrandTokens.space8),
+                  if (canDelete)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: BrandTokens.error,
+                      ),
+                      tooltip: context.tr('Usuń'),
+                      onPressed: onDelete,
+                    )
+                  else
+                    ExcludeSemantics(
+                      child: Text(
+                        '→',
+                        style: BrandText.l.copyWith(color: BrandTokens.brand),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -498,7 +665,8 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
       setState(() {
         _pendingFile = picked;
         if (_titleController.text.trim().isEmpty) {
-          _titleController.text = defaultDocumentTitleFromFileName(picked.fileName);
+          _titleController.text =
+              defaultDocumentTitleFromFileName(picked.fileName);
         }
       });
     } catch (error) {
@@ -534,14 +702,14 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
     setState(() => _isSaving = true);
     final provider = context.read<DocumentsProvider>();
     final created = await provider.uploadDocument(
-          title: title,
-          category: _category,
-          childId: _childId,
-          fileName: _pendingFile!.fileName,
-          mimeType: _pendingFile!.mimeType,
-          contentBase64: _pendingFile!.contentBase64,
-          uploadedById: widget.viewerUserId,
-        );
+      title: title,
+      category: _category,
+      childId: _childId,
+      fileName: _pendingFile!.fileName,
+      mimeType: _pendingFile!.mimeType,
+      contentBase64: _pendingFile!.contentBase64,
+      uploadedById: widget.viewerUserId,
+    );
     if (!mounted) {
       return;
     }
@@ -574,7 +742,8 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(context.tr('Dodaj dokument'),
+            Text(
+              context.tr('Dodaj dokument'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             SizedBox(height: 16),
@@ -582,7 +751,8 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
               if (_isPicking)
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  child:
+                      Center(child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               else ...[
                 SizedBox(
@@ -603,7 +773,9 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                   ),
                 ),
                 SizedBox(height: 8),
-                Text(context.tr('Obsługiwane formaty: JPG, PNG, PDF, DOC, DOCX, TXT (max 5 MB).'),
+                Text(
+                  context.tr(
+                      'Obsługiwane formaty: JPG, PNG, PDF, DOC, DOCX, TXT (max 5 MB).'),
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
@@ -650,7 +822,9 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                 SizedBox(height: 12),
               ],
               TextButton.icon(
-                onPressed: _isSaving ? null : () => setState(() => _pendingFile = null),
+                onPressed: _isSaving
+                    ? null
+                    : () => setState(() => _pendingFile = null),
                 icon: const Icon(Icons.refresh),
                 label: Text(context.tr('Wybierz inny plik')),
               ),
@@ -688,8 +862,8 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                 SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
                   initialValue: _childId,
-                  decoration:
-                      InputDecoration(labelText: context.tr('Dziecko (opcjonalnie)')),
+                  decoration: InputDecoration(
+                      labelText: context.tr('Dziecko (opcjonalnie)')),
                   items: [
                     DropdownMenuItem<String?>(
                       value: null,

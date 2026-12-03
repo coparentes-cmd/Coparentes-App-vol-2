@@ -8,6 +8,7 @@ import '../theme/brand_text.dart';
 import '../theme/brand_tokens.dart';
 import '../utils/calendar_date_utils.dart';
 import '../utils/demo_time.dart';
+import 'brand_button.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 String _eventCountTagLabel(int count) {
@@ -60,8 +61,12 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
   final ValueChanged<DateTime> onMonthChanged;
   final VoidCallback onTodayPressed;
 
+  /// Opcjonalna legenda (Mama/Tata) w rzędzie z przyciskiem „Dziś”.
+  final Widget? legend;
+
   const GoogleStyleMonthCalendar({
     super.key,
+    this.legend,
     required this.focusedDay,
     required this.selectedDay,
     required this.accentColor,
@@ -77,7 +82,8 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
   });
 
   @override
-  State<GoogleStyleMonthCalendar> createState() => _GoogleStyleMonthCalendarState();
+  State<GoogleStyleMonthCalendar> createState() =>
+      _GoogleStyleMonthCalendarState();
 }
 
 class _GoogleStyleMonthCalendarState extends State<GoogleStyleMonthCalendar> {
@@ -151,16 +157,15 @@ class _GoogleStyleMonthCalendarState extends State<GoogleStyleMonthCalendar> {
             onNext: () => widget.onMonthChanged(
               DateTime(widget.focusedDay.year, widget.focusedDay.month + 1, 1),
             ),
+          ),
+          CalendarLegendTodayRow(
+            legend: widget.legend,
             onTodayPressed: widget.onTodayPressed,
           ),
           Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: BrandTokens.bg,
-                border: Border.all(
-                  color: BrandTokens.lineColor,
-                  width: BrandTokens.lineWidth,
-                ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: BrandTokens.gutter - 1.5,
               ),
               child: PageView.builder(
                 controller: _pageController,
@@ -224,17 +229,14 @@ class _MonthGrid extends StatelessWidget {
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
         final daysOfWeekHeight = (30.0 * textScale).clamp(30.0, 56.0);
-        final availableHeight = constraints.maxHeight.isFinite
-            ? constraints.maxHeight
-            : 600.0;
+        final availableHeight =
+            constraints.maxHeight.isFinite ? constraints.maxHeight : 600.0;
         // Never force a min taller than the parent — that caused
         // "BOTTOM OVERFLOWED BY … PIXELS" when the selected-day card
         // left the month grid with less vertical space.
-        final rawRow =
-            (availableHeight - daysOfWeekHeight) / 6;
-        final rowHeight = rawRow.isFinite && rawRow > 0
-            ? rawRow.clamp(1.0, 96.0)
-            : 48.0;
+        final rawRow = (availableHeight - daysOfWeekHeight) / 6;
+        final rowHeight =
+            rawRow.isFinite && rawRow > 0 ? rawRow.clamp(1.0, 96.0) : 48.0;
         final maxVisibleEvents = _maxVisibleEventsForRowHeight(rowHeight);
 
         Widget dayCell({
@@ -260,70 +262,63 @@ class _MonthGrid extends StatelessWidget {
         }
 
         return TableCalendar<void>(
-      firstDay: DateTime.now().subtract(const Duration(days: 365)),
-      lastDay: DateTime.now().add(const Duration(days: 730)),
-      focusedDay: month,
-      selectedDayPredicate: (day) => isSameDay(day, selectedDay),
-      locale: Localizations.localeOf(context).languageCode == 'en'
-          ? 'en_GB'
-          : 'pl_PL',
-      startingDayOfWeek: StartingDayOfWeek.monday,
-      availableGestures: AvailableGestures.none,
-      pageAnimationEnabled: false,
-      sixWeekMonthsEnforced: true,
-      daysOfWeekHeight: daysOfWeekHeight,
-      rowHeight: rowHeight,
-      onDaySelected: (selected, focused) => onDaySelected(selected),
-      headerVisible: false,
-      calendarBuilders: CalendarBuilders<void>(
-        defaultBuilder: (context, day, focused) => dayCell(
-          day: day,
-          isSelected: isSameDay(day, selectedDay),
-          isOutside: day.month != month.month,
-        ),
-        todayBuilder: (context, day, focused) => dayCell(
-          day: day,
-          isSelected: isSameDay(day, selectedDay),
-          isOutside: day.month != month.month,
-        ),
-        selectedBuilder: (context, day, focused) => dayCell(
-          day: day,
-          isSelected: true,
-          isOutside: day.month != month.month,
-        ),
-        outsideBuilder: (context, day, focused) => dayCell(
-          day: day,
-          isSelected: isSameDay(day, selectedDay),
-          isOutside: true,
-        ),
-      ),
-      calendarStyle: CalendarStyle(
-        cellMargin: EdgeInsets.zero,
-        cellPadding: EdgeInsets.zero,
-        tablePadding: EdgeInsets.zero,
-        tableBorder: TableBorder(
-          horizontalInside: BorderSide(
-            color: BrandTokens.lineColor,
-            width: BrandTokens.lineWidth,
+          firstDay: DateTime.now().subtract(const Duration(days: 365)),
+          lastDay: DateTime.now().add(const Duration(days: 730)),
+          focusedDay: month,
+          selectedDayPredicate: (day) => isSameDay(day, selectedDay),
+          locale: Localizations.localeOf(context).languageCode == 'en'
+              ? 'en_GB'
+              : 'pl_PL',
+          startingDayOfWeek: StartingDayOfWeek.monday,
+          availableGestures: AvailableGestures.none,
+          pageAnimationEnabled: false,
+          sixWeekMonthsEnforced: true,
+          daysOfWeekHeight: daysOfWeekHeight,
+          rowHeight: rowHeight,
+          onDaySelected: (selected, focused) => onDaySelected(selected),
+          headerVisible: false,
+          calendarBuilders: CalendarBuilders<void>(
+            defaultBuilder: (context, day, focused) => dayCell(
+              day: day,
+              isSelected: isSameDay(day, selectedDay),
+              isOutside: day.month != month.month,
+            ),
+            todayBuilder: (context, day, focused) => dayCell(
+              day: day,
+              isSelected: isSameDay(day, selectedDay),
+              isOutside: day.month != month.month,
+            ),
+            selectedBuilder: (context, day, focused) => dayCell(
+              day: day,
+              isSelected: true,
+              isOutside: day.month != month.month,
+            ),
+            outsideBuilder: (context, day, focused) => dayCell(
+              day: day,
+              isSelected: isSameDay(day, selectedDay),
+              isOutside: true,
+            ),
           ),
-          verticalInside: BorderSide(
-            color: BrandTokens.lineColor,
-            width: BrandTokens.lineWidth,
+          calendarStyle: CalendarStyle(
+            // Kafelki z odstępem 3 px zamiast linii siatki (plansza F-v3).
+            cellMargin: EdgeInsets.zero,
+            cellPadding: EdgeInsets.zero,
+            tablePadding: EdgeInsets.zero,
+            outsideDaysVisible: true,
           ),
-        ),
-        outsideDaysVisible: true,
-      ),
-      daysOfWeekStyle: DaysOfWeekStyle(
-        weekdayStyle: BrandText.small.copyWith(
-          fontWeight: FontWeight.w600,
-          color: BrandTokens.muted,
-        ),
-        weekendStyle: BrandText.small.copyWith(
-          fontWeight: FontWeight.w600,
-          color: BrandTokens.muted,
-        ),
-      ),
-    );
+          daysOfWeekStyle: DaysOfWeekStyle(
+            weekdayStyle: BrandText.small.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: BrandTokens.muted,
+            ),
+            weekendStyle: BrandText.small.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: BrandTokens.muted,
+            ),
+          ),
+        );
       },
     );
   }
@@ -333,58 +328,21 @@ class _MonthHeader extends StatelessWidget {
   final DateTime focusedDay;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final VoidCallback onTodayPressed;
 
   const _MonthHeader({
     required this.focusedDay,
     required this.onPrevious,
     required this.onNext,
-    required this.onTodayPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: BrandTokens.bg,
-      padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            tooltip: context.tr('Poprzedni miesiąc'),
-            onPressed: onPrevious,
-            color: BrandTokens.ink,
-          ),
-          Expanded(
-            child: Text(
-              _formatMonthYear(context, focusedDay),
-              textAlign: TextAlign.center,
-              style: BrandText.hero.copyWith(
-                color: BrandTokens.ink,
-                fontSize: 28,
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            tooltip: context.tr('Następny miesiąc'),
-            onPressed: onNext,
-            color: BrandTokens.ink,
-          ),
-          TextButton(
-            onPressed: onTodayPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: BrandTokens.action,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-            ),
-            child: Text(
-              context.tr('Dziś'),
-              style: BrandText.button.copyWith(color: BrandTokens.action),
-            ),
-          ),
-        ],
-      ),
+    return CalendarPeriodNavRow(
+      label: _formatMonthYear(context, focusedDay),
+      previousTooltip: context.tr('Poprzedni miesiąc'),
+      nextTooltip: context.tr('Następny miesiąc'),
+      onPrevious: onPrevious,
+      onNext: onNext,
     );
   }
 
@@ -454,104 +412,107 @@ class _DayCell extends StatelessWidget {
           slots.first.custodian == UserRole.parentA
               ? context.tr('U Mamy')
               : context.tr('U Taty'),
-        if (sortedEvents.isNotEmpty)
-          _eventCountTagLabel(sortedEvents.length),
+        if (sortedEvents.isNotEmpty) _eventCountTagLabel(sortedEvents.length),
       ].join(', '),
       child: GestureDetector(
         onTap: _handleDayTap,
         behavior: HitTestBehavior.opaque,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: _cellBackground(),
-            border: isSelected
-                ? Border.all(color: BrandTokens.accent, width: 3)
-                : isToday
-                    ? Border.all(color: BrandTokens.brand, width: 2)
-                    : null,
-          ),
-          child: Opacity(
-            opacity: isOutside ? 0.4 : 1,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _DayNumber(
-                            day: day.day,
-                            isToday: isToday,
-                            isOutside: isOutside,
-                          ),
-                          if (isException)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 2),
-                              child: Icon(
-                                Icons.star,
-                                size: 10,
-                                color: isOutside
-                                    ? BrandTokens.muted
-                                    : BrandTokens.warn,
-                              ),
+        child: Padding(
+          padding: const EdgeInsets.all(1.5),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _cellBackground(),
+              border: isSelected
+                  ? Border.all(color: BrandTokens.brand, width: 2)
+                  : isToday
+                      ? Border.all(color: BrandTokens.ink, width: 1.5)
+                      : null,
+            ),
+            child: Opacity(
+              opacity: isOutside ? 0.4 : 1,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _DayNumber(
+                              day: day.day,
+                              isToday: isToday,
+                              isOutside: isOutside,
                             ),
-                          if (hasPending)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 2),
-                              child: Container(
-                                width: 6,
-                                height: 6,
-                                color: isOutside
-                                    ? BrandTokens.muted
-                                    : BrandTokens.warn,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ClipRect(
-                      child: ListView(
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          if (tagLabel != null)
-                            _EventTag(label: tagLabel)
-                          else ...[
-                            ...visibleEvents.map(
-                              (event) => _EventChip(
-                                event: event,
-                                onDoubleTap: onEventDoubleTap == null
-                                    ? null
-                                    : () => onEventDoubleTap!(event),
-                              ),
-                            ),
-                            if (hiddenCount > 0)
+                            if (isException)
                               Padding(
-                                padding: const EdgeInsets.only(left: 2, top: 1),
-                                child: Text(
-                                  '+$hiddenCount',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: BrandText.tag.copyWith(
-                                    color: isOutside
-                                        ? BrandTokens.muted
-                                        : BrandTokens.ink,
-                                  ),
+                                padding: const EdgeInsets.only(left: 2),
+                                child: Icon(
+                                  Icons.star,
+                                  size: 10,
+                                  color: isOutside
+                                      ? BrandTokens.muted
+                                      : BrandTokens.warn,
+                                ),
+                              ),
+                            if (hasPending)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 2),
+                                child: Container(
+                                  width: 6,
+                                  height: 6,
+                                  color: isOutside
+                                      ? BrandTokens.muted
+                                      : BrandTokens.warn,
                                 ),
                               ),
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: ClipRect(
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            if (tagLabel != null)
+                              _EventTag(label: tagLabel)
+                            else ...[
+                              ...visibleEvents.map(
+                                (event) => _EventChip(
+                                  event: event,
+                                  onDoubleTap: onEventDoubleTap == null
+                                      ? null
+                                      : () => onEventDoubleTap!(event),
+                                ),
+                              ),
+                              if (hiddenCount > 0)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 2, top: 1),
+                                  child: Text(
+                                    '+$hiddenCount',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: BrandText.tag.copyWith(
+                                      color: isOutside
+                                          ? BrandTokens.muted
+                                          : BrandTokens.ink,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -566,7 +527,7 @@ class _DayCell extends StatelessWidget {
     }
     final isParentA = slots.first.custodian == UserRole.parentA;
     // Parent B day fill = parentB (Variant A); soft kept for other chrome.
-    return isParentA ? BrandTokens.parentASoft : BrandTokens.parentB;
+    return isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB;
   }
 }
 
@@ -585,15 +546,19 @@ class _DayNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = isOutside ? BrandTokens.muted : BrandTokens.ink;
 
-    Widget child = Text(
-      '$day',
-      style: BrandText.small.copyWith(
-        fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
-        color: textColor,
-      ),
+    final style = BrandText.small.copyWith(
+      fontSize: 13,
+      fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
+      color: isToday && !isOutside ? BrandTokens.onBrand : textColor,
     );
-
-    return child;
+    if (isToday && !isOutside) {
+      return Container(
+        color: BrandTokens.ink,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        child: Text('$day', style: style),
+      );
+    }
+    return Text('$day', style: style);
   }
 }
 
@@ -652,5 +617,127 @@ class _EventChip extends StatelessWidget {
       return event.title;
     }
     return '$timePrefix ${event.title}';
+  }
+}
+
+/// Rząd nawigacji okresu: „‹  Grudzień 2026  ›” (Newsreader 26 w400).
+class CalendarPeriodNavRow extends StatelessWidget {
+  final String label;
+  final String previousTooltip;
+  final String nextTooltip;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  /// Rozmiar tytułu (Newsreader); 26 w Kalendarzu, mniej dla dłuższych etykiet.
+  final double fontSize;
+
+  const CalendarPeriodNavRow({
+    super.key,
+    this.fontSize = 26,
+    required this.label,
+    required this.previousTooltip,
+    required this.nextTooltip,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.space8,
+        BrandTokens.space4,
+        BrandTokens.space8,
+        0,
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            tooltip: previousTooltip,
+            onPressed: onPrevious,
+            color: BrandTokens.ink,
+          ),
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: BrandText.hero.copyWith(
+                color: BrandTokens.ink,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w400,
+                fontVariations: [
+                  FontVariation('opsz', fontSize),
+                  const FontVariation('wght', 400),
+                ],
+                height: 1.15,
+              ),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            tooltip: nextTooltip,
+            onPressed: onNext,
+            color: BrandTokens.ink,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rząd legendy (lewo) i kwadratowego przycisku „Dziś” z obrysem (prawo).
+class CalendarLegendTodayRow extends StatelessWidget {
+  final Widget? legend;
+  final VoidCallback? onTodayPressed;
+
+  const CalendarLegendTodayRow({
+    super.key,
+    this.legend,
+    this.onTodayPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final today = onTodayPressed;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BrandTokens.gutter,
+        BrandTokens.space4,
+        BrandTokens.gutter,
+        BrandTokens.space8,
+      ),
+      child: Row(
+        children: [
+          Expanded(child: legend ?? const SizedBox.shrink()),
+          if (today != null)
+            TextButton(
+              onPressed: today,
+              style: BrandButtonStyles.surface(
+                context,
+                background: BrandTokens.bg,
+                foreground: BrandTokens.ink,
+                side: const BorderSide(
+                  color: BrandTokens.ink,
+                  width: BrandTokens.lineWidth,
+                ),
+                variant: BrandButtonVariant.secondary,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(BrandTokens.tap, 36),
+              ),
+              child: Text(
+                context.tr('Dziś'),
+                style: BrandText.small.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: BrandTokens.ink,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

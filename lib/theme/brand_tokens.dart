@@ -61,6 +61,14 @@ abstract final class BrandTokens {
   /// `--parent-b-day` (Q2 open — keep until Kinga decides)
   static const Color parentBSoft = Color(0xFFD7F7F3);
 
+  /// Wypełnienie dnia rodzica A w kalendarzu (siatka, legenda, tydzień).
+  /// Jasny odcień marki na tle; ink 9.6:1, kontrast A/B 1.36:1.
+  static const Color calendarFillA = Color(0xFFBCD5D0);
+
+  /// Wypełnienie dnia rodzica B w kalendarzu — bardzo jasny turkus;
+  /// ink 13.1:1, odcieniem odróżnia się od tła [bg].
+  static const Color calendarFillB = Color(0xFFDFF5F3);
+
   // --- Dark ground (§3.2) ---
 
   static const Color darkGround = Color(0xFF115A51);

@@ -223,10 +223,19 @@ class _ParentDashboardState extends State<ParentDashboard> {
       ),
       FinanceScreen(
         key: _financeScreenKey,
+        onBack: () {
+          final previous = _tabHistory.pop() ?? 0;
+          setState(() => _selectedIndex = previous);
+        },
         openExpenseId: _pendingOpenExpenseId,
         openExpenseRequestId: _openExpenseRequestId,
       ),
-      const DocumentsScreen(),
+      DocumentsScreen(
+        onBack: () {
+          final previous = _tabHistory.pop() ?? 0;
+          setState(() => _selectedIndex = previous);
+        },
+      ),
       if (FeatureFlags.showExportsTab) const ExportsScreen(),
     ];
 
