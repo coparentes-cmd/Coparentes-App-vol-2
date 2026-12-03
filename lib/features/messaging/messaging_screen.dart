@@ -15,10 +15,13 @@ import '../../utils/layout_utils.dart';
 import '../../utils/message_tag_search.dart';
 import '../../utils/messaging_helpers.dart';
 import '../../widgets/app_content_shell.dart';
+import '../../widgets/brand_button.dart';
+import '../../widgets/brand_page_header.dart';
 import '../../widgets/floating_bottom_nav_shell.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'messaging_navigation.dart';
 import 'thread_screen.dart';
+import 'widgets/chat_brand_line.dart';
 import 'widgets/e2e_message_text.dart';
 import 'widgets/inline_chat_panel.dart';
 import 'widgets/new_thread_sheet.dart';
@@ -281,8 +284,9 @@ class MessagingScreenState extends State<MessagingScreen>
       color: BrandTokens.bg,
       child: SafeArea(
         bottom: false,
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
@@ -319,6 +323,7 @@ class MessagingScreenState extends State<MessagingScreen>
                           style: BrandText.hero.copyWith(
                             color: BrandTokens.ink,
                             fontSize: 26,
+                            fontWeight: FontWeight.w400,
                             height: 1.1,
                             letterSpacing: -0.26,
                           ),
@@ -342,23 +347,10 @@ class MessagingScreenState extends State<MessagingScreen>
                 ],
               ),
             ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SizedBox(
-                height: 2,
-                child: ColoredBox(color: BrandTokens.lineColor),
-              ),
-            ),
-            const Positioned(
-              left: 0,
-              bottom: -3,
-              child: SizedBox(
-                width: 16,
-                height: 8,
-                child: ColoredBox(color: BrandTokens.accent),
-              ),
+            const ChatBrandLine(
+              lineHeight: 2,
+              markerWidth: 16,
+              markerHeight: 8,
             ),
           ],
         ),
@@ -419,8 +411,8 @@ class MessagingScreenState extends State<MessagingScreen>
     final twoPane = useTwoPaneLayout(context);
     // Category chats (Z dziećmi / Zmiana grafiku) stay full-width — the
     // master–detail split is only for Wszystkie / Nieprzeczytane thread lists.
-    final categoryTabFullWidth = _listTab == _ChatListTab.family ||
-        _listTab == _ChatListTab.schedule;
+    final categoryTabFullWidth =
+        _listTab == _ChatListTab.family || _listTab == _ChatListTab.schedule;
     if (twoPane && !categoryTabFullWidth) {
       return _buildTwoPane(context, messaging, user);
     }
@@ -430,8 +422,8 @@ class MessagingScreenState extends State<MessagingScreen>
         key: ValueKey(_conversationThreadId),
         threadId: _conversationThreadId!,
         onBack: _closeConversation,
-        allowPrivateTags: _conversationAllowsPrivateTags &&
-            user?.role != UserRole.observer,
+        allowPrivateTags:
+            _conversationAllowsPrivateTags && user?.role != UserRole.observer,
       );
     }
 
@@ -462,8 +454,7 @@ class MessagingScreenState extends State<MessagingScreen>
               child: InlineCategoryChatPanel(
                 key: ValueKey(_conversationCategory),
                 category: _conversationCategory,
-                allowPrivateTags:
-                    _conversationAllowsPrivateTags && !isReadOnly,
+                allowPrivateTags: _conversationAllowsPrivateTags && !isReadOnly,
               ),
             ),
           ],
@@ -538,8 +529,7 @@ class MessagingScreenState extends State<MessagingScreen>
             child: InlineCategoryChatPanel(
               key: ValueKey(_conversationCategory),
               category: _conversationCategory,
-              allowPrivateTags:
-                  _conversationAllowsPrivateTags && !isReadOnly,
+              allowPrivateTags: _conversationAllowsPrivateTags && !isReadOnly,
             ),
           ),
         ],
@@ -547,7 +537,8 @@ class MessagingScreenState extends State<MessagingScreen>
     }
 
     return Center(
-      child: Text(context.tr('Wybierz wątek z listy'),
+      child: Text(
+        context.tr('Wybierz wątek z listy'),
         style: TextStyle(color: AppTheme.textSecondary),
       ),
     );
@@ -599,188 +590,40 @@ class MessagingScreenState extends State<MessagingScreen>
     );
   }
 
-  /// Navy header matching Finanse: title + compact search + add; TabBar like Finanse.
+  /// Brzoskwiniowa karta nagłówka (tylko ona); filtry i lista stoją na bg.
   Widget _buildChatListScaffold({
     required BuildContext context,
     required MessagingProvider messaging,
     required AppUser? user,
     required Widget body,
   }) {
-    final isReadOnly = user?.role == UserRole.observer;
     final viewerId = user?.id;
     final unreadCount = viewerId == null
         ? 0
         : countUnreadMessagesForViewer(messaging.threads, viewerId);
-    final threadCount =
-        messaging.threads.where(isAllTabThread).length;
+    final threadCount = messaging.threads.where(isAllTabThread).length;
     final workspaceName =
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
-    final eyebrow = workspaceName.isEmpty
-        ? ''
-        : workspaceName.toUpperCase();
+    final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
     final meta = context
         .tr('{n} rozmów · {m} nieprzeczytane')
         .replaceAll('{n}', '$threadCount')
         .replaceAll('{m}', '$unreadCount');
-    final titleRowHeight = parentTabResolvedHeaderHeight(
-      context,
-      ParentTabScaffold.toolbarHeight,
-    );
-
+    final onBack = widget.onReturnTab;
     return ParentTabScaffold(
-      headerHeight: titleRowHeight + 72,
-      headerColor: BrandTokens.highlight,
-      header: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          if (eyebrow.isNotEmpty)
-            Positioned(
-              left: 16,
-              top: 10,
-              right: 72,
-              child: Text(
-                eyebrow,
-                style: BrandText.xs.copyWith(color: BrandTokens.ink),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          Positioned(
-            left: 16,
-            top: eyebrow.isEmpty ? 14 : 28,
-            right: 72,
-            child: Text(
-              context.tr('Czat'),
-              style: BrandText.hero.copyWith(
-                color: BrandTokens.ink,
-                fontSize: 44,
-                height: 1.0,
-                letterSpacing: -0.88,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          // Paski kolorów z mockupu (prawa krawędź karty)
-          Positioned(
-            right: 12,
-            top: 14,
-            child: Column(
-              children: const [
-                SizedBox(
-                  width: 18,
-                  height: 10,
-                  child: ColoredBox(color: BrandTokens.lineColor),
-                ),
-                SizedBox(height: 3),
-                SizedBox(
-                  width: 18,
-                  height: 10,
-                  child: ColoredBox(color: BrandTokens.parentB),
-                ),
-                SizedBox(height: 3),
-                SizedBox(
-                  width: 18,
-                  height: 10,
-                  child: ColoredBox(color: BrandTokens.paper),
-                ),
-                SizedBox(height: 3),
-                SizedBox(
-                  width: 18,
-                  height: 10,
-                  child: ColoredBox(color: BrandTokens.accent),
-                ),
-                SizedBox(height: 3),
-                SizedBox(
-                  width: 18,
-                  height: 10,
-                  child: ColoredBox(color: BrandTokens.lineColor),
-                ),
-              ],
-            ),
-          ),
-          // Turkusowa linia przez całą szerokość karty
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 36,
-            child: SizedBox(
-              height: 3,
-              child: ColoredBox(color: BrandTokens.lineColor),
-            ),
-          ),
-          // Koralowy znacznik na lewym końcu linii
-          const Positioned(
-            left: 0,
-            bottom: 32,
-            child: SizedBox(
-              width: 22,
-              height: 11,
-              child: ColoredBox(color: BrandTokens.accent),
-            ),
-          ),
-          Positioned(
-            left: 16,
-            bottom: 12,
-            right: 16,
-            child: Text(
-              meta,
-              style: BrandText.s.copyWith(color: BrandTokens.muted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+      headerHeight: brandPageHeaderHeight(
+        context,
+        hasBack: onBack != null,
+        hasEyebrow: eyebrow.isNotEmpty,
+        hasMeta: true,
       ),
-      tabBar: TabBar(
-        controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        labelColor: BrandTokens.ink,
-        unselectedLabelColor: BrandTokens.muted,
-        labelStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
-        unselectedLabelStyle: BrandText.s,
-        indicator: const UnderlineTabIndicator(
-          borderSide: BorderSide(color: BrandTokens.olive, width: 2),
-        ),
-        indicatorSize: TabBarIndicatorSize.label,
-        dividerColor: Colors.transparent,
-        tabs: [
-          Tab(text: context.tr(allTabDisplayLabel)),
-          Tab(
-            child: ListenableBuilder(
-              listenable: _tabController,
-              builder: (_, __) {
-                final selected = _tabController.index == 1;
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.tr('Nieprzeczytane'),
-                      style: BrandText.s.copyWith(
-                        color: selected ? BrandTokens.ink : BrandTokens.muted,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                    if (unreadCount > 0) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        '$unreadCount',
-                        style: BrandText.xs.copyWith(
-                          color: BrandTokens.action,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
-          Tab(text: context.tr(familyCategoryDisplayLabel)),
-          Tab(text: context.tr(scheduleCategoryChannel)),
-        ],
+      extraTopGap: kBrandPageHeaderTopGap,
+      headerColor: BrandTokens.highlight,
+      header: BrandPageHeader(
+        title: context.tr('Czat'),
+        eyebrow: eyebrow,
+        meta: meta,
+        onBack: onBack,
       ),
       body: body,
     );
@@ -801,13 +644,16 @@ class MessagingScreenState extends State<MessagingScreen>
   }
 
   Widget _buildCornerSearch(BuildContext context, {required bool liftForFab}) {
-    final labelStyle = BrandText.h1.copyWith(color: BrandTokens.ink);
+    final labelStyle = BrandText.s.copyWith(
+      color: BrandTokens.ink,
+      fontWeight: FontWeight.w600,
+    );
     if (!_searchExpanded) {
       return Semantics(
         button: true,
         label: context.tr('Szukaj'),
-        child: InkWell(
-          onTap: () {
+        child: TextButton(
+          onPressed: () {
             setState(() => _searchExpanded = true);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
@@ -815,22 +661,25 @@ class MessagingScreenState extends State<MessagingScreen>
               }
             });
           },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: BrandTokens.tap,
-              minHeight: BrandTokens.tap,
+          style: BrandButtonStyles.surface(
+            context,
+            background: BrandTokens.bg,
+            foreground: BrandTokens.ink,
+            side: const BorderSide(
+              color: BrandTokens.lineColor,
+              width: BrandTokens.lineWidth,
             ),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(context.tr('Szukaj'), style: labelStyle),
-            ),
+            variant: BrandButtonVariant.secondary,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
           ),
+          child: Text(context.tr('Szukaj'), style: labelStyle),
         ),
       );
     }
 
     return Material(
-      color: BrandTokens.highlight,
+      color: BrandTokens.bg,
       child: SizedBox(
         width: liftForFab ? 220 : 260,
         child: TextField(
@@ -896,43 +745,82 @@ class MessagingScreenState extends State<MessagingScreen>
     final bottomClearance = isExpandedBreakpoint(context)
         ? BrandTokens.space8
         : FloatingBottomNavShell.contentBottomInset(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        BrandTokens.gutter,
-        BrandTokens.space8,
-        BrandTokens.gutter,
-        bottomClearance,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: BrandTokens.highlight,
-          border: Border.all(color: BrandTokens.lineColor, width: 1),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: showNewThread || showCornerSearch ? 64 : 0,
+    final hasActions = showNewThread || showCornerSearch;
+    return ColoredBox(
+      color: BrandTokens.bg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: BrandTokens.space12),
+          _buildFilterRow(context),
+          const SizedBox(height: BrandTokens.space12),
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: bottomClearance,
+                    ),
+                    child: child,
+                  ),
                 ),
-                child: child,
-              ),
+                if (hasActions)
+                  Positioned(
+                    right: BrandTokens.gutter,
+                    bottom: bottomClearance + BrandTokens.space12,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (showCornerSearch)
+                          _buildCornerSearch(context, liftForFab: false),
+                        if (showCornerSearch && showNewThread)
+                          const SizedBox(height: BrandTokens.space8),
+                        if (showNewThread) _buildNewThreadButton(context),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-            if (showNewThread)
-              Positioned(
-                left: BrandTokens.space12,
-                bottom: BrandTokens.space12,
-                child: _buildNewThreadButton(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Osobne prostokąty filtrów, przewijane poziomo (C-WA).
+  Widget _buildFilterRow(BuildContext context) {
+    final messaging = context.watch<MessagingProvider>();
+    final viewerId = context.watch<AppProvider>().currentUser?.id;
+    final unreadCount = viewerId == null
+        ? 0
+        : countUnreadMessagesForViewer(messaging.threads, viewerId);
+    final filters = <(_ChatListTab, String)>[
+      (_ChatListTab.all, context.tr(allTabDisplayLabel)),
+      (_ChatListTab.unread, context.tr('Nieprzeczytane')),
+      (_ChatListTab.family, context.tr(familyCategoryDisplayLabel)),
+      (_ChatListTab.schedule, context.tr(scheduleCategoryChannel)),
+    ];
+    return SizedBox(
+      height: 36,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < filters.length; i++) ...[
+              if (i > 0) const SizedBox(width: BrandTokens.space8),
+              _ChatFilterChip(
+                label: filters[i].$2,
+                selected: _listTab == filters[i].$1,
+                badge: filters[i].$1 == _ChatListTab.unread && unreadCount > 0
+                    ? '$unreadCount'
+                    : null,
+                onTap: () => _onChatFilterSelected(filters[i].$1),
               ),
-            if (showCornerSearch)
-              Positioned(
-                right: BrandTokens.space12,
-                bottom: BrandTokens.space12,
-                child: _buildCornerSearch(
-                  context,
-                  liftForFab: false,
-                ),
-              ),
+            ],
           ],
         ),
       ),
@@ -940,20 +828,21 @@ class MessagingScreenState extends State<MessagingScreen>
   }
 
   Widget _buildNewThreadButton(BuildContext context) {
+    // Przycisk marki: subtelna głębia + natychmiastowe wciśnięcie.
     return Semantics(
       button: true,
       label: context.tr('Nowy wątek'),
       child: SizedBox(
-        height: 52,
-        child: FilledButton(
+        height: BrandTokens.tap,
+        child: TextButton(
           onPressed: () => _newThread(context),
-          style: FilledButton.styleFrom(
-            backgroundColor: BrandTokens.action,
-            foregroundColor: BrandTokens.actionFg,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
+          style: BrandButtonStyles.surface(
+            context,
+            background: BrandTokens.brand,
+            foreground: BrandTokens.onBrand,
+            variant: BrandButtonVariant.primary,
             padding: const EdgeInsets.symmetric(horizontal: 16),
+            minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
             textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
           ),
           child: Text('+  ${context.tr('Nowy wątek')}'),
@@ -974,7 +863,8 @@ class MessagingScreenState extends State<MessagingScreen>
           _buildConversationBackHeader(
             context: context,
             title: context.tr(familyCategoryDisplayLabel),
-            subtitle: context.tr(categoryChannelSubtitle(familyCategoryChannel)),
+            subtitle:
+                context.tr(categoryChannelSubtitle(familyCategoryChannel)),
             letterTint: BrandTokens.hair,
             onBack: () => handleBack(),
           ),
@@ -993,7 +883,8 @@ class MessagingScreenState extends State<MessagingScreen>
         _buildConversationBackHeader(
           context: context,
           title: context.tr(scheduleCategoryChannel),
-          subtitle: context.tr(categoryChannelSubtitle(scheduleCategoryChannel)),
+          subtitle:
+              context.tr(categoryChannelSubtitle(scheduleCategoryChannel)),
           letterTint: BrandTokens.solaceSoft,
           onBack: () => handleBack(),
         ),
@@ -1051,7 +942,8 @@ class MessagingScreenState extends State<MessagingScreen>
     MessagingProvider messaging,
     AppUser? user,
     List<MessageThread> threads, {
-    MessageSearchQuery searchQuery = const MessageSearchQuery(text: '', tags: []),
+    MessageSearchQuery searchQuery =
+        const MessageSearchQuery(text: '', tags: []),
   }) {
     final viewerId = user?.id;
     final items = <({MessageThread thread, Message message})>[];
@@ -1092,7 +984,7 @@ class MessagingScreenState extends State<MessagingScreen>
                 )
               : ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: const EdgeInsets.only(bottom: 120),
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -1133,7 +1025,7 @@ class MessagingScreenState extends State<MessagingScreen>
                 )
               : ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: const EdgeInsets.only(bottom: 120),
                   itemCount: threads.length,
                   itemBuilder: (context, index) {
                     final thread = threads[index];
@@ -1175,6 +1067,69 @@ class MessagingScreenState extends State<MessagingScreen>
     );
 
     _openThreadConversation(thread.id, allowPrivateTags: true);
+  }
+}
+
+class _ChatFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final String? badge;
+  final VoidCallback onTap;
+
+  const _ChatFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? BrandTokens.onBrand : BrandTokens.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? BrandTokens.brand : BrandTokens.bg,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(
+            color: BrandTokens.lineColor,
+            width: BrandTokens.lineWidth,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: BrandText.s.copyWith(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    height: 1.0,
+                  ),
+                ),
+                if (badge != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    badge!,
+                    style: BrandText.xs.copyWith(
+                      color: selected ? BrandTokens.onBrand : BrandTokens.brand,
+                      letterSpacing: 0,
+                      height: 1.0,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

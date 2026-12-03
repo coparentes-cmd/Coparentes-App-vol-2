@@ -68,7 +68,10 @@ class ThreadTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: BrandTokens.gutter,
+            vertical: 14,
+          ),
           decoration: const BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -86,7 +89,13 @@ class ThreadTile extends StatelessWidget {
                   children: [
                     Text(
                       context.tr(threadListTitle(thread)),
-                      style: BrandText.h1.copyWith(color: BrandTokens.ink),
+                      style: BrandText.s.copyWith(
+                        color: BrandTokens.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
+                        height: 1.3,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -99,6 +108,7 @@ class ThreadTile extends StatelessWidget {
                               '${context.tr('Z kalendarza:')} ',
                               style: BrandText.s.copyWith(
                                 color: BrandTokens.muted,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -109,6 +119,7 @@ class ThreadTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: BrandText.s.copyWith(
                                 color: BrandTokens.muted,
+                                fontSize: 14,
                               ),
                             ),
                           ),
