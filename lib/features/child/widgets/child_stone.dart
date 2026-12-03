@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../theme/brand_text.dart';
+import 'plush_fur.dart';
 
 /// Irregular pebble entry point for the child hub (guidelines §9).
 class ChildStone extends StatelessWidget {
@@ -48,7 +49,7 @@ class ChildStone extends StatelessWidget {
             width: width,
             height: height,
             child: CustomPaint(
-              painter: _StonePainter(
+              painter: _PlushStonePainter(
                 fill: fill,
                 gradientTop: gradientTop,
                 shadowTint: shadowTint,
@@ -141,8 +142,10 @@ Path childStonePath(Size size) {
   return path;
 }
 
-class _StonePainter extends CustomPainter {
-  _StonePainter({
+/// Plush pebble: same silhouette, drop shadow and size as before; the
+/// fill is a cached fur texture (see [paintPlushShape]).
+class _PlushStonePainter extends CustomPainter {
+  _PlushStonePainter({
     required this.fill,
     required this.gradientTop,
     required this.shadowTint,
@@ -163,37 +166,24 @@ class _StonePainter extends CustomPainter {
       false,
     );
 
-    final contact = Paint()
-      ..color = const Color(0x66000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
-    canvas.drawPath(path.shift(const Offset(0, 1.5)), contact);
-
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [gradientTop, fill],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(path, fillPaint);
-
-    canvas.save();
-    canvas.clipPath(path);
-    final highlight = Paint()
-      ..color = const Color(0x73FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5;
-    canvas.drawPath(path.shift(const Offset(0, 2.5)), highlight);
-
-    final shade = Paint()
-      ..color = const Color(0x38000000)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10;
-    canvas.drawPath(path.shift(const Offset(0, -4)), shade);
-    canvas.restore();
+    final picture = PlushPictureCache.obtain(
+      'stone-${fill.toARGB32()}-${gradientTop.toARGB32()}',
+      size,
+      (c) => paintPlushShape(
+        c,
+        size,
+        path,
+        base: fill,
+        lightTint: gradientTop,
+        // Stable seed per stone colour → identical fur on every build.
+        seed: fill.toARGB32(),
+      ),
+    );
+    canvas.drawPicture(picture);
   }
 
   @override
-  bool shouldRepaint(covariant _StonePainter oldDelegate) {
+  bool shouldRepaint(covariant _PlushStonePainter oldDelegate) {
     return fill != oldDelegate.fill ||
         gradientTop != oldDelegate.gradientTop ||
         shadowTint != oldDelegate.shadowTint;
