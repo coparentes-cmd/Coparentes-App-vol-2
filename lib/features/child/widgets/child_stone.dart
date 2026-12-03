@@ -19,6 +19,7 @@ class ChildStone extends StatelessWidget {
     required this.semanticsLabel,
     required this.onTap,
     this.width = 300,
+    this.heightFactor = 0.72,
   });
 
   final String label;
@@ -32,9 +33,12 @@ class ChildStone extends StatelessWidget {
   final VoidCallback onTap;
   final double width;
 
+  /// Stone height as a fraction of [width] (hub guidelines: 0.39).
+  final double heightFactor;
+
   @override
   Widget build(BuildContext context) {
-    final height = width * 0.72;
+    final height = width * heightFactor;
     final radians = rotationDegrees * math.pi / 180;
 
     return Semantics(
