@@ -48,14 +48,14 @@ class SelectedDayCard extends StatelessWidget {
     final chipFg = slot == null
         ? BrandTokens.muted
         : (isParentA ? BrandTokens.creamLight : BrandTokens.olive);
-    final label = slot == null
-        ? null
-        : (isParentA ? 'U Mamy' : 'U Taty');
+    final label = slot == null ? null : (isParentA ? 'U Mamy' : 'U Taty');
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: BrandTokens.highlight,
-        border: Border.all(color: BrandTokens.lineColor, width: 1),
+      decoration: const BoxDecoration(
+        color: BrandTokens.bg,
+        border: Border(
+          top: BorderSide(color: BrandTokens.brand, width: 1),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(BrandTokens.space16),
@@ -69,7 +69,16 @@ class SelectedDayCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     context.tr('Wybrany dzień'),
-                    style: BrandText.eyebrow.copyWith(color: BrandTokens.gold),
+                    style: BrandText.hero.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w400,
+                      fontVariations: const [
+                        FontVariation('opsz', 24),
+                        FontVariation('wght', 400),
+                      ],
+                      height: 1.15,
+                    ),
                   ),
                 ),
                 if (onClose != null)
@@ -171,12 +180,10 @@ class SelectedDayCard extends StatelessWidget {
                     }
                   }
                 }
-                final titleCore = timeLabel == null
-                    ? e.title
-                    : '$timeLabel  ${e.title}';
-                final titleText = childLabel == null
-                    ? titleCore
-                    : '$titleCore · $childLabel';
+                final titleCore =
+                    timeLabel == null ? e.title : '$timeLabel  ${e.title}';
+                final titleText =
+                    childLabel == null ? titleCore : '$titleCore · $childLabel';
                 final canModify = !isReadOnly &&
                     userId != null &&
                     e.createdBy == userId &&
