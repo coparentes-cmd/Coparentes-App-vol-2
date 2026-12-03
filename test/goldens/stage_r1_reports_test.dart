@@ -47,7 +47,7 @@ void main() {
     if (base is LocalFileComparator) {
       goldenFileComparator = _TolerantGoldenComparator(
         Uri.parse('${base.basedir}/stage_r1_reports_test.dart'),
-        maxDiffPercent: 0.02,
+        maxDiffPercent: 0.06, // Linux CI font raster (jak stage_r2)
       );
     }
   });
