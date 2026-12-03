@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -51,6 +52,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
   final TextEditingController _listItemController = TextEditingController();
   final FocusNode _listItemFocus = FocusNode();
   String? _loadedListUserId;
+
   /// Keep calendar/chat mounted after first visit (IndexedStack state), but
   /// avoid building TableCalendar until the stone is opened (demo-time edge).
   bool _calendarMounted = false;
@@ -156,8 +158,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             _buildPlanScreen(context),
             _calendarMounted
                 ? CalendarScreen(
-                    childHeaderBuilder:
-                        (context, viewMode, onViewModeChanged) {
+                    childHeaderBuilder: (context, viewMode, onViewModeChanged) {
                       return ChildCalendarHeader(
                         viewMode: viewMode,
                         onViewModeChanged: onViewModeChanged,
@@ -244,9 +245,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
       workspace: workspace,
     );
 
-    final dateLabel = DateFormat('EEEE d.MM', locale)
-        .format(now)
-        .toUpperCase();
+    final dateLabel = DateFormat('EEEE d.MM', locale).format(now).toUpperCase();
 
     final allEvents = <CalendarEvent>[
       ...calendar.events,
@@ -295,8 +294,19 @@ class _ChildDashboardState extends State<ChildDashboard> {
         SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final stoneW =
-                  (constraints.maxWidth * 0.78).clamp(220.0, 300.0);
+              // Size & placement per Kinga's stone guidelines (3 Dec 2026):
+              // --stone-w: clamp(228px, 74vw, 286px); height = 0.39 × width;
+              // area: min(100%, 420px) × clamp(510px, 61svh, 600px).
+              final screen = MediaQuery.sizeOf(context);
+              final stoneW = (screen.width * 0.74).clamp(228.0, 286.0);
+              final areaW = math.min(constraints.maxWidth, 420.0);
+              final areaH = (screen.height * 0.61).clamp(510.0, 600.0);
+              final calendarTop =
+                  (areaH * 0.20).clamp(stoneW * 0.32, stoneW * 0.42);
+              final chatTop =
+                  (areaH * 0.40).clamp(stoneW * 0.64, stoneW * 0.84);
+              final listTop =
+                  (areaH * 0.63).clamp(stoneW * 1.008, stoneW * 1.323);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -330,7 +340,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                   Shadow(
                                     offset: const Offset(0, 1),
                                     blurRadius: 6,
-                                    color: BrandTokens.ink.withValues(alpha: 0.5),
+                                    color:
+                                        BrandTokens.ink.withValues(alpha: 0.5),
                                   ),
                                 ],
                               ),
@@ -407,84 +418,91 @@ class _ChildDashboardState extends State<ChildDashboard> {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(top: 8, bottom: 24),
-                      child: SizedBox(
-                        height: stoneW * 3.15,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              top: 8,
-                              right: -stoneW * 0.18,
-                              child: ChildStone(
-                                label: context.tr('Plan na dziś'),
-                                hint: planHint,
-                                fill: ChildStonePalette.planFill,
-                                gradientTop: ChildStonePalette.planTop,
-                                shadowTint: ChildStonePalette.planShadow,
-                                textColor: ChildStonePalette.planText,
-                                rotationDegrees: 6,
-                                width: stoneW,
-                                semanticsLabel:
-                                    '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_planIndex),
+                      padding: const EdgeInsets.only(top: 22, bottom: 24),
+                      child: Center(
+                        child: SizedBox(
+                          width: areaW,
+                          height: areaH,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                top: 4,
+                                right: 2,
+                                child: ChildStone(
+                                  label: context.tr('Plan na dziś'),
+                                  hint: planHint,
+                                  fill: ChildStonePalette.planFill,
+                                  gradientTop: ChildStonePalette.planTop,
+                                  shadowTint: ChildStonePalette.planShadow,
+                                  textColor: ChildStonePalette.planText,
+                                  rotationDegrees: 2,
+                                  width: stoneW,
+                                  heightFactor: 0.39,
+                                  semanticsLabel:
+                                      '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
+                                  onTap: () => _navigateToTab(_planIndex),
+                                ),
                               ),
-                            ),
-                            Positioned(
-                              top: stoneW * 0.62,
-                              left: -stoneW * 0.16,
-                              child: ChildStone(
-                                label: context.tr('Kalendarz'),
-                                hint: calendarHint,
-                                fill: ChildStonePalette.calendarFill,
-                                gradientTop: ChildStonePalette.calendarTop,
-                                shadowTint: ChildStonePalette.calendarShadow,
-                                textColor: ChildStonePalette.calendarText,
-                                rotationDegrees: -5,
-                                width: stoneW,
-                                semanticsLabel: calendarHint.isEmpty
-                                    ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_calendarIndex),
+                              Positioned(
+                                top: calendarTop,
+                                left: 2,
+                                child: ChildStone(
+                                  label: context.tr('Kalendarz'),
+                                  hint: calendarHint,
+                                  fill: ChildStonePalette.calendarFill,
+                                  gradientTop: ChildStonePalette.calendarTop,
+                                  shadowTint: ChildStonePalette.calendarShadow,
+                                  textColor: ChildStonePalette.calendarText,
+                                  rotationDegrees: -2.5,
+                                  width: stoneW,
+                                  heightFactor: 0.39,
+                                  semanticsLabel: calendarHint.isEmpty
+                                      ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
+                                      : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
+                                  onTap: () => _navigateToTab(_calendarIndex),
+                                ),
                               ),
-                            ),
-                            Positioned(
-                              top: stoneW * 1.28,
-                              right: -stoneW * 0.14,
-                              child: ChildStone(
-                                label: context.tr('Czat'),
-                                hint: chatHint,
-                                fill: ChildStonePalette.chatFill,
-                                gradientTop: ChildStonePalette.chatTop,
-                                shadowTint: ChildStonePalette.chatShadow,
-                                textColor: ChildStonePalette.chatText,
-                                rotationDegrees: 4,
-                                width: stoneW,
-                                semanticsLabel: chatHint.isEmpty
-                                    ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_chatIndex),
+                              Positioned(
+                                top: chatTop,
+                                right: 2,
+                                child: ChildStone(
+                                  label: context.tr('Czat'),
+                                  hint: chatHint,
+                                  fill: ChildStonePalette.chatFill,
+                                  gradientTop: ChildStonePalette.chatTop,
+                                  shadowTint: ChildStonePalette.chatShadow,
+                                  textColor: ChildStonePalette.chatText,
+                                  rotationDegrees: 1.5,
+                                  width: stoneW,
+                                  heightFactor: 0.39,
+                                  semanticsLabel: chatHint.isEmpty
+                                      ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
+                                      : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
+                                  onTap: () => _navigateToTab(_chatIndex),
+                                ),
                               ),
-                            ),
-                            Positioned(
-                              top: stoneW * 1.95,
-                              left: -stoneW * 0.12,
-                              child: ChildStone(
-                                label: context.tr('Lista'),
-                                hint: listHint,
-                                fill: ChildStonePalette.listFill,
-                                gradientTop: ChildStonePalette.listTop,
-                                shadowTint: ChildStonePalette.listShadow,
-                                textColor: ChildStonePalette.listText,
-                                rotationDegrees: -4,
-                                width: stoneW,
-                                semanticsLabel: listHint.isEmpty
-                                    ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
-                                    : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
-                                onTap: () => _navigateToTab(_listIndex),
+                              Positioned(
+                                top: listTop,
+                                right: 2,
+                                child: ChildStone(
+                                  label: context.tr('Lista'),
+                                  hint: listHint,
+                                  fill: ChildStonePalette.listFill,
+                                  gradientTop: ChildStonePalette.listTop,
+                                  shadowTint: ChildStonePalette.listShadow,
+                                  textColor: ChildStonePalette.listText,
+                                  rotationDegrees: -1.5,
+                                  width: stoneW,
+                                  heightFactor: 0.39,
+                                  semanticsLabel: listHint.isEmpty
+                                      ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
+                                      : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
+                                  onTap: () => _navigateToTab(_listIndex),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -508,9 +526,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
     final slot = slots.isNotEmpty ? slots.first : null;
     final sleepLine = ChildParentNames.sleepAtLine(workspace, slot?.custodian);
     final handoverHint = _handoverHint(slots, now, workspace);
-    final dayLabel = DateFormat('EEEE d.MM', locale)
-        .format(now)
-        .toUpperCase();
+    final dayLabel = DateFormat('EEEE d.MM', locale).format(now).toUpperCase();
 
     return Scaffold(
       backgroundColor: BrandTokens.bg,
@@ -586,7 +602,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
               if (event.location != null && event.location!.isNotEmpty)
                 Text(
                   event.location!,
-                  style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
+                  style:
+                      BrandTextChild.small.copyWith(color: BrandTokens.muted),
                 ),
             ],
           ),
@@ -649,8 +666,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     style: BrandTextChild.body.copyWith(color: BrandTokens.ink),
                     decoration: InputDecoration(
                       hintText: context.tr('Dodaj coś do listy'),
-                      hintStyle:
-                          BrandTextChild.body.copyWith(color: BrandTokens.muted),
+                      hintStyle: BrandTextChild.body
+                          .copyWith(color: BrandTokens.muted),
                       enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: BrandTokens.olive),
                       ),
@@ -692,7 +709,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
                       child: Text(
                         context.tr('Wpisz coś powyżej.'),
                         textAlign: TextAlign.center,
-                        style: BrandTextChild.body.copyWith(color: BrandTokens.muted),
+                        style: BrandTextChild.body
+                            .copyWith(color: BrandTokens.muted),
                       ),
                     ),
                   )
@@ -793,8 +811,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
                     list.title,
                     style: BrandTextChild.body.copyWith(
                       color: BrandTokens.onColor,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
