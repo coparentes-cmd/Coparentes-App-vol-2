@@ -219,7 +219,7 @@ MessageBubbleStyle messageBubbleStyleForRole(
   UserRole? role, {
   bool isMe = true,
 }) {
-  // Stage 10: mine = parentASoft (no border); theirs = paper + hair.
+  // Mine = parentASoft; other parent = parentB turquoise (Variant A).
   // Role only tweaks sender-name colour in group chats (never coral as text).
   final senderName = switch (role) {
     UserRole.parentA => BrandTokens.parentA,
@@ -238,8 +238,8 @@ MessageBubbleStyle messageBubbleStyleForRole(
     );
   }
   return MessageBubbleStyle(
-    backgroundColor: BrandTokens.paper,
-    borderColor: BrandTokens.hair,
+    backgroundColor: BrandTokens.parentB,
+    borderColor: Colors.transparent,
     textColor: BrandTokens.ink,
     secondaryTextColor: BrandTokens.muted,
     senderNameColor: senderName,

@@ -212,8 +212,14 @@ Future<_CapturedChildUi> _captureChildDashboard(
 
   const listEmptyMessage = 'Lista jest tylko Twoja.';
   expect(find.text(listEmptyMessage), findsOneWidget);
-  expect(find.text('+ Nowa'), findsOneWidget);
   expect(find.text('Dodaj coś do listy'), findsOneWidget);
+  // "+ Nowa" lives in the hamburger sheet, not always on the list screen.
+  expect(find.byIcon(Icons.menu), findsOneWidget);
+  await tester.tap(find.byIcon(Icons.menu));
+  await tester.pumpAndSettle();
+  expect(find.text('+ Nowa'), findsOneWidget);
+  await tester.tap(find.byType(ModalBarrier).last);
+  await tester.pumpAndSettle();
 
   return _CapturedChildUi(
     greeting: greeting,

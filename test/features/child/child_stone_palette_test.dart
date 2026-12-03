@@ -15,7 +15,8 @@ void main() {
     expect(_hex(ChildStonePalette.planShadow), 'C8784B');
     expect(_hex(ChildStonePalette.planText), _hex(BrandTokens.ink));
 
-    expect(_hex(ChildStonePalette.calendarFill), _hex(BrandTokens.card));
+    expect(_hex(ChildStonePalette.calendarFill), 'D7F7F3');
+    expect(_hex(ChildStonePalette.calendarFill), _hex(BrandTokens.parentBSoft));
     expect(_hex(ChildStonePalette.calendarTop), 'E2F9F6');
     expect(_hex(ChildStonePalette.calendarShadow), '26C1AD');
     expect(_hex(ChildStonePalette.calendarText), _hex(BrandTokens.ink));

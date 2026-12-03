@@ -546,18 +546,12 @@ class _DayNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = isOutside ? BrandTokens.muted : BrandTokens.ink;
 
+    // Today = bold ink + cell border (above); no dark filled rectangle.
     final style = BrandText.small.copyWith(
       fontSize: 13,
       fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
-      color: isToday && !isOutside ? BrandTokens.onBrand : textColor,
+      color: textColor,
     );
-    if (isToday && !isOutside) {
-      return Container(
-        color: BrandTokens.ink,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        child: Text('$day', style: style),
-      );
-    }
     return Text('$day', style: style);
   }
 }
