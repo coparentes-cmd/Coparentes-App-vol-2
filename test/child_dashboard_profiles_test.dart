@@ -12,6 +12,8 @@ import 'package:coparentes/providers/messaging_provider.dart';
 import 'package:coparentes/providers/calendar_provider.dart';
 import 'package:coparentes/screens/child/child_dashboard.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
+import 'package:coparentes/widgets/parent_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,6 +149,8 @@ Future<_CapturedChildUi> _captureChildDashboard(
   final greeting = tester.widget<Text>(greetingFinder).data!;
 
   expect(find.byType(BottomNavigationBar), findsNothing);
+  expect(find.byType(FloatingBottomNavShell), findsOneWidget);
+  expect(find.byType(ParentBottomNavBar), findsOneWidget);
   expect(find.byIcon(Icons.settings), findsOneWidget);
 
   const expectedStones = ['Plan na dziś', 'Kalendarz', 'Czat', 'Lista'];
@@ -202,11 +206,13 @@ Future<_CapturedChildUi> _captureChildDashboard(
   final familyChatSnippet =
       tester.widget<Text>(familyMessageFinder.first).data!;
 
-  await tester.tap(find.text('← Start'));
+  // Bottom nav: Czat → Plan → Lista → Kalendarz without ← Start.
+  await tester.tap(find.byIcon(Icons.today_outlined));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+  expect(find.textContaining('Trening piłki'), findsWidgets);
 
-  await tester.tap(find.text('Lista').first);
+  await tester.tap(find.byIcon(Icons.format_list_bulleted_outlined));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
@@ -220,6 +226,12 @@ Future<_CapturedChildUi> _captureChildDashboard(
   expect(find.text('+ Nowa'), findsOneWidget);
   await tester.tap(find.byType(ModalBarrier).last);
   await tester.pumpAndSettle();
+
+  await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  expect(find.text('Kalendarz'), findsWidgets);
+  expect(find.text('Kalendarz opieki'), findsNothing);
 
   return _CapturedChildUi(
     greeting: greeting,

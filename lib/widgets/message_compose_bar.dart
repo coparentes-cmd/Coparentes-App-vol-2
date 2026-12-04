@@ -22,7 +22,7 @@ class MessageComposeBar extends StatefulWidget {
   final List<String>? cyclingPlaceholderHints;
   final int cyclingIntervalSeconds;
 
-  /// Child panel: no floating-nav clearance; text-only dark-green send.
+  /// Child panel: text-only dark-green send; still clears floating bottom nav.
   final bool childPanelChrome;
 
   const MessageComposeBar({
@@ -170,11 +170,9 @@ class _MessageComposeBarState extends State<MessageComposeBar>
     // explicitly (nested Scaffolds often leave padding.bottom too small).
     // Same breakpoint as [MessageSendCountdownBar] / parent rail vs nav.
     final safe = MediaQuery.paddingOf(context);
-    final bottomClearance = widget.childPanelChrome
+    final bottomClearance = isExpandedBreakpoint(context)
         ? safe.bottom
-        : isExpandedBreakpoint(context)
-            ? safe.bottom
-            : FloatingBottomNavShell.contentBottomInset(context);
+        : FloatingBottomNavShell.contentBottomInset(context);
 
     final attachEnabled = widget.pendingAttachments.length <
         maxMessageAttachmentsPerMessage;

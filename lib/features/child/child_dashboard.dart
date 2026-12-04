@@ -16,6 +16,8 @@ import '../../../utils/app_browser_back.dart';
 import '../../../utils/tab_history_stack.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../l10n/locale_policy.dart';
+import '../../../widgets/floating_bottom_nav_shell.dart';
+import '../../../widgets/parent_bottom_nav_bar.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/messaging/messaging_screen.dart';
 import 'screens/child_calendar_header.dart';
@@ -131,6 +133,24 @@ class _ChildDashboardState extends State<ChildDashboard> {
 
   void _backToStart() => _navigateToTab(_hubIndex);
 
+  /// Bottom bar: Start / Plan / Czat / Kalendarz / Lista.
+  static const List<int> _bottomNavTabIndexes = [
+    _hubIndex,
+    _planIndex,
+    _chatIndex,
+    _calendarIndex,
+    _listIndex,
+  ];
+
+  int get _bottomNavIndex => _bottomNavTabIndexes.indexOf(_selectedIndex);
+
+  void _onBottomNavTap(int navIndex) {
+    if (navIndex < 0 || navIndex >= _bottomNavTabIndexes.length) {
+      return;
+    }
+    _navigateToTab(_bottomNavTabIndexes[navIndex]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
@@ -139,6 +159,69 @@ class _ChildDashboardState extends State<ChildDashboard> {
     if (userId != null && userId != _loadedListUserId) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
     }
+
+    final bottomDestinations = <ParentBottomNavDestination>[
+      ParentBottomNavDestination(
+        label: context.tr('Start'),
+        icon: Icons.dashboard_outlined,
+        activeIcon: Icons.dashboard,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Plan na dziś'),
+        icon: Icons.today_outlined,
+        activeIcon: Icons.today,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Czat'),
+        icon: Icons.chat_bubble_outline,
+        activeIcon: Icons.chat_bubble,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Kalendarz'),
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Lista'),
+        icon: Icons.format_list_bulleted_outlined,
+        activeIcon: Icons.format_list_bulleted,
+      ),
+    ];
+
+    final content = IndexedStack(
+      index: _selectedIndex,
+      children: [
+        _buildHub(context, firstName),
+        _buildPlanScreen(context),
+        _calendarMounted
+            ? CalendarScreen(
+                childHeaderBuilder:
+                    (context, viewMode, onViewModeChanged) {
+                  return ChildCalendarHeader(
+                    viewMode: viewMode,
+                    onViewModeChanged: onViewModeChanged,
+                    onBackToStart: _backToStart,
+                  );
+                },
+              )
+            : const ColoredBox(color: BrandTokens.bg),
+        _chatMounted
+            ? _buildChatScreen(context)
+            : const ColoredBox(color: BrandTokens.bg),
+        _buildListTab(),
+      ],
+    );
+
+    // Same extendBody + inflated padding as parent phone dashboard so
+    // scroll / compose clear the floating capsule.
+    final phoneBody = MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        padding: MediaQuery.paddingOf(context).copyWith(
+          bottom: FloatingBottomNavShell.contentBottomInset(context),
+        ),
+      ),
+      child: content,
+    );
 
     return PopScope(
       canPop: _selectedIndex == _hubIndex && _tabHistory.isEmpty,
@@ -149,28 +232,14 @@ class _ChildDashboardState extends State<ChildDashboard> {
       },
       child: Scaffold(
         backgroundColor: BrandTokens.olive,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            _buildHub(context, firstName),
-            _buildPlanScreen(context),
-            _calendarMounted
-                ? CalendarScreen(
-                    childHeaderBuilder:
-                        (context, viewMode, onViewModeChanged) {
-                      return ChildCalendarHeader(
-                        viewMode: viewMode,
-                        onViewModeChanged: onViewModeChanged,
-                        onBackToStart: _backToStart,
-                      );
-                    },
-                  )
-                : const ColoredBox(color: BrandTokens.bg),
-            _chatMounted
-                ? _buildChatScreen(context)
-                : const ColoredBox(color: BrandTokens.bg),
-            _buildListTab(),
-          ],
+        extendBody: true,
+        body: phoneBody,
+        bottomNavigationBar: FloatingBottomNavShell(
+          child: ParentBottomNavBar(
+            currentIndex: _bottomNavIndex,
+            onTap: _onBottomNavTap,
+            destinations: bottomDestinations,
+          ),
         ),
       ),
     );
@@ -651,146 +720,165 @@ class _ChildDashboardState extends State<ChildDashboard> {
             onBackToStart: _backToStart,
             belowTitle: _buildListMenuButton(),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _listItemController,
-                    focusNode: _listItemFocus,
-                    textInputAction: TextInputAction.done,
-                    style: BrandTextChild.body.copyWith(
-                      color: BrandTokens.ink,
-                      fontSize: 17,
-                      height: 1.4,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: context.tr('Dodaj coś do listy'),
-                      hintStyle: BrandTextChild.body.copyWith(
-                        color: BrandTokens.muted,
-                        fontSize: 17,
-                      ),
-                      enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: BrandTokens.olive),
-                      ),
-                      focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: BrandTokens.acqua,
-                          width: 1.5,
-                        ),
-                      ),
-                      border: const UnderlineInputBorder(),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onSubmitted: _addListItem,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                TextButton(
-                  onPressed: () => _addListItem(_listItemController.text),
-                  style: TextButton.styleFrom(
-                    foregroundColor: BrandTokens.acqua,
-                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-                  ),
-                  child: Text(
-                    context.tr('Dodaj'),
-                    style: BrandTextChild.bodyStrong.copyWith(
-                      color: BrandTokens.acqua,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           Expanded(
-            child: _listItems.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        context.tr('Wpisz coś powyżej.'),
-                        textAlign: TextAlign.center,
-                        style: BrandTextChild.body.copyWith(color: BrandTokens.muted),
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                    itemCount: _listItems.length,
-                    separatorBuilder: (_, __) => const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: BrandTokens.olive,
-                    ),
-                    itemBuilder: (context, index) {
-                      final item = _listItems[index];
-                      return Dismissible(
-                        key: ValueKey('${activeList?.id}_${item.id}'),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          color: BrandTokens.action.withValues(alpha: 0.85),
-                          child: const Icon(
-                            Icons.delete_outline,
-                            color: BrandTokens.creamLight,
-                          ),
-                        ),
-                        onDismissed: (_) => _removeListItem(index),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: BrandTokens.tap,
-                          ),
-                          child: Row(
-                            children: [
-                              _ListCheckbox(
-                                checked: item.checked,
-                                onChanged: (value) =>
-                                    _toggleListItem(index, value),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _listItemController,
+                            focusNode: _listItemFocus,
+                            textInputAction: TextInputAction.done,
+                            style: BrandTextChild.body.copyWith(
+                              color: BrandTokens.ink,
+                              fontSize: 17,
+                              height: 1.4,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: context.tr('Dodaj coś do listy'),
+                              hintStyle: BrandTextChild.body.copyWith(
+                                color: BrandTokens.muted,
+                                fontSize: 17,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Semantics(
-                                  label: item.checked
-                                      ? '${item.text}, ${context.tr('zrobione')}'
-                                      : item.text,
-                                  child: Text(
-                                    item.text,
-                                    style: BrandTextChild.body.copyWith(
-                                      fontSize: 17,
-                                      height: 1.4,
-                                      color: item.checked
-                                          ? BrandTokens.muted
-                                          : BrandTokens.ink,
-                                      decoration: item.checked
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                    ),
-                                  ),
+                              enabledBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(color: BrandTokens.olive),
+                              ),
+                              focusedBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: BrandTokens.acqua,
+                                  width: 1.5,
                                 ),
                               ),
-                              IconButton(
-                                tooltip: context.tr('Edytuj'),
-                                icon: const Icon(Icons.edit_outlined),
-                                color: BrandTokens.acqua,
-                                onPressed: () => _editListItem(index),
-                              ),
-                            ],
+                              border: const UnderlineInputBorder(),
+                              isDense: true,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onSubmitted: _addListItem,
                           ),
                         ),
-                      );
-                    },
+                        const SizedBox(width: 12),
+                        TextButton(
+                          onPressed: () =>
+                              _addListItem(_listItemController.text),
+                          style: TextButton.styleFrom(
+                            foregroundColor: BrandTokens.acqua,
+                            minimumSize:
+                                const Size(BrandTokens.tap, BrandTokens.tap),
+                          ),
+                          child: Text(
+                            context.tr('Dodaj'),
+                            style: BrandTextChild.bodyStrong.copyWith(
+                              color: BrandTokens.acqua,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Text(
-              context.tr('Lista jest tylko Twoja.'),
-              style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
+                  Expanded(
+                    child: _listItems.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Text(
+                                context.tr('Wpisz coś powyżej.'),
+                                textAlign: TextAlign.center,
+                                style: BrandTextChild.body
+                                    .copyWith(color: BrandTokens.muted),
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                            itemCount: _listItems.length,
+                            separatorBuilder: (_, __) => const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: BrandTokens.olive,
+                            ),
+                            itemBuilder: (context, index) {
+                              final item = _listItems[index];
+                              return Dismissible(
+                                key: ValueKey('${activeList?.id}_${item.id}'),
+                                direction: DismissDirection.endToStart,
+                                background: Container(
+                                  alignment: Alignment.centerRight,
+                                  padding: const EdgeInsets.only(right: 20),
+                                  color: BrandTokens.action
+                                      .withValues(alpha: 0.85),
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    color: BrandTokens.creamLight,
+                                  ),
+                                ),
+                                onDismissed: (_) => _removeListItem(index),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: BrandTokens.tap,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      _ListCheckbox(
+                                        checked: item.checked,
+                                        onChanged: (value) =>
+                                            _toggleListItem(index, value),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Semantics(
+                                          label: item.checked
+                                              ? '${item.text}, ${context.tr('zrobione')}'
+                                              : item.text,
+                                          child: Text(
+                                            item.text,
+                                            style:
+                                                BrandTextChild.body.copyWith(
+                                              fontSize: 17,
+                                              height: 1.4,
+                                              color: item.checked
+                                                  ? BrandTokens.muted
+                                                  : BrandTokens.ink,
+                                              decoration: item.checked
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: context.tr('Edytuj'),
+                                        icon:
+                                            const Icon(Icons.edit_outlined),
+                                        color: BrandTokens.acqua,
+                                        onPressed: () =>
+                                            _editListItem(index),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: Text(
+                      context.tr('Lista jest tylko Twoja.'),
+                      style: BrandTextChild.small
+                          .copyWith(color: BrandTokens.muted),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

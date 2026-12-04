@@ -14,7 +14,9 @@ class MessageSendCountdownBar extends StatelessWidget {
   /// Total length of the countdown window (for progress = remaining / total).
   final int totalSeconds;
 
-  /// Match [MessageComposeBar.childPanelChrome] bottom clearance.
+  /// Call-site parity with [MessageComposeBar.childPanelChrome] (send styling).
+  /// Clearance always matches floating bottom nav on phone.
+  // ignore: unused_field
   final bool childPanelChrome;
 
   const MessageSendCountdownBar({
@@ -32,11 +34,9 @@ class MessageSendCountdownBar extends StatelessWidget {
 
     // Match [MessageComposeBar] bottom clearance under floating nav.
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final bottomClearance = childPanelChrome
+    final bottomClearance = isExpandedBreakpoint(context)
         ? safeBottom
-        : isExpandedBreakpoint(context)
-            ? safeBottom
-            : FloatingBottomNavShell.contentBottomInset(context);
+        : FloatingBottomNavShell.contentBottomInset(context);
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
