@@ -16,15 +16,20 @@ double brandPageHeaderHeight(
   required bool hasBack,
   required bool hasEyebrow,
   required bool hasMeta,
+  bool hasActionAboveRule = false,
+  bool hasActionBelowRule = false,
 }) {
   final scaler = MediaQuery.textScalerOf(context);
+  final belowRule = hasActionBelowRule
+      ? 8 + BrandTokens.tap
+      : (hasMeta ? 12 + scaler.scale(15) * 1.4 : 0);
   final content = 12 +
       (hasBack ? BrandTokens.tap : 0) +
       (hasEyebrow ? scaler.scale(12) * 1.3 + 8 : 0) +
       scaler.scale(44) +
-      20 +
+      (hasActionAboveRule ? 8 + BrandTokens.tap + 6 : 20) +
       11 +
-      (hasMeta ? 12 + scaler.scale(15) * 1.4 : 0) +
+      belowRule +
       20;
   const minCard = kBrandHeaderBodyHeight - kBrandPageHeaderTopGap;
   return content < minCard ? minCard : content;
@@ -32,11 +37,16 @@ double brandPageHeaderHeight(
 
 /// Brzoskwiniowa karta nagłówka zakładki: ← / eyebrow / tytuł Newsreader /
 /// linia 3 px z koralowym znacznikiem 22×11 / meta.
+///
+/// Opcjonalnie [actionAboveRule] / [actionBelowRule] — akcje po prawej,
+/// tuż nad / pod zieloną linią marki (np. Szukaj / Nowy wątek na Czacie).
 class BrandPageHeader extends StatelessWidget {
   final String title;
   final String eyebrow;
   final String? meta;
   final VoidCallback? onBack;
+  final Widget? actionAboveRule;
+  final Widget? actionBelowRule;
 
   const BrandPageHeader({
     super.key,
@@ -44,6 +54,8 @@ class BrandPageHeader extends StatelessWidget {
     this.eyebrow = '',
     this.meta,
     this.onBack,
+    this.actionAboveRule,
+    this.actionBelowRule,
   });
 
   @override
@@ -118,7 +130,17 @@ class BrandPageHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(height: 20),
+            if (actionAboveRule != null) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12, bottom: 6),
+                  child: actionAboveRule,
+                ),
+              ),
+            ] else
+              const SizedBox(height: 20),
             // Linia marki (3 px) z koralowym znacznikiem 22×11 na lewym końcu
             const SizedBox(
               height: 11,
@@ -145,15 +167,28 @@ class BrandPageHeader extends StatelessWidget {
                 ],
               ),
             ),
-            if (metaText != null) ...[
-              const SizedBox(height: 12),
+            if (metaText != null || actionBelowRule != null) ...[
+              SizedBox(height: actionBelowRule != null ? 8 : 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  metaText,
-                  style: BrandText.s.copyWith(color: BrandTokens.muted),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                padding: EdgeInsets.symmetric(
+                  horizontal: actionBelowRule != null ? 12 : 16,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (metaText != null)
+                      Expanded(
+                        child: Text(
+                          metaText,
+                          style: BrandText.s.copyWith(color: BrandTokens.muted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    if (actionBelowRule != null) actionBelowRule!,
+                  ],
                 ),
               ),
             ],

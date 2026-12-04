@@ -15,6 +15,7 @@ import '../../services/receipt_attachment_service.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/app_browser_back.dart';
+import '../../widgets/brand_button.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/google_style_month_calendar.dart'
@@ -260,38 +261,24 @@ class FinanceScreenState extends State<FinanceScreen> {
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: true,
+        hasActionBelowRule: showAdd,
       ),
       header: BrandPageHeader(
         title: title,
         eyebrow: eyebrow,
         meta: meta,
         onBack: onBack,
+        actionBelowRule: showAdd
+            ? BrandActionButton(
+                label: context.tr('Dodaj'),
+                leadingPlus: true,
+                onPressed: () => _addExpense(context, ocrMode: false),
+              )
+            : null,
       ),
       body: ColoredBox(
         color: BrandTokens.bg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (showAdd)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  BrandTokens.gutter,
-                  BrandTokens.space12,
-                  BrandTokens.gutter,
-                  BrandTokens.space4,
-                ),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: BrandActionButton(
-                    label: context.tr('Dodaj'),
-                    leadingPlus: true,
-                    onPressed: () => _addExpense(context, ocrMode: false),
-                  ),
-                ),
-              ),
-            Expanded(child: body),
-          ],
-        ),
+        child: body,
       ),
     );
   }
@@ -1430,50 +1417,50 @@ class _QuickActions extends StatelessWidget {
     return Column(
       children: [
         for (final row in rows)
-          InkWell(
+          BrandListRowSurface(
             onTap: row.onTap,
-            child: Container(
+            child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: const BoxDecoration(
-                // Linia nad każdym wierszem; pod ostatnim brak, bo następna
-                // sekcja zaczyna się własną linią (bez podwójnej kreski).
-                border: Border(
-                  top: BorderSide(color: BrandTokens.brand, width: 1),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BrandTokens.space12,
+                  vertical: 14,
                 ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr(row.label),
-                      // Jak wiersze menu na Start (DashboardNavRow).
-                      style: BrandText.hero.copyWith(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.tr(row.label),
+                        // Jak wiersze menu na Start (DashboardNavRow).
+                        style: BrandText.hero.copyWith(
+                          color: !row.enabled
+                              ? BrandTokens.muted
+                              : (row.action
+                                  ? BrandTokens.action
+                                  : BrandTokens.ink),
+                          fontSize: 24,
+                          fontWeight: FontWeight.w400,
+                          fontVariations: const [
+                            FontVariation('opsz', 24),
+                            FontVariation('wght', 400),
+                          ],
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: BrandTokens.space8),
+                    Text(
+                      '→',
+                      style: BrandText.l.copyWith(
                         color: !row.enabled
                             ? BrandTokens.muted
                             : (row.action
                                 ? BrandTokens.action
                                 : BrandTokens.ink),
-                        fontSize: 24,
-                        fontWeight: FontWeight.w400,
-                        fontVariations: const [
-                          FontVariation('opsz', 24),
-                          FontVariation('wght', 400),
-                        ],
-                        height: 1.15,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: BrandTokens.space8),
-                  Text(
-                    '→',
-                    style: BrandText.l.copyWith(
-                      color: !row.enabled
-                          ? BrandTokens.muted
-                          : (row.action ? BrandTokens.action : BrandTokens.ink),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

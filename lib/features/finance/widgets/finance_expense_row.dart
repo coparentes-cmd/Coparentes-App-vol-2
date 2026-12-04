@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/models.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
+import '../../../widgets/brand_button.dart';
 import '../finance_view_math.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
@@ -65,21 +66,22 @@ class FinanceExpenseRow extends StatelessWidget {
       semanticsBits.add(waitingLabel!);
     }
 
-    const line = BorderSide(color: BrandTokens.brand, width: 1);
-    return Container(
-      decoration: BoxDecoration(
-        border:
-            lineOnTop ? const Border(top: line) : const Border(bottom: line),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: BrandTokens.space12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            label: semanticsBits.join(', '),
-            child: InkWell(
-              onTap: onTap,
+    // lineOnTop kept for call-site compatibility (was brand hairline).
+    final _ = lineOnTop;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          label: semanticsBits.join(', '),
+          child: BrandListRowSurface(
+            margin: const EdgeInsets.symmetric(vertical: 3),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: BrandTokens.space12,
+                vertical: BrandTokens.space12,
+              ),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,50 +138,50 @@ class FinanceExpenseRow extends StatelessWidget {
               ),
             ),
           ),
-          if (waitingLabel != null && waitingLabel!.trim().isNotEmpty) ...[
-            const SizedBox(height: BrandTokens.space8),
-            Text(
-              waitingLabel!,
-              style: BrandText.small.copyWith(
-                color: BrandTokens.muted,
-                fontSize: 14,
-              ),
+        ),
+        if (waitingLabel != null && waitingLabel!.trim().isNotEmpty) ...[
+          const SizedBox(height: BrandTokens.space8),
+          Text(
+            waitingLabel!,
+            style: BrandText.small.copyWith(
+              color: BrandTokens.muted,
+              fontSize: 14,
             ),
-          ],
-          if (_showActions) ...[
-            const SizedBox(height: BrandTokens.space12),
-            // Full-width stack avoids overflow of long PL secondary label on
-            // narrow phones (Row+Expanded overflowed ~80px at 390 width).
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: onAccept,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(44, 48),
-                  backgroundColor: BrandTokens.action,
-                  foregroundColor: BrandTokens.actionFg,
-                  shape: const RoundedRectangleBorder(),
-                ),
-                child: Text(context.tr('Akceptuj')),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: onDispute,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(44, 48),
-                  foregroundColor: BrandTokens.ink,
-                  side: const BorderSide(color: BrandTokens.ink),
-                  shape: const RoundedRectangleBorder(),
-                ),
-                child: Text(context.tr('Oznacz jako sporny')),
-              ),
-            ),
-          ],
+          ),
         ],
-      ),
+        if (_showActions) ...[
+          const SizedBox(height: BrandTokens.space12),
+          // Full-width stack avoids overflow of long PL secondary label on
+          // narrow phones (Row+Expanded overflowed ~80px at 390 width).
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: onAccept,
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(44, 48),
+                backgroundColor: BrandTokens.action,
+                foregroundColor: BrandTokens.actionFg,
+                shape: const RoundedRectangleBorder(),
+              ),
+              child: Text(context.tr('Akceptuj')),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: onDispute,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(44, 48),
+                foregroundColor: BrandTokens.ink,
+                side: const BorderSide(color: BrandTokens.ink),
+                shape: const RoundedRectangleBorder(),
+              ),
+              child: Text(context.tr('Oznacz jako sporny')),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

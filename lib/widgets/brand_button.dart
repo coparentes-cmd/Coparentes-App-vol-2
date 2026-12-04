@@ -6,9 +6,9 @@ import '../theme/brand_tokens.dart';
 
 /// Rodzaj przycisku marki.
 ///
-/// * [primary] — wypełniony kolorem marki, „wypukły” (światło u góry,
-///   ciemniejsza dolna krawędź, delikatny cień kontaktowy).
-/// * [secondary] — obrys marki na tle strony, ta sama głębia, lżejszy cień.
+/// * [primary] — wypełniony, matowy 3D jak terakota (miękkie światło u góry,
+///   zaciemnienie dołu, krótki cień — bez błyszczącego „plastiku”).
+/// * [secondary] — obrys na tle strony, ta sama matowa głębia, lżejszy cień.
 /// * [text] — sam tekst: tylko efekt wciśnięcia.
 /// * [flat] — filtry / przełączniki: płaskie, tylko wciśnięcie o 1 px.
 enum BrandButtonVariant { primary, secondary, text, flat }
@@ -31,15 +31,16 @@ class BrandButtonScope extends InheritedWidget {
   bool updateShouldNotify(BrandButtonScope oldWidget) => oldWidget.flat != flat;
 }
 
-/// Style przycisków: subtelna głębia + natychmiastowe wciśnięcie (1 px w dół,
-/// cień do środka) + lekka wibracja. Kwadratowe rogi, bez animacji.
+/// Style przycisków: matowa głębia (terracotta) + natychmiastowe wciśnięcie
+/// (1 px w dół) + lekka wibracja. Kwadratowe rogi, bez animacji błysku.
 abstract final class BrandButtonStyles {
   static bool _raised(BrandButtonVariant v) =>
       v == BrandButtonVariant.primary || v == BrandButtonVariant.secondary;
 
-  /// Nakłada głębię i wciśnięcie na istniejący [base] (np. styl z motywu).
+  /// Nakłada matową głębię i wciśnięcie na istniejący [base] (np. styl z motywu).
   static ButtonStyle polish(ButtonStyle base, BrandButtonVariant variant) {
     final raised = _raised(variant);
+    final primary = variant == BrandButtonVariant.primary;
     return base.copyWith(
       elevation: WidgetStateProperty.resolveWith((states) {
         if (!raised ||
@@ -47,12 +48,11 @@ abstract final class BrandButtonStyles {
             states.contains(WidgetState.pressed)) {
           return 0;
         }
-        return 1;
+        // Very light lift — gray Material shadow stays quiet.
+        return primary ? 1.0 : 0.5;
       }),
       shadowColor: WidgetStatePropertyAll(
-        BrandTokens.ink.withValues(
-          alpha: variant == BrandButtonVariant.primary ? 0.5 : 0.3,
-        ),
+        BrandTokens.ink.withValues(alpha: primary ? 0.12 : 0.08),
       ),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       animationDuration: Duration.zero,
@@ -119,9 +119,8 @@ abstract final class BrandButtonStyles {
   }
 }
 
-/// Warstwa przycisku: światło u góry, ciemniejsza dolna krawędź, a po
-/// naciśnięciu — treść 1 px niżej i cień od góry do środka. Wibracja przy
-/// naciśnięciu. Pierścień fokusu 2 px dla klawiatury.
+/// Warstwa przycisku: matowe światło u góry + zaciemnienie dołu (bez
+/// spekularnego błysku), po naciśnięciu treść 1 px niżej. Wibracja + fokus.
 class _BrandButtonLayer extends StatefulWidget {
   final BrandButtonVariant variant;
   final Set<WidgetState> states;
@@ -156,6 +155,7 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
     final pressed = states.contains(WidgetState.pressed) && !disabled;
     final focused = states.contains(WidgetState.focused) && !disabled;
     final raised = BrandButtonStyles._raised(variant);
+    final primary = variant == BrandButtonVariant.primary;
 
     return Stack(
       // Treść dostaje pełny rozmiar przycisku → etykieta zostaje wyśrodkowana.
@@ -166,37 +166,7 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
           child: widget.child,
         ),
         if (raised && !disabled && !pressed) ...[
-          // Światło na górnej krawędzi (1 px).
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 1,
-            child: IgnorePointer(
-              child: ColoredBox(
-                color: BrandTokens.onBrand.withValues(
-                  alpha: variant == BrandButtonVariant.primary ? 0.35 : 0.6,
-                ),
-              ),
-            ),
-          ),
-          // Ciemniejsza dolna krawędź (2 px).
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 2,
-            child: IgnorePointer(
-              child: ColoredBox(
-                color: BrandTokens.ink.withValues(
-                  alpha: variant == BrandButtonVariant.primary ? 0.19 : 0.15,
-                ),
-              ),
-            ),
-          ),
-        ],
-        if (raised && pressed)
-          // Cień „do środka” od góry — przycisk wygląda na wciśnięty.
+          // Soft matte top lift — quiet, not plastic.
           Positioned(
             left: 0,
             right: 0,
@@ -209,7 +179,45 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      BrandTokens.ink.withValues(alpha: 0.25),
+                      BrandTokens.onBrand.withValues(
+                        alpha: primary ? 0.14 : 0.20,
+                      ),
+                      BrandTokens.onBrand.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Thin bottom edge only — no heavy gray band.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 1,
+            child: IgnorePointer(
+              child: ColoredBox(
+                color: BrandTokens.ink.withValues(
+                  alpha: primary ? 0.16 : 0.10,
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (raised && pressed)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 4,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      BrandTokens.ink.withValues(alpha: 0.14),
                       BrandTokens.ink.withValues(alpha: 0),
                     ],
                   ),
@@ -223,9 +231,7 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: variant == BrandButtonVariant.primary
-                        ? BrandTokens.onBrand
-                        : BrandTokens.brand,
+                    color: primary ? BrandTokens.onBrand : BrandTokens.brand,
                     width: 2,
                   ),
                 ),
@@ -329,6 +335,38 @@ class BrandTapSurface extends StatelessWidget {
         variant: variant,
       ),
       child: child,
+    );
+  }
+}
+
+/// Wiersz listy / menu — ten sam cichy matowy 3D co Start (paper + secondary).
+class BrandListRowSurface extends StatelessWidget {
+  final VoidCallback? onTap;
+  final Widget child;
+  final EdgeInsetsGeometry margin;
+  final Color color;
+
+  const BrandListRowSurface({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.margin = const EdgeInsets.symmetric(
+      horizontal: BrandTokens.gutter,
+      vertical: 3,
+    ),
+    this.color = BrandTokens.paper,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: margin,
+      child: BrandTapSurface(
+        color: color,
+        variant: BrandButtonVariant.secondary,
+        onTap: onTap,
+        child: child,
+      ),
     );
   }
 }

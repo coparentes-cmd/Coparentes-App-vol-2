@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/file_download.dart';
+import '../../widgets/brand_button.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -94,8 +95,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final eyebrow = (workspace?.name.trim() ?? '').toUpperCase();
     final totalCount = documentsProvider.documents.length;
     final meta = totalCount > 0
-        ? '${context.tr('Sejf rodzinny')} · $totalCount ${context.tr(_documentsCountLabel(totalCount))}'
-        : context.tr('Sejf rodzinny');
+        ? '$totalCount ${context.tr(_documentsCountLabel(totalCount))}'
+        : null;
     final onBack = widget.onBack;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -106,13 +107,22 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: true,
+        hasMeta: meta != null,
+        hasActionBelowRule: true,
       ),
       header: BrandPageHeader(
         title: context.tr('Dokumenty'),
         eyebrow: eyebrow,
         meta: meta,
         onBack: onBack,
+        actionBelowRule: BrandActionButton(
+          label: context.tr('Dodaj dokument'),
+          leadingPlus: true,
+          onPressed: () {
+            if (documentsProvider.isLoading) return;
+            _showUploadSheet(context, workspace, viewerUserId);
+          },
+        ),
       ),
       body: ColoredBox(
         color: BrandTokens.bg,
@@ -127,23 +137,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               bottomInset + BrandTokens.space24,
             ),
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BrandTokens.gutter,
-                ),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: BrandActionButton(
-                    label: context.tr('Dodaj dokument'),
-                    leadingPlus: true,
-                    onPressed: () {
-                      if (documentsProvider.isLoading) return;
-                      _showUploadSheet(context, workspace, viewerUserId);
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: BrandTokens.space12),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: BrandTokens.gutter,
@@ -537,85 +530,74 @@ class _DocumentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const line = BorderSide(
-      color: BrandTokens.brand,
-      width: BrandTokens.lineWidth,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: isFirst ? line : BorderSide.none,
-            bottom: line,
+    // isFirst kept for call-site compatibility (was brand hairline on first row).
+    final _ = isFirst;
+    return BrandListRowSurface(
+      onTap: onOpen,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: BrandTokens.space12,
+            vertical: BrandTokens.space12,
           ),
-        ),
-        child: InkWell(
-          onTap: onOpen,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: BrandTokens.space12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    document.isPrivate
-                        ? Icons.lock_outline
-                        : Icons.description_outlined,
-                    size: 22,
-                    color: BrandTokens.ink,
-                  ),
-                  const SizedBox(width: BrandTokens.space12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          document.title,
-                          style: BrandText.hero.copyWith(
-                            color: BrandTokens.ink,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w400,
-                            fontVariations: const [
-                              FontVariation('opsz', 22),
-                              FontVariation('wght', 400),
-                            ],
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          meta,
-                          style: BrandText.s.copyWith(
-                            color: BrandTokens.muted,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: BrandTokens.space8),
-                  if (canDelete)
-                    IconButton(
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: BrandTokens.error,
-                      ),
-                      tooltip: context.tr('Usuń'),
-                      onPressed: onDelete,
-                    )
-                  else
-                    ExcludeSemantics(
-                      child: Text(
-                        '→',
-                        style: BrandText.l.copyWith(color: BrandTokens.brand),
-                      ),
-                    ),
-                ],
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(
+                document.isPrivate
+                    ? Icons.lock_outline
+                    : Icons.description_outlined,
+                size: 22,
+                color: BrandTokens.ink,
               ),
-            ),
+              const SizedBox(width: BrandTokens.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      document.title,
+                      style: BrandText.hero.copyWith(
+                        color: BrandTokens.ink,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w400,
+                        fontVariations: const [
+                          FontVariation('opsz', 22),
+                          FontVariation('wght', 400),
+                        ],
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      meta,
+                      style: BrandText.s.copyWith(
+                        color: BrandTokens.muted,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: BrandTokens.space8),
+              if (canDelete)
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: BrandTokens.error,
+                  ),
+                  tooltip: context.tr('Usuń'),
+                  onPressed: onDelete,
+                )
+              else
+                ExcludeSemantics(
+                  child: Text(
+                    '→',
+                    style: BrandText.l.copyWith(color: BrandTokens.brand),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

@@ -8,6 +8,7 @@ import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
+import '../../../widgets/brand_button.dart';
 import '../../../widgets/message_tag_widgets.dart';
 import 'e2e_message_text.dart';
 
@@ -61,120 +62,111 @@ class ThreadTile extends StatelessWidget {
     final unread = _hasUnread;
     final unreadCount = _unreadCount;
 
-    return Material(
+    return BrandListRowSurface(
+      onTap: onTap,
       color: selected
           ? BrandTokens.ink.withValues(alpha: 0.06)
-          : Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BrandTokens.gutter,
-            vertical: 14,
-          ),
-          decoration: const BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: BrandTokens.hair,
-                width: BrandTokens.hairlineWidth,
-              ),
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr(threadListTitle(thread)),
-                      style: BrandText.s.copyWith(
-                        color: BrandTokens.ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        fontVariations: const [FontVariation('wght', 700)],
-                        height: 1.3,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    if (lastMsg != null)
-                      Row(
-                        children: [
-                          if (_isSystemPreview(lastMsg))
-                            Text(
-                              '${context.tr('Z kalendarza:')} ',
-                              style: BrandText.s.copyWith(
-                                color: BrandTokens.muted,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          Expanded(
-                            child: E2eMessageText(
-                              message: lastMsg,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: BrandText.s.copyWith(
-                                color: BrandTokens.muted,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (userTags.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: userTags
-                            .map(
-                              (tag) => MessageTagChip(
-                                tag: tag,
-                                compact: true,
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+          : BrandTokens.paper,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: BrandTokens.space12,
+          vertical: 14,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _formatThreadListTime(context, thread.lastActivity),
-                    style: BrandText.xs.copyWith(
-                      color: unread ? BrandTokens.action : BrandTokens.muted,
-                      letterSpacing: 0,
-                      fontWeight: FontWeight.w500,
+                    context.tr(threadListTitle(thread)),
+                    style: BrandText.s.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
+                      height: 1.3,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (unread && unreadCount > 0) ...[
-                    const SizedBox(height: 6),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      color: BrandTokens.accent,
-                      child: Text(
-                        unreadCount > 99 ? '99+' : '$unreadCount',
-                        style: BrandText.xs.copyWith(
-                          color: BrandTokens.ink,
-                          letterSpacing: 0,
+                  const SizedBox(height: 4),
+                  if (lastMsg != null)
+                    Row(
+                      children: [
+                        if (_isSystemPreview(lastMsg))
+                          Text(
+                            '${context.tr('Z kalendarza:')} ',
+                            style: BrandText.s.copyWith(
+                              color: BrandTokens.muted,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        Expanded(
+                          child: E2eMessageText(
+                            message: lastMsg,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: BrandText.s.copyWith(
+                              color: BrandTokens.muted,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
+                    ),
+                  if (userTags.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: userTags
+                          .map(
+                            (tag) => MessageTagChip(
+                              tag: tag,
+                              compact: true,
+                            ),
+                          )
+                          .toList(),
                     ),
                   ],
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _formatThreadListTime(context, thread.lastActivity),
+                  style: BrandText.xs.copyWith(
+                    color: unread ? BrandTokens.action : BrandTokens.muted,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                if (unread && unreadCount > 0) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    constraints:
+                        const BoxConstraints(minWidth: 22, minHeight: 22),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    alignment: Alignment.center,
+                    color: BrandTokens.accent,
+                    child: Text(
+                      unreadCount > 99 ? '99+' : '$unreadCount',
+                      style: BrandText.xs.copyWith(
+                        color: BrandTokens.ink,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );

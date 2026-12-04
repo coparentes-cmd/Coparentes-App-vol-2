@@ -15,6 +15,7 @@ import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/client_platform.dart';
 import '../../utils/password_normalization.dart';
+import '../../widgets/brand_button.dart';
 import '../../widgets/brand_widgets.dart';
 import '../../widgets/language_flag.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
@@ -1501,41 +1502,32 @@ class _RoleChoiceChip extends StatefulWidget {
 class _RoleChoiceChipState extends State<_RoleChoiceChip> {
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final selected = widget.selected;
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
       button: true,
       label: widget.label,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: reduceMotion ? 0 : 180),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: selected ? BrandTokens.action : BrandTokens.paper,
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
-          border: Border.all(
-            color: selected ? BrandTokens.action : BrandTokens.hair,
-          ),
+      child: BrandTapSurface(
+        color: selected ? BrandTokens.action : BrandTokens.paper,
+        side: BorderSide(
+          color: selected ? BrandTokens.action : BrandTokens.hair,
+          width: BrandTokens.lineWidth,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
-            child: SizedBox(
-              height: 48,
-              child: Center(
-                child: Text(
-                  widget.label,
-                  style: _loginSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? Colors.white
-                        : BrandTokens.muted,
-                  ),
-                ),
+        variant: selected
+            ? BrandButtonVariant.primary
+            : BrandButtonVariant.secondary,
+        onTap: widget.onTap,
+        child: SizedBox(
+          height: 48,
+          width: double.infinity,
+          child: Center(
+            child: Text(
+              widget.label,
+              style: _loginSans(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: selected ? BrandTokens.actionFg : BrandTokens.muted,
               ),
             ),
           ),
@@ -1558,37 +1550,35 @@ class _DemoRoleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
-        side: const BorderSide(color: BrandTokens.olive),
+    return BrandTapSurface(
+      color: BrandTokens.paper,
+      side: const BorderSide(
+        color: BrandTokens.olive,
+        width: BrandTokens.lineWidth,
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              Icon(icon, color: BrandTokens.action, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  style: _loginSans(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
+      variant: BrandButtonVariant.secondary,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, color: BrandTokens.action, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: _loginSans(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: BrandTokens.muted,
-                size: 18,
-              ),
-            ],
-          ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              color: BrandTokens.muted,
+              size: 18,
+            ),
+          ],
         ),
       ),
     );
@@ -1748,21 +1738,19 @@ class _LoginPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = BrandTokens.tap > 52 ? BrandTokens.tap : 52.0;
     return SizedBox(
       width: double.infinity,
-      height: BrandTokens.tap > 52 ? BrandTokens.tap : 52,
+      height: height,
       child: ElevatedButton(
         onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: BrandTokens.action,
-          foregroundColor: BrandTokens.actionFg,
-          disabledBackgroundColor: BrandTokens.parentASoft,
-          disabledForegroundColor: BrandTokens.muted,
-          elevation: 0,
+        style: BrandButtonStyles.surface(
+          context,
+          background: BrandTokens.action,
+          foreground: BrandTokens.actionFg,
+          variant: BrandButtonVariant.primary,
           padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
-          ),
+          minimumSize: Size(double.infinity, height),
           textStyle: BrandText.button.copyWith(fontSize: 16),
         ),
         child: child,
@@ -1795,20 +1783,18 @@ class _DemoLaunchButton extends StatelessWidget {
           size: 22,
         ),
         label: Text(label),
-        style: ElevatedButton.styleFrom(
-          backgroundColor:
-              enabled ? BrandTokens.highlight : BrandTokens.card,
-          foregroundColor: BrandTokens.ink,
-          disabledBackgroundColor: BrandTokens.card,
-          disabledForegroundColor: BrandTokens.muted,
-          elevation: 0,
+        style: BrandButtonStyles.surface(
+          context,
+          background: enabled ? BrandTokens.highlight : BrandTokens.card,
+          foreground: enabled ? BrandTokens.ink : BrandTokens.muted,
           side: BorderSide(
             color: enabled ? BrandTokens.error : BrandTokens.hair,
             width: BrandTokens.lineWidth,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
-          ),
+          // Peach fill — same matte clay bevel as primary actions.
+          variant: BrandButtonVariant.primary,
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(double.infinity, 48),
           textStyle: BrandText.button,
         ),
       ),

@@ -230,7 +230,7 @@ void main() {
   });
 
   testWidgets(
-      'Nowy wątek and Szukaj sit above floating bottom nav (375 and 393)',
+      'Nowy wątek and Szukaj live in peach header above floating bottom nav',
       (tester) async {
     for (final size in const [Size(375, 667), Size(393, 852)]) {
       final deps = await boot();

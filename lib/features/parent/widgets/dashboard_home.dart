@@ -328,7 +328,6 @@ class _DashboardHomeState extends State<DashboardHome> {
                     metaEmphasized: messagesCount > 0,
                     onTap: () => _openParentChat(parentThreads),
                   ),
-                  const _HairLine(),
                   DashboardNavRow(
                     title: context.tr('Kalendarz'),
                     meta: dashboardCalendarMeta(
@@ -341,7 +340,6 @@ class _DashboardHomeState extends State<DashboardHome> {
                           : calendarDayFrom(nextEvent.startDate),
                     ),
                   ),
-                  const _HairLine(),
                   DashboardNavRow(
                     title: context.tr('Finanse'),
                     meta: dashboardFinanceMeta(
@@ -352,7 +350,6 @@ class _DashboardHomeState extends State<DashboardHome> {
                     metaEmphasized: pendingCount > 0,
                     onTap: () => _openFinance(pendingExpenses),
                   ),
-                  const _HairLine(),
                   DashboardNavRow(
                     title: chatChildLabel.isEmpty
                         ? context.tr('Czat')
@@ -450,21 +447,6 @@ class _DashboardHomeState extends State<DashboardHome> {
       MaterialPageRoute(
         builder: (_) => const SettingsScreen(),
       ),
-    );
-  }
-}
-
-class _HairLine extends StatelessWidget {
-  const _HairLine();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Divider(
-      height: 1,
-      thickness: 1,
-      color: BrandTokens.brand,
-      indent: BrandTokens.gutter,
-      endIndent: BrandTokens.gutter,
     );
   }
 }
