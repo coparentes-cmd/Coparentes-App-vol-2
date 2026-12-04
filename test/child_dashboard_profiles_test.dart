@@ -5,13 +5,15 @@ import 'package:coparentes/data/repositories/auth_repository.dart';
 import 'package:coparentes/data/repositories/consent_repository.dart';
 import 'package:coparentes/data/repositories/calendar_repository.dart';
 import 'package:coparentes/data/repositories/messaging_repository.dart';
-import 'package:coparentes/features/child/widgets/child_stone.dart';
+import 'package:coparentes/features/child/widgets/child_puzzle.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/providers/messaging_provider.dart';
 import 'package:coparentes/providers/calendar_provider.dart';
 import 'package:coparentes/screens/child/child_dashboard.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
+import 'package:coparentes/widgets/parent_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,10 +149,13 @@ Future<_CapturedChildUi> _captureChildDashboard(
   final greeting = tester.widget<Text>(greetingFinder).data!;
 
   expect(find.byType(BottomNavigationBar), findsNothing);
+  // Hub with stones: no floating bottom nav.
+  expect(find.byType(FloatingBottomNavShell), findsNothing);
+  expect(find.byType(ParentBottomNavBar), findsNothing);
   expect(find.byIcon(Icons.settings), findsOneWidget);
 
   const expectedStones = ['Plan na dziś', 'Kalendarz', 'Czat', 'Lista'];
-  expect(find.byType(ChildStone), findsNWidgets(4));
+  expect(find.byType(ChildPuzzle), findsNWidgets(4));
   for (final label in expectedStones) {
     expect(find.text(label), findsWidgets);
   }
@@ -161,27 +166,36 @@ Future<_CapturedChildUi> _captureChildDashboard(
     sleepLine = tester.widget<Text>(sleepFinder.first).data;
   }
 
-  await tester.tap(find.text('Plan na dziś').first);
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  Future<void> tapPuzzle(String label) async {
+    final puzzle = find.byWidgetPredicate(
+      (w) => w is ChildPuzzle && w.label == label,
+    );
+    await tester.ensureVisible(puzzle.first);
+    await tester.tap(puzzle.first, warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  await tapPuzzle('Plan na dziś');
 
   expect(find.text('Jak się dzisiaj czujesz?'), findsNothing);
   expect(find.textContaining('Trening piłki'), findsWidgets);
   expect(find.text('← Start'), findsOneWidget);
+  expect(find.byType(FloatingBottomNavShell), findsOneWidget);
+  expect(find.byType(ParentBottomNavBar), findsOneWidget);
   final planEventTitles = ['Trening piłki'];
 
   await tester.tap(find.text('← Start'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+  expect(find.byType(FloatingBottomNavShell), findsNothing);
 
-  await tester.tap(find.text('Kalendarz').first);
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  await tapPuzzle('Kalendarz');
 
   final calendarTitle = find.text('Kalendarz');
   expect(calendarTitle, findsWidgets);
   expect(find.text('Kalendarz opieki'), findsNothing);
-  expect(find.text('TYLKO PODGLĄD'), findsOneWidget);
+  expect(find.text('TYLKO PODGLĄD'), findsNothing);
   final calendarHasSwapTab = find.text('Prośby').evaluate().isNotEmpty;
   expect(find.text('Zmiana opieki'), findsNothing);
   expect(find.byTooltip('Nowe zdarzenie'), findsNothing);
@@ -190,9 +204,7 @@ Future<_CapturedChildUi> _captureChildDashboard(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  await tester.tap(find.text('Czat').first);
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  await tapPuzzle('Czat');
 
   expect(find.text('Z dziećmi'), findsNothing);
   expect(find.text('Czat'), findsWidgets);
@@ -202,13 +214,15 @@ Future<_CapturedChildUi> _captureChildDashboard(
   final familyChatSnippet =
       tester.widget<Text>(familyMessageFinder.first).data!;
 
-  await tester.tap(find.text('← Start'));
+  // Bottom nav: Czat → Plan → Lista → Kalendarz without ← Start.
+  await tester.tap(find.byIcon(Icons.today_outlined));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(find.textContaining('Trening piłki'), findsWidgets);
 
-  await tester.tap(find.text('Lista').first);
+  await tester.tap(find.byIcon(Icons.format_list_bulleted_outlined));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(milliseconds: 100));
 
   const listEmptyMessage = 'Lista jest tylko Twoja.';
   expect(find.text(listEmptyMessage), findsOneWidget);
@@ -220,6 +234,12 @@ Future<_CapturedChildUi> _captureChildDashboard(
   expect(find.text('+ Nowa'), findsOneWidget);
   await tester.tap(find.byType(ModalBarrier).last);
   await tester.pumpAndSettle();
+
+  await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(find.text('Kalendarz'), findsWidgets);
+  expect(find.text('Kalendarz opieki'), findsNothing);
 
   return _CapturedChildUi(
     greeting: greeting,

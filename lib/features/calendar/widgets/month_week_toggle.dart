@@ -26,11 +26,10 @@ class MonthWeekToggle extends StatelessWidget {
     return Semantics(
       label: context.tr('Widok kalendarza'),
       child: Flex(
-        // Na jasnym tle przy dużym tekście segmenty mogą przejść pod siebie.
-        direction:
-            onLightGround && MediaQuery.textScalerOf(context).scale(10) > 15
-                ? Axis.vertical
-                : Axis.horizontal,
+        // Przy dużym tekście segmenty mogą przejść pod siebie (dziecko + rodzic).
+        direction: MediaQuery.textScalerOf(context).scale(10) >= 13
+            ? Axis.vertical
+            : Axis.horizontal,
         mainAxisSize: MainAxisSize.min,
         children: [
           _Segment(
@@ -101,8 +100,9 @@ class _Segment extends StatelessWidget {
         ),
       );
     }
+    // Child calendar (mint header): text-only segments, dark green, no fill.
     return Material(
-      color: selected ? BrandTokens.action : Colors.transparent,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
@@ -115,10 +115,16 @@ class _Segment extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: BrandText.tabActive.copyWith(
+                style: BrandTextChild.bodyStrong.copyWith(
                   color: selected
-                      ? BrandTokens.creamLight
-                      : BrandTokens.creamLight.withValues(alpha: 0.85),
+                      ? BrandTokens.brand
+                      : BrandTokens.brand.withValues(alpha: 0.65),
+                  fontSize: 17,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  fontVariations: [
+                    FontVariation('wght', selected ? 700 : 600),
+                  ],
+                  height: 1.2,
                 ),
               ),
             ),

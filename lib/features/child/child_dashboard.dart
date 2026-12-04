@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -16,14 +17,15 @@ import '../../../utils/app_browser_back.dart';
 import '../../../utils/tab_history_stack.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../l10n/locale_policy.dart';
+import '../../../widgets/floating_bottom_nav_shell.dart';
+import '../../../widgets/parent_bottom_nav_bar.dart';
 import '../../screens/calendar/calendar_screen.dart';
 import '../../screens/messaging/messaging_screen.dart';
 import 'screens/child_calendar_header.dart';
 import 'widgets/child_todo_models.dart';
-import 'widgets/child_stone.dart';
+import 'widgets/child_puzzle.dart';
 import 'widgets/child_stone_hints.dart';
 import 'widgets/child_stone_palette.dart';
-import 'widgets/plush_fur.dart';
 import 'widgets/child_destination_header.dart';
 import 'widgets/child_parent_names.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -131,6 +133,24 @@ class _ChildDashboardState extends State<ChildDashboard> {
 
   void _backToStart() => _navigateToTab(_hubIndex);
 
+  /// Bottom bar: Start / Plan / Czat / Kalendarz / Lista.
+  static const List<int> _bottomNavTabIndexes = [
+    _hubIndex,
+    _planIndex,
+    _chatIndex,
+    _calendarIndex,
+    _listIndex,
+  ];
+
+  int get _bottomNavIndex => _bottomNavTabIndexes.indexOf(_selectedIndex);
+
+  void _onBottomNavTap(int navIndex) {
+    if (navIndex < 0 || navIndex >= _bottomNavTabIndexes.length) {
+      return;
+    }
+    _navigateToTab(_bottomNavTabIndexes[navIndex]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AppProvider>().currentUser;
@@ -140,6 +160,74 @@ class _ChildDashboardState extends State<ChildDashboard> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadLists(userId));
     }
 
+    final bottomDestinations = <ParentBottomNavDestination>[
+      ParentBottomNavDestination(
+        label: context.tr('Start'),
+        icon: Icons.dashboard_outlined,
+        activeIcon: Icons.dashboard,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Plan na dziś'),
+        icon: Icons.today_outlined,
+        activeIcon: Icons.today,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Czat'),
+        icon: Icons.chat_bubble_outline,
+        activeIcon: Icons.chat_bubble,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Kalendarz'),
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Lista'),
+        icon: Icons.format_list_bulleted_outlined,
+        activeIcon: Icons.format_list_bulleted,
+      ),
+    ];
+
+    final content = IndexedStack(
+      index: _selectedIndex,
+      children: [
+        _buildHub(context, firstName),
+        _buildPlanScreen(context),
+        _calendarMounted
+            ? CalendarScreen(
+                childHeaderBuilder:
+                    (context, viewMode, onViewModeChanged) {
+                  return ChildCalendarHeader(
+                    viewMode: viewMode,
+                    onViewModeChanged: onViewModeChanged,
+                    onBackToStart: _backToStart,
+                  );
+                },
+              )
+            : const ColoredBox(color: BrandTokens.bg),
+        _chatMounted
+            ? _buildChatScreen(context)
+            : const ColoredBox(color: BrandTokens.bg),
+        _buildListTab(),
+      ],
+    );
+
+    // Hub (stones) has no bottom bar — only destination screens do.
+    final showBottomNav = _selectedIndex != _hubIndex;
+
+    // Inflate bottom padding only when the floating capsule is visible so
+    // scroll / compose clear it (same contract as parent phone dashboard).
+    final phoneBody = showBottomNav
+        ? MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: MediaQuery.paddingOf(context).copyWith(
+                bottom: FloatingBottomNavShell.contentBottomInset(context),
+              ),
+            ),
+            child: content,
+          )
+        : content;
+
     return PopScope(
       canPop: _selectedIndex == _hubIndex && _tabHistory.isEmpty,
       onPopInvokedWithResult: (didPop, result) {
@@ -148,30 +236,20 @@ class _ChildDashboardState extends State<ChildDashboard> {
         }
       },
       child: Scaffold(
-        backgroundColor: BrandTokens.olive,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            _buildHub(context, firstName),
-            _buildPlanScreen(context),
-            _calendarMounted
-                ? CalendarScreen(
-                    childHeaderBuilder:
-                        (context, viewMode, onViewModeChanged) {
-                      return ChildCalendarHeader(
-                        viewMode: viewMode,
-                        onViewModeChanged: onViewModeChanged,
-                        onBackToStart: _backToStart,
-                      );
-                    },
-                  )
-                : const ColoredBox(color: BrandTokens.bg),
-            _chatMounted
-                ? _buildChatScreen(context)
-                : const ColoredBox(color: BrandTokens.bg),
-            _buildListTab(),
-          ],
-        ),
+        backgroundColor: _selectedIndex == _hubIndex
+            ? ChildStonePalette.hubGround
+            : BrandTokens.bg,
+        extendBody: showBottomNav,
+        body: phoneBody,
+        bottomNavigationBar: showBottomNav
+            ? FloatingBottomNavShell(
+                child: ParentBottomNavBar(
+                  currentIndex: _bottomNavIndex,
+                  onTap: _onBottomNavTap,
+                  destinations: bottomDestinations,
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -268,248 +346,227 @@ class _ChildDashboardState extends State<ChildDashboard> {
         ? '${context.tr('Cześć')}!'
         : '${context.tr('Cześć')}, $firstName!';
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const PlushBackground(color: ChildStonePalette.plushGround),
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 300,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    ChildStonePalette.grassOverlay,
-                    Color(0x00181A0C),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Placement/size only (web ref stone-area): clamp(228, 74vw, 286).
-              // Looks (palette, path, height 0.72) stay book §9 / ChildStone.
-              final stoneW =
-                  (constraints.maxWidth * 0.74).clamp(228.0, 286.0);
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ColoredBox(
+      color: ChildStonePalette.hubGround,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+              child: Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
-                    child: Row(
-                      children: [
-                        // Dark grass ground → logo tile (T3 / book §2), not cream pill.
-                        const BrandLogoTile(
-                          tileColor: BrandTokens.card,
-                          size: 36,
-                          padding: 5,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              dateLabel,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontFamily: BrandText.sans,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: BrandTokens.creamLight,
-                                fontVariations: const [
-                                  FontVariation('wght', 600),
-                                ],
-                                shadows: [
-                                  Shadow(
-                                    offset: const Offset(0, 1),
-                                    blurRadius: 6,
-                                    color: BrandTokens.ink.withValues(alpha: 0.5),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: context.tr('Zmień profil'),
-                          onPressed: () => _showExitDialog(context),
-                          icon: const Icon(
-                            Icons.settings,
-                            color: BrandTokens.creamLight,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: BrandTokens.tap,
-                            minHeight: BrandTokens.tap,
-                          ),
-                        ),
-                      ],
-                    ),
+                  const BrandLogoTile(
+                    tileColor: BrandTokens.card,
+                    size: 36,
+                    padding: 5,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            greeting,
-                            style: TextStyle(
-                              fontFamily: BrandText.sans,
-                              fontSize: 40,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -1.2,
-                              color: BrandTokens.creamLight,
-                              height: 1.05,
-                              fontVariations: const [
-                                FontVariation('wght', 700),
-                              ],
-                              shadows: [
-                                Shadow(
-                                  offset: const Offset(0, 2),
-                                  blurRadius: 10,
-                                  color: BrandTokens.ink.withValues(alpha: 0.5),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          context.tr(sleepLine),
-                          style: TextStyle(
-                            fontFamily: BrandText.sans,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: BrandTokens.creamLight,
-                            fontVariations: const [
-                              FontVariation('wght', 600),
-                            ],
-                            shadows: [
-                              Shadow(
-                                offset: const Offset(0, 1),
-                                blurRadius: 6,
-                                color: BrandTokens.ink.withValues(alpha: 0.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        // stone-area: width min(100%, 420); height from available.
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: LayoutBuilder(
-                          builder: (context, area) {
-                            final h = area.maxHeight;
-                            // CSS clamp(min*stoneW, %h, max*stoneW) per stone.
-                            final topCalendar =
-                                (h * 0.20).clamp(stoneW * 0.32, stoneW * 0.42);
-                            final topChat =
-                                (h * 0.40).clamp(stoneW * 0.64, stoneW * 0.84);
-                            final topList =
-                                (h * 0.63).clamp(stoneW * 1.008, stoneW * 1.323);
-                            return Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned(
-                                  top: 4,
-                                  right: 2,
-                                  child: ChildStone(
-                                    label: context.tr('Plan na dziś'),
-                                    hint: planHint,
-                                    fill: ChildStonePalette.planFill,
-                                    gradientTop: ChildStonePalette.planTop,
-                                    shadowTint: ChildStonePalette.planShadow,
-                                    textColor: ChildStonePalette.planText,
-                                    rotationDegrees: 6,
-                                    width: stoneW,
-                                    semanticsLabel:
-                                        '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
-                                    onTap: () => _navigateToTab(_planIndex),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: topCalendar,
-                                  left: 2,
-                                  child: ChildStone(
-                                    label: context.tr('Kalendarz'),
-                                    hint: calendarHint,
-                                    fill: ChildStonePalette.calendarFill,
-                                    gradientTop: ChildStonePalette.calendarTop,
-                                    shadowTint: ChildStonePalette.calendarShadow,
-                                    textColor: ChildStonePalette.calendarText,
-                                    rotationDegrees: -5,
-                                    width: stoneW,
-                                    semanticsLabel: calendarHint.isEmpty
-                                        ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
-                                        : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
-                                    onTap: () => _navigateToTab(_calendarIndex),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: topChat,
-                                  right: 2,
-                                  child: ChildStone(
-                                    label: context.tr('Czat'),
-                                    hint: chatHint,
-                                    fill: ChildStonePalette.chatFill,
-                                    gradientTop: ChildStonePalette.chatTop,
-                                    shadowTint: ChildStonePalette.chatShadow,
-                                    textColor: ChildStonePalette.chatText,
-                                    rotationDegrees: 4,
-                                    width: stoneW,
-                                    semanticsLabel: chatHint.isEmpty
-                                        ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
-                                        : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
-                                    onTap: () => _navigateToTab(_chatIndex),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: topList,
-                                  right: 2,
-                                  child: ChildStone(
-                                    label: context.tr('Lista'),
-                                    hint: listHint,
-                                    fill: ChildStonePalette.listFill,
-                                    gradientTop: ChildStonePalette.listTop,
-                                    shadowTint: ChildStonePalette.listShadow,
-                                    textColor: ChildStonePalette.listText,
-                                    rotationDegrees: -4,
-                                    width: stoneW,
-                                    semanticsLabel: listHint.isEmpty
-                                        ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
-                                        : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
-                                    onTap: () => _navigateToTab(_listIndex),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        dateLabel,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: BrandText.sans,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: BrandTokens.ink,
+                          fontVariations: const [
+                            FontVariation('wght', 600),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: context.tr('Zmień profil'),
+                    onPressed: () => _showExitDialog(context),
+                    icon: const Icon(
+                      Icons.settings,
+                      color: BrandTokens.ink,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
+                  ),
                 ],
-              );
-            },
-          ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      greeting,
+                      style: TextStyle(
+                        fontFamily: BrandText.sans,
+                        fontSize: 40,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -1.2,
+                        color: BrandTokens.ink,
+                        height: 1.05,
+                        fontVariations: const [
+                          FontVariation('wght', 700),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    context.tr(sleepLine),
+                    style: TextStyle(
+                      fontFamily: BrandText.sans,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: BrandTokens.ink,
+                      fontVariations: const [
+                        FontVariation('wght', 600),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: LayoutBuilder(
+                    builder: (context, area) {
+                      // Cascade: Czat (coral) top-right, Kalendarz left,
+                      // Plan (peach) mid-right, Lista bottom-left.
+                      // Paint back→front so upper pieces win hit-tests.
+                      final h = area.maxHeight;
+                      final w = area.maxWidth;
+                      final piece = math.min(
+                        (w * 0.86).clamp(220.0, 340.0),
+                        h / 2.50,
+                      );
+                      // Coral nestled under greeting; small right inset keeps knobs in frame.
+                      final topChat = -36.0;
+                      final topCalendar = piece * 0.42;
+                      final topPlan = piece * 1.05;
+
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: 2,
+                            bottom: 0,
+                            child: Transform.rotate(
+                              angle: -4 * math.pi / 180,
+                              child: ChildPuzzle(
+                                label: context.tr('Lista'),
+                                hint: listHint,
+                                fill: ChildStonePalette.listFill,
+                                gradientTop: ChildStonePalette.listTop,
+                                shadowTint: ChildStonePalette.listShadow,
+                                textColor: ChildStonePalette.listText,
+                                size: piece,
+                                top: PuzzleEdge.blank,
+                                right: PuzzleEdge.tab,
+                                bottom: PuzzleEdge.tab,
+                                left: PuzzleEdge.tab,
+                                semanticsLabel: listHint.isEmpty
+                                    ? '${context.tr('Lista')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Lista')}, $listHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_listIndex),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: topCalendar,
+                            left: 2,
+                            child: Transform.rotate(
+                              angle: -5 * math.pi / 180,
+                              child: ChildPuzzle(
+                                label: context.tr('Kalendarz'),
+                                hint: calendarHint,
+                                fill: ChildStonePalette.calendarFill,
+                                gradientTop: ChildStonePalette.calendarTop,
+                                shadowTint: ChildStonePalette.calendarShadow,
+                                textColor: ChildStonePalette.calendarText,
+                                size: piece,
+                                top: PuzzleEdge.blank,
+                                right: PuzzleEdge.blank,
+                                bottom: PuzzleEdge.tab,
+                                left: PuzzleEdge.blank,
+                                semanticsLabel: calendarHint.isEmpty
+                                    ? '${context.tr('Kalendarz')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Kalendarz')}, $calendarHint, ${context.tr('przycisk')}',
+                                onTap: () =>
+                                    _navigateToTab(_calendarIndex),
+                              ),
+                            ),
+                          ),
+                          // Mid-right: Plan (peach).
+                          Positioned(
+                            top: topPlan,
+                            right: 2,
+                            child: Transform.rotate(
+                              angle: 4 * math.pi / 180,
+                              child: ChildPuzzle(
+                                label: context.tr('Plan na dziś'),
+                                hint: planHint,
+                                fill: ChildStonePalette.planFill,
+                                gradientTop: ChildStonePalette.planTop,
+                                shadowTint: ChildStonePalette.planShadow,
+                                textColor: ChildStonePalette.planText,
+                                size: piece,
+                                top: PuzzleEdge.blank,
+                                right: PuzzleEdge.blank,
+                                bottom: PuzzleEdge.blank,
+                                left: PuzzleEdge.tab,
+                                semanticsLabel:
+                                    '${context.tr('Plan na dziś')}, $planHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_planIndex),
+                              ),
+                            ),
+                          ),
+                          // Top-right: Czat (coral) — last = wins hits.
+                          Positioned(
+                            top: topChat,
+                            right: 4,
+                            child: Transform.rotate(
+                              angle: 6 * math.pi / 180,
+                              child: ChildPuzzle(
+                                label: context.tr('Czat'),
+                                hint: chatHint,
+                                fill: ChildStonePalette.chatFill,
+                                gradientTop: ChildStonePalette.chatTop,
+                                shadowTint: ChildStonePalette.chatShadow,
+                                textColor: ChildStonePalette.chatText,
+                                size: piece,
+                                top: PuzzleEdge.tab,
+                                right: PuzzleEdge.tab,
+                                bottom: PuzzleEdge.tab,
+                                left: PuzzleEdge.blank,
+                                semanticsLabel: chatHint.isEmpty
+                                    ? '${context.tr('Czat')}, ${context.tr('przycisk')}'
+                                    : '${context.tr('Czat')}, $chatHint, ${context.tr('przycisk')}',
+                                onTap: () => _navigateToTab(_chatIndex),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -651,146 +708,165 @@ class _ChildDashboardState extends State<ChildDashboard> {
             onBackToStart: _backToStart,
             belowTitle: _buildListMenuButton(),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _listItemController,
-                    focusNode: _listItemFocus,
-                    textInputAction: TextInputAction.done,
-                    style: BrandTextChild.body.copyWith(
-                      color: BrandTokens.ink,
-                      fontSize: 17,
-                      height: 1.4,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: context.tr('Dodaj coś do listy'),
-                      hintStyle: BrandTextChild.body.copyWith(
-                        color: BrandTokens.muted,
-                        fontSize: 17,
-                      ),
-                      enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: BrandTokens.olive),
-                      ),
-                      focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: BrandTokens.acqua,
-                          width: 1.5,
-                        ),
-                      ),
-                      border: const UnderlineInputBorder(),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onSubmitted: _addListItem,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                TextButton(
-                  onPressed: () => _addListItem(_listItemController.text),
-                  style: TextButton.styleFrom(
-                    foregroundColor: BrandTokens.acqua,
-                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-                  ),
-                  child: Text(
-                    context.tr('Dodaj'),
-                    style: BrandTextChild.bodyStrong.copyWith(
-                      color: BrandTokens.acqua,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           Expanded(
-            child: _listItems.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        context.tr('Wpisz coś powyżej.'),
-                        textAlign: TextAlign.center,
-                        style: BrandTextChild.body.copyWith(color: BrandTokens.muted),
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                    itemCount: _listItems.length,
-                    separatorBuilder: (_, __) => const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: BrandTokens.olive,
-                    ),
-                    itemBuilder: (context, index) {
-                      final item = _listItems[index];
-                      return Dismissible(
-                        key: ValueKey('${activeList?.id}_${item.id}'),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          color: BrandTokens.action.withValues(alpha: 0.85),
-                          child: const Icon(
-                            Icons.delete_outline,
-                            color: BrandTokens.creamLight,
-                          ),
-                        ),
-                        onDismissed: (_) => _removeListItem(index),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: BrandTokens.tap,
-                          ),
-                          child: Row(
-                            children: [
-                              _ListCheckbox(
-                                checked: item.checked,
-                                onChanged: (value) =>
-                                    _toggleListItem(index, value),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _listItemController,
+                            focusNode: _listItemFocus,
+                            textInputAction: TextInputAction.done,
+                            style: BrandTextChild.body.copyWith(
+                              color: BrandTokens.ink,
+                              fontSize: 17,
+                              height: 1.4,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: context.tr('Dodaj coś do listy'),
+                              hintStyle: BrandTextChild.body.copyWith(
+                                color: BrandTokens.muted,
+                                fontSize: 17,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Semantics(
-                                  label: item.checked
-                                      ? '${item.text}, ${context.tr('zrobione')}'
-                                      : item.text,
-                                  child: Text(
-                                    item.text,
-                                    style: BrandTextChild.body.copyWith(
-                                      fontSize: 17,
-                                      height: 1.4,
-                                      color: item.checked
-                                          ? BrandTokens.muted
-                                          : BrandTokens.ink,
-                                      decoration: item.checked
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                    ),
-                                  ),
+                              enabledBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(color: BrandTokens.olive),
+                              ),
+                              focusedBorder: const UnderlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: BrandTokens.acqua,
+                                  width: 1.5,
                                 ),
                               ),
-                              IconButton(
-                                tooltip: context.tr('Edytuj'),
-                                icon: const Icon(Icons.edit_outlined),
-                                color: BrandTokens.acqua,
-                                onPressed: () => _editListItem(index),
-                              ),
-                            ],
+                              border: const UnderlineInputBorder(),
+                              isDense: true,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onSubmitted: _addListItem,
                           ),
                         ),
-                      );
-                    },
+                        const SizedBox(width: 12),
+                        TextButton(
+                          onPressed: () =>
+                              _addListItem(_listItemController.text),
+                          style: TextButton.styleFrom(
+                            foregroundColor: BrandTokens.acqua,
+                            minimumSize:
+                                const Size(BrandTokens.tap, BrandTokens.tap),
+                          ),
+                          child: Text(
+                            context.tr('Dodaj'),
+                            style: BrandTextChild.bodyStrong.copyWith(
+                              color: BrandTokens.acqua,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Text(
-              context.tr('Lista jest tylko Twoja.'),
-              style: BrandTextChild.small.copyWith(color: BrandTokens.muted),
+                  Expanded(
+                    child: _listItems.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Text(
+                                context.tr('Wpisz coś powyżej.'),
+                                textAlign: TextAlign.center,
+                                style: BrandTextChild.body
+                                    .copyWith(color: BrandTokens.muted),
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                            itemCount: _listItems.length,
+                            separatorBuilder: (_, __) => const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: BrandTokens.olive,
+                            ),
+                            itemBuilder: (context, index) {
+                              final item = _listItems[index];
+                              return Dismissible(
+                                key: ValueKey('${activeList?.id}_${item.id}'),
+                                direction: DismissDirection.endToStart,
+                                background: Container(
+                                  alignment: Alignment.centerRight,
+                                  padding: const EdgeInsets.only(right: 20),
+                                  color: BrandTokens.action
+                                      .withValues(alpha: 0.85),
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    color: BrandTokens.creamLight,
+                                  ),
+                                ),
+                                onDismissed: (_) => _removeListItem(index),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: BrandTokens.tap,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      _ListCheckbox(
+                                        checked: item.checked,
+                                        onChanged: (value) =>
+                                            _toggleListItem(index, value),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Semantics(
+                                          label: item.checked
+                                              ? '${item.text}, ${context.tr('zrobione')}'
+                                              : item.text,
+                                          child: Text(
+                                            item.text,
+                                            style:
+                                                BrandTextChild.body.copyWith(
+                                              fontSize: 17,
+                                              height: 1.4,
+                                              color: item.checked
+                                                  ? BrandTokens.muted
+                                                  : BrandTokens.ink,
+                                              decoration: item.checked
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: context.tr('Edytuj'),
+                                        icon:
+                                            const Icon(Icons.edit_outlined),
+                                        color: BrandTokens.acqua,
+                                        onPressed: () =>
+                                            _editListItem(index),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: Text(
+                      context.tr('Lista jest tylko Twoja.'),
+                      style: BrandTextChild.small
+                          .copyWith(color: BrandTokens.muted),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

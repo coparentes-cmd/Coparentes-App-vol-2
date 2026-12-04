@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../config/legal_config.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../screens/settings/privacy_consents_section.dart';
+import '../../../services/cookie_consent/cookie_consent_controller.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/open_url.dart';
 import '../widgets/action_tile.dart';
@@ -27,6 +29,16 @@ class PrivacySettingsSection extends StatelessWidget {
           const PrivacyConsentsSection(
             roleColor: BrandTokens.action,
             isDark: false,
+          ),
+          const SettingsDivider(),
+          ActionTile(
+            icon: Icons.cookie_outlined,
+            label: context.tr('Cookies'),
+            subtitle: context.tr('Ustawienia cookies'),
+            color: BrandTokens.action,
+            isDark: false,
+            onTap: () =>
+                context.read<CookieConsentController>().openSettings(),
           ),
           const SettingsDivider(),
           ActionTile(

@@ -400,7 +400,10 @@ class _ChatUnreadBadge extends StatelessWidget {
             color: AppTheme.errorColor,
             shape: BoxShape.circle,
             border: bordered
-                ? Border.all(color: BrandTokens.paper, width: 2)
+                ? Border.all(
+                    color: BrandTokens.darkGround.withValues(alpha: 0.9),
+                    width: 2,
+                  )
                 : null,
           ),
         );

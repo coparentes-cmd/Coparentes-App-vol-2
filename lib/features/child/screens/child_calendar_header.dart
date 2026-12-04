@@ -52,11 +52,12 @@ class ChildCalendarHeader extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < 400;
+        final textScale = MediaQuery.textScalerOf(context).scale(10);
+        // Keep toggle under the title when width or text scale is tight.
+        final narrow = constraints.maxWidth < 420 || textScale >= 13;
         return ChildDestinationHeader(
           background: ChildStonePalette.calendarFill,
           foreground: ChildStonePalette.calendarText,
-          eyebrow: context.tr('TYLKO PODGLĄD'),
           title: context.tr('Kalendarz'),
           onBackToStart: onBackToStart,
           trailing: narrow ? null : toggle,
@@ -84,16 +85,25 @@ class _LegendDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 12, height: 12, color: color),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: BrandTextChild.small.copyWith(color: BrandTokens.onColor),
-        ),
-      ],
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 12, height: 12, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: BrandTextChild.small.copyWith(color: BrandTokens.onColor),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

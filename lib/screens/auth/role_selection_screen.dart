@@ -10,7 +10,6 @@ import '../../data/repositories/auth_repository.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/offline_sync_provider.dart';
-import '../../services/cookie_consent/cookie_consent_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
@@ -415,6 +414,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                               style: _loginSans(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 17,
+                                                color: Colors.white,
                                               ),
                                             ),
                                     ),
@@ -523,31 +523,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 _pickLanguage(context, appProvider),
                           ),
                         ),
-                        Positioned(
-                          left: 12,
-                          bottom: 12,
-                          child: TextButton(
-                            onPressed: () => context
-                                .read<CookieConsentController>()
-                                .openSettings(),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor:
-                                  Colors.black.withValues(alpha: 0.22),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
-                            child: Text(
-                              context.tr('Ustawienia cookies'),
-                              style: _loginSans(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
                       ],
                     );
             },
@@ -652,7 +627,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
           ),
           Align(
             alignment: Alignment.centerRight,
-            child: _ForgotPasswordLink(
+            child: _ForgotPasswordButton(
               onPressed: _submitting ? null : _showForgotPasswordDialog,
               label: context.tr('Nie pamiętam hasła'),
             ),
@@ -964,123 +939,35 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   }
 
   Future<void> _showForgotPasswordDialog() async {
-    final emailController = TextEditingController(
-      text: _emailController.text.trim(),
-    );
-    var sending = false;
-
-    await showDialog<void>(
+    final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(context.tr('Nie pamiętam hasła')),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.tr('Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła. Sprawdź skrzynkę i kliknij w link.'),
-                    style: _loginSans(
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  SizedBox(height: 14),
-                  TextField(
-                    controller: emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    autofocus: true,
-                    textInputAction: TextInputAction.send,
-                    decoration: InputDecoration(
-                      labelText: context.tr('E-mail'),
-                      hintText: 'twoj@email.pl',
-                    ),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed:
-                      sending ? null : () => Navigator.pop(dialogContext),
-                  child: Text(context.tr('Anuluj')),
-                ),
-                ElevatedButton(
-                  onPressed: sending
-                      ? null
-                      : () async {
-                          final email = emailController.text.trim();
-                          final messenger =
-                              ScaffoldMessenger.of(this.context);
-                          final appProvider =
-                              this.context.read<AppProvider>();
-                          if (email.isEmpty || !email.contains('@')) {
-                            messenger.showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr('Podaj prawidłowy adres e-mail.')),
-                              ),
-                            );
-                            return;
-                          }
-
-                          setDialogState(() => sending = true);
-                          final ok =
-                              await appProvider.requestPasswordReset(email);
-                          if (!dialogContext.mounted) {
-                            return;
-                          }
-                          setDialogState(() => sending = false);
-
-                          if (ok) {
-                            Navigator.pop(dialogContext);
-                            if (!mounted) {
-                              return;
-                            }
-                            _emailController.text = email;
-                            _passwordController.clear();
-                            setState(() => _obscureLoginPassword = false);
-                            messenger.showTopSnackBar(
-                              SnackBar(
-                                content: Text(context.tr('Sprawdź swoją skrzynkę e-mail i kliknij w link, aby ustawić nowe hasło.')),
-                                backgroundColor: AppTheme.successColor,
-                                duration: Duration(seconds: 8),
-                              ),
-                            );
-                          } else {
-                            messenger.showTopSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  appProvider.authError ??
-                                      context.tr('Nie udało się wysłać hasła.'),
-                                ),
-                                backgroundColor: AppTheme.errorColor,
-                              ),
-                            );
-                          }
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryTeal,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: sending
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(context.tr('Wyślij link')),
-                ),
-              ],
-            );
-          },
+        return _ForgotPasswordDialog(
+          initialEmail: _emailController.text.trim(),
+          onSubmit: (email) =>
+              dialogContext.read<AppProvider>().requestPasswordReset(email),
+          authErrorOf: (ctx) => ctx.read<AppProvider>().authError,
         );
       },
     );
 
-    emailController.dispose();
+    if (!mounted || result == null) {
+      return;
+    }
+    _emailController.text = result;
+    _passwordController.clear();
+    setState(() => _obscureLoginPassword = false);
+    ScaffoldMessenger.of(context).showTopSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr(
+            'Sprawdź swoją skrzynkę e-mail i kliknij w link, aby ustawić nowe hasło.',
+          ),
+        ),
+        backgroundColor: AppTheme.successColor,
+        duration: const Duration(seconds: 8),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -1311,9 +1198,47 @@ class _BrandIntroCard extends StatelessWidget {
           SizedBox(height: compact ? 14 : (short ? 14 : 26)),
           Text(
             context.tr('Spokojne rodzicielstwo po rozstaniu'),
-            style: BrandText.h2.copyWith(
+            style: BrandText.hero.copyWith(
               color: BrandTokens.ink,
-              fontSize: compact ? 22 : (short ? 24 : 30),
+              fontSize: compact ? 28 : (short ? 32 : 36),
+              fontWeight: FontWeight.w400,
+              fontVariations: [
+                FontVariation(
+                  'opsz',
+                  (compact ? 28.0 : (short ? 32.0 : 36.0)),
+                ),
+                const FontVariation('wght', 400),
+              ],
+              height: 1.05,
+              letterSpacing:
+                  compact ? -0.42 : (short ? -0.48 : -0.54),
+            ),
+          ),
+          SizedBox(height: compact ? 14 : (short ? 16 : 20)),
+          // Linia marki (3 px) + koralowy znacznik 22×11 — jak na kartach nagłówka.
+          const SizedBox(
+            height: 11,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 4,
+                  child: SizedBox(
+                    height: 3,
+                    child: ColoredBox(color: BrandTokens.lineColor),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  child: SizedBox(
+                    width: 22,
+                    height: 11,
+                    child: ColoredBox(color: BrandTokens.accent),
+                  ),
+                ),
+              ],
             ),
           ),
           if (!compact) ...[
@@ -1363,46 +1288,16 @@ class _BrandIntroCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: compact ? 56 : 72,
-                      height: compact ? 56 : 72,
-                      decoration: BoxDecoration(
-                        color: BrandTokens.creamLight,
-                        borderRadius:
-                            BorderRadius.circular(BrandTokens.radius),
-                        border: Border.all(color: BrandTokens.hair),
-                      ),
-                      alignment: Alignment.center,
-                      child: Image.asset(
-                        'assets/branding/demo-horse.png',
-                        width: compact ? 34 : 46,
-                        height: compact ? 27 : 37,
-                        filterQuality: FilterQuality.high,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.toys_outlined,
-                          color: BrandTokens.action,
-                          size: 28,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: compact ? 14 : 20),
-                    Expanded(
-                      child: Text(
-                        context.tr(
-                          'Tryb demo — sprawdź czy aplikacja Ci pomoże',
-                        ),
-                        style: _loginSans(
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.w500,
-                          fontSize: compact ? 16 : 18,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  context.tr(
+                    'Tryb demo — sprawdź czy aplikacja Ci pomoże',
+                  ),
+                  style: _loginSans(
+                    color: AppTheme.textPrimary,
+                    fontWeight: FontWeight.w500,
+                    fontSize: compact ? 16 : 18,
+                    height: 1.35,
+                  ),
                 ),
                 SizedBox(height: compact ? 16 : 22),
                 _DemoLaunchButton(
@@ -1617,10 +1512,10 @@ class _RoleChoiceChipState extends State<_RoleChoiceChip> {
         duration: Duration(milliseconds: reduceMotion ? 0 : 180),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: selected ? BrandTokens.olive : BrandTokens.paper,
+          color: selected ? BrandTokens.action : BrandTokens.paper,
           borderRadius: BorderRadius.circular(BrandTokens.radius),
           border: Border.all(
-            color: selected ? BrandTokens.olive : BrandTokens.hair,
+            color: selected ? BrandTokens.action : BrandTokens.hair,
           ),
         ),
         child: Material(
@@ -1637,7 +1532,7 @@ class _RoleChoiceChipState extends State<_RoleChoiceChip> {
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: selected
-                        ? BrandTokens.creamLight
+                        ? Colors.white
                         : BrandTokens.muted,
                   ),
                 ),
@@ -1824,7 +1719,6 @@ class _StartLanguageButtonState extends State<_StartLanguageButton> {
         decoration: BoxDecoration(
           color: BrandTokens.paper,
           borderRadius: BorderRadius.circular(BrandTokens.radius),
-          border: Border.all(color: BrandTokens.olive),
         ),
         child: Material(
           color: Colors.transparent,
@@ -1897,17 +1791,21 @@ class _DemoLaunchButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(
           expanded ? Icons.expand_less : Icons.play_arrow_rounded,
-          color: BrandTokens.actionFg,
+          color: enabled ? BrandTokens.ink : BrandTokens.muted,
           size: 22,
         ),
         label: Text(label),
         style: ElevatedButton.styleFrom(
           backgroundColor:
-              enabled ? BrandTokens.action : BrandTokens.parentASoft,
-          foregroundColor: BrandTokens.actionFg,
-          disabledBackgroundColor: BrandTokens.parentASoft,
+              enabled ? BrandTokens.highlight : BrandTokens.card,
+          foregroundColor: BrandTokens.ink,
+          disabledBackgroundColor: BrandTokens.card,
           disabledForegroundColor: BrandTokens.muted,
           elevation: 0,
+          side: BorderSide(
+            color: enabled ? BrandTokens.error : BrandTokens.hair,
+            width: BrandTokens.lineWidth,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BrandTokens.radius),
           ),
@@ -1918,41 +1816,172 @@ class _DemoLaunchButton extends StatelessWidget {
   }
 }
 
-class _ForgotPasswordLink extends StatefulWidget {
-  final VoidCallback? onPressed;
-  final String label;
-  const _ForgotPasswordLink({required this.onPressed, required this.label});
+class _ForgotPasswordDialog extends StatefulWidget {
+  final String initialEmail;
+  final Future<bool> Function(String email) onSubmit;
+  final String? Function(BuildContext context) authErrorOf;
+
+  const _ForgotPasswordDialog({
+    required this.initialEmail,
+    required this.onSubmit,
+    required this.authErrorOf,
+  });
 
   @override
-  State<_ForgotPasswordLink> createState() => _ForgotPasswordLinkState();
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
 }
 
-class _ForgotPasswordLinkState extends State<_ForgotPasswordLink> {
-  bool _hovered = false;
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  late final TextEditingController _emailController;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final email = _emailController.text.trim();
+    // Root messenger — dialog context + keyboard can assert on floating bars.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (email.isEmpty || !email.contains('@')) {
+      messenger?.showTopSnackBar(
+        SnackBar(
+          content: Text(context.tr('Podaj prawidłowy adres e-mail.')),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _sending = true);
+    final ok = await widget.onSubmit(email);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _sending = false);
+
+    if (ok) {
+      Navigator.pop(context, email);
+      return;
+    }
+
+    final err = widget.authErrorOf(context) ??
+        context.tr('Nie udało się wysłać hasła.');
+    messenger?.showTopSnackBar(
+      SnackBar(
+        content: Text(err),
+        backgroundColor: AppTheme.errorColor,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: TextButton(
-        onPressed: widget.onPressed,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return AlertDialog(
+      title: Text(context.tr('Nie pamiętam hasła')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.tr(
+              'Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła. Sprawdź skrzynkę i kliknij w link.',
+            ),
+            style: _loginSans(
+              fontSize: 13,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofocus: true,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) {
+              if (!_sending) {
+                _send();
+              }
+            },
+            decoration: InputDecoration(
+              labelText: context.tr('E-mail'),
+              hintText: 'twoj@email.pl',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _sending ? null : () => Navigator.pop(context),
+          child: Text(context.tr('Anuluj')),
         ),
-        child: Text(
-          widget.label,
-          style: _loginSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: BrandTokens.action,
-          ).copyWith(
-            decoration:
-                _hovered ? TextDecoration.underline : TextDecoration.none,
-            decorationColor: BrandTokens.action,
-            decorationThickness: 1.5,
+        ElevatedButton(
+          onPressed: _sending ? null : _send,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: BrandTokens.action,
+            foregroundColor: Colors.white,
+          ),
+          child: _sending
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(context.tr('Wyślij link')),
+        ),
+      ],
+    );
+  }
+}
+
+/// Text-only — no frame — with a clearly visible light ripple on press.
+class _ForgotPasswordButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final String label;
+
+  const _ForgotPasswordButton({
+    required this.onPressed,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    // Avoid BrandButtonStyles.polish here: it sets NoSplash + animationDuration 0,
+    // which makes the wave invisible.
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        splashFactory: InkRipple.splashFactory,
+        splashColor: BrandTokens.brand.withValues(alpha: 0.28),
+        highlightColor: BrandTokens.brand.withValues(alpha: 0.14),
+        hoverColor: BrandTokens.brand.withValues(alpha: 0.08),
+        radius: 56,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BrandTokens.tap,
+            minHeight: BrandTokens.tap,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Text(
+              label,
+              style: BrandText.button.copyWith(
+                fontSize: 15,
+                color: enabled ? BrandTokens.brand : BrandTokens.muted,
+              ),
+            ),
           ),
         ),
       ),

@@ -76,11 +76,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Czat'));
-    await tester.tap(find.text('Kalendarz'));
-    await tester.tap(find.text('Finanse'));
-    await tester.tap(find.text('Dokumenty'));
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.bySemanticsLabel('Czat'));
+    await tester.tap(find.bySemanticsLabel('Kalendarz'));
+    await tester.tap(find.bySemanticsLabel('Finanse'));
+    await tester.tap(find.bySemanticsLabel('Dokumenty'));
+    await tester.tap(find.bySemanticsLabel('Start'));
     expect(taps, [1, 2, 3, 4, 0]);
   });
 
@@ -97,44 +97,30 @@ void main() {
 
     expect(stack().index, 0);
 
-    await tester.tap(find.descendant(
-      of: find.byType(ParentBottomNavBar),
-      matching: find.text('Czat'),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    Future<void> tapTab(String label) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ParentBottomNavBar),
+          matching: find.bySemanticsLabel(label),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    await tapTab('Czat');
     expect(stack().index, 1);
 
-    await tester.tap(find.descendant(
-      of: find.byType(ParentBottomNavBar),
-      matching: find.text('Kalendarz'),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tapTab('Kalendarz');
     expect(stack().index, 2);
 
-    await tester.tap(find.descendant(
-      of: find.byType(ParentBottomNavBar),
-      matching: find.text('Finanse'),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tapTab('Finanse');
     expect(stack().index, 3);
 
-    await tester.tap(find.descendant(
-      of: find.byType(ParentBottomNavBar),
-      matching: find.text('Dokumenty'),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tapTab('Dokumenty');
     expect(stack().index, 4);
 
-    await tester.tap(find.descendant(
-      of: find.byType(ParentBottomNavBar),
-      matching: find.text('Start'),
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tapTab('Start');
     expect(stack().index, 0);
 
     offlineSync.dispose();

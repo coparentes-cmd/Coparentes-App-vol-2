@@ -22,6 +22,9 @@ class MessageComposeBar extends StatefulWidget {
   final List<String>? cyclingPlaceholderHints;
   final int cyclingIntervalSeconds;
 
+  /// Child panel: text-only dark-green send; still clears floating bottom nav.
+  final bool childPanelChrome;
+
   const MessageComposeBar({
     super.key,
     required this.controller,
@@ -33,6 +36,7 @@ class MessageComposeBar extends StatefulWidget {
     this.onChanged,
     this.cyclingPlaceholderHints,
     this.cyclingIntervalSeconds = 7,
+    this.childPanelChrome = false,
   });
 
   @override
@@ -354,6 +358,31 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             ),
+                          ),
+                        )
+                      else if (widget.childPanelChrome)
+                        SizedBox(
+                          height: 44,
+                          child: TextButton(
+                            key: const Key('message_compose_send'),
+                            onPressed: _canSend ? widget.onSend : null,
+                            style: TextButton.styleFrom(
+                              foregroundColor: BrandTokens.brand,
+                              disabledForegroundColor:
+                                  BrandTokens.brand.withValues(alpha: 0.4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              minimumSize: const Size(64, 44),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              textStyle: BrandText.m.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontVariations: const [
+                                  FontVariation('wght', 700),
+                                ],
+                              ),
+                            ),
+                            child: Text(context.tr('Wyślij')),
                           ),
                         )
                       else

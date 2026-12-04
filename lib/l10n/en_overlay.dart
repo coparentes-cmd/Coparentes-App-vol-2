@@ -1058,6 +1058,8 @@ const enOverlay = <String, String>{
   'wersja': 'version',
   'Konto': 'Account',
   'Prywatność': 'Privacy',
+  'Cookies': 'Cookies',
+  'Ustawienia cookies': 'Cookie settings',
   'Imię, e-mail, hasło': 'Name, email, password',
   'Zgody, Twoje dane, regulamin': 'Consents, your data, terms',
   'Język i kraj · pomoc': 'Language and country · help',

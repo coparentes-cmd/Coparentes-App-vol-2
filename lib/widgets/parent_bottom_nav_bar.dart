@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brand_text.dart';
 import '../theme/brand_tokens.dart';
 
 /// One destination in the phone parent bottom bar (Teal T4 / book §8.2).
@@ -18,10 +17,10 @@ class ParentBottomNavDestination {
   });
 }
 
-/// Custom phone bottom bar: icon 24 + word; active = filled icon on card pill.
+/// Custom phone bottom bar: icons only on frosted glass; active = bright brand.
 ///
 /// Same [currentIndex] / [onTap] contract as the former Material
-/// [BottomNavigationBar] (indexes unchanged).
+/// [BottomNavigationBar] (indexes unchanged). Labels stay in [Semantics].
 class ParentBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -67,13 +66,12 @@ class _ParentBottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? BrandTokens.brand : BrandTokens.muted;
-    final labelStyle = (selected ? BrandText.tabActive : BrandText.tab)
-        .copyWith(color: color);
+    final color =
+        selected ? BrandTokens.brand : BrandTokens.brand.withValues(alpha: 0.7);
 
     final icon = Icon(
       selected ? destination.activeIcon : destination.icon,
-      size: 24,
+      size: 26,
       color: color,
       weight: selected ? null : 1.6,
     );
@@ -92,43 +90,17 @@ class _ParentBottomNavItem extends StatelessWidget {
       ],
     );
 
-    final pillIcon = selected
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              color: BrandTokens.parentB,
-              borderRadius: BorderRadius.circular(BrandTokens.radiusPill),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: iconBlock,
-            ),
-          )
-        : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: iconBlock,
-          );
-
     return Semantics(
       button: true,
       selected: selected,
       label: destination.label,
       child: InkWell(
         onTap: onTap,
+        splashColor: BrandTokens.brand.withValues(alpha: 0.16),
+        highlightColor: BrandTokens.brand.withValues(alpha: 0.08),
         child: SizedBox(
           height: BrandTokens.tabHeight,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              pillIcon,
-              const SizedBox(height: 2),
-              Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: labelStyle,
-              ),
-            ],
-          ),
+          child: Center(child: iconBlock),
         ),
       ),
     );

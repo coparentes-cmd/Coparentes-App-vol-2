@@ -8,7 +8,7 @@ import 'package:coparentes/l10n/app_strings.dart';
 class ChildDestinationHeader extends StatelessWidget {
   final Color background;
   final Color foreground;
-  final String eyebrow;
+  final String? eyebrow;
   final String title;
   final String? subtitle;
   final VoidCallback onBackToStart;
@@ -19,7 +19,7 @@ class ChildDestinationHeader extends StatelessWidget {
     super.key,
     required this.background,
     required this.foreground,
-    required this.eyebrow,
+    this.eyebrow,
     required this.title,
     this.subtitle,
     required this.onBackToStart,
@@ -63,11 +63,14 @@ class ChildDestinationHeader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          eyebrow,
-                          style: BrandTextChild.eyebrow.copyWith(color: foreground),
-                        ),
-                        const SizedBox(height: 6),
+                        if (eyebrow != null && eyebrow!.isNotEmpty) ...[
+                          Text(
+                            eyebrow!,
+                            style: BrandTextChild.eyebrow
+                                .copyWith(color: foreground),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
                         Text(
                           title,
                           style: TextStyle(

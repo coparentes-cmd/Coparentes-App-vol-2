@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/user_consent.dart';
 import '../../providers/app_provider.dart';
-import '../../services/cookie_consent/cookie_consent_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/brand_tokens.dart';
 import '../../widgets/consent_widgets.dart';
@@ -177,18 +175,6 @@ class _PrivacyConsentsSectionState extends State<PrivacyConsentsSection> {
 
     return Column(
       children: [
-        if (kIsWeb)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () =>
-                    context.read<CookieConsentController>().openSettings(),
-                child: Text(context.tr('Ustawienia cookies')),
-              ),
-            ),
-          ),
         if (optional.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),

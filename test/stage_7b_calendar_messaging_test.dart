@@ -168,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ChildCalendarHeader), findsOneWidget);
-    expect(find.text('TYLKO PODGLĄD'), findsOneWidget);
+    expect(find.text('TYLKO PODGLĄD'), findsNothing);
     expect(find.byTooltip('Nowe zdarzenie'), findsNothing);
     expect(find.text('Zmiana opieki'), findsNothing);
     expect(find.byType(GoogleStyleMonthCalendar), findsOneWidget);
