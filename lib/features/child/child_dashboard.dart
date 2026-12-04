@@ -133,12 +133,12 @@ class _ChildDashboardState extends State<ChildDashboard> {
 
   void _backToStart() => _navigateToTab(_hubIndex);
 
-  /// Bottom bar: Start / Plan / Czat / Kalendarz / Lista.
+  /// Bottom bar: Start / Czat / Kalendarz / Plan / Lista.
   static const List<int> _bottomNavTabIndexes = [
     _hubIndex,
-    _planIndex,
     _chatIndex,
     _calendarIndex,
+    _planIndex,
     _listIndex,
   ];
 
@@ -167,11 +167,6 @@ class _ChildDashboardState extends State<ChildDashboard> {
         activeIcon: Icons.dashboard,
       ),
       ParentBottomNavDestination(
-        label: context.tr('Plan na dziś'),
-        icon: Icons.today_outlined,
-        activeIcon: Icons.today,
-      ),
-      ParentBottomNavDestination(
         label: context.tr('Czat'),
         icon: Icons.chat_bubble_outline,
         activeIcon: Icons.chat_bubble,
@@ -180,6 +175,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
         label: context.tr('Kalendarz'),
         icon: Icons.calendar_month_outlined,
         activeIcon: Icons.calendar_month,
+      ),
+      ParentBottomNavDestination(
+        label: context.tr('Plan na dziś'),
+        icon: Icons.today_outlined,
+        activeIcon: Icons.today,
       ),
       ParentBottomNavDestination(
         label: context.tr('Lista'),
@@ -850,6 +850,15 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                         onPressed: () =>
                                             _editListItem(index),
                                       ),
+                                      IconButton(
+                                        tooltip: context.tr('Usuń'),
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                        ),
+                                        color: BrandTokens.acqua,
+                                        onPressed: () =>
+                                            _removeListItem(index),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -877,6 +886,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
   /// Current list name + hamburger; lists open only after tap (not always on screen).
   Widget _buildListMenuButton() {
     final title = _activeList?.title ?? context.tr('Moja lista');
+    // Dark peach = Plan stone shadow (palette), on Lista header green.
+    const peach = ChildStonePalette.planShadow;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -887,8 +898,8 @@ class _ChildDashboardState extends State<ChildDashboard> {
             children: [
               const Icon(
                 Icons.menu,
-                color: BrandTokens.onColor,
-                size: 22,
+                color: peach,
+                size: 28,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -897,16 +908,16 @@ class _ChildDashboardState extends State<ChildDashboard> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: BrandTextChild.body.copyWith(
-                    color: BrandTokens.onColor,
-                    fontSize: 17,
+                    color: peach,
+                    fontSize: 22,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               const Icon(
                 Icons.expand_more,
-                color: BrandTokens.onColor,
-                size: 22,
+                color: peach,
+                size: 28,
               ),
             ],
           ),
