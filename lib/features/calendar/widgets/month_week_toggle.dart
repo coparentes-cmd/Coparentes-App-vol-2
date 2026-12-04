@@ -26,11 +26,10 @@ class MonthWeekToggle extends StatelessWidget {
     return Semantics(
       label: context.tr('Widok kalendarza'),
       child: Flex(
-        // Na jasnym tle przy dużym tekście segmenty mogą przejść pod siebie.
-        direction:
-            onLightGround && MediaQuery.textScalerOf(context).scale(10) > 15
-                ? Axis.vertical
-                : Axis.horizontal,
+        // Przy dużym tekście segmenty mogą przejść pod siebie (dziecko + rodzic).
+        direction: MediaQuery.textScalerOf(context).scale(10) >= 13
+            ? Axis.vertical
+            : Axis.horizontal,
         mainAxisSize: MainAxisSize.min,
         children: [
           _Segment(
