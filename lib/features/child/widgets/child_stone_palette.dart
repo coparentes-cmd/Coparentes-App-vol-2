@@ -22,15 +22,18 @@ abstract final class ChildStonePalette {
   static const Color chatShadow = Color(0xFFA12106);
   static const Color chatText = BrandTokens.ink;
 
-  // Lista
-  static const Color listFill = BrandTokens.parentASoft; // #7AE6D8
-  static const Color listTop = Color(0xFF8BE9DD);
-  static const Color listShadow = Color(0xFF1C9485);
-  static const Color listText = BrandTokens.ink;
+  // Lista — ciemnozielony brand (Kinga, 4 Dec 2026, puzzle hub)
+  static const Color listFill = BrandTokens.brand; // #115A51
+  static const Color listTop = Color(0xFF177A6E);
+  static const Color listShadow = Color(0xFF082D28);
+  static const Color listText = BrandTokens.onBrand; // #F9F5EF
 
   /// Plush hub background (Kinga, 3 Dec 2026 — replaces the grass photo).
   static const Color plushGround = BrandTokens.brand; // #115A51
 
   /// Top grass overlay start (guidelines §9 — unchanged).
   static const Color grassOverlay = Color(0x8C181A0C); // rgba(24,26,12,.55)
+
+  /// Puzzle-hub ground = dawny kolor Listy (aqua soft).
+  static const Color hubGround = BrandTokens.parentASoft; // #7AE6D8
 }

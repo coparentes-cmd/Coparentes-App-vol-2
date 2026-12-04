@@ -7,7 +7,7 @@ import 'package:coparentes/data/repositories/auth_repository.dart';
 import 'package:coparentes/data/repositories/calendar_repository.dart';
 import 'package:coparentes/data/repositories/consent_repository.dart';
 import 'package:coparentes/data/repositories/messaging_repository.dart';
-import 'package:coparentes/features/child/widgets/child_stone.dart';
+import 'package:coparentes/features/child/widgets/child_puzzle.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/screens/child/child_dashboard.dart';
@@ -97,7 +97,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
 
     final listStone = find.byWidgetPredicate(
-      (w) => w is ChildStone && w.label == 'Lista',
+      (w) => w is ChildPuzzle && w.label == 'Lista',
     );
     await tester.ensureVisible(listStone);
     await tester.tap(listStone);

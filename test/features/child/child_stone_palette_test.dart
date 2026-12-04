@@ -26,14 +26,15 @@ void main() {
     expect(_hex(ChildStonePalette.chatShadow), 'A12106');
     expect(_hex(ChildStonePalette.chatText), _hex(BrandTokens.ink));
 
-    expect(_hex(ChildStonePalette.listFill), '7AE6D8');
-    expect(_hex(ChildStonePalette.listTop), '8BE9DD');
-    expect(_hex(ChildStonePalette.listShadow), '1C9485');
-    expect(_hex(ChildStonePalette.listText), _hex(BrandTokens.ink));
+    expect(_hex(ChildStonePalette.listFill), '115A51');
+    expect(_hex(ChildStonePalette.listTop), '177A6E');
+    expect(_hex(ChildStonePalette.listShadow), '082D28');
+    expect(_hex(ChildStonePalette.listText), _hex(BrandTokens.onBrand));
 
     expect(ChildStonePalette.planFill, BrandTokens.highlight);
     expect(ChildStonePalette.plushGround, BrandTokens.brand);
     expect(ChildStonePalette.chatFill, BrandTokens.accent);
-    expect(ChildStonePalette.listFill, BrandTokens.parentASoft);
+    expect(ChildStonePalette.listFill, BrandTokens.brand);
+    expect(ChildStonePalette.hubGround, BrandTokens.parentASoft);
   });
 }

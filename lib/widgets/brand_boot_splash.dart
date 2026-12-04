@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/brand_tokens.dart';
 import 'brand_widgets.dart';
 
-/// Muslin boot splash: large logo znak rotating about its vertical axis.
+/// Muslin boot splash: large logo znak spinning as a thick 3D tile.
 ///
 /// When [settle] flips to true, the spin finishes to a front-facing pose
 /// (angle ≡ 0), then [onSettled] is called — so the splash never cuts mid-turn.
@@ -33,6 +33,10 @@ class _BrandBootSplashState extends State<BrandBootSplash>
     with SingleTickerProviderStateMixin {
   /// Slightly brisk: one full turn every 1.6 s.
   static const _turnDuration = Duration(milliseconds: 1600);
+
+  /// Extrusion slices behind the face (plastic “thickness”).
+  static const int _depthSlices = 7;
+  static const double _sliceGap = 2.4;
 
   late final AnimationController _spin;
   bool _settling = false;
@@ -74,7 +78,10 @@ class _BrandBootSplashState extends State<BrandBootSplash>
     }
 
     // Finish the turn a bit quicker than full-speed spin.
-    final ms = math.max(180, (_turnDuration.inMilliseconds * remaining * 0.85).round());
+    final ms = math.max(
+      180,
+      (_turnDuration.inMilliseconds * remaining * 0.85).round(),
+    );
     try {
       await _spin.animateTo(
         1.0,
@@ -106,9 +113,35 @@ class _BrandBootSplashState extends State<BrandBootSplash>
     super.dispose();
   }
 
+  Widget _logoImage(double height) {
+    return Image.asset(
+      // Hi-res raster for large boot splash (1x tile is only 46×32).
+      'assets/branding/logo_znak_boot.png',
+      width: widget.logoWidth,
+      height: height,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => Image.asset(
+        BrandLogo.logoZnakAsset,
+        width: widget.logoWidth,
+        height: height,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+
+  Matrix4 _spinTransform(double angle, {double z = 0}) {
+    return Matrix4.identity()
+      ..setEntry(3, 2, 0.0024) // stronger perspective
+      ..rotateY(angle)
+      ..translateByDouble(0.0, 0.0, z, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = widget.logoWidth * (32 / 46);
+    final logo = _logoImage(height);
+
     return ColoredBox(
       color: BrandTokens.bg,
       child: Center(
@@ -117,32 +150,109 @@ class _BrandBootSplashState extends State<BrandBootSplash>
           child: AnimatedBuilder(
             animation: _spin,
             builder: (context, child) {
-              // Perspective + Y-axis spin (“wokół własnej osi”).
               // value 0 and 1 → front-facing.
               final turn = _spin.value % 1.0;
-              final transform = Matrix4.identity()
-                ..setEntry(3, 2, 0.0015)
-                ..rotateY(turn * 2 * math.pi);
-              return Transform(
-                alignment: Alignment.center,
-                transform: transform,
-                child: child,
+              final angle = turn * 2 * math.pi;
+              final facing = math.cos(angle).abs().clamp(0.0, 1.0);
+              final edge = 1.0 - facing;
+
+              return SizedBox(
+                width: widget.logoWidth + 48,
+                height: height + 56,
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Soft ground shadow — shifts with yaw, shrinks edge-on.
+                    Transform.translate(
+                      offset: Offset(math.sin(angle) * 10, height * 0.42),
+                      child: Opacity(
+                        opacity: 0.14 + 0.16 * facing,
+                        child: Container(
+                          width: widget.logoWidth * (0.42 + 0.38 * facing),
+                          height: 14 + 6 * facing,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(40),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.45),
+                                blurRadius: 22,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Extruded body — dark slices behind the face.
+                    for (var i = _depthSlices; i >= 1; i--)
+                      Transform(
+                        alignment: Alignment.center,
+                        transform: _spinTransform(
+                          angle,
+                          z: -i * _sliceGap,
+                        ),
+                        child: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                            Color.lerp(
+                              BrandTokens.brand,
+                              Colors.black,
+                              0.35 + 0.08 * (i / _depthSlices),
+                            )!.withValues(alpha: 0.55 + 0.05 * edge),
+                            BlendMode.srcATop,
+                          ),
+                          child: child,
+                        ),
+                      ),
+
+                    // Lit face.
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: _spinTransform(angle),
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          Colors.black.withValues(alpha: 0.22 * edge),
+                          BlendMode.srcATop,
+                        ),
+                        child: child,
+                      ),
+                    ),
+
+                    // Specular gloss strip on the face (quiet).
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: _spinTransform(angle, z: 1.2),
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: 0.10 * facing,
+                          child: Align(
+                            alignment: const Alignment(0, -0.35),
+                            child: Container(
+                              width: widget.logoWidth * 0.72,
+                              height: height * 0.28,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.0),
+                                    Colors.white.withValues(alpha: 0.85),
+                                    Colors.white.withValues(alpha: 0.0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
-            child: Image.asset(
-              // Hi-res raster for large boot splash (1x tile is only 46×32).
-              'assets/branding/logo_znak_boot.png',
-              width: widget.logoWidth,
-              height: height,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => Image.asset(
-                BrandLogo.logoZnakAsset,
-                width: widget.logoWidth,
-                height: height,
-                fit: BoxFit.contain,
-              ),
-            ),
+            child: logo,
           ),
         ),
       ),
