@@ -470,7 +470,6 @@ class MessagingScreenState extends State<MessagingScreen>
     MessagingProvider messaging,
     AppUser? user,
   ) {
-    final isReadOnly = user?.role == UserRole.observer;
     return _buildChatListScaffold(
       context: context,
       messaging: messaging,
@@ -482,8 +481,6 @@ class MessagingScreenState extends State<MessagingScreen>
             width: 360,
             child: _wrapListCard(
               context: context,
-              showCornerSearch: true,
-              showNewThread: !isReadOnly,
               child: _buildListBody(context, messaging, user),
             ),
           ),
@@ -555,15 +552,12 @@ class MessagingScreenState extends State<MessagingScreen>
         body: _buildCategoryFilterChat(context, messaging, user),
       );
     }
-    final isReadOnly = user?.role == UserRole.observer;
     return _buildChatListScaffold(
       context: context,
       messaging: messaging,
       user: user,
       body: _wrapListCard(
         context: context,
-        showCornerSearch: true,
-        showNewThread: !isReadOnly,
         child: _buildListBody(context, messaging, user),
       ),
     );
@@ -598,6 +592,7 @@ class MessagingScreenState extends State<MessagingScreen>
     required Widget body,
   }) {
     final viewerId = user?.id;
+    final isReadOnly = user?.role == UserRole.observer;
     final unreadCount = viewerId == null
         ? 0
         : countUnreadMessagesForViewer(messaging.threads, viewerId);
@@ -610,12 +605,15 @@ class MessagingScreenState extends State<MessagingScreen>
         .replaceAll('{n}', '$threadCount')
         .replaceAll('{m}', '$unreadCount');
     final onBack = widget.onReturnTab;
+    final showNewThread = !isReadOnly;
     return ParentTabScaffold(
       headerHeight: brandPageHeaderHeight(
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: true,
+        hasActionAboveRule: true,
+        hasActionBelowRule: showNewThread,
       ),
       extraTopGap: kBrandPageHeaderTopGap,
       headerColor: BrandTokens.highlight,
@@ -624,6 +622,9 @@ class MessagingScreenState extends State<MessagingScreen>
         eyebrow: eyebrow,
         meta: meta,
         onBack: onBack,
+        actionAboveRule: _buildCornerSearch(context, liftForFab: false),
+        actionBelowRule:
+            showNewThread ? _buildNewThreadButton(context) : null,
       ),
       body: body,
     );
@@ -738,14 +739,11 @@ class MessagingScreenState extends State<MessagingScreen>
   Widget _wrapListCard({
     required BuildContext context,
     required Widget child,
-    required bool showCornerSearch,
-    required bool showNewThread,
   }) {
     // Phone: clear floating bottom nav (same inset as compose bar).
     final bottomClearance = isExpandedBreakpoint(context)
         ? BrandTokens.space8
         : FloatingBottomNavShell.contentBottomInset(context);
-    final hasActions = showNewThread || showCornerSearch;
     return ColoredBox(
       color: BrandTokens.bg,
       child: Column(
@@ -755,33 +753,9 @@ class MessagingScreenState extends State<MessagingScreen>
           _buildFilterRow(context),
           const SizedBox(height: BrandTokens.space12),
           Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: bottomClearance,
-                    ),
-                    child: child,
-                  ),
-                ),
-                if (hasActions)
-                  Positioned(
-                    right: BrandTokens.gutter,
-                    bottom: bottomClearance + BrandTokens.space12,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (showCornerSearch)
-                          _buildCornerSearch(context, liftForFab: false),
-                        if (showCornerSearch && showNewThread)
-                          const SizedBox(height: BrandTokens.space8),
-                        if (showNewThread) _buildNewThreadButton(context),
-                      ],
-                    ),
-                  ),
-              ],
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomClearance),
+              child: child,
             ),
           ),
         ],

@@ -5,6 +5,7 @@ import '../../../models/models.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
+import '../../../widgets/brand_button.dart';
 
 /// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie →" (book §6 / §8.3).
 class DashboardUpcomingSection extends StatelessWidget {
@@ -132,51 +133,52 @@ class _UpcomingRow extends StatelessWidget {
     final dateColor = yours ? BrandTokens.brand : BrandTokens.muted;
     final place = event.location?.trim();
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: BrandTokens.space8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 64,
-                  child: Text(
-                    '$dd $mon',
-                    style: BrandText.xs.copyWith(
-                      color: dateColor,
-                      letterSpacing: 0.04 * 13,
+    return BrandListRowSurface(
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: BrandTokens.space12,
+            vertical: BrandTokens.space8,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 64,
+                child: Text(
+                  '$dd $mon',
+                  style: BrandText.xs.copyWith(
+                    color: dateColor,
+                    letterSpacing: 0.04 * 13,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: BrandText.m.copyWith(color: BrandTokens.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                    const SizedBox(height: BrandTokens.space4),
+                    Text(
+                      place == null || place.isEmpty
+                          ? '$hh:$min'
+                          : '$hh:$min · $place',
+                      style: BrandText.s.copyWith(color: BrandTokens.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        event.title,
-                        style: BrandText.m.copyWith(color: BrandTokens.ink),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: BrandTokens.space4),
-                      Text(
-                        place == null || place.isEmpty
-                            ? '$hh:$min'
-                            : '$hh:$min · $place',
-                        style: BrandText.s.copyWith(color: BrandTokens.muted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
