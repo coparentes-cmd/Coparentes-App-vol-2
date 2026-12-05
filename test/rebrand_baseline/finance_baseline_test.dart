@@ -29,6 +29,27 @@ void main() {
       expect(provider.totalPending, closeTo(173.75, 0.0001));
     });
 
+    test('actionable pending matches Finanse meta for each parent', () {
+      // Parent A paid exp_001 (280) — only Parent B can respond.
+      // Parent B paid exp_006 (67.50) — only Parent A can respond.
+      expect(
+        provider.actionablePendingCount('user_demo_parent_a'),
+        1,
+      );
+      expect(
+        provider.actionablePendingTotal('user_demo_parent_a'),
+        closeTo(33.75, 0.0001),
+      );
+      expect(
+        provider.actionablePendingCount('user_demo_parent_b'),
+        1,
+      );
+      expect(
+        provider.actionablePendingTotal('user_demo_parent_b'),
+        closeTo(140.0, 0.0001),
+      );
+    });
+
     test('paid totals and net balance keep current baseline', () {
       final totals = provider.paidTotalsForParents(
         parentAId: 'user_demo_parent_a',

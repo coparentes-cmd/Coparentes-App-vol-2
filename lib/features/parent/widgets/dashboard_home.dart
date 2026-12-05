@@ -72,11 +72,6 @@ class _DashboardHomeState extends State<DashboardHome> {
     final parentThreads =
         recentThreads.where((t) => !isFamilyChannel(t)).toList();
 
-    final pendingExpenses = finance.expenses
-        .where((e) => e.status == ExpenseStatus.pending)
-        .toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
-
     final upcomingEvents = calendar.events
         .where(
           (e) => !calendarDayFrom(e.startDate).isBefore(today),
@@ -88,8 +83,15 @@ class _DashboardHomeState extends State<DashboardHome> {
     final messagesCount = viewerId == null
         ? 0
         : countUnreadMessagesForViewer(parentThreads, viewerId);
-    final pendingCount = finance.pendingCount;
-    final totalPending = finance.totalPending;
+    // Match Finanse header: only expenses waiting on *this* parent.
+    final pendingExpenses = viewerId == null
+        ? const <Expense>[]
+        : (List<Expense>.from(finance.actionablePendingExpenses(viewerId))
+          ..sort((a, b) => b.date.compareTo(a.date)));
+    final pendingCount =
+        viewerId == null ? 0 : finance.actionablePendingCount(viewerId);
+    final totalPending =
+        viewerId == null ? 0.0 : finance.actionablePendingTotal(viewerId);
 
     final children = workspace?.children ?? const <ChildProfile>[];
     final childSubject = dashboardChildSubject(

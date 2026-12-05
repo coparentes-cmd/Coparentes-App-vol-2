@@ -307,7 +307,7 @@ const enOverlay = <String, String>{
   'Data rozpoczęcia': 'Start date',
   'Dentysta – Tomek': 'Dentist – Tomek',
   'Eksport finansów': 'Finance export',
-  'Franek — dziecko': 'Franek — child',
+  'Zosia — dziecko': 'Zosia — child',
   'Kalendarz opieki': 'Care calendar',
   'Kolacja rodzinna': 'Family dinner',
   'Metoda płatności': 'Payment method',

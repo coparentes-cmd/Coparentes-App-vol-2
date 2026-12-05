@@ -1334,7 +1334,7 @@ class _BrandIntroCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   _DemoRoleButton(
-                    label: context.tr('Franek — dziecko'),
+                    label: context.tr('Zosia — dziecko'),
                     icon: Icons.child_care,
                     onTap: onDemoRoleSelected == null
                         ? null
