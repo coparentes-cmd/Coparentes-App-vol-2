@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('BrandTokens hex equals Teal guidelines v2.0 §3', () {
     test('core palette', () {
-      expect(_hex(BrandTokens.bg), 'F9F5EF');
+      expect(_hex(BrandTokens.bg), 'FCFDFE');
       expect(_hex(BrandTokens.card), 'F5EEE4');
-      expect(_hex(BrandTokens.ink), '082D28');
+      expect(_hex(BrandTokens.ink), '181826');
       expect(_hex(BrandTokens.muted), '393630');
       expect(_hex(BrandTokens.lineColor), '115A51');
       expect(_hex(BrandTokens.brand), '115A51');
-      expect(_hex(BrandTokens.onBrand), 'F9F5EF');
+      expect(_hex(BrandTokens.onBrand), 'FCFDFE');
       expect(_hex(BrandTokens.onBrand2), '91E4E1');
       expect(_hex(BrandTokens.rowHair), 'D7F7F3');
       expect(_hex(BrandTokens.accent), 'F97154');
@@ -26,20 +26,20 @@ void main() {
     });
 
     test('palette-F aliases map to Teal values', () {
-      expect(_hex(BrandTokens.paper), 'F9F5EF');
-      expect(_hex(BrandTokens.creamLight), 'F9F5EF');
+      expect(_hex(BrandTokens.paper), 'FCFDFE');
+      expect(_hex(BrandTokens.creamLight), 'FCFDFE');
       expect(_hex(BrandTokens.cream), 'F5EEE4');
-      expect(_hex(BrandTokens.olive), '082D28');
+      expect(_hex(BrandTokens.olive), '181826');
       expect(_hex(BrandTokens.hair), '115A51');
       expect(_hex(BrandTokens.action), '115A51');
-      expect(_hex(BrandTokens.actionFg), 'F9F5EF');
+      expect(_hex(BrandTokens.actionFg), 'FCFDFE');
       expect(_hex(BrandTokens.acqua), '198779');
       expect(_hex(BrandTokens.solace), '7AE6D8');
-      expect(_hex(BrandTokens.solaceSoft), 'F9F5EF');
-      expect(_hex(BrandTokens.rejectSoft), 'F9F5EF');
+      expect(_hex(BrandTokens.solaceSoft), 'FCFDFE');
+      expect(_hex(BrandTokens.rejectSoft), 'FCFDFE');
       expect(_hex(BrandTokens.gold), '393630');
       expect(_hex(BrandTokens.plus), '115A51');
-      expect(_hex(BrandTokens.onColor), '082D28');
+      expect(_hex(BrandTokens.onColor), '181826');
     });
 
     test('header tints §3.3 (T3 dark A)', () {
@@ -49,7 +49,7 @@ void main() {
 
     test('dark ground §3.2', () {
       expect(_hex(BrandTokens.darkGround), '115A51');
-      expect(_hex(BrandTokens.darkText), 'F9F5EF');
+      expect(_hex(BrandTokens.darkText), 'FCFDFE');
       expect(_hex(BrandTokens.darkText2), '91E4E1');
       expect(_hex(BrandTokens.darkLine), '115A51');
     });

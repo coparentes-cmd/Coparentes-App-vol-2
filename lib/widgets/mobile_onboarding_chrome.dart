@@ -248,7 +248,7 @@ class OnboardingRoleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? BrandTokens.olive : BrandTokens.paper,
+      color: selected ? BrandTokens.brand : BrandTokens.paper,
       borderRadius: BorderRadius.circular(BrandTokens.radius),
       child: InkWell(
         onTap: onTap,
@@ -259,7 +259,7 @@ class OnboardingRoleChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(BrandTokens.radius),
             border: Border.all(
-              color: selected ? BrandTokens.olive : BrandTokens.hair,
+              color: selected ? BrandTokens.brand : BrandTokens.hair,
               width: selected ? 1.6 : 1,
             ),
           ),
@@ -267,7 +267,7 @@ class OnboardingRoleChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: selected ? BrandTokens.creamLight : BrandTokens.ink,
+              color: selected ? BrandTokens.onBrand : BrandTokens.ink,
             ),
           ),
         ),
