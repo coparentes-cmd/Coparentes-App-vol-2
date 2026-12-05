@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tapByTextIfPresent(tester, 'Tryb demo');
     await tester.pumpAndSettle();
-    await _tapByTextIfPresent(tester, 'Franek — dziecko');
+    await _tapByTextIfPresent(tester, 'Zosia — dziecko');
     await tester.pumpAndSettle(const Duration(seconds: 2));
     await _recordShot('child_dashboard_today');
   });

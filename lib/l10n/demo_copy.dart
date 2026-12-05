@@ -90,7 +90,7 @@ class DemoCopy {
   };
 
   static const _messageContentsPl = <String, String>{
-    'msg_demo_family_001': 'Pamietajcie o kolacji o 18:30!',
+    'msg_demo_family_001': 'Pamiętajcie o kolacji o 18:30!',
     'msg_demo_001':
         'Czy mozemy przeniesc angielski z wtorku na srode o 17:00?',
     'msg_demo_002':
