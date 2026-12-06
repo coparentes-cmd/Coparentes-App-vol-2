@@ -55,7 +55,8 @@ void main() {
     );
 
     expect(find.textContaining('dzieci są'), findsOneWidget);
-    expect(find.textContaining('2 do akceptacji · 173,75 zł'), findsOneWidget);
+    // Parent A: actionable pending only (matches Finanse), not all pending.
+    expect(find.textContaining('1 do akceptacji · 33,75 zł'), findsOneWidget);
     expect(find.text('NAJBLIŻSZE'), findsOneWidget);
 
     final rows = find.byType(DashboardNavRow);
