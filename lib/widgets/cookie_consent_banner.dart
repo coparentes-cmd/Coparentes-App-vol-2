@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:coparentes/l10n/app_strings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +9,7 @@ import '../services/cookie_consent/cookie_consent_controller.dart';
 import '../utils/open_url.dart';
 
 /// Blocking cookie popup — no interaction with the app until a choice is saved.
+/// Web only: mobile never shows this wall (no browser cookies / Clarity).
 class CookieConsentBanner extends StatelessWidget {
   const CookieConsentBanner({super.key});
 
@@ -22,6 +24,9 @@ class CookieConsentBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!kIsWeb) {
+      return const SizedBox.shrink();
+    }
     final controller = context.watch<CookieConsentController>();
     if (!controller.ready || !controller.bannerVisible) {
       return const SizedBox.shrink();

@@ -232,6 +232,9 @@ class ThreadScreenState extends State<ThreadScreen> {
       },
       child: Scaffold(
         backgroundColor: BrandTokens.bg,
+        // Parent dashboard Scaffold already avoids the keyboard. Nested
+        // resize would shrink the thread twice and shove the compose bar up.
+        resizeToAvoidBottomInset: false,
         body: Column(
           children: [
             ColoredBox(

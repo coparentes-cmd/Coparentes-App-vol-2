@@ -4,10 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../providers/app_provider.dart';
 import '../../../theme/app_theme.dart';
-import '../../../theme/brand_tokens.dart';
 import '../../../utils/app_snackbar.dart';
-import '../widgets/settings_divider.dart';
-import '../widgets/switch_tile.dart';
+import '../widgets/settings_checkbox_row.dart';
 import 'settings_section_scaffold.dart';
 
 class NotificationsSettingsSection extends StatelessWidget {
@@ -21,24 +19,17 @@ class NotificationsSettingsSection extends StatelessWidget {
       groupName: context.tr('Powiadomienia'),
       body: ListView(
         children: [
-          const SizedBox(height: BrandTokens.space8),
-          SwitchTile(
-            icon: Icons.chat_bubble_outline,
+          SettingsCheckboxRow(
             label: context.tr('Nowe wiadomości'),
-            subtitle: context.tr('Alert przy każdej nowej wiadomości'),
+            hint: context.tr('Alert przy każdej nowej wiadomości'),
             value: ap.notifyMessages,
-            activeColor: BrandTokens.olive,
-            isDark: false,
             onChanged: ap.setNotifyMessages,
           ),
-          const SettingsDivider(),
-          SwitchTile(
-            icon: Icons.warning_amber_outlined,
+          SettingsCheckboxRow(
             label: context.tr('Tryb wysokiego konfliktu'),
-            subtitle: context.tr('HC – ograniczone powiadomienia'),
+            hint: context.tr('HC – ograniczone powiadomienia'),
             value: ap.highConflictMode,
-            activeColor: BrandTokens.olive,
-            isDark: false,
+            showDivider: false,
             onChanged: ap.isDemoMode
                 ? (_) => ap.toggleHighConflictMode()
                 : (_) async {

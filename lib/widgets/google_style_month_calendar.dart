@@ -430,89 +430,105 @@ class _DayCell extends StatelessWidget {
             ),
             child: Opacity(
               opacity: isOutside ? 0.4 : 1,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _DayNumber(
-                              day: day.day,
-                              isToday: isToday,
-                              isOutside: isOutside,
+              child: LayoutBuilder(
+                builder: (context, cellConstraints) {
+                  // Tight rows (tests / short viewports): day number only —
+                  // a Column+Expanded overflows when max height ≈ 16px.
+                  final compact = cellConstraints.maxHeight < 32;
+                  final dayHeader = Align(
+                    alignment: Alignment.topLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _DayNumber(
+                            day: day.day,
+                            isToday: isToday,
+                            isOutside: isOutside,
+                          ),
+                          if (isException)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Icon(
+                                Icons.star,
+                                size: 10,
+                                color: isOutside
+                                    ? BrandTokens.muted
+                                    : BrandTokens.warn,
+                              ),
                             ),
-                            if (isException)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 2),
-                                child: Icon(
-                                  Icons.star,
-                                  size: 10,
-                                  color: isOutside
-                                      ? BrandTokens.muted
-                                      : BrandTokens.warn,
-                                ),
+                          if (hasPending)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Container(
+                                width: 6,
+                                height: 6,
+                                color: isOutside
+                                    ? BrandTokens.muted
+                                    : BrandTokens.warn,
                               ),
-                            if (hasPending)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 2),
-                                child: Container(
-                                  width: 6,
-                                  height: 6,
-                                  color: isOutside
-                                      ? BrandTokens.muted
-                                      : BrandTokens.warn,
-                                ),
-                              ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: ClipRect(
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          physics: const NeverScrollableScrollPhysics(),
-                          children: [
-                            if (tagLabel != null)
-                              _EventTag(label: tagLabel)
-                            else ...[
-                              ...visibleEvents.map(
-                                (event) => _EventChip(
-                                  event: event,
-                                  onDoubleTap: onEventDoubleTap == null
-                                      ? null
-                                      : () => onEventDoubleTap!(event),
-                                ),
-                              ),
-                              if (hiddenCount > 0)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(left: 2, top: 1),
-                                  child: Text(
-                                    '+$hiddenCount',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: BrandText.tag.copyWith(
-                                      color: isOutside
-                                          ? BrandTokens.muted
-                                          : BrandTokens.ink,
+                  );
+                  if (compact) {
+                    return Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: dayHeader,
+                    );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        dayHeader,
+                        Expanded(
+                          child: ClipRect(
+                            child: ListView(
+                              padding: EdgeInsets.zero,
+                              physics: const NeverScrollableScrollPhysics(),
+                              children: [
+                                if (tagLabel != null)
+                                  _EventTag(label: tagLabel)
+                                else ...[
+                                  ...visibleEvents.map(
+                                    (event) => _EventChip(
+                                      event: event,
+                                      onDoubleTap: onEventDoubleTap == null
+                                          ? null
+                                          : () => onEventDoubleTap!(event),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ],
+                                  if (hiddenCount > 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: 2,
+                                        top: 1,
+                                      ),
+                                      child: Text(
+                                        '+$hiddenCount',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: BrandText.tag.copyWith(
+                                          color: isOutside
+                                              ? BrandTokens.muted
+                                              : BrandTokens.ink,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),

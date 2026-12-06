@@ -161,7 +161,7 @@ void main() {
   }
 
   test(
-    'registerWorkspace: no client E2E setup, tour starts at step 2',
+    'registerWorkspace: no client E2E setup, mobile skips dialog tour',
     () async {
       final bootstrapped = await boot();
       final ap = bootstrapped.ap;
@@ -181,10 +181,12 @@ void main() {
       expect(ok, isTrue);
       expect(e2e.setupNewKeysCalls, 0);
       expect(e2e.withRecoveryCalls, 0);
-      expect(ap.onboardingTourStep, 2);
+      // Mobile skips the dialog tour (dedicated post-register screens).
+      // Web still sets step 2 via kIsWeb in AppProvider.registerWorkspace.
+      expect(ap.onboardingTourStep, isNull);
       expect(
         prefs.getInt(AppProvider.onboardingTourPrefsKey('user_a')),
-        2,
+        isNull,
       );
     },
   );

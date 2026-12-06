@@ -37,7 +37,12 @@ class CookieConsentController extends ChangeNotifier {
     _consent = stored;
     _ready = true;
     if (stored == null) {
-      // First launch (web + mobile): block until the user chooses; then remember.
+      // Mobile has no browser cookies / Clarity — don't block login/smoke behind
+      // a web cookie wall. Web keeps the blocking banner until the user chooses.
+      if (!kIsWeb) {
+        await _persist(CookieConsent.rejectOptional());
+        return;
+      }
       final defaults = CookieConsent.defaults();
       _syncDraftFrom(defaults);
       _bannerVisible = true;
@@ -53,6 +58,10 @@ class CookieConsentController extends ChangeNotifier {
   }
 
   void openSettings() {
+    // Mobile has no cookie wall — ignore settings opens from stray UI.
+    if (!kIsWeb) {
+      return;
+    }
     final base = _consent ?? CookieConsent.defaults();
     _syncDraftFrom(base);
     _bannerVisible = true;

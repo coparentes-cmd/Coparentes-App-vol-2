@@ -109,6 +109,21 @@ class FinanceProvider extends ChangeNotifier {
         .fold(0.0, (sum, e) => sum + e.amountDue);
   }
 
+  /// Pending expenses the viewer can accept/dispute (same rule as Finanse meta).
+  List<Expense> actionablePendingExpenses(String userId) {
+    return _expenses
+        .where((e) => canRespondToExpense(e, userId))
+        .toList();
+  }
+
+  int actionablePendingCount(String userId) =>
+      actionablePendingExpenses(userId).length;
+
+  double actionablePendingTotal(String userId) {
+    return actionablePendingExpenses(userId)
+        .fold(0.0, (sum, e) => sum + e.amountDue);
+  }
+
   /// Pending share awaiting reimbursement for expenses the user paid.
   double pendingRefundForUser(String userId) {
     return _expenses

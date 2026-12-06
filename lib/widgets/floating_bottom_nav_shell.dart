@@ -9,18 +9,35 @@ import '../theme/brand_tokens.dart';
 class FloatingBottomNavShell extends StatelessWidget {
   final Widget child;
 
+  /// Icon-only phone bar height (matches [BrandTokens.tabHeight]).
+  static const double barHeight = BrandTokens.tabHeight;
+
   const FloatingBottomNavShell({super.key, required this.child});
 
   /// Space to clear the floating nav capsule (scroll / compose).
   ///
-  /// Reads the physical home-indicator inset from [View], not ambient
-  /// [MediaQuery.viewPadding] — nested Scaffolds / extendBody often zero
-  /// viewPadding.bottom, which left compose sitting under this capsule.
+  /// Uses max(View padding, ambient MediaQuery.viewPadding): nested Scaffolds
+  /// often zero MQ viewPadding, while tests override MediaQuery only.
   static double contentBottomInset(BuildContext context) {
-    final safe =
+    final fromView =
         MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
-    // Icon-only bar ([BrandTokens.tabHeight]) + capsule margin + gap above.
-    return BrandTokens.tabHeight + AppSpace.navMargin + safe + 28;
+    final fromMq = MediaQuery.viewPaddingOf(context).bottom;
+    final safe = fromView > fromMq ? fromView : fromMq;
+    // Capsule: bar + bottom margin under pill + home indicator + small gap.
+    return barHeight + AppSpace.navMargin + safe + 10;
+  }
+
+  /// Bottom padding under the chat compose / countdown bar.
+  ///
+  /// When the keyboard is open the parent [Scaffold] already sits the body
+  /// above the keyboard (and may hide the floating nav). Reserving the full
+  /// [contentBottomInset] again pushes the compose field toward the top —
+  /// the opposite of WhatsApp. Use zero clearance while [viewInsets] > 0.
+  static double composeBottomClearance(BuildContext context) {
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      return 0;
+    }
+    return contentBottomInset(context);
   }
 
   @override
@@ -44,7 +61,10 @@ class FloatingBottomNavShell extends StatelessWidget {
         ),
         child: Material(
           color: Colors.transparent,
-          child: child,
+          child: SizedBox(
+            height: barHeight,
+            child: child,
+          ),
         ),
       ),
     );

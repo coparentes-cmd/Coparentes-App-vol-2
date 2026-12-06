@@ -6,7 +6,6 @@ import 'package:coparentes/data/repositories/consent_repository.dart';
 import 'package:coparentes/features/settings/sections/family_settings_section.dart';
 import 'package:coparentes/features/settings/sections/notifications_settings_section.dart';
 import 'package:coparentes/features/settings/settings_screen.dart';
-import 'package:coparentes/features/settings/widgets/settings_square_switch.dart';
 import 'package:coparentes/l10n/en_overlay.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
@@ -163,16 +162,17 @@ void main() {
     expect(find.textContaining('hasło'), findsWidgets);
   });
 
-  testWidgets('high-conflict switch calls provider', (tester) async {
+  testWidgets('high-conflict checkbox calls provider', (tester) async {
     final app = await _buildApp(tester: tester);
+    expect(app.notifyMessages, isTrue);
     expect(app.highConflictMode, isFalse);
 
     await tester.pumpWidget(_wrap(app, const NotificationsSettingsSection()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.byType(SettingsSquareSwitch), findsNWidgets(2));
-    await tester.tap(find.byType(SettingsSquareSwitch).last);
+    expect(find.byType(Checkbox), findsNWidgets(2));
+    await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(app.highConflictMode, isTrue);

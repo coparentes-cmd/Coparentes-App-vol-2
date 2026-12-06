@@ -111,14 +111,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final subtitle =
         '${user?.name ?? '—'} · $role · ${user?.email ?? ''}';
 
-    return Scaffold(
+    return PopScope(
+      canPop: true,
+      child: Scaffold(
       backgroundColor: BrandTokens.paper,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SettingsOliveHeader(
             backLabel: settingsBackLabel(context),
-            onBack: () => Navigator.pop(context),
+            onBack: () {
+              final nav = Navigator.of(context);
+              if (nav.canPop()) {
+                nav.pop();
+              }
+            },
             eyebrow: context.tr('USTAWIENIA'),
             title: context.tr('Ustawienia'),
             subtitle: subtitle,
@@ -224,6 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

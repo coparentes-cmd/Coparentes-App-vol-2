@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/file_download.dart';
+import '../../widgets/animated_forward_arrow.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/parent_tab_scaffold.dart';
@@ -511,7 +512,7 @@ class _DocumentFilterChip extends StatelessWidget {
 
 /// Wiersz dokumentu na tle strony: linia marki 1 px u dołu (i u góry nad
 /// pierwszym), ikona pliku, tytuł Newsreader, meta Hanken, strzałka →.
-class _DocumentRow extends StatelessWidget {
+class _DocumentRow extends StatefulWidget {
   final FamilyDocument document;
   final bool isFirst;
   final String meta;
@@ -529,11 +530,23 @@ class _DocumentRow extends StatelessWidget {
   });
 
   @override
+  State<_DocumentRow> createState() => _DocumentRowState();
+}
+
+class _DocumentRowState extends State<_DocumentRow> {
+  int _arrowPlay = 0;
+
+  @override
   Widget build(BuildContext context) {
     // isFirst kept for call-site compatibility (was brand hairline on first row).
-    final _ = isFirst;
+    final _ = widget.isFirst;
     return BrandListRowSurface(
-      onTap: onOpen,
+      onTap: () {
+        if (!widget.canDelete) {
+          setState(() => _arrowPlay++);
+        }
+        widget.onOpen();
+      },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: BrandTokens.tap),
         child: Padding(
@@ -545,7 +558,7 @@ class _DocumentRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
-                document.isPrivate
+                widget.document.isPrivate
                     ? Icons.lock_outline
                     : Icons.description_outlined,
                 size: 22,
@@ -557,7 +570,7 @@ class _DocumentRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      document.title,
+                      widget.document.title,
                       style: BrandText.hero.copyWith(
                         color: BrandTokens.ink,
                         fontSize: 22,
@@ -571,7 +584,7 @@ class _DocumentRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      meta,
+                      widget.meta,
                       style: BrandText.s.copyWith(
                         color: BrandTokens.muted,
                         fontSize: 14,
@@ -581,20 +594,20 @@ class _DocumentRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: BrandTokens.space8),
-              if (canDelete)
+              if (widget.canDelete)
                 IconButton(
                   icon: const Icon(
                     Icons.delete_outline,
                     color: BrandTokens.error,
                   ),
                   tooltip: context.tr('Usuń'),
-                  onPressed: onDelete,
+                  onPressed: widget.onDelete,
                 )
               else
                 ExcludeSemantics(
-                  child: Text(
-                    '→',
-                    style: BrandText.l.copyWith(color: BrandTokens.brand),
+                  child: AnimatedForwardArrow(
+                    color: BrandTokens.brand,
+                    playToken: _arrowPlay,
                   ),
                 ),
             ],

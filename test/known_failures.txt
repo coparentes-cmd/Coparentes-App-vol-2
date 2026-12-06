@@ -1,4 +1,3 @@
 # Pre-existing test failures intentionally tracked in Stage 0b CI.
 # CI must fail if any other test fails or if any test below starts passing.
-test/recovery_code_onboarding_test.dart: registerWorkspace: no client E2E setup, tour starts at step 2
-# Stage 8: stage_5a/5b goldens refreshed with muslin bg — removed from this list.
+# (empty — Beta 3 fixed the last known recovery-tour expectation)

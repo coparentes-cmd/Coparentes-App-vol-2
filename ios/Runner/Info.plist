@@ -76,6 +76,10 @@
 	<string>Galeria służy do wyboru zdjęć paragonów i załączników.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Zapis eksportów i pobranych plików.</string>
+	<!-- Required by Apple ITMS-90683 when a linked SDK references Core Location APIs;
+	     Coparentes does not request GPS — string satisfies App Store Connect validation. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Coparentes nie korzysta z lokalizacji GPS. Ten opis jest wymagany przez system iOS ze względu na biblioteki w aplikacji.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>
