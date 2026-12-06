@@ -1,5 +1,8 @@
 # Coparentes — Android toolchain spike (PLAN v3.2 SAFETY)
 
+**Status:** **ZAMKNIĘTY** 2026-12-06 — patrz `SPIKE-DONE.md`.  
+**Następny cel:** Play Internal testing — `PLAN-internal-testing.md` (osobne GO).
+
 **Ocena docelowa:** ≥ 9/10 bezpieczeństwa (web / iOS TF / dane prod / sekrety / scope)  
 **Repo bazowy:** `~/development/Coparentes-App-chat-whatsapp` · **baza brancha wyłącznie:** dokładny `origin/rebrand/integration` · wersja: `1.1.0+2`  
 **Branch spike:** tylko w **osobnym worktree** (patrz A0) · **PR wyłącznie do** `rebrand/integration`  
@@ -267,9 +270,9 @@ Tag `pre-android-spike` na `rebrand/integration` — tylko przed ewentualnym mer
 - [x] A3.2 NOT RUN albo PASS po osobnym GO  
 - [x] A4 stub udokumentowany  
 - [x] A5 debug APK lokalny, „nie dystrybuować”  
-- [ ] Diff wyłącznie `android/**` (jeśli były) + `docs/android-spike/**` — **wyjątek:** fix overflow kalendarza w `lib/widgets/google_style_month_calendar.dart` (na prośbę Kingi; w commit `453de69`)  
-- [ ] Zero zmian `ios/**`, `lib/**`, `web/**`, `pubspec*` — jak wyżej: jeden plik `lib/` poza pierwotnym scope  
-- [x] Raporty A0 / A3 / A5 (+ A1, A4) 
+- [x] Diff wyłącznie `android/**` + `docs/android-spike/**` **z wyjątkiem UX** zatwierdzonym przez Kingę: calendar overflow + Android overscroll (`lib/…`, commit `453de69` / `b5ee7df`)  
+- [x] Zero zmian `ios/**`, `web/**`, `pubspec*` (lib tylko ww. wyjątki)  
+- [x] Raporty A0 / A3 / A5 (+ A1, A4) + `SPIKE-DONE.md`
 
 ---
 
