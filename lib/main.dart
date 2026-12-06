@@ -31,6 +31,7 @@ import 'providers/report_provider.dart';
 import 'screens/auth/role_selection_screen.dart';
 import 'screens/auth/auth_home_resolver.dart';
 import 'screens/auth/reset_password_screen.dart';
+import 'theme/app_scroll_behavior.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_lifecycle_refresher.dart';
 import 'widgets/message_notification_listener.dart';
@@ -275,6 +276,8 @@ class CoparentesApp extends StatelessWidget {
             ],
             theme: AppTheme.buildLight(ap.colorScheme.primary),
             darkTheme: AppTheme.buildDark(ap.colorScheme.primary),
+            // Android M3 stretch rubber-bands the screen; disable overscroll chrome.
+            scrollBehavior: const AppScrollBehavior(),
             builder: (context, child) {
               // Cap system text scale on phones only — web keeps full a11y scale.
               Widget wrapped = _DemoLocaleSync(
