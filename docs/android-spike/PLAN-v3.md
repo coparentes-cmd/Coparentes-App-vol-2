@@ -263,13 +263,13 @@ Tag `pre-android-spike` na `rebrand/integration` — tylko przed ewentualnym mer
 
 ## 8. Definition of Done
 
-- [ ] A0 + A1 + A3.1 PASS  
-- [ ] A3.2 NOT RUN albo PASS po osobnym GO  
-- [ ] A4 stub udokumentowany  
-- [ ] A5 debug APK lokalny, „nie dystrybuować”  
-- [ ] Diff wyłącznie `android/**` (jeśli były) + `docs/android-spike/**`  
-- [ ] Zero zmian `ios/**`, `lib/**`, `web/**`, `pubspec*`  
-- [ ] Raporty A0 / A3 / A5  
+- [x] A0 + A1 + A3.1 PASS  
+- [x] A3.2 NOT RUN albo PASS po osobnym GO  
+- [x] A4 stub udokumentowany  
+- [x] A5 debug APK lokalny, „nie dystrybuować”  
+- [ ] Diff wyłącznie `android/**` (jeśli były) + `docs/android-spike/**` — **wyjątek:** fix overflow kalendarza w `lib/widgets/google_style_month_calendar.dart` (na prośbę Kingi; w commit `453de69`)  
+- [ ] Zero zmian `ios/**`, `lib/**`, `web/**`, `pubspec*` — jak wyżej: jeden plik `lib/` poza pierwotnym scope  
+- [x] Raporty A0 / A3 / A5 (+ A1, A4) 
 
 ---
 

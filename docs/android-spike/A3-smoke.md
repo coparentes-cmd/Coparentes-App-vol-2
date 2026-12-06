@@ -36,6 +36,6 @@ A3.2 (prod API) = **NOT RUN** (domyślnie wyłączone; bez osobnego GO).
 
 ## Następne (plan)
 
-- `GO A4` — push stub / manifest (opcjonalnie)  
-- `GO A5` — lokalny debug APK „nie dystrybuować”  
+- A4 / A5 — zrobione (`docs/android-spike/A4-push.md`, `A5-apk.md`)  
+- Opcjonalnie później: `GO A3.2` / `GO A4-manifest` / FCM — osobno  
 - Commit `android/build.gradle.kts` + `docs/android-spike/**` — tylko na prośbę Kingi  
