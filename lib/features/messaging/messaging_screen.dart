@@ -431,6 +431,8 @@ class MessagingScreenState extends State<MessagingScreen>
       final isReadOnly = user?.role == UserRole.observer;
       return Scaffold(
         backgroundColor: AppTheme.surfaceColor,
+        // Parent dashboard owns keyboard insets (nested resize shoves compose).
+        resizeToAvoidBottomInset: false,
         body: Column(
           children: [
             _buildConversationBackHeader(

@@ -276,7 +276,8 @@ class CoparentesApp extends StatelessWidget {
             theme: AppTheme.buildLight(ap.colorScheme.primary),
             darkTheme: AppTheme.buildDark(ap.colorScheme.primary),
             builder: (context, child) {
-              return _DemoLocaleSync(
+              // Cap system text scale on phones only — web keeps full a11y scale.
+              Widget wrapped = _DemoLocaleSync(
                 child: AppLifecycleRefresher(
                   child: MessageNotificationListener(
                     child: Stack(
@@ -293,6 +294,18 @@ class CoparentesApp extends StatelessWidget {
                     ),
                   ),
                 ),
+              );
+              if (kIsWeb) {
+                return wrapped;
+              }
+              final mq = MediaQuery.of(context);
+              return MediaQuery(
+                data: mq.copyWith(
+                  textScaler: TextScaler.linear(
+                    mq.textScaler.scale(1).clamp(0.9, 1.2),
+                  ),
+                ),
+                child: wrapped,
               );
             },
             home: _ResetPasswordGate(child: const _AppGate()),

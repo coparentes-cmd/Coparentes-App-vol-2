@@ -447,68 +447,70 @@ class CalendarScreenState extends State<CalendarScreen> {
     final isPending = calendar.hasPendingExceptionForDay(day);
     final isException = calendar.isExceptionDay(day);
     final media = MediaQuery.of(context);
-    // Body is shorter than the full screen (header + floating nav). Size the
-    // grid from the viewport, not raw screen height — otherwise the card sits
-    // under the nav and the list only "bounces".
-    final bodyH = media.size.height - media.padding.vertical - 160;
     final showDayCard = _mobileShowsSelectedDayCard;
     final textScale = media.textScaler.scale(1);
-    // Month grid needs header + weekday row + 6 rows. At large textScale the
-    // month title alone eats the short "card open" height — keep the grid tall
-    // enough and let the day card scroll below.
-    final calendarHeight = (!showDayCard || textScale >= 1.5)
-        ? bodyH.clamp(360.0, 560.0)
-        : (_viewMode == CalendarViewMode.week
-            ? (bodyH * 0.62).clamp(280.0, 400.0)
-            : (bodyH * 0.58).clamp(340.0, 420.0));
+    final bottomPad = media.padding.bottom + BrandTokens.space24;
 
-    return ListView(
-      controller: _mobileScrollController,
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
-      padding: EdgeInsets.only(
-        bottom: media.padding.bottom + BrandTokens.space24,
-      ),
-      children: [
-        SizedBox(
-          height: calendarHeight,
-          child: _buildCalendarBody(
-            context,
-            calendar,
-            isReadOnly,
-            openDaySheet: false,
-            highlightSelection: showDayCard,
-            onDayPicked: () {
-              setState(() => _showSelectedDayCard = true);
-              _scrollSelectedDayIntoView();
-            },
+    // Size the grid from the Expanded viewport (LayoutBuilder), not raw
+    // screen height — otherwise the last month rows sit under the floating nav
+    // on first paint and only clear after a useless bounce-scroll.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final avail = constraints.maxHeight;
+        final bodyH = (avail - bottomPad).clamp(280.0, 560.0);
+        final calendarHeight = (!showDayCard || textScale >= 1.5)
+            ? bodyH
+            : (_viewMode == CalendarViewMode.week
+                ? (bodyH * 0.62).clamp(280.0, 400.0)
+                : (bodyH * 0.58).clamp(280.0, 420.0));
+
+        return ListView(
+          controller: _mobileScrollController,
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
           ),
-        ),
-        if (showDayCard)
-          Padding(
-            key: _selectedDaySectionKey,
-            padding: const EdgeInsets.fromLTRB(
-              BrandTokens.gutter,
-              BrandTokens.space12,
-              BrandTokens.gutter,
-              BrandTokens.space16,
+          padding: EdgeInsets.only(bottom: bottomPad),
+          children: [
+            SizedBox(
+              height: calendarHeight,
+              child: _buildCalendarBody(
+                context,
+                calendar,
+                isReadOnly,
+                openDaySheet: false,
+                highlightSelection: showDayCard,
+                onDayPicked: () {
+                  setState(() => _showSelectedDayCard = true);
+                  _scrollSelectedDayIntoView();
+                },
+              ),
             ),
-            child: _buildDayDetailBody(
-              context: context,
-              calendar: calendar,
-              day: day,
-              slot: slot,
-              events: events,
-              isException: isException,
-              isPending: isPending,
-              isReadOnly: isReadOnly,
-              onBeforeAction: null,
-              onClose: _closeSelectedDayCard,
-              onAddEvent: isReadOnly ? null : () => _addEvent(context),
-            ),
-          ),
-      ],
+            if (showDayCard)
+              Padding(
+                key: _selectedDaySectionKey,
+                padding: const EdgeInsets.fromLTRB(
+                  BrandTokens.gutter,
+                  BrandTokens.space12,
+                  BrandTokens.gutter,
+                  BrandTokens.space16,
+                ),
+                child: _buildDayDetailBody(
+                  context: context,
+                  calendar: calendar,
+                  day: day,
+                  slot: slot,
+                  events: events,
+                  isException: isException,
+                  isPending: isPending,
+                  isReadOnly: isReadOnly,
+                  onBeforeAction: null,
+                  onClose: _closeSelectedDayCard,
+                  onAddEvent: isReadOnly ? null : () => _addEvent(context),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 

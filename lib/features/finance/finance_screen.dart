@@ -15,6 +15,7 @@ import '../../services/receipt_attachment_service.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import '../../utils/app_browser_back.dart';
+import '../../widgets/animated_forward_arrow.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import '../../widgets/brand_page_header.dart';
@@ -351,8 +352,9 @@ class FinanceScreenState extends State<FinanceScreen> {
       groups.putIfAbsent(key, () => []).add(e);
     }
 
+    // Keep content under the translucent floating nav (glass), same as Start /
+    // Czat / Kalendarz. Bottom padding only reserves scroll room past the last row.
     return ListView(
-      // Dolny odstęp = pasek nawigacji + bezpieczny obszar (jak w tygodniu).
       padding: EdgeInsets.fromLTRB(
         BrandTokens.gutter,
         BrandTokens.space16,
@@ -852,9 +854,11 @@ class FinanceScreenState extends State<FinanceScreen> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BrandTokens.gutter,
-                    vertical: BrandTokens.space8,
+                  padding: EdgeInsets.fromLTRB(
+                    BrandTokens.gutter,
+                    BrandTokens.space8,
+                    BrandTokens.gutter,
+                    MediaQuery.paddingOf(context).bottom + BrandTokens.space8,
                   ),
                   itemCount: list.length,
                   itemBuilder: (context, i) {
@@ -1417,54 +1421,83 @@ class _QuickActions extends StatelessWidget {
     return Column(
       children: [
         for (final row in rows)
-          BrandListRowSurface(
+          _FinanceActionRow(
+            label: context.tr(row.label),
+            enabled: row.enabled,
+            action: row.action,
             onTap: row.onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BrandTokens.space12,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.tr(row.label),
-                        // Jak wiersze menu na Start (DashboardNavRow).
-                        style: BrandText.hero.copyWith(
-                          color: !row.enabled
-                              ? BrandTokens.muted
-                              : (row.action
-                                  ? BrandTokens.action
-                                  : BrandTokens.ink),
-                          fontSize: 24,
-                          fontWeight: FontWeight.w400,
-                          fontVariations: const [
-                            FontVariation('opsz', 24),
-                            FontVariation('wght', 400),
-                          ],
-                          height: 1.15,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: BrandTokens.space8),
-                    Text(
-                      '→',
-                      style: BrandText.l.copyWith(
-                        color: !row.enabled
-                            ? BrandTokens.muted
-                            : (row.action
-                                ? BrandTokens.action
-                                : BrandTokens.ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
       ],
+    );
+  }
+}
+
+class _FinanceActionRow extends StatefulWidget {
+  final String label;
+  final bool enabled;
+  final bool action;
+  final VoidCallback? onTap;
+
+  const _FinanceActionRow({
+    required this.label,
+    required this.enabled,
+    required this.action,
+    required this.onTap,
+  });
+
+  @override
+  State<_FinanceActionRow> createState() => _FinanceActionRowState();
+}
+
+class _FinanceActionRowState extends State<_FinanceActionRow> {
+  int _arrowPlay = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = !widget.enabled
+        ? BrandTokens.muted
+        : (widget.action ? BrandTokens.action : BrandTokens.ink);
+    return BrandListRowSurface(
+      onTap: widget.onTap == null
+          ? null
+          : () {
+              setState(() => _arrowPlay++);
+              widget.onTap!();
+            },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: BrandTokens.space12,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.label,
+                  // Jak wiersze menu na Start (DashboardNavRow).
+                  style: BrandText.hero.copyWith(
+                    color: color,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w400,
+                    fontVariations: const [
+                      FontVariation('opsz', 24),
+                      FontVariation('wght', 400),
+                    ],
+                    height: 1.15,
+                  ),
+                ),
+              ),
+              const SizedBox(width: BrandTokens.space8),
+              AnimatedForwardArrow(
+                color: color,
+                playToken: _arrowPlay,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

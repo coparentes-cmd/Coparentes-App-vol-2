@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
+import '../../../widgets/animated_forward_arrow.dart';
 import '../../../widgets/brand_button.dart';
 
 /// Start menu row (book §8.3): title + meta + arrow — no numbers 01–04.
 ///
 /// Matte terracotta 3D so the row reads as a tappable button at a glance.
-class DashboardNavRow extends StatelessWidget {
+class DashboardNavRow extends StatefulWidget {
   /// Kept for call-site compatibility; not shown (Teal v7 / T3).
   final String number;
   final String title;
@@ -27,12 +28,22 @@ class DashboardNavRow extends StatelessWidget {
   });
 
   @override
+  State<DashboardNavRow> createState() => _DashboardNavRowState();
+}
+
+class _DashboardNavRowState extends State<DashboardNavRow> {
+  int _arrowPlay = 0;
+
+  @override
   Widget build(BuildContext context) {
-    final showMeta = meta.trim().isNotEmpty;
+    final showMeta = widget.meta.trim().isNotEmpty;
     // Call-site compatibility — numbered accents retired (T3).
-    final _ = (number, accent);
+    final _ = (widget.number, widget.accent);
     return BrandListRowSurface(
-      onTap: onTap,
+      onTap: () {
+        setState(() => _arrowPlay++);
+        widget.onTap();
+      },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: BrandTokens.tap),
         child: Padding(
@@ -48,7 +59,7 @@ class DashboardNavRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      widget.title,
                       style: BrandText.hero.copyWith(
                         color: BrandTokens.ink,
                         fontSize: 24,
@@ -67,7 +78,7 @@ class DashboardNavRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          if (metaEmphasized) ...[
+                          if (widget.metaEmphasized) ...[
                             const SizedBox(
                               width: 8,
                               height: 8,
@@ -77,18 +88,18 @@ class DashboardNavRow extends StatelessWidget {
                           ],
                           Expanded(
                             child: Text(
-                              meta,
+                              widget.meta,
                               style: BrandText.s.copyWith(
-                                color: metaEmphasized
+                                color: widget.metaEmphasized
                                     ? BrandTokens.ink
                                     : BrandTokens.muted,
-                                fontWeight: metaEmphasized
+                                fontWeight: widget.metaEmphasized
                                     ? FontWeight.w700
                                     : FontWeight.w400,
                                 fontVariations: [
                                   FontVariation(
                                     'wght',
-                                    metaEmphasized ? 700 : 400,
+                                    widget.metaEmphasized ? 700 : 400,
                                   ),
                                 ],
                               ),
@@ -103,9 +114,9 @@ class DashboardNavRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: BrandTokens.space8),
-              Text(
-                '→',
-                style: BrandText.l.copyWith(color: BrandTokens.ink),
+              AnimatedForwardArrow(
+                color: BrandTokens.ink,
+                playToken: _arrowPlay,
               ),
             ],
           ),

@@ -313,12 +313,21 @@ class _ParentDashboardState extends State<ParentDashboard> {
       children: screens,
     );
 
+    // Chat tab index 1 — hide floating nav while typing (WhatsApp-style:
+    // compose sits on the keyboard, not above the tab bar).
+    const chatTabIndex = 1;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final hideNavForChatKeyboard =
+        !useRail && keyboardOpen && _selectedIndex == chatTabIndex;
+
     // With extendBody the floating nav overlays the body — inflate bottom
     // padding so compose bars / scroll content clear the capsule.
     final phoneBody = MediaQuery(
       data: MediaQuery.of(context).copyWith(
         padding: MediaQuery.paddingOf(context).copyWith(
-          bottom: FloatingBottomNavShell.contentBottomInset(context),
+          bottom: hideNavForChatKeyboard
+              ? MediaQuery.paddingOf(context).bottom
+              : FloatingBottomNavShell.contentBottomInset(context),
         ),
       ),
       child: content,
@@ -333,7 +342,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
       },
       child: Scaffold(
         backgroundColor: BrandTokens.bg,
-        extendBody: !useRail,
+        extendBody: !useRail && !hideNavForChatKeyboard,
         body: useRail
             ? Row(
                 children: [
@@ -361,7 +370,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
                 ],
               )
             : phoneBody,
-        bottomNavigationBar: useRail
+        bottomNavigationBar: useRail || hideNavForChatKeyboard
             ? null
             : FloatingBottomNavShell(
                 child: ParentBottomNavBar(

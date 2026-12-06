@@ -22,7 +22,8 @@ class MessageComposeBar extends StatefulWidget {
   final List<String>? cyclingPlaceholderHints;
   final int cyclingIntervalSeconds;
 
-  /// Child panel: text-only dark-green send; still clears floating bottom nav.
+  /// Kept for call-site parity with [MessageSendCountdownBar]; send UI is shared.
+  // ignore: unused_field
   final bool childPanelChrome;
 
   const MessageComposeBar({
@@ -172,7 +173,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
     final safe = MediaQuery.paddingOf(context);
     final bottomClearance = isExpandedBreakpoint(context)
         ? safe.bottom
-        : FloatingBottomNavShell.contentBottomInset(context);
+        : FloatingBottomNavShell.composeBottomClearance(context);
 
     final attachEnabled = widget.pendingAttachments.length <
         maxMessageAttachmentsPerMessage;
@@ -234,6 +235,18 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      // Emoji sits outside the bordered field (icon only, no frame).
+                      _ComposeTapIcon(
+                        tooltip: context.tr('Emoji'),
+                        icon: _emojiShowing
+                            ? Icons.keyboard_outlined
+                            : Icons.emoji_emotions_outlined,
+                        color: _emojiShowing
+                            ? BrandTokens.action
+                            : BrandTokens.olive,
+                        iconSize: 22,
+                        onPressed: _toggleEmojiPicker,
+                      ),
                       Expanded(
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 44),
@@ -249,17 +262,6 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              _ComposeTapIcon(
-                                tooltip: context.tr('Emoji'),
-                                icon: _emojiShowing
-                                    ? Icons.keyboard_outlined
-                                    : Icons.emoji_emotions_outlined,
-                                color: _emojiShowing
-                                    ? BrandTokens.action
-                                    : BrandTokens.olive,
-                                iconSize: 22,
-                                onPressed: _toggleEmojiPicker,
-                              ),
                               Expanded(
                                 child: Stack(
                                   children: [
@@ -289,7 +291,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                                         isDense: true,
                                         contentPadding:
                                             const EdgeInsets.fromLTRB(
-                                          0,
+                                          12,
                                           12,
                                           0,
                                           12,
@@ -306,7 +308,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                                           child: Padding(
                                             padding:
                                                 const EdgeInsets.fromLTRB(
-                                              0,
+                                              12,
                                               12,
                                               0,
                                               12,
@@ -348,69 +350,16 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                         ),
                       ),
                       const SizedBox(width: 8),
-                      if (widget.sending)
-                        const SizedBox(
-                          width: 64,
-                          height: 44,
-                          child: Center(
-                            child: SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          ),
-                        )
-                      else if (widget.childPanelChrome)
-                        SizedBox(
-                          height: 44,
-                          child: TextButton(
-                            key: const Key('message_compose_send'),
-                            onPressed: _canSend ? widget.onSend : null,
-                            style: TextButton.styleFrom(
-                              foregroundColor: BrandTokens.brand,
-                              disabledForegroundColor:
-                                  BrandTokens.brand.withValues(alpha: 0.4),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              minimumSize: const Size(64, 44),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              textStyle: BrandText.m.copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontVariations: const [
-                                  FontVariation('wght', 700),
-                                ],
-                              ),
-                            ),
-                            child: Text(context.tr('Wyślij')),
-                          ),
-                        )
-                      else
-                        SizedBox(
-                          height: 44,
-                          child: FilledButton(
-                            key: const Key('message_compose_send'),
-                            onPressed: _canSend ? widget.onSend : null,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: BrandTokens.action,
-                              foregroundColor: BrandTokens.actionFg,
-                              disabledBackgroundColor: BrandTokens.parentASoft,
-                              disabledForegroundColor: BrandTokens.muted,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.zero,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              minimumSize: const Size(64, 44),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              textStyle: BrandText.s.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            child: Text(context.tr('Wyślij')),
-                          ),
-                        ),
+                      // Keep the plane mounted while [sending] so the fly
+                      // animation is not replaced by a spinner mid-flight
+                      // (parents set sending synchronously in ThreadScreen).
+                      _SendPlaneButton(
+                        key: const Key('message_compose_send'),
+                        enabled: _canSend,
+                        sending: widget.sending,
+                        onPressed: widget.onSend,
+                        tooltip: context.tr('Wyślij'),
+                      ),
                     ],
                   ),
                 ],
@@ -459,6 +408,235 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Teal send control: paper-plane icon that flies out then returns.
+class _SendPlaneButton extends StatefulWidget {
+  final bool enabled;
+  final bool sending;
+  final VoidCallback? onPressed;
+  final String tooltip;
+
+  const _SendPlaneButton({
+    super.key,
+    required this.enabled,
+    required this.onPressed,
+    required this.tooltip,
+    this.sending = false,
+  });
+
+  @override
+  State<_SendPlaneButton> createState() => _SendPlaneButtonState();
+}
+
+class _SendPlaneButtonState extends State<_SendPlaneButton>
+    with TickerProviderStateMixin {
+  late final AnimationController _fly;
+  late final AnimationController _return;
+  late final Animation<Offset> _flyOffset;
+  late final Animation<double> _flyRotate;
+  late final Animation<double> _flyScale;
+  late final Animation<double> _flyOpacity;
+  late final Animation<Offset> _returnOffset;
+  late final Animation<double> _returnScale;
+  late final Animation<double> _returnOpacity;
+  bool _busy = false;
+  bool _isFlying = false;
+  bool _returning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fly = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _return = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+
+    // Wind-up then fly up-right (matches provided CSS send-fly).
+    _flyOffset = TweenSequence<Offset>([
+      TweenSequenceItem(
+        tween: Tween(begin: Offset.zero, end: const Offset(-0.12, 0.12)),
+        weight: 20,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: const Offset(-0.12, 0.12), end: const Offset(1.4, -1.4)),
+        weight: 80,
+      ),
+    ]).animate(CurvedAnimation(parent: _fly, curve: Curves.easeIn));
+    _flyRotate = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: 0.07), weight: 20),
+      TweenSequenceItem(tween: Tween(begin: 0.07, end: -0.21), weight: 80),
+    ]).animate(_fly);
+    _flyScale = TweenSequence<double>([
+      TweenSequenceItem(tween: ConstantTween(1), weight: 20),
+      TweenSequenceItem(tween: Tween(begin: 1, end: 0.5), weight: 80),
+    ]).animate(_fly);
+    _flyOpacity = TweenSequence<double>([
+      TweenSequenceItem(tween: ConstantTween(1), weight: 55),
+      TweenSequenceItem(tween: Tween(begin: 1, end: 0), weight: 45),
+    ]).animate(_fly);
+
+    _returnOffset = Tween(
+      begin: const Offset(-0.7, 0.7),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _return, curve: Curves.easeOut));
+    _returnScale = Tween(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _return, curve: Curves.easeOut),
+    );
+    _returnOpacity = Tween(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _return, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _fly.dispose();
+    _return.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleTap() async {
+    if (_busy || widget.sending || !widget.enabled || widget.onPressed == null) {
+      return;
+    }
+    _busy = true;
+    // Fire send without awaiting so the fly animation can run even when the
+    // parent sets `sending: true` on the same frame (ThreadScreen).
+    widget.onPressed!();
+
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) {
+      _busy = false;
+      if (mounted) setState(() {});
+      return;
+    }
+
+    setState(() => _isFlying = true);
+    await _fly.forward(from: 0);
+    if (!mounted) return;
+    _fly.reset();
+    setState(() => _isFlying = false);
+
+    // If the network send is still in flight, hold on a spinner instead of
+    // returning the plane early — then resume return when sending clears.
+    if (widget.sending) {
+      setState(() {});
+      return;
+    }
+    await _finishReturn();
+  }
+
+  @override
+  void didUpdateWidget(_SendPlaneButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sending && !widget.sending && _busy && !_isFlying) {
+      // Send finished after fly — bring the plane back.
+      unawaited(_finishReturn());
+    }
+  }
+
+  Future<void> _finishReturn() async {
+    if (_returning || !mounted) return;
+    _returning = true;
+    await _return.forward(from: 0);
+    if (!mounted) return;
+    _return.reset();
+    _returning = false;
+    _busy = false;
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canTap = widget.enabled && !_busy && !widget.sending;
+    final activeLook = widget.enabled || _busy || widget.sending;
+    final showSpinner =
+        widget.sending && !_isFlying && !_fly.isAnimating && !_return.isAnimating;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        enabled: canTap,
+        label: widget.tooltip,
+        child: Material(
+          color: activeLook ? BrandTokens.action : BrandTokens.parentASoft,
+          child: InkWell(
+            onTap: canTap ? _handleTap : null,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              // Allow the plane to fly outside the 44×44 hit target.
+              child: OverflowBox(
+                maxWidth: 120,
+                maxHeight: 120,
+                alignment: Alignment.center,
+                child: showSpinner
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: BrandTokens.actionFg,
+                        ),
+                      )
+                    : AnimatedBuilder(
+                        animation: Listenable.merge([_fly, _return]),
+                        builder: (context, child) {
+                          final Offset offset;
+                          final double rotate;
+                          final double scale;
+                          final double opacity;
+                          if (_isFlying || _fly.isAnimating) {
+                            offset = _flyOffset.value;
+                            rotate = _flyRotate.value;
+                            scale = _flyScale.value;
+                            opacity = _flyOpacity.value;
+                          } else if (_return.isAnimating || _return.value > 0) {
+                            offset = _returnOffset.value;
+                            rotate = 0;
+                            scale = _returnScale.value;
+                            opacity = _returnOpacity.value;
+                          } else {
+                            offset = Offset.zero;
+                            rotate = 0;
+                            scale = 1;
+                            opacity = 1;
+                          }
+                          return Center(
+                            child: Opacity(
+                              opacity: opacity,
+                              child: Transform.translate(
+                                offset: Offset(offset.dx * 36, offset.dy * 36),
+                                child: Transform.rotate(
+                                  angle: rotate,
+                                  child: Transform.scale(
+                                    scale: scale,
+                                    child: child,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Icon(
+                          Icons.send_rounded,
+                          size: 22,
+                          color: activeLook
+                              ? BrandTokens.actionFg
+                              : BrandTokens.muted,
+                        ),
+                      ),
+              ),
+            ),
+          ),
         ),
       ),
     );

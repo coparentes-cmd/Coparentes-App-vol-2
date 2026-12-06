@@ -36,7 +36,7 @@ class MessageSendCountdownBar extends StatelessWidget {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final bottomClearance = isExpandedBreakpoint(context)
         ? safeBottom
-        : FloatingBottomNavShell.contentBottomInset(context);
+        : FloatingBottomNavShell.composeBottomClearance(context);
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,

@@ -4,7 +4,7 @@ import '../../../l10n/app_strings.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 
-/// Solid olive (ink) header for Settings main and group screens.
+/// Peach (`BrandTokens.card`) header for Settings main and group screens.
 /// Stage 6b exception: title uses Hanken 600 @ 30 px (not Newsreader hero).
 class SettingsOliveHeader extends StatelessWidget {
   final String backLabel;
@@ -25,7 +25,7 @@ class SettingsOliveHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: BrandTokens.olive,
+      color: BrandTokens.card,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -47,7 +47,7 @@ class SettingsOliveHeader extends StatelessWidget {
                     child: Text(
                       backLabel,
                       style: BrandText.s.copyWith(
-                        color: BrandTokens.creamLight,
+                        color: BrandTokens.ink,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -58,7 +58,7 @@ class SettingsOliveHeader extends StatelessWidget {
               Text(
                 eyebrow,
                 style: BrandText.eyebrow.copyWith(
-                  color: BrandTokens.creamLight.withValues(alpha: 0.85),
+                  color: BrandTokens.muted,
                 ),
               ),
               const SizedBox(height: BrandTokens.space8),
@@ -69,7 +69,7 @@ class SettingsOliveHeader extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   fontSize: 30,
                   height: 1.15,
-                  color: BrandTokens.creamLight,
+                  color: BrandTokens.ink,
                 ),
               ),
               if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -79,7 +79,7 @@ class SettingsOliveHeader extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: BrandText.s.copyWith(
-                    color: BrandTokens.creamLight.withValues(alpha: 0.85),
+                    color: BrandTokens.muted,
                   ),
                 ),
               ],

@@ -24,7 +24,9 @@ void main() {
     );
   }
 
-  test('first visit shows collapsed banner', () async {
+  test('first visit on non-web auto-rejects optional cookies (no wall)',
+      () async {
+    // flutter_test runs as VM (kIsWeb=false), matching iOS/Android.
     final controller = CookieConsentController(
       storage: CookieConsentStorage(),
       analytics: _analytics(),
@@ -32,9 +34,11 @@ void main() {
     await controller.initialize();
 
     expect(controller.ready, isTrue);
-    expect(controller.bannerVisible, isTrue);
+    expect(controller.bannerVisible, isFalse);
     expect(controller.settingsExpanded, isFalse);
-    expect(controller.consent, isNull);
+    expect(controller.consent, isNotNull);
+    expect(controller.consent?.necessary, isTrue);
+    expect(controller.consent?.analytics, isFalse);
   });
 
   test('accept all stores consent and hides banner', () async {
@@ -88,7 +92,7 @@ void main() {
     expect(second.consent?.analytics, isTrue);
   });
 
-  test('openSettings expands details', () async {
+  test('openSettings is ignored on non-web', () async {
     final controller = CookieConsentController(
       storage: CookieConsentStorage(),
       analytics: _analytics(),
@@ -97,8 +101,8 @@ void main() {
     await controller.rejectOptional();
     controller.openSettings();
 
-    expect(controller.bannerVisible, isTrue);
-    expect(controller.settingsExpanded, isTrue);
+    expect(controller.bannerVisible, isFalse);
+    expect(controller.settingsExpanded, isFalse);
     expect(controller.draftAnalytics, isFalse);
   });
 

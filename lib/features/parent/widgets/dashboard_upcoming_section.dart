@@ -5,6 +5,7 @@ import '../../../models/models.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
+import '../../../widgets/animated_forward_arrow.dart';
 import '../../../widgets/brand_button.dart';
 
 /// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie →" (book §6 / §8.3).
@@ -61,22 +62,7 @@ class DashboardUpcomingSection extends StatelessWidget {
                   style: BrandText.eyebrow.copyWith(color: BrandTokens.muted),
                 ),
               ),
-              InkWell(
-                onTap: onOpenAll,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: BrandTokens.tap),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '${context.tr('Wszystkie')} →',
-                      style: BrandText.s.copyWith(
-                        color: BrandTokens.brand,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              _UpcomingAllLink(onTap: onOpenAll),
             ],
           ),
           const SizedBox(height: BrandTokens.space12),
@@ -104,6 +90,52 @@ class DashboardUpcomingSection extends StatelessWidget {
               ),
             ],
         ],
+      ),
+    );
+  }
+}
+
+class _UpcomingAllLink extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _UpcomingAllLink({required this.onTap});
+
+  @override
+  State<_UpcomingAllLink> createState() => _UpcomingAllLinkState();
+}
+
+class _UpcomingAllLinkState extends State<_UpcomingAllLink> {
+  int _arrowPlay = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        setState(() => _arrowPlay++);
+        widget.onTap();
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                context.tr('Wszystkie'),
+                style: BrandText.s.copyWith(
+                  color: BrandTokens.brand,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              AnimatedForwardArrow(
+                color: BrandTokens.brand,
+                size: 16,
+                playToken: _arrowPlay,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

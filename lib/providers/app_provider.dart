@@ -1212,7 +1212,8 @@ class AppProvider extends ChangeNotifier {
     final workspace = _buildDemoWorkspace();
     _currentWorkspace = workspace;
     _currentUser = _buildDemoUser(role);
-    _highConflictMode = role == UserRole.parentB;
+    // Defaults: messages on, high-conflict off (same for parent A/B demo).
+    _highConflictMode = false;
     await _loadNotifyMessages();
 
     notifyListeners();
@@ -1675,7 +1676,6 @@ class AppProvider extends ChangeNotifier {
           name: 'Marek Kowalski',
           email: 'marek.demo@coparentes.app',
           role: UserRole.parentB,
-          highConflictMode: true,
           createdAt: createdAt,
         ),
       ],
@@ -1714,7 +1714,6 @@ class AppProvider extends ChangeNotifier {
           name: 'Marek Kowalski',
           email: 'marek.demo@coparentes.app',
           role: UserRole.parentB,
-          highConflictMode: true,
           createdAt: createdAt,
         );
       case UserRole.child:

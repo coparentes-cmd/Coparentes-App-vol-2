@@ -213,7 +213,11 @@ class _ChildDashboardState extends State<ChildDashboard> {
     );
 
     // Hub (stones) has no bottom bar — only destination screens do.
-    final showBottomNav = _selectedIndex != _hubIndex;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final hideNavForChatKeyboard =
+        keyboardOpen && _selectedIndex == _chatIndex;
+    final showBottomNav =
+        _selectedIndex != _hubIndex && !hideNavForChatKeyboard;
 
     // Inflate bottom padding only when the floating capsule is visible so
     // scroll / compose clear it (same contract as parent phone dashboard).

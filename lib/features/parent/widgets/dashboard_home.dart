@@ -133,9 +133,15 @@ class _DashboardHomeState extends State<DashboardHome> {
     return Scaffold(
       backgroundColor: BrandTokens.bg,
       body: AppContentShell(
+        // CustomScrollView has no padding param — reserve space under floating nav
+        // so the last feed cards are not covered / scroll is not blocked.
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(
+            SliverPadding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
+              sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -373,6 +379,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                 ],
               ),
             ),
+            ),
           ],
         ),
       ),
@@ -444,9 +451,9 @@ class _DashboardHomeState extends State<DashboardHome> {
 
   void _openSettings(BuildContext context) {
     markBrowserHistoryForward();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
+    // Root navigator so dashboard PopScope / tab history cannot trap ←.
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
         builder: (_) => const SettingsScreen(),
       ),
     );
