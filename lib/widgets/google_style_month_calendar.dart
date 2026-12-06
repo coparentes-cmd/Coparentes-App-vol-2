@@ -261,6 +261,9 @@ class _MonthGrid extends StatelessWidget {
           );
         }
 
+        // shouldFillViewport: true — bez tego Flexible(flex:0) w pakiecie
+        // dostaje unbounded height i liczy 6×rowHeight (domyślnie 52), co na
+        // wąskim slocie mobile (~180 px) daje yellow/black overflow ~150 px.
         return TableCalendar<void>(
           firstDay: DateTime.now().subtract(const Duration(days: 365)),
           lastDay: DateTime.now().add(const Duration(days: 730)),
@@ -273,6 +276,7 @@ class _MonthGrid extends StatelessWidget {
           availableGestures: AvailableGestures.none,
           pageAnimationEnabled: false,
           sixWeekMonthsEnforced: true,
+          shouldFillViewport: true,
           daysOfWeekHeight: daysOfWeekHeight,
           rowHeight: rowHeight,
           onDaySelected: (selected, focused) => onDaySelected(selected),
