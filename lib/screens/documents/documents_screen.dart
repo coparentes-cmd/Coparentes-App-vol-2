@@ -11,6 +11,7 @@ import '../../theme/brand_tokens.dart';
 import '../../utils/file_download.dart';
 import '../../widgets/animated_forward_arrow.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/brand_expand_add_button.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -44,16 +45,6 @@ String _documentCategoryLabel(String category) {
     default:
       return category;
   }
-}
-
-String _documentsCountLabel(int count) {
-  if (count == 1) return 'dokument';
-  final mod10 = count % 10;
-  final mod100 = count % 100;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return 'dokumenty';
-  }
-  return 'dokumentów';
 }
 
 class DocumentsScreen extends StatefulWidget {
@@ -94,10 +85,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             .toList();
 
     final eyebrow = (workspace?.name.trim() ?? '').toUpperCase();
-    final totalCount = documentsProvider.documents.length;
-    final meta = totalCount > 0
-        ? '$totalCount ${context.tr(_documentsCountLabel(totalCount))}'
-        : null;
     final onBack = widget.onBack;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -108,17 +95,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: meta != null,
+        hasMeta: false,
         hasActionBelowRule: true,
       ),
       header: BrandPageHeader(
         title: context.tr('Dokumenty'),
         eyebrow: eyebrow,
-        meta: meta,
         onBack: onBack,
-        actionBelowRule: BrandActionButton(
+        actionBelowRule: BrandExpandAddButton(
           label: context.tr('Dodaj dokument'),
-          leadingPlus: true,
           onPressed: () {
             if (documentsProvider.isLoading) return;
             _showUploadSheet(context, workspace, viewerUserId);

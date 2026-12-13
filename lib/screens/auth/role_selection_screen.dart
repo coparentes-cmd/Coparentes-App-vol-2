@@ -1585,7 +1585,9 @@ class _DemoRoleButton extends StatelessWidget {
   }
 }
 
-class _Field extends StatelessWidget {
+// From Uiverse.io by AbanoubMagdy1 - https://uiverse.io/AbanoubMagdy1/afraid-yak-99
+// MIT License, Copyright (c) AbanoubMagdy1 (Abanoub Magdy)
+class _Field extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final String hint;
@@ -1609,69 +1611,305 @@ class _Field extends StatelessWidget {
   });
 
   @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  late final FocusNode _focusNode;
+
+  bool get _focused => _focusNode.hasFocus;
+
+  bool get _hasValue => widget.controller.text.isNotEmpty;
+
+  bool get _raised => _focused || _hasValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFieldChanged);
+    widget.controller.addListener(_onFieldChanged);
+  }
+
+  @override
+  void didUpdateWidget(_Field oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onFieldChanged);
+      widget.controller.addListener(_onFieldChanged);
+    }
+  }
+
+  void _onFieldChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onFieldChanged);
+    _focusNode.removeListener(_onFieldChanged);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final chars = widget.label.characters.toList(growable: false);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SizedBox(
-        height: 52,
-        child: TextField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          autofillHints: autofillHints,
-          onSubmitted: onSubmitted,
-          autocorrect: false,
-          enableSuggestions: false,
-          style: _loginSans(fontSize: 16, height: 1.2, fontWeight: FontWeight.w400),
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: hint,
-            hintStyle: _loginSans(
-              fontSize: 16,
-              height: 1.2,
-              fontWeight: FontWeight.w400,
-              color: AppTheme.textHint,
-            ),
-            labelStyle: _loginSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: AppTheme.textSecondary,
-            ),
-            floatingLabelBehavior: FloatingLabelBehavior.never,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(BrandTokens.radius),
-            ),
-            fillColor: BrandTokens.paper,
-            filled: true,
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(BrandTokens.radius),
-              borderSide: const BorderSide(color: BrandTokens.olive, width: 1),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(BrandTokens.radius),
-              borderSide: const BorderSide(color: BrandTokens.action, width: 1.5),
-            ),
-            suffixIcon: onToggleObscure == null
-                ? null
-                : IconButton(
-                    tooltip: obscureText
-                        ? context.tr('Pokaż hasło')
-                        : context.tr('Ukryj hasło'),
-                    onPressed: onToggleObscure,
-                    icon: Icon(
-                      obscureText
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 22,
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              TextField(
+                controller: widget.controller,
+                focusNode: _focusNode,
+                obscureText: widget.obscureText,
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                autofillHints: widget.autofillHints,
+                onSubmitted: widget.onSubmitted,
+                autocorrect: false,
+                enableSuggestions: false,
+                cursorColor: BrandTokens.brand,
+                style: _loginSans(
+                  fontSize: 16,
+                  height: 1.2,
+                  fontWeight: FontWeight.w400,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  labelText: widget.label,
+                  labelStyle: const TextStyle(
+                    fontSize: 0,
+                    height: 0,
+                    color: Colors.transparent,
+                  ),
+                  hintText: _focused && !_hasValue ? widget.hint : null,
+                  hintStyle: _loginSans(
+                    fontSize: 16,
+                    height: 1.2,
+                    fontWeight: FontWeight.w400,
+                    color: BrandTokens.muted,
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.never,
+                  contentPadding: EdgeInsets.fromLTRB(
+                    5,
+                    10,
+                    widget.onToggleObscure == null ? 5 : 48,
+                    10,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  suffixIcon: widget.onToggleObscure == null
+                      ? null
+                      : IconButton(
+                          tooltip: widget.obscureText
+                              ? context.tr('Pokaż hasło')
+                              : context.tr('Ukryj hasło'),
+                          onPressed: widget.onToggleObscure,
+                          icon: Icon(
+                            widget.obscureText
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            size: 22,
+                            color: BrandTokens.muted,
+                          ),
+                        ),
+                ),
+              ),
+              Positioned(
+                left: 5,
+                top: 10,
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < chars.length; i++)
+                          _WaveLabelChar(
+                            char: chars[i],
+                            index: i,
+                            raised: _raised,
+                            reduceMotion: reduceMotion,
+                          ),
+                      ],
                     ),
                   ),
+                ),
+              ),
+            ],
           ),
-        ),
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              const SizedBox(
+                width: double.infinity,
+                child: ColoredBox(
+                  color: BrandTokens.muted,
+                  child: SizedBox(height: 1),
+                ),
+              ),
+              _WaveBar(focused: _focused, reduceMotion: reduceMotion),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WaveLabelChar extends StatefulWidget {
+  final String char;
+  final int index;
+  final bool raised;
+  final bool reduceMotion;
+
+  const _WaveLabelChar({
+    required this.char,
+    required this.index,
+    required this.raised,
+    required this.reduceMotion,
+  });
+
+  @override
+  State<_WaveLabelChar> createState() => _WaveLabelCharState();
+}
+
+class _WaveLabelCharState extends State<_WaveLabelChar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _t;
+  Timer? _delay;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+    );
+    _t = CurvedAnimation(parent: _controller, curve: Curves.ease);
+    if (widget.raised) {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_WaveLabelChar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion != oldWidget.reduceMotion) {
+      _controller.duration = widget.reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 200);
+    }
+    if (widget.raised == oldWidget.raised &&
+        widget.index == oldWidget.index &&
+        widget.reduceMotion == oldWidget.reduceMotion) {
+      return;
+    }
+    if (widget.reduceMotion) {
+      _delay?.cancel();
+      _controller.value = widget.raised ? 1 : 0;
+      return;
+    }
+    _delay?.cancel();
+    _delay = Timer(Duration(milliseconds: widget.index * 50), () {
+      if (!mounted) {
+        return;
+      }
+      if (widget.raised) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _t,
+      builder: (context, child) {
+        final raised = _t.value;
+        return Transform.translate(
+          offset: Offset(0, -20 * raised),
+          child: Text(
+            widget.char,
+            style: _loginSans(
+              fontSize: 18 - 4 * raised,
+              fontWeight: FontWeight.w400,
+              color: Color.lerp(BrandTokens.muted, BrandTokens.brand, raised),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _WaveBar extends StatelessWidget {
+  final bool focused;
+  final bool reduceMotion;
+
+  const _WaveBar({required this.focused, required this.reduceMotion});
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    return SizedBox(
+      height: 2,
+      width: double.infinity,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final half = focused ? constraints.maxWidth / 2 : 0.0;
+          return Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: Curves.ease,
+                    height: 2,
+                    width: half,
+                    color: BrandTokens.brand,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: Curves.ease,
+                    height: 2,
+                    width: half,
+                    color: BrandTokens.brand,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

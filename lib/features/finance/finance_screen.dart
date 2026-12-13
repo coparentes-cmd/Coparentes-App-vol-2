@@ -17,6 +17,7 @@ import '../../theme/brand_tokens.dart';
 import '../../utils/app_browser_back.dart';
 import '../../widgets/animated_forward_arrow.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/brand_expand_add_button.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/google_style_month_calendar.dart'
@@ -270,9 +271,8 @@ class FinanceScreenState extends State<FinanceScreen> {
         meta: meta,
         onBack: onBack,
         actionBelowRule: showAdd
-            ? BrandActionButton(
+            ? BrandExpandAddButton(
                 label: context.tr('Dodaj'),
-                leadingPlus: true,
                 onPressed: () => _addExpense(context, ocrMode: false),
               )
             : null,

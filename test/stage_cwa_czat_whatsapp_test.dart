@@ -209,7 +209,12 @@ void main() {
       finance: deps.finance,
     );
 
-    await tester.tap(find.text('Szukaj'));
+    final searchBtn = find.bySemanticsLabel('Szukaj');
+    expect(searchBtn, findsOneWidget);
+    // Pierwsze tapnięcie: sticky expand; drugie: otwiera pole.
+    await tester.tap(searchBtn);
+    await tester.pump();
+    await tester.tap(searchBtn);
     await tester.pumpAndSettle();
 
     final field = find.byType(TextField);
@@ -226,11 +231,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsNothing);
-    expect(find.text('Szukaj'), findsOneWidget);
+    expect(find.byIcon(Icons.search), findsOneWidget);
   });
 
   testWidgets(
-      'Nowy wątek and Szukaj live in peach header above floating bottom nav',
+      'Nowy wątek and Szukaj lupa in peach header above floating bottom nav',
       (tester) async {
     for (final size in const [Size(375, 667), Size(393, 852)]) {
       final deps = await boot();
@@ -324,9 +329,11 @@ void main() {
       // Allow 1px raster slop; actions must clear the nav capsule.
       expect(tester.getRect(newThread).bottom, lessThanOrEqualTo(navTop + 1));
 
-      final search = find.text('Szukaj');
+      final search = find.byIcon(Icons.search);
       expect(search, findsOneWidget);
       expect(tester.getRect(search).bottom, lessThanOrEqualTo(navTop + 1));
+      expect(tester.getRect(search).top, lessThan(size.height * 0.5));
+      expect(tester.getRect(search).right, greaterThan(size.width * 0.7));
     }
   });
 

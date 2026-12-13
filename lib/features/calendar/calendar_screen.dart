@@ -287,8 +287,6 @@ class CalendarScreenState extends State<CalendarScreen> {
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
     final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
     final onBack = widget.onBack == null ? null : () => handleBack();
-    final meta = context.tr('Wspólny kalendarz · plan opieki');
-
     // Pasek akcji pod nagłówkiem: Miesiąc/Tydzień + Zmiana grafiku / Dodaj.
     final actionBar = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -337,12 +335,11 @@ class CalendarScreenState extends State<CalendarScreen> {
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: true,
+        hasMeta: false,
       ),
       header: BrandPageHeader(
         title: context.tr('Kalendarz'),
         eyebrow: eyebrow,
-        meta: meta,
         onBack: onBack,
       ),
       body: ColoredBox(

@@ -15,7 +15,7 @@ import '../../utils/layout_utils.dart';
 import '../../utils/message_tag_search.dart';
 import '../../utils/messaging_helpers.dart';
 import '../../widgets/app_content_shell.dart';
-import '../../widgets/brand_button.dart';
+import '../../widgets/brand_expand_add_button.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/floating_bottom_nav_shell.dart';
 import '../../widgets/parent_tab_scaffold.dart';
@@ -647,37 +647,18 @@ class MessagingScreenState extends State<MessagingScreen>
   }
 
   Widget _buildCornerSearch(BuildContext context, {required bool liftForFab}) {
-    final labelStyle = BrandText.s.copyWith(
-      color: BrandTokens.ink,
-      fontWeight: FontWeight.w600,
-    );
     if (!_searchExpanded) {
-      return Semantics(
-        button: true,
+      return BrandExpandAddButton(
         label: context.tr('Szukaj'),
-        child: TextButton(
-          onPressed: () {
-            setState(() => _searchExpanded = true);
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _searchFocus.requestFocus();
-              }
-            });
-          },
-          style: BrandButtonStyles.surface(
-            context,
-            background: BrandTokens.bg,
-            foreground: BrandTokens.ink,
-            side: const BorderSide(
-              color: BrandTokens.lineColor,
-              width: BrandTokens.lineWidth,
-            ),
-            variant: BrandButtonVariant.secondary,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-          ),
-          child: Text(context.tr('Szukaj'), style: labelStyle),
-        ),
+        icon: Icons.search,
+        onPressed: () {
+          setState(() => _searchExpanded = true);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _searchFocus.requestFocus();
+            }
+          });
+        },
       );
     }
 
@@ -804,26 +785,9 @@ class MessagingScreenState extends State<MessagingScreen>
   }
 
   Widget _buildNewThreadButton(BuildContext context) {
-    // Przycisk marki: subtelna głębia + natychmiastowe wciśnięcie.
-    return Semantics(
-      button: true,
+    return BrandExpandAddButton(
       label: context.tr('Nowy wątek'),
-      child: SizedBox(
-        height: BrandTokens.tap,
-        child: TextButton(
-          onPressed: () => _newThread(context),
-          style: BrandButtonStyles.surface(
-            context,
-            background: BrandTokens.brand,
-            foreground: BrandTokens.onBrand,
-            variant: BrandButtonVariant.primary,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-            textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
-          ),
-          child: Text('+  ${context.tr('Nowy wątek')}'),
-        ),
-      ),
+      onPressed: () => _newThread(context),
     );
   }
 

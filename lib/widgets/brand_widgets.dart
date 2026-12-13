@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/brand_tokens.dart';
 
-/// Wspólna minimalna wysokość kolorowej karty nagłówka na Start i Czat
-/// (mierzona od dołu paska statusu). Przy dużym tekście karta może rosnąć.
-const double kBrandHeaderBodyHeight = 224;
+/// Minimalna wysokość brzoskwiniowej karty nagłówka na podstronach
+/// (Czat / Kalendarz / Finanse / Dokumenty) przy skali tekstu 1.0.
+/// Start nie używa tej podłogi — wysokość wynika z treści.
+/// Podłoga ≈ ← + tytuł + linia + slot mety (bez akcji expand).
+/// Z akcjami [BrandExpandAddButton] wysokość rośnie z treści.
+const double kBrandTabHeaderMinHeight = 128;
 
 class BrandBackdrop extends StatelessWidget {
   final Widget child;

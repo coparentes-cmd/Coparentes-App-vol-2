@@ -1,0 +1,236 @@
+// From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/massive-mayfly-74
+// MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/app_tokens.dart';
+import '../theme/brand_text.dart';
+import '../theme/brand_tokens.dart';
+import '../utils/layout_utils.dart';
+
+/// Pływające kółko „+” (Uiverse learn-more).
+///
+/// Rozwinięcie = najechanie myszą (web / desktop / symulator z kursorem).
+/// Na dotyku (brak hover): pierwsze tapnięcie tylko pokazuje napis,
+/// drugie — odpala akcję. Samo kliknięcie w spoczynku NIE otwiera flow.
+class BrandExpandAddButton extends StatefulWidget {
+  static const double diameter = 48;
+  static const double _labelPadLeft = 18;
+  static const double _labelPadRight = 8;
+
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Gdy null — znak „+”. Np. [Icons.search] dla Szukaj.
+  final IconData? icon;
+
+  const BrandExpandAddButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  static TextStyle get _labelStyle => BrandText.button.copyWith(
+        color: BrandTokens.onBrand,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+      );
+
+  static double measureExpandedWidth(String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _labelStyle),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    return diameter + _labelPadLeft + painter.width + _labelPadRight;
+  }
+
+  static double overlayBottom(BuildContext context) {
+    if (isExpandedBreakpoint(context)) {
+      return BrandTokens.space8;
+    }
+    final safe =
+        MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
+    return 72 + AppSpace.navMargin + safe;
+  }
+
+  static double listBottomPadding(BuildContext context) {
+    return overlayBottom(context) + diameter + BrandTokens.space8;
+  }
+
+  @override
+  State<BrandExpandAddButton> createState() => _BrandExpandAddButtonState();
+}
+
+class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
+  bool _hover = false;
+  bool _sticky = false;
+  Timer? _stickyTimer;
+
+  bool get _expanded => _hover || _sticky;
+
+  static const _curve = Cubic(0.65, 0, 0.076, 1);
+
+  Duration _duration(BuildContext context) {
+    return MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 320);
+  }
+
+  @override
+  void dispose() {
+    _stickyTimer?.cancel();
+    super.dispose();
+  }
+
+  void _setHover(bool value) {
+    if (_hover == value) return;
+    setState(() => _hover = value);
+    if (value) {
+      _stickyTimer?.cancel();
+    }
+  }
+
+  void _revealSticky() {
+    _stickyTimer?.cancel();
+    setState(() => _sticky = true);
+    _stickyTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted || _hover) return;
+      setState(() => _sticky = false);
+    });
+  }
+
+  void _onTap() {
+    // Jak :hover w CSS — najpierw widać napis, dopiero potem akcja.
+    if (!_expanded) {
+      HapticFeedback.selectionClick();
+      _revealSticky();
+      return;
+    }
+    _stickyTimer?.cancel();
+    setState(() => _sticky = false);
+    HapticFeedback.lightImpact();
+    widget.onPressed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = _duration(context);
+    final expanded = _expanded;
+    final fullWidth =
+        BrandExpandAddButton.measureExpandedWidth(widget.label);
+
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: SizedBox(
+        width: fullWidth,
+        height: BrandExpandAddButton.diameter,
+        child: MouseRegion(
+          opaque: true,
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => _setHover(true),
+          onExit: (_) => _setHover(false),
+          onHover: (_) => _setHover(true),
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerHover: (_) => _setHover(true),
+            child: Stack(
+              alignment: Alignment.centerRight,
+              clipBehavior: Clip.none,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: _curve,
+                    width: expanded
+                        ? fullWidth
+                        : BrandExpandAddButton.diameter,
+                    height: BrandExpandAddButton.diameter,
+                    decoration: BoxDecoration(
+                      color: BrandTokens.brand,
+                      borderRadius: BorderRadius.circular(
+                        BrandExpandAddButton.diameter / 2,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: BrandExpandAddButton._labelPadLeft,
+                  right: BrandExpandAddButton.diameter,
+                  top: 0,
+                  bottom: 0,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      duration: duration,
+                      curve: _curve,
+                      opacity: expanded ? 1 : 0,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          style: BrandExpandAddButton._labelStyle,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      // InkWell.onHover jest najpewniejszy na web + desktop.
+                      onHover: (h) => _setHover(h),
+                      onTap: _onTap,
+                      borderRadius: BorderRadius.circular(
+                        BrandExpandAddButton.diameter / 2,
+                      ),
+                      splashFactory: kIsWeb
+                          ? InkSplash.splashFactory
+                          : NoSplash.splashFactory,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: BrandExpandAddButton.diameter,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: widget.icon == null
+                          ? Text(
+                              '+',
+                              style: BrandText.l.copyWith(
+                                color: BrandTokens.onBrand,
+                                fontWeight: FontWeight.w700,
+                                height: 1,
+                                fontSize: 22,
+                              ),
+                            )
+                          : Icon(
+                              widget.icon,
+                              size: 22,
+                              color: BrandTokens.onBrand,
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
