@@ -161,7 +161,9 @@ class FinanceExpenseRow extends StatelessWidget {
                 minimumSize: const Size(44, 48),
                 backgroundColor: BrandTokens.action,
                 foregroundColor: BrandTokens.actionFg,
-                shape: const RoundedRectangleBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
               ),
               child: Text(context.tr('Akceptuj')),
             ),
@@ -175,7 +177,9 @@ class FinanceExpenseRow extends StatelessWidget {
                 minimumSize: const Size(44, 48),
                 foregroundColor: BrandTokens.ink,
                 side: const BorderSide(color: BrandTokens.ink),
-                shape: const RoundedRectangleBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
               ),
               child: Text(context.tr('Oznacz jako sporny')),
             ),

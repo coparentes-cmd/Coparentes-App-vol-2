@@ -96,7 +96,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
       child: Material(
         color: BrandTokens.bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
           side: const BorderSide(
             color: BrandTokens.warn,
             width: BrandTokens.lineWidth,
@@ -152,7 +152,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                       minimumSize: const Size(96, BrandTokens.tap),
                       shape: RoundedRectangleBorder(
                         borderRadius:
-                            BorderRadius.circular(BrandTokens.radius),
+                            BrandTokens.buttonBorderRadius,
                       ),
                       textStyle: BrandText.button,
                     ),

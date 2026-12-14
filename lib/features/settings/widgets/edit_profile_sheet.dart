@@ -5,6 +5,7 @@ import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
+import '../../../theme/brand_tokens.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final AppUser? user;
@@ -89,7 +90,9 @@ class EditProfileSheetState extends State<EditProfileSheet> {
                         ),
                       );
                     },
-              style: ElevatedButton.styleFrom(backgroundColor: widget.color),
+              style: ElevatedButton.styleFrom(backgroundColor: widget.color,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
               child: _submitting
                   ? SizedBox(
                       width: 18,

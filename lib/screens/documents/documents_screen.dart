@@ -86,7 +86,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
     final eyebrow = (workspace?.name.trim() ?? '').toUpperCase();
     final onBack = widget.onBack;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return ParentTabScaffold(
       headerColor: BrandTokens.highlight,
@@ -96,19 +95,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: false,
-        hasActionBelowRule: true,
       ),
       header: BrandPageHeader(
         title: context.tr('Dokumenty'),
         eyebrow: eyebrow,
         onBack: onBack,
-        actionBelowRule: BrandExpandAddButton(
-          label: context.tr('Dodaj dokument'),
-          onPressed: () {
-            if (documentsProvider.isLoading) return;
-            _showUploadSheet(context, workspace, viewerUserId);
-          },
-        ),
+      ),
+      floatingActionButton: BrandExpandAddButton.asFab(
+        label: context.tr('Dodaj dokument'),
+        onPressed: () {
+          if (documentsProvider.isLoading) return;
+          _showUploadSheet(context, workspace, viewerUserId);
+        },
       ),
       body: ColoredBox(
         color: BrandTokens.bg,
@@ -120,7 +118,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               0,
               BrandTokens.space12,
               0,
-              bottomInset + BrandTokens.space24,
+              BrandExpandAddButton.listBottomPadding(context),
             ),
             children: [
               Padding(
@@ -465,15 +463,17 @@ class _DocumentFilterChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? BrandTokens.brand : BrandTokens.bg,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-          side: BorderSide(
+        shape: RoundedRectangleBorder(
+          borderRadius: BrandTokens.buttonBorderRadius,
+          side: const BorderSide(
             color: BrandTokens.lineColor,
             width: BrandTokens.lineWidth,
           ),
         ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Center(
@@ -765,7 +765,7 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
             ] else ...[
               if (_pendingFile!.isImage) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BrandTokens.buttonBorderRadius,
                   child: Image.memory(
                     _pendingFile!.bytes,
                     height: 140,
@@ -780,7 +780,7 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppTheme.surfaceColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BrandTokens.buttonBorderRadius,
                     border: Border.all(color: AppTheme.dividerColor),
                   ),
                   child: Row(

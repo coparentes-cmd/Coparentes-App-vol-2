@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../services/cookie_consent/cookie_consent_controller.dart';
+import '../theme/brand_tokens.dart';
 import '../utils/open_url.dart';
 
 /// Blocking cookie popup — no interaction with the app until a choice is saved.
@@ -360,13 +361,13 @@ class _CookieButton extends StatelessWidget {
       height: 42,
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: border == null ? null : Border.fromBorderSide(border),
             ),
             child: Center(

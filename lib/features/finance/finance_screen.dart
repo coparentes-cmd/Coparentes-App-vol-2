@@ -263,20 +263,19 @@ class FinanceScreenState extends State<FinanceScreen> {
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: true,
-        hasActionBelowRule: showAdd,
       ),
       header: BrandPageHeader(
         title: title,
         eyebrow: eyebrow,
         meta: meta,
         onBack: onBack,
-        actionBelowRule: showAdd
-            ? BrandExpandAddButton(
-                label: context.tr('Dodaj'),
-                onPressed: () => _addExpense(context, ocrMode: false),
-              )
-            : null,
       ),
+      floatingActionButton: showAdd
+          ? BrandExpandAddButton.asFab(
+              label: context.tr('Dodaj'),
+              onPressed: () => _addExpense(context, ocrMode: false),
+            )
+          : null,
       body: ColoredBox(
         color: BrandTokens.bg,
         child: body,
@@ -989,7 +988,9 @@ class FinanceScreenState extends State<FinanceScreen> {
               minimumSize: const Size(44, 48),
               backgroundColor: BrandTokens.action,
               foregroundColor: BrandTokens.actionFg,
-              shape: const RoundedRectangleBorder(),
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
+              ),
             ),
             child: Text(context.tr('Przygotuj PDF')),
           ),
@@ -1582,6 +1583,7 @@ class _FilterDropdown<T> extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: BrandTokens.olive),
           color: BrandTokens.paper,
+          borderRadius: BrandTokens.buttonBorderRadius,
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<T>(

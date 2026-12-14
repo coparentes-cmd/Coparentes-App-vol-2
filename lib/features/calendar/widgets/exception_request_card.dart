@@ -25,6 +25,7 @@ import 'schedule_request_card.dart';
 import 'day_action_buttons.dart';
 import 'exception_request_sheet.dart';
 import 'package:coparentes/l10n/app_strings.dart';
+import '../../../theme/brand_tokens.dart';
 
 class ExceptionRequestCard extends StatelessWidget {
   final CustodyException exception;
@@ -92,20 +93,20 @@ class ExceptionRequestCard extends StatelessWidget {
                     children: [
                       ElevatedButton(
                         onPressed: onAccept,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.successColor,
+                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.successColor,
                           minimumSize: const Size.fromHeight(40),
-                        ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                         child: Text(context.tr('Akceptuj'), style: TextStyle(fontSize: 13)),
                       ),
                       SizedBox(height: 8),
                       OutlinedButton(
                         onPressed: onReject,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.errorColor,
+                        style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
                           minimumSize: const Size.fromHeight(40),
-                        ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                         child: Text(context.tr('Odrzuć'), style: TextStyle(fontSize: 13)),
                       ),
                     ],

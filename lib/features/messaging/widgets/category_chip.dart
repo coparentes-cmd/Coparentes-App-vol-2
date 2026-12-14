@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../config/messaging_categories.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 
 class CategoryChip extends StatelessWidget {
   final String category;
@@ -36,7 +37,7 @@ class CategoryChip extends StatelessWidget {
           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BrandTokens.buttonBorderRadius,
           side: BorderSide(
             color: selected ? accent : AppTheme.dividerColor,
           ),

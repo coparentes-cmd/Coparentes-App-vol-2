@@ -208,7 +208,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               narrow ? 20 : 40,
                               narrow ? 24 : 36,
                             ),
-                            borderRadius: BrandTokens.radius,
+                            borderRadius: BrandTokens.radiusButton,
                             border: const Border.fromBorderSide(BrandTokens.line),
                             boxShadow: const [],
                             child: CallbackShortcuts(
@@ -249,9 +249,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
                                           color: BrandTokens.creamLight,
-                                          borderRadius: BorderRadius.circular(
-                                            BrandTokens.radius,
-                                          ),
+                                          borderRadius:
+                                              BrandTokens.buttonBorderRadius,
                                         ),
                                         child: Row(
                                           children: [
@@ -302,7 +301,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           color: AppTheme.warningColor
                                               .withValues(alpha: 0.12),
                                           borderRadius:
-                                              BorderRadius.circular(BrandTokens.radius),
+                                              BrandTokens.buttonBorderRadius,
                                           border: Border.all(
                                             color: AppTheme.warningColor
                                                 .withValues(alpha: 0.35),
@@ -333,7 +332,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           color: BrandTokens.plus
                                               .withValues(alpha: 0.12),
                                           borderRadius:
-                                              BorderRadius.circular(BrandTokens.radius),
+                                              BrandTokens.buttonBorderRadius,
                                           border: Border.all(
                                             color: BrandTokens.plus
                                                 .withValues(alpha: 0.35),
@@ -361,7 +360,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                           color: AppTheme.coralColor
                                               .withValues(alpha: 0.1),
                                           borderRadius:
-                                              BorderRadius.circular(BrandTokens.radius),
+                                              BrandTokens.buttonBorderRadius,
                                           border: Border.all(
                                             color: AppTheme.coralColor
                                                 .withValues(alpha: 0.18),
@@ -436,7 +435,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             decoration: BoxDecoration(
                               color: AppTheme.yellowColor
                                   .withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(BrandTokens.radius),
+                              borderRadius: BrandTokens.buttonBorderRadius,
                               border: Border.all(
                                 color: AppTheme.yellowColor
                                     .withValues(alpha: 0.45),
@@ -833,7 +832,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppTheme.childColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
                 border: Border.all(
                   color: AppTheme.childColor.withValues(alpha: 0.2),
                 ),
@@ -1282,7 +1281,7 @@ class _BrandIntroCard extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: BrandTokens.paper,
-              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: Border.all(color: BrandTokens.olive, width: BrandTokens.lineWidth),
               boxShadow: const [],
             ),
@@ -1411,18 +1410,11 @@ class _FeatureBullet extends StatelessWidget {
   }
 }
 
-class _ModeSelector extends StatefulWidget {
+class _ModeSelector extends StatelessWidget {
   final _AuthMode mode;
   final ValueChanged<_AuthMode> onChanged;
 
   const _ModeSelector({required this.mode, required this.onChanged});
-
-  @override
-  State<_ModeSelector> createState() => _ModeSelectorState();
-}
-
-class _ModeSelectorState extends State<_ModeSelector> {
-  _AuthMode? _hovered;
 
   @override
   Widget build(BuildContext context) {
@@ -1431,54 +1423,27 @@ class _ModeSelectorState extends State<_ModeSelector> {
       (_AuthMode.register, context.tr('Rejestracja')),
       (_AuthMode.join, context.tr('Zaproszenie')),
     ];
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return SizedBox(
-      height: 44,
+    // Identical chrome to Dorosły / Dziecko — same [_RoleChoiceChip].
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: BrandTokens.creamLight,
+        borderRadius: BrandTokens.buttonBorderRadius,
+      ),
       child: Row(
-        children: items.map((item) {
-          final selected = widget.mode == item.$1;
-          final hovered = _hovered == item.$1;
-          return Expanded(
-            child: MouseRegion(
-              onEnter: (_) => setState(() => _hovered = item.$1),
-              onExit: (_) => setState(() => _hovered = null),
-              child: InkWell(
-                onTap: () => widget.onChanged(item.$1),
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
-                child: AnimatedContainer(
-                  duration: Duration(milliseconds: reduceMotion ? 0 : 180),
-                  curve: const Cubic(0.2, 0.8, 0.2, 1),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
-                  decoration: BoxDecoration(
-                    color: hovered && !selected
-                        ? BrandTokens.hair.withValues(alpha: 0.5)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(BrandTokens.radius),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: selected ? BrandTokens.olive : BrandTokens.hair,
-                        width: selected ? 2.5 : 1,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    item.$2,
-                    style: _loginSans(
-                      fontSize: 15,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected
-                          ? BrandTokens.ink
-                          : BrandTokens.muted,
-                    ),
-                  ),
-                ),
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(
+              child: _RoleChoiceChip(
+                label: items[i].$2,
+                selected: mode == items[i].$1,
+                onTap: () => onChanged(items[i].$1),
               ),
             ),
-          );
-        }).toList(),
+          ],
+        ],
       ),
     );
   }
@@ -1519,13 +1484,16 @@ class _RoleChoiceChipState extends State<_RoleChoiceChip> {
             : BrandButtonVariant.secondary,
         onTap: widget.onTap,
         child: SizedBox(
-          height: 48,
+          height: 44,
           width: double.infinity,
           child: Center(
             child: Text(
               widget.label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: _loginSans(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: selected ? BrandTokens.actionFg : BrandTokens.muted,
               ),
@@ -1946,13 +1914,13 @@ class _StartLanguageButtonState extends State<_StartLanguageButton> {
         height: 48,
         decoration: BoxDecoration(
           color: BrandTokens.paper,
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onPick,
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            borderRadius: BrandTokens.buttonBorderRadius,
             child: Tooltip(
               message: widget.languageCode == 'en' ? 'English' : 'Polski',
               child: Center(
@@ -1987,6 +1955,7 @@ class _LoginPrimaryButton extends StatelessWidget {
           background: BrandTokens.action,
           foreground: BrandTokens.actionFg,
           variant: BrandButtonVariant.primary,
+          borderRadius: BrandTokens.buttonBorderRadius,
           padding: const EdgeInsets.symmetric(vertical: 12),
           minimumSize: Size(double.infinity, height),
           textStyle: BrandText.button.copyWith(fontSize: 16),
@@ -2148,10 +2117,10 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
         ),
         ElevatedButton(
           onPressed: _sending ? null : _send,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: BrandTokens.action,
+          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
             foregroundColor: Colors.white,
-          ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: _sending
               ? const SizedBox(
                   width: 16,

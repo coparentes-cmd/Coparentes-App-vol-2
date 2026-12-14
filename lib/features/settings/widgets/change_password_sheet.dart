@@ -5,6 +5,7 @@ import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:coparentes/utils/password_normalization.dart';
+import '../../../theme/brand_tokens.dart';
 
 class ChangePasswordSheet extends StatefulWidget {
   final Color color;
@@ -112,7 +113,9 @@ class ChangePasswordSheetState extends State<ChangePasswordSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(backgroundColor: widget.color),
+              style: ElevatedButton.styleFrom(backgroundColor: widget.color,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
               child: _submitting
                   ? const SizedBox(
                       width: 18,

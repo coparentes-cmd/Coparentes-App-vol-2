@@ -120,7 +120,9 @@ class _MustChangePasswordScreenState extends State<MustChangePasswordScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _submitting ? null : _submit,
-                    style: ElevatedButton.styleFrom(backgroundColor: color),
+                    style: ElevatedButton.styleFrom(backgroundColor: color,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                     child: _submitting
                         ? const SizedBox(
                             width: 18,

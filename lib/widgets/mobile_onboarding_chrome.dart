@@ -23,7 +23,7 @@ class MobileOnboarding {
       elevation: 0,
       minimumSize: const Size.fromHeight(52),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
       ),
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
     );
@@ -35,7 +35,7 @@ class MobileOnboarding {
       side: BrandTokens.line,
       minimumSize: const Size.fromHeight(48),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
       ),
       textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
     );
@@ -86,7 +86,7 @@ class OnboardingProgressHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0),
             minHeight: 6,
@@ -144,7 +144,7 @@ class OnboardingInfoBox extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,15 +249,15 @@ class OnboardingRoleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? BrandTokens.brand : BrandTokens.paper,
-      borderRadius: BorderRadius.circular(BrandTokens.radius),
+      borderRadius: BrandTokens.buttonBorderRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: Container(
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            borderRadius: BrandTokens.buttonBorderRadius,
             border: Border.all(
               color: selected ? BrandTokens.brand : BrandTokens.hair,
               width: selected ? 1.6 : 1,

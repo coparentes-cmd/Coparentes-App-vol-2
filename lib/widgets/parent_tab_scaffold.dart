@@ -55,6 +55,9 @@ class ParentTabScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: BrandTokens.bg,
       floatingActionButton: floatingActionButton,
+      floatingActionButtonLocation: floatingActionButton == null
+          ? null
+          : FloatingActionButtonLocation.endFloat,
       body: AppContentShell(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,9 +104,7 @@ class ParentTabScaffold extends StatelessWidget {
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: BrandTokens.paper.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(
-                              BrandTokens.radius,
-                            ),
+                            borderRadius: BrandTokens.buttonBorderRadius,
                             border: const Border.fromBorderSide(
                               BrandTokens.hairline,
                             ),
@@ -240,7 +241,9 @@ class ParentHeaderActionButton extends StatelessWidget {
             minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            shape: RoundedRectangleBorder(
+              borderRadius: BrandTokens.buttonBorderRadius,
+            ),
           ),
           child: Text(
             label,

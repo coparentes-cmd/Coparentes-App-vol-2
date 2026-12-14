@@ -377,14 +377,14 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                   const Spacer(),
                   FilledButton(
                     onPressed: _canConfirm() ? _confirm : null,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: widget.accentColor,
+                    style: FilledButton.styleFrom(backgroundColor: widget.accentColor,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor:
                           widget.accentColor.withValues(alpha: 0.35),
                       disabledForegroundColor: Colors.white70,
                       minimumSize: const Size(120, 40),
-                    ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                     child: Text(context.tr('Zatwierdź')),
                   ),
                 ],

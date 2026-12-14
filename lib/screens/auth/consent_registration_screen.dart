@@ -180,7 +180,7 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: BrandTokens.paper,
-                          borderRadius: BorderRadius.circular(BrandTokens.radius),
+                          borderRadius: BrandTokens.buttonBorderRadius,
                         ),
                         child: RegistrationConsentPanel(
                           selections: _selections,
@@ -363,9 +363,7 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                                 disabledForegroundColor: BrandTokens.muted,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    BrandTokens.radius,
-                                  ),
+                                  borderRadius: BrandTokens.buttonBorderRadius,
                                 ),
                               ),
                               child: _submitting

@@ -53,7 +53,7 @@ class FloatingBottomNavShell extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: BrandTokens.paper.withValues(alpha: 0.28),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BrandTokens.buttonBorderRadius,
           border: Border.all(
             color: BrandTokens.brand.withValues(alpha: 0.35),
             width: BrandTokens.lineWidth,

@@ -11,6 +11,26 @@ import '../utils/layout_utils.dart';
 import 'floating_bottom_nav_shell.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
+// From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/ordinary-impala-4
+// MIT License, Copyright (c) adamgiebl (Adam Giebl)
+//
+// Adapted for chat compose: shorter than the original 1rem padding, green
+// brand border. Scoped names so styles do not collide with other inputs.
+abstract final class _UiverseComposeInputChrome {
+  static const Color fill = Color(0xFFEEEEEE);
+  /// Same ink as body text elsewhere (never coral on light — brand §14).
+  static const Color text = BrandTokens.ink;
+  static const Color shadow = Color(0xFFDFD9D9);
+  static const Color border = BrandTokens.brand; // green frame
+  static const double radius = BrandTokens.radiusButton;
+  static const double shadowDy = 3;
+  static const Offset shadowOffset = Offset(0, shadowDy);
+  static const EdgeInsets fieldPadding = EdgeInsets.fromLTRB(10, 8, 0, 8);
+  /// Matches the shorter compose frame (minHeight 40 + padding).
+  static const double emojiIconSize = 30;
+  static const double emojiTap = 44;
+}
+
 class MessageComposeBar extends StatefulWidget {
   final TextEditingController controller;
   final List<PendingMessageAttachment> pendingAttachments;
@@ -220,9 +240,9 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                                   '${attachment.name} (${formatAttachmentSize(attachment.sizeBytes)})',
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                  side: BorderSide(color: BrandTokens.hair),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BrandTokens.buttonBorderRadius,
+                                  side: const BorderSide(color: BrandTokens.hair),
                                 ),
                                 backgroundColor: BrandTokens.paper,
                                 onDeleted: () =>
@@ -233,119 +253,147 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                       ),
                     ),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Emoji sits outside the bordered field (icon only, no frame).
-                      _ComposeTapIcon(
-                        tooltip: context.tr('Emoji'),
-                        icon: _emojiShowing
-                            ? Icons.keyboard_outlined
-                            : Icons.emoji_emotions_outlined,
-                        color: _emojiShowing
-                            ? BrandTokens.action
-                            : BrandTokens.olive,
-                        iconSize: 22,
-                        onPressed: _toggleEmojiPicker,
+                      // Emoji outside the field; size matches the green frame.
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: _UiverseComposeInputChrome.shadowDy,
+                        ),
+                        child: _ComposeTapIcon(
+                          tooltip: context.tr('Emoji'),
+                          icon: _emojiShowing
+                              ? Icons.keyboard_outlined
+                              : Icons.emoji_emotions_outlined,
+                          color: _emojiShowing
+                              ? BrandTokens.action
+                              : BrandTokens.olive,
+                          iconSize: _UiverseComposeInputChrome.emojiIconSize,
+                          tapSize: _UiverseComposeInputChrome.emojiTap,
+                          onPressed: _toggleEmojiPicker,
+                        ),
                       ),
                       Expanded(
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 44),
-                          decoration: BoxDecoration(
-                            color: BrandTokens.bg,
-                            border: Border.all(
-                              color: _focusNode.hasFocus
-                                  ? BrandTokens.action
-                                  : BrandTokens.hair,
-                              width: 1,
-                            ),
+                        // Leave room under the field for the solid offset shadow
+                        // (CSS box-shadow: 0 0.4rem) without changing field size.
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: _UiverseComposeInputChrome.shadowDy,
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Stack(
-                                  children: [
-                                    TextField(
-                                      controller: widget.controller,
-                                      focusNode: _focusNode,
-                                      maxLines: 5,
-                                      minLines:
-                                          _showCyclingPlaceholder ? 2 : 1,
-                                      textAlignVertical: TextAlignVertical.top,
-                                      textInputAction: TextInputAction.send,
-                                      onSubmitted: (_) {
-                                        if (_canSend) {
-                                          widget.onSend?.call();
-                                        }
-                                      },
-                                      style: BrandText.m
-                                          .copyWith(color: BrandTokens.ink),
-                                      decoration: InputDecoration(
-                                        hintText: _showCyclingPlaceholder
-                                            ? null
-                                            : context.tr('Wiadomość'),
-                                        hintStyle: BrandText.s.copyWith(
-                                          color: BrandTokens.muted,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 120),
+                            curve: Curves.easeOut,
+                            constraints: const BoxConstraints(minHeight: 40),
+                            decoration: BoxDecoration(
+                              color: _UiverseComposeInputChrome.fill,
+                              borderRadius: BorderRadius.circular(
+                                _UiverseComposeInputChrome.radius,
+                              ),
+                              border: Border.all(
+                                color: _UiverseComposeInputChrome.border,
+                                width: _focusNode.hasFocus ? 2 : 1.5,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: _UiverseComposeInputChrome.shadow,
+                                  offset:
+                                      _UiverseComposeInputChrome.shadowOffset,
+                                  blurRadius: 0,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: Stack(
+                                    children: [
+                                      TextField(
+                                        controller: widget.controller,
+                                        focusNode: _focusNode,
+                                        maxLines: 4,
+                                        minLines: 1,
+                                        textAlignVertical:
+                                            TextAlignVertical.center,
+                                        textInputAction: TextInputAction.send,
+                                        cursorColor: BrandTokens.brand,
+                                        onSubmitted: (_) {
+                                          if (_canSend) {
+                                            widget.onSend?.call();
+                                          }
+                                        },
+                                        style: BrandText.s.copyWith(
+                                          color: _UiverseComposeInputChrome.text,
                                         ),
-                                        filled: false,
-                                        isDense: true,
-                                        contentPadding:
-                                            const EdgeInsets.fromLTRB(
-                                          12,
-                                          12,
-                                          0,
-                                          12,
+                                        decoration: InputDecoration(
+                                          hintText: _showCyclingPlaceholder
+                                              ? null
+                                              : context.tr('Wiadomość'),
+                                          hintStyle: BrandText.s.copyWith(
+                                            color: _UiverseComposeInputChrome
+                                                .text
+                                                .withValues(alpha: 0.55),
+                                          ),
+                                          filled: false,
+                                          isDense: true,
+                                          contentPadding:
+                                              _UiverseComposeInputChrome
+                                                  .fieldPadding,
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
                                         ),
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
+                                        onChanged: widget.onChanged,
                                       ),
-                                      onChanged: widget.onChanged,
-                                    ),
-                                    if (_showCyclingPlaceholder)
-                                      Positioned.fill(
-                                        child: IgnorePointer(
-                                          child: Padding(
-                                            padding:
-                                                const EdgeInsets.fromLTRB(
-                                              12,
-                                              12,
-                                              0,
-                                              12,
-                                            ),
-                                            child: Align(
-                                              alignment: Alignment.topLeft,
-                                              child: FadeTransition(
-                                                opacity: _fadeAnim,
-                                                child: Text(
-                                                  _currentPlaceholder,
-                                                  style: BrandText.s.copyWith(
-                                                    color: BrandTokens.muted,
+                                      if (_showCyclingPlaceholder)
+                                        Positioned.fill(
+                                          child: IgnorePointer(
+                                            child: Padding(
+                                              padding:
+                                                  _UiverseComposeInputChrome
+                                                      .fieldPadding,
+                                              child: Align(
+                                                alignment:
+                                                    Alignment.centerLeft,
+                                                child: FadeTransition(
+                                                  opacity: _fadeAnim,
+                                                  child: Text(
+                                                    _currentPlaceholder,
+                                                    style:
+                                                        BrandText.s.copyWith(
+                                                      color:
+                                                          _UiverseComposeInputChrome
+                                                              .text
+                                                              .withValues(
+                                                        alpha: 0.55,
+                                                      ),
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              _ComposeTapIcon(
-                                tooltip: context.tr('Dodaj załącznik'),
-                                icon: Icons.attach_file,
-                                color: attachEnabled
-                                    ? BrandTokens.olive
-                                    : BrandTokens.muted,
-                                iconSize: 22,
-                                onPressed: attachEnabled
-                                    ? widget.onPickAttachment
-                                    : null,
-                              ),
-                            ],
+                                _ComposeTapIcon(
+                                  tooltip: context.tr('Dodaj załącznik'),
+                                  icon: Icons.attach_file,
+                                  color: attachEnabled
+                                      ? BrandTokens.olive
+                                      : BrandTokens.muted,
+                                  iconSize: 22,
+                                  onPressed: attachEnabled
+                                      ? widget.onPickAttachment
+                                      : null,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -568,7 +616,9 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
         label: widget.tooltip,
         child: Material(
           color: activeLook ? BrandTokens.action : BrandTokens.parentASoft,
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: InkWell(
+            borderRadius: BrandTokens.buttonBorderRadius,
             onTap: canTap ? _handleTap : null,
             child: SizedBox(
               width: 44,
@@ -643,13 +693,14 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
   }
 }
 
-/// Fixed 44×44 tap target for emoji / keyboard toggle.
+/// Tap target for emoji / attachment (default 44×44).
 class _ComposeTapIcon extends StatelessWidget {
   final String tooltip;
   final IconData icon;
   final Color color;
   final VoidCallback? onPressed;
   final double iconSize;
+  final double tapSize;
 
   const _ComposeTapIcon({
     required this.tooltip,
@@ -657,6 +708,7 @@ class _ComposeTapIcon extends StatelessWidget {
     required this.color,
     required this.onPressed,
     this.iconSize = 24,
+    this.tapSize = 44,
   });
 
   @override
@@ -667,8 +719,8 @@ class _ComposeTapIcon extends StatelessWidget {
         button: true,
         label: tooltip,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: tapSize,
+          height: tapSize,
           child: InkWell(
             onTap: onPressed,
             child: Icon(icon, size: iconSize, color: color),

@@ -156,8 +156,14 @@ abstract final class BrandTokens {
 
   // --- Shape / lines / tap ---
 
-  /// Square corners everywhere (§1 / §7 `--radius:0`).
+  /// Square corners for cards / rows / calendar days (§1 / §7 `--radius:0`).
   static const double radius = 0;
+
+  /// Action buttons only — soft Apple-like continuous corner (not cards/rows).
+  static const double radiusButton = 14;
+
+  static BorderRadius get buttonBorderRadius =>
+      BorderRadius.circular(radiusButton);
 
   /// Logo tile radius (§7 `--radius-tile`).
   static const double radiusTile = 10;

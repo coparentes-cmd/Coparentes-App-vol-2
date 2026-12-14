@@ -5,6 +5,7 @@ import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
 import '../../../../providers/calendar_provider.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../utils/calendar_date_utils.dart';
 import '../../../../widgets/common_widgets.dart';
 
@@ -366,6 +367,9 @@ class AddEventSheetState extends State<AddEventSheet> {
                   selectedColor:
                       AppTheme.primaryTeal.withValues(alpha: 0.15),
                   checkmarkColor: AppTheme.primaryTeal,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
                   side: BorderSide(
                     color: _selectedChildId == null
                         ? Colors.transparent
@@ -388,6 +392,9 @@ class AddEventSheetState extends State<AddEventSheet> {
                       selectedColor:
                           AppTheme.primaryTeal.withValues(alpha: 0.15),
                       checkmarkColor: AppTheme.primaryTeal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
                       side: BorderSide(
                         color: selected
                             ? Colors.transparent
@@ -404,12 +411,12 @@ class AddEventSheetState extends State<AddEventSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+              style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16),
                 textStyle: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _isSubmitting
                   ? const SizedBox(

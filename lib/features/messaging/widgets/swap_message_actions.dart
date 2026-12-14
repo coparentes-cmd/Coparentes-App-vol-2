@@ -41,8 +41,8 @@ class SwapMessageActions extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: BrandTokens.action,
                 foregroundColor: BrandTokens.actionFg,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
                 ),
                 textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
               ),
@@ -67,8 +67,8 @@ class SwapMessageActions extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: BrandTokens.olive,
                 side: const BorderSide(color: BrandTokens.olive),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
                 ),
                 textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
               ),

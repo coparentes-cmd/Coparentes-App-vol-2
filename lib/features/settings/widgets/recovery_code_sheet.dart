@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_strings.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../../theme/brand_tokens.dart';
 
 /// Dismissible sheet: show a freshly generated E2E recovery code (Settings / R3).
 class RecoveryCodeSheet extends StatelessWidget {
@@ -58,7 +59,7 @@ class RecoveryCodeSheet extends StatelessWidget {
                   .colorScheme
                   .surfaceContainerHighest
                   .withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: Border.all(color: AppTheme.dividerColor),
             ),
             child: SelectableText(
@@ -87,7 +88,9 @@ class RecoveryCodeSheet extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(backgroundColor: color),
+              style: ElevatedButton.styleFrom(backgroundColor: color,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
               child: Text(
                 context.tr('Zamknij'),
                 style: const TextStyle(color: Colors.white),

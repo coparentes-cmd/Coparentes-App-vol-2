@@ -14,12 +14,15 @@ import '../theme/brand_tokens.dart';
 enum BrandButtonVariant { primary, secondary, text, flat }
 
 /// Wyłącza „wypukły” wygląd przycisków w poddrzewie (panel dziecka).
+/// [radius] — np. `0` dla dużych wierszy Start / list (nie zaokrąglamy kart).
 class BrandButtonScope extends InheritedWidget {
   final bool flat;
+  final double radius;
 
   const BrandButtonScope({
     super.key,
     required this.flat,
+    this.radius = BrandTokens.radiusButton,
     required super.child,
   });
 
@@ -27,8 +30,13 @@ class BrandButtonScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<BrandButtonScope>()?.flat ??
       false;
 
+  static double radiusOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BrandButtonScope>()?.radius ??
+      BrandTokens.radiusButton;
+
   @override
-  bool updateShouldNotify(BrandButtonScope oldWidget) => oldWidget.flat != flat;
+  bool updateShouldNotify(BrandButtonScope oldWidget) =>
+      oldWidget.flat != flat || oldWidget.radius != radius;
 }
 
 /// Style przycisków: matowa głębia (terracotta) + natychmiastowe wciśnięcie
@@ -81,7 +89,10 @@ abstract final class BrandButtonStyles {
     EdgeInsetsGeometry padding = EdgeInsets.zero,
     Size minimumSize = Size.zero,
     TextStyle? textStyle,
+    BorderRadius? borderRadius,
   }) {
+    // Default = Apple-style button radius; ListRow passes BorderRadius.zero.
+    final radius = borderRadius ?? BrandTokens.buttonBorderRadius;
     final base = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
@@ -99,8 +110,8 @@ abstract final class BrandButtonStyles {
                 ? side.copyWith(color: side.color.withValues(alpha: 0.4))
                 : side,
       ),
-      shape: const WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: radius),
       ),
       padding: WidgetStatePropertyAll(padding),
       minimumSize: WidgetStatePropertyAll(minimumSize),
@@ -157,88 +168,94 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
     final raised = BrandButtonStyles._raised(variant);
     final primary = variant == BrandButtonVariant.primary;
 
-    return Stack(
-      // Treść dostaje pełny rozmiar przycisku → etykieta zostaje wyśrodkowana.
-      fit: StackFit.passthrough,
-      children: [
-        Transform.translate(
-          offset: Offset(0, pressed ? 1 : 0),
-          child: widget.child,
-        ),
-        if (raised && !disabled && !pressed) ...[
-          // Soft matte top lift — quiet, not plastic.
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 4,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      BrandTokens.onBrand.withValues(
-                        alpha: primary ? 0.14 : 0.20,
-                      ),
-                      BrandTokens.onBrand.withValues(alpha: 0),
-                    ],
+    // Match [BrandButtonStyles.surface]: 0 only under ListRow scope.
+    final radius = BorderRadius.circular(BrandButtonScope.radiusOf(context));
+    return ClipRRect(
+      borderRadius: radius,
+      child: Stack(
+        // Treść dostaje pełny rozmiar przycisku → etykieta zostaje wyśrodkowana.
+        fit: StackFit.passthrough,
+        children: [
+          Transform.translate(
+            offset: Offset(0, pressed ? 1 : 0),
+            child: widget.child,
+          ),
+          if (raised && !disabled && !pressed) ...[
+            // Soft matte top lift — quiet, not plastic.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 4,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        BrandTokens.onBrand.withValues(
+                          alpha: primary ? 0.14 : 0.20,
+                        ),
+                        BrandTokens.onBrand.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          // Thin bottom edge only — no heavy gray band.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 1,
-            child: IgnorePointer(
-              child: ColoredBox(
-                color: BrandTokens.ink.withValues(
-                  alpha: primary ? 0.16 : 0.10,
+            // Thin bottom edge only — no heavy gray band.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 1,
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: BrandTokens.ink.withValues(
+                    alpha: primary ? 0.16 : 0.10,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
+          if (raised && pressed)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 4,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        BrandTokens.ink.withValues(alpha: 0.14),
+                        BrandTokens.ink.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (focused)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: primary ? BrandTokens.onBrand : BrandTokens.brand,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
-        if (raised && pressed)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 4,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      BrandTokens.ink.withValues(alpha: 0.14),
-                      BrandTokens.ink.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (focused)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: primary ? BrandTokens.onBrand : BrandTokens.brand,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }
@@ -251,6 +268,9 @@ class BrandButton extends StatelessWidget {
   final bool leadingPlus;
   final double horizontalPadding;
 
+  /// Visual height (default [BrandTokens.tap] = 44).
+  final double height;
+
   const BrandButton({
     super.key,
     required this.label,
@@ -258,6 +278,7 @@ class BrandButton extends StatelessWidget {
     this.variant = BrandButtonVariant.primary,
     this.leadingPlus = false,
     this.horizontalPadding = 12,
+    this.height = BrandTokens.tap,
   });
 
   @override
@@ -269,36 +290,39 @@ class BrandButton extends StatelessWidget {
       fontVariations: const [FontVariation('wght', 600)],
       height: 1.0,
     );
-    return TextButton(
-      onPressed: onPressed,
-      style: BrandButtonStyles.surface(
-        context,
-        background: filled
-            ? BrandTokens.brand
-            : (variant == BrandButtonVariant.text
-                ? Colors.transparent
-                : BrandTokens.bg),
-        foreground: fg,
-        side: variant == BrandButtonVariant.text
-            ? BorderSide.none
-            : const BorderSide(
-                color: BrandTokens.brand,
-                width: BrandTokens.lineWidth,
-              ),
-        variant: variant,
-        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-        minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
-        textStyle: textStyle,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (leadingPlus) ...[
-            const ExcludeSemantics(child: Text('+')),
-            const SizedBox(width: 6),
+    return SizedBox(
+      height: height,
+      child: TextButton(
+        onPressed: onPressed,
+        style: BrandButtonStyles.surface(
+          context,
+          background: filled
+              ? BrandTokens.brand
+              : (variant == BrandButtonVariant.text
+                  ? Colors.transparent
+                  : BrandTokens.bg),
+          foreground: fg,
+          side: variant == BrandButtonVariant.text
+              ? BorderSide.none
+              : const BorderSide(
+                  color: BrandTokens.brand,
+                  width: BrandTokens.lineWidth,
+                ),
+          variant: variant,
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          minimumSize: Size(height, height),
+          textStyle: textStyle,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leadingPlus) ...[
+              const ExcludeSemantics(child: Text('+')),
+              const SizedBox(width: 6),
+            ],
+            Flexible(child: Text(label)),
           ],
-          Flexible(child: Text(label)),
-        ],
+        ),
       ),
     );
   }
@@ -313,6 +337,7 @@ class BrandTapSurface extends StatelessWidget {
   final VoidCallback? onTap;
   final BrandButtonVariant variant;
   final Widget child;
+  final BorderRadius? borderRadius;
 
   const BrandTapSurface({
     super.key,
@@ -321,6 +346,7 @@ class BrandTapSurface extends StatelessWidget {
     required this.child,
     this.side = BorderSide.none,
     this.variant = BrandButtonVariant.flat,
+    this.borderRadius,
   });
 
   @override
@@ -333,6 +359,7 @@ class BrandTapSurface extends StatelessWidget {
         foreground: BrandTokens.ink,
         side: side,
         variant: variant,
+        borderRadius: borderRadius ?? BrandTokens.buttonBorderRadius,
       ),
       child: child,
     );
@@ -340,6 +367,7 @@ class BrandTapSurface extends StatelessWidget {
 }
 
 /// Wiersz listy / menu — ten sam cichy matowy 3D co Start (paper + secondary).
+/// Rogi zostają kwadratowe (duże karty Start / listy — poza zaokrągleniem buttonów).
 class BrandListRowSurface extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
@@ -361,11 +389,16 @@ class BrandListRowSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: margin,
-      child: BrandTapSurface(
-        color: color,
-        variant: BrandButtonVariant.secondary,
-        onTap: onTap,
-        child: child,
+      child: BrandButtonScope(
+        flat: false,
+        radius: 0,
+        child: BrandTapSurface(
+          color: color,
+          variant: BrandButtonVariant.secondary,
+          borderRadius: BorderRadius.zero,
+          onTap: onTap,
+          child: child,
+        ),
       ),
     );
   }

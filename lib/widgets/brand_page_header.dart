@@ -53,16 +53,20 @@ double brandPageHeaderHeight(
   final scaler = MediaQuery.textScalerOf(context);
   // Akcje to zwykle BrandExpandAddButton (średnica 48).
   const actionH = BrandExpandAddButton.diameter;
-  final aboveGap = hasActionAboveRule
-      ? kBrandHeaderTitleToLineGap + actionH + 6
-      : kBrandHeaderTitleToLineGap;
+  // Lupa siedzi w rzędzie z tytułem (max title/action), nie jako osobny blok
+  // nad linią — dzięki temu brzoskwinia ≈ Kalendarz.
+  final titleBlock = hasActionAboveRule
+      ? (scaler.scale(kBrandTabHeaderTitleLineHeight) < actionH
+          ? actionH
+          : scaler.scale(kBrandTabHeaderTitleLineHeight))
+      : scaler.scale(kBrandTabHeaderTitleLineHeight);
   final belowGap = hasActionBelowRule
       ? kBrandTabHeaderLineToMetaGap + actionH
       : kBrandTabHeaderLineToMetaGap +
           scaler.scale(kBrandTabHeaderMetaLineHeight);
   final content = (hasBack ? BrandTokens.tap : 0) +
-      scaler.scale(kBrandTabHeaderTitleLineHeight) +
-      aboveGap +
+      titleBlock +
+      kBrandHeaderTitleToLineGap +
       kBrandHeaderLineBlockHeight +
       belowGap +
       kBrandTabHeaderBottomPad;
@@ -135,36 +139,37 @@ class BrandPageHeader extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              title,
-              style: BrandText.hero.copyWith(
-                color: BrandTokens.ink,
-                fontSize: kBrandTabHeaderTitleSize,
-                fontWeight: FontWeight.w400,
-                fontVariations: const [
-                  FontVariation('opsz', kBrandTabHeaderTitleSize),
-                  FontVariation('wght', 400),
+            padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: BrandText.hero.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: kBrandTabHeaderTitleSize,
+                      fontWeight: FontWeight.w400,
+                      fontVariations: const [
+                        FontVariation('opsz', kBrandTabHeaderTitleSize),
+                        FontVariation('wght', 400),
+                      ],
+                      height: kBrandTabHeaderTitleLineHeight /
+                          kBrandTabHeaderTitleSize,
+                      letterSpacing: -0.56,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (actionAboveRule != null) ...[
+                  const SizedBox(width: 8),
+                  actionAboveRule!,
                 ],
-                height:
-                    kBrandTabHeaderTitleLineHeight / kBrandTabHeaderTitleSize,
-                letterSpacing: -0.56,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              ],
             ),
           ),
-          if (actionAboveRule != null) ...[
-            const SizedBox(height: kBrandHeaderTitleToLineGap),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12, bottom: 6),
-                child: actionAboveRule,
-              ),
-            ),
-          ] else
-            const SizedBox(height: kBrandHeaderTitleToLineGap),
+          const SizedBox(height: kBrandHeaderTitleToLineGap),
           // Linia marki (3 px) z koralowym znacznikiem 22×11 — bez zmian.
           const SizedBox(
             height: kBrandHeaderLineBlockHeight,

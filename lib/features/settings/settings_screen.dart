@@ -189,8 +189,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: BrandTokens.olive,
                         width: 1.5,
                       ),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
                       ),
                     ),
                     child: Text(

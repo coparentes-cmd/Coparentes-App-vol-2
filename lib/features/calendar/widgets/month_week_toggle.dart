@@ -66,23 +66,23 @@ class _Segment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (onLightGround) {
-      return Material(
-        color: selected ? BrandTokens.brand : BrandTokens.bg,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-          side: BorderSide(
-            color: BrandTokens.brand,
-            width: BrandTokens.lineWidth,
+      return SizedBox(
+        height: BrandTokens.tap,
+        child: Material(
+          color: selected ? BrandTokens.brand : BrandTokens.bg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BrandTokens.buttonBorderRadius,
+            side: const BorderSide(
+              color: BrandTokens.brand,
+              width: BrandTokens.lineWidth,
+            ),
           ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BrandTokens.buttonBorderRadius,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Center(
                 widthFactor: 1,
                 child: Text(

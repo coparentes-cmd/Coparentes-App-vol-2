@@ -333,6 +333,9 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                       selectedColor:
                           AppTheme.primaryTeal.withValues(alpha: 0.15),
                       checkmarkColor: AppTheme.primaryTeal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
                       side: BorderSide(
                         color: _selectedChildIds.isEmpty
                             ? Colors.transparent
@@ -360,6 +363,9 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                           selectedColor:
                               AppTheme.primaryTeal.withValues(alpha: 0.15),
                           checkmarkColor: AppTheme.primaryTeal,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BrandTokens.buttonBorderRadius,
+                          ),
                           side: BorderSide(
                             color: selected
                                 ? Colors.transparent
@@ -396,6 +402,9 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                         selectedColor:
                             AppTheme.primaryTeal.withValues(alpha: 0.15),
                         checkmarkColor: AppTheme.primaryTeal,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.buttonBorderRadius,
+                        ),
                       ),
                     )
                     .toList(),
@@ -433,7 +442,9 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                     minimumSize: const Size(44, 48),
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.actionFg,
-                    shape: const RoundedRectangleBorder(),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                   child: Text(context.tr('Zapisz wydatek')),
                 ),
@@ -630,7 +641,9 @@ class _ReceiptOcrDropZone extends StatelessWidget {
                     minimumSize: const Size(BrandTokens.tap, 48),
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.actionFg,
-                    shape: const RoundedRectangleBorder(),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                   child: Text(context.tr('Zrób zdjęcie aparatem')),
                 ),
@@ -644,7 +657,9 @@ class _ReceiptOcrDropZone extends StatelessWidget {
                     minimumSize: const Size(BrandTokens.tap, 48),
                     foregroundColor: BrandTokens.olive,
                     side: const BorderSide(color: BrandTokens.olive),
-                    shape: const RoundedRectangleBorder(),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                   child: Text(context.tr('Wybierz z galerii')),
                 ),

@@ -218,7 +218,7 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
               filled: true,
               fillColor: BrandTokens.paper,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
             ),
           ),
@@ -233,7 +233,7 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
                 foregroundColor: BrandTokens.actionFg,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(BrandTokens.radius),
+                  borderRadius: BrandTokens.buttonBorderRadius,
                 ),
               ),
               child: _submitting
@@ -260,7 +260,7 @@ class EmailInviteSheetState extends State<EmailInviteSheet> {
                   foregroundColor: BrandTokens.olive,
                   side: BrandTokens.line,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BrandTokens.radius),
+                    borderRadius: BrandTokens.buttonBorderRadius,
                   ),
                 ),
                 icon: const Icon(Icons.copy_outlined),

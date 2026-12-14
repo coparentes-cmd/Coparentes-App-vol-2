@@ -164,9 +164,9 @@ class BrandGradientPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: BrandTokens.action,
-        borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+        borderRadius: BrandTokens.buttonBorderRadius,
       ),
       child: Padding(padding: padding, child: child),
     );

@@ -132,8 +132,8 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
           side,
           size.height * 0.42,
         ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BrandTokens.buttonBorderRadius,
         ),
         duration: const Duration(seconds: 4),
       ),
@@ -234,8 +234,8 @@ class _ReportsSettingsSectionState extends State<ReportsSettingsSection> {
                 disabledBackgroundColor:
                     BrandTokens.action.withValues(alpha: 0.35),
                 foregroundColor: BrandTokens.creamLight,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
                 ),
               ),
               child: Text(

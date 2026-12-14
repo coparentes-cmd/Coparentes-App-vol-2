@@ -109,7 +109,7 @@ class _PinLockOverlayState extends State<PinLockOverlay> {
                   counterText: '',
                   errorText: _error,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(BrandTokens.radius),
+                    borderRadius: BrandTokens.buttonBorderRadius,
                   ),
                 ),
                 onSubmitted: (_) => _submit(),
@@ -119,10 +119,10 @@ class _PinLockOverlayState extends State<PinLockOverlay> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: color,
+                  style: ElevatedButton.styleFrom(backgroundColor: color,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                   child: const Text(
                     'Odblokuj',
                     style: TextStyle(color: Colors.white, fontSize: 16),

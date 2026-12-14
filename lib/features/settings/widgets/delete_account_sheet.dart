@@ -5,6 +5,7 @@ import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:coparentes/utils/password_normalization.dart';
+import '../../../theme/brand_tokens.dart';
 
 class DeleteAccountSheet extends StatefulWidget {
   final Color color;
@@ -121,10 +122,10 @@ class DeleteAccountSheetState extends State<DeleteAccountSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: canSubmit ? _submit : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorColor,
+              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor,
                 disabledBackgroundColor:
                     AppTheme.errorColor.withValues(alpha: 0.4),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _submitting
                   ? const SizedBox(

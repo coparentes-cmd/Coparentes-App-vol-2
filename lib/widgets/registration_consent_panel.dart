@@ -105,15 +105,15 @@ class _ConsentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: filled ? BrandTokens.action : BrandTokens.paper,
-      borderRadius: BorderRadius.circular(BrandTokens.radius),
+      borderRadius: BrandTokens.buttonBorderRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: Container(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            borderRadius: BrandTokens.buttonBorderRadius,
             border: Border.all(
               color: filled ? BrandTokens.action : BrandTokens.olive,
             ),
@@ -161,7 +161,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
               activeColor: BrandTokens.olive,
               side: const BorderSide(color: BrandTokens.olive, width: 1.5),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
             ),
           ),
@@ -191,7 +191,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
                             ? BrandTokens.action.withValues(alpha: 0.12)
                             : MobileOnboarding.greenSoft,
                         borderRadius:
-                            BorderRadius.circular(BrandTokens.radius),
+                            BrandTokens.buttonBorderRadius,
                       ),
                       child: Text(
                         context.tr(required ? 'Wymagane' : 'Opcjonalne'),

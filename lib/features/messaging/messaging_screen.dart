@@ -614,8 +614,9 @@ class MessagingScreenState extends State<MessagingScreen>
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: true,
+        // Lupa stays above the brand line; + is a bottom-right FAB so peach
+        // card height matches Kalendarz (no actionBelow slot).
         hasActionAboveRule: true,
-        hasActionBelowRule: showNewThread,
       ),
       extraTopGap: kBrandPageHeaderTopGap,
       headerColor: BrandTokens.highlight,
@@ -624,10 +625,14 @@ class MessagingScreenState extends State<MessagingScreen>
         eyebrow: eyebrow,
         meta: meta,
         onBack: onBack,
-        actionAboveRule: _buildCornerSearch(context, liftForFab: false),
-        actionBelowRule:
-            showNewThread ? _buildNewThreadButton(context) : null,
+        actionAboveRule: _buildCornerSearch(context, liftForFab: true),
       ),
+      floatingActionButton: showNewThread
+          ? BrandExpandAddButton.asFab(
+              label: context.tr('Nowy wątek'),
+              onPressed: () => _newThread(context),
+            )
+          : null,
       body: body,
     );
   }
@@ -781,13 +786,6 @@ class MessagingScreenState extends State<MessagingScreen>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildNewThreadButton(BuildContext context) {
-    return BrandExpandAddButton(
-      label: context.tr('Nowy wątek'),
-      onPressed: () => _newThread(context),
     );
   }
 
@@ -1031,15 +1029,17 @@ class _ChatFilterChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? BrandTokens.brand : BrandTokens.bg,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-          side: BorderSide(
+        shape: RoundedRectangleBorder(
+          borderRadius: BrandTokens.buttonBorderRadius,
+          side: const BorderSide(
             color: BrandTokens.lineColor,
             width: BrandTokens.lineWidth,
           ),
         ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(

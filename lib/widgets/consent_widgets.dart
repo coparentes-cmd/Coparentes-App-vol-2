@@ -80,7 +80,7 @@ class _ConsentRowState extends State<ConsentRow> {
                         ),
                         decoration: BoxDecoration(
                           color: BrandTokens.rejectSoft,
-                          borderRadius: BorderRadius.circular(BrandTokens.radius),
+                          borderRadius: BrandTokens.buttonBorderRadius,
                         ),
                         child: const Text(
                           'Wymagana',

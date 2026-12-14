@@ -73,12 +73,14 @@ class _ChatScrollToBottomButtonState extends State<ChatScrollToBottomButton> {
           label: context.tr('Przewiń na dół'),
           child: Material(
             color: BrandTokens.paper,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BrandTokens.buttonBorderRadius,
               side: BrandTokens.hairline,
             ),
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: _goToBottom,
+              borderRadius: BrandTokens.buttonBorderRadius,
               child: const SizedBox(
                 width: 44,
                 height: 44,

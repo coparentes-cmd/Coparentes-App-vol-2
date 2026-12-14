@@ -324,7 +324,7 @@ class ExpenseCardState extends State<ExpenseCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppTheme.warningColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BrandTokens.buttonBorderRadius,
                   border: Border.all(
                     color: AppTheme.warningColor.withValues(alpha: 0.25),
                   ),
@@ -363,6 +363,9 @@ class ExpenseCardState extends State<ExpenseCard> {
                         foregroundColor: AppTheme.errorColor,
                         side: const BorderSide(color: AppTheme.errorColor),
                         padding: const EdgeInsets.symmetric(vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.buttonBorderRadius,
+                        ),
                       ),
                     ),
                   ),
@@ -377,6 +380,9 @@ class ExpenseCardState extends State<ExpenseCard> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.successColor,
                         padding: const EdgeInsets.symmetric(vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.buttonBorderRadius,
+                        ),
                       ),
                     ),
                   ),
@@ -401,6 +407,9 @@ class ExpenseCardState extends State<ExpenseCard> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.textSecondary,
                     padding: const EdgeInsets.symmetric(vertical: 6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                 ),
               ),

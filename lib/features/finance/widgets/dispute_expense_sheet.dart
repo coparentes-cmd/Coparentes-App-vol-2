@@ -122,7 +122,9 @@ class DisputeExpenseSheetState extends State<DisputeExpenseSheet> {
                 minimumSize: const Size(44, 48),
                 backgroundColor: BrandTokens.action,
                 foregroundColor: BrandTokens.actionFg,
-                shape: const RoundedRectangleBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
               ),
               child: _submitting
                   ? const SizedBox(

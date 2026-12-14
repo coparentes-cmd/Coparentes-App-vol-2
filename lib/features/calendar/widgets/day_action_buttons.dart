@@ -31,8 +31,8 @@ class DayActionButtons extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: BrandTokens.action,
               foregroundColor: BrandTokens.creamLight,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
             ),
             child: Text(

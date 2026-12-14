@@ -29,7 +29,7 @@ class OfflineStatusBanner extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: background,
-              borderRadius: BorderRadius.circular(BrandTokens.radius),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: const Border.fromBorderSide(BrandTokens.hairline),
             ),
             child: Row(

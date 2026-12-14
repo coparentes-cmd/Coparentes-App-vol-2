@@ -380,10 +380,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                   style: FilledButton.styleFrom(
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.creamLight,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(BrandTokens.radius),
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
                     ),
                   ),
                   child: Text(
@@ -531,11 +529,11 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BrandTokens.buttonBorderRadius,
                 border: Border.all(color: AppTheme.dividerColor),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BrandTokens.buttonBorderRadius,
                 child: Column(
                   children: [
                     IosDateFieldRow(
@@ -623,11 +621,11 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
         DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BrandTokens.buttonBorderRadius,
             border: Border.all(color: AppTheme.dividerColor),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BrandTokens.buttonBorderRadius,
             child: Column(
               children: [
                 IosDateFieldRow(
@@ -676,7 +674,7 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                         ),
                         decoration: BoxDecoration(
                           color: AppTheme.surfaceColor,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BrandTokens.buttonBorderRadius,
                           border: Border.all(color: AppTheme.dividerColor),
                         ),
                         child: const Text(
@@ -891,7 +889,7 @@ class _StepperChip extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.surfaceColor,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BrandTokens.buttonBorderRadius,
           border: Border.all(color: AppTheme.dividerColor),
         ),
         child: Row(
@@ -953,13 +951,13 @@ class _PatternOption extends StatelessWidget {
         color: selected
             ? accentColor.withValues(alpha: 0.08)
             : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BrandTokens.buttonBorderRadius,
           onTap: () => onChanged(value),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: Border.all(
                 color: selected ? accentColor : AppTheme.dividerColor,
                 width: selected ? 2 : 1,

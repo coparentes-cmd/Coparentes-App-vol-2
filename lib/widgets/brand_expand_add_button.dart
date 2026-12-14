@@ -63,6 +63,29 @@ class BrandExpandAddButton extends StatefulWidget {
     return overlayBottom(context) + diameter + BrandTokens.space8;
   }
 
+  /// Scaffold [FloatingActionButton] already insets 16 px; pad the rest so the
+  /// circle clears the floating bottom nav ([overlayBottom]).
+  static Widget asFab({
+    required String label,
+    required VoidCallback onPressed,
+    IconData? icon,
+  }) {
+    return Builder(
+      builder: (context) {
+        const scaffoldFabMargin = 16.0;
+        final lift = overlayBottom(context) - scaffoldFabMargin;
+        return Padding(
+          padding: EdgeInsets.only(bottom: lift > 0 ? lift : 0),
+          child: BrandExpandAddButton(
+            label: label,
+            onPressed: onPressed,
+            icon: icon,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   State<BrandExpandAddButton> createState() => _BrandExpandAddButtonState();
 }

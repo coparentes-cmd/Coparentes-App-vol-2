@@ -112,6 +112,7 @@ class AppTheme {
     );
 
     const zero = BorderRadius.all(Radius.circular(BrandTokens.radius));
+    final buttonRadius = BrandTokens.buttonBorderRadius;
     const fieldBorder = OutlineInputBorder(
       borderRadius: zero,
       borderSide: BorderSide(color: BrandTokens.brand, width: 1),
@@ -159,7 +160,7 @@ class AppTheme {
             shadowColor: Colors.transparent,
             minimumSize: const Size(BrandTokens.tap, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-            shape: const RoundedRectangleBorder(borderRadius: zero),
+            shape: RoundedRectangleBorder(borderRadius: buttonRadius),
             textStyle: const TextStyle(
               fontFamily: 'HankenGrotesk',
               fontSize: 15,
@@ -179,7 +180,7 @@ class AppTheme {
             disabledForegroundColor: BrandTokens.actionFg,
             minimumSize: const Size(BrandTokens.tap, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-            shape: const RoundedRectangleBorder(borderRadius: zero),
+            shape: RoundedRectangleBorder(borderRadius: buttonRadius),
             textStyle: const TextStyle(
               fontFamily: 'HankenGrotesk',
               fontSize: 15,
@@ -198,7 +199,7 @@ class AppTheme {
             side: BrandTokens.line,
             minimumSize: const Size(BrandTokens.tap, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-            shape: const RoundedRectangleBorder(borderRadius: zero),
+            shape: RoundedRectangleBorder(borderRadius: buttonRadius),
             backgroundColor: BrandTokens.bg,
           ),
           BrandButtonVariant.secondary,
@@ -208,6 +209,7 @@ class AppTheme {
         style: BrandButtonStyles.polish(
           TextButton.styleFrom(
             foregroundColor: BrandTokens.olive,
+            shape: RoundedRectangleBorder(borderRadius: buttonRadius),
             textStyle: const TextStyle(
               fontFamily: 'HankenGrotesk',
               fontWeight: FontWeight.w600,
@@ -246,8 +248,8 @@ class AppTheme {
         secondaryLabelStyle: BrandText.tab.copyWith(color: BrandTokens.olive),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         showCheckmark: false,
-        shape: const RoundedRectangleBorder(
-          borderRadius: zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: buttonRadius,
           side: BrandTokens.hairline,
         ),
         side: BrandTokens.hairline,
@@ -415,7 +417,9 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
-          shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
+          shape: RoundedRectangleBorder(
+            borderRadius: BrandTokens.buttonBorderRadius,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -423,7 +427,9 @@ class AppTheme {
           foregroundColor: Colors.white,
           side: BorderSide(color: primary.withValues(alpha: 0.35), width: 1.2),
           minimumSize: const Size.fromHeight(56),
-          shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
+          shape: RoundedRectangleBorder(
+            borderRadius: BrandTokens.buttonBorderRadius,
+          ),
           backgroundColor: const Color(0xFF161C28),
         ),
       ),
@@ -557,7 +563,9 @@ class AppTheme {
         backgroundColor: primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: const RoundedRectangleBorder(borderRadius: zeroRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: BrandTokens.buttonBorderRadius,
+        ),
       ),
     );
   }

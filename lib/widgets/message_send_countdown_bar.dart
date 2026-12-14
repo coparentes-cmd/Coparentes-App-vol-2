@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../utils/layout_utils.dart';
 import 'floating_bottom_nav_shell.dart';
 import 'package:coparentes/l10n/app_strings.dart';
+import '../theme/brand_tokens.dart';
 
 /// Same outer padding/height envelope as [MessageComposeBar] so swapping
 /// them during the high-conflict send delay does not jump the layout.
@@ -63,7 +64,7 @@ class MessageSendCountdownBar extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BrandTokens.buttonBorderRadius,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 4,
@@ -76,10 +77,10 @@ class MessageSendCountdownBar extends StatelessWidget {
             height: 40,
             child: OutlinedButton(
               onPressed: onCancel,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.errorColor,
+              style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,
                 side: const BorderSide(color: AppTheme.errorColor),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: Text(
                 context.tr('Anuluj wysyłanie'),

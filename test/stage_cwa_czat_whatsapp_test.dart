@@ -235,7 +235,7 @@ void main() {
   });
 
   testWidgets(
-      'Nowy wątek and Szukaj lupa in peach header above floating bottom nav',
+      'Nowy wątek FAB bottom-right clears nav; Szukaj lupa stays in peach header',
       (tester) async {
     for (final size in const [Size(375, 667), Size(393, 852)]) {
       final deps = await boot();
@@ -326,12 +326,13 @@ void main() {
 
       final newThread = find.textContaining('Nowy wątek');
       expect(newThread, findsOneWidget);
-      // Allow 1px raster slop; actions must clear the nav capsule.
+      // FAB sits above the floating nav capsule.
       expect(tester.getRect(newThread).bottom, lessThanOrEqualTo(navTop + 1));
+      expect(tester.getRect(newThread).top, greaterThan(size.height * 0.5));
+      expect(tester.getRect(newThread).right, greaterThan(size.width * 0.7));
 
       final search = find.byIcon(Icons.search);
       expect(search, findsOneWidget);
-      expect(tester.getRect(search).bottom, lessThanOrEqualTo(navTop + 1));
       expect(tester.getRect(search).top, lessThan(size.height * 0.5));
       expect(tester.getRect(search).right, greaterThan(size.width * 0.7));
     }

@@ -223,7 +223,7 @@ class _ExportJobCard extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: AppTheme.primaryTeal.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BrandTokens.buttonBorderRadius,
                   ),
                   child: Icon(
                     job.typeIcon,
@@ -490,8 +490,8 @@ class _ExportConfigSheetState extends State<_ExportConfigSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BrandTokens.action,
                   foregroundColor: BrandTokens.actionFg,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(0)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
                   ),
                 ),
                 icon: _isGenerating
@@ -870,7 +870,7 @@ class _DatePickerField extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BrandTokens.buttonBorderRadius,
           border: Border.all(color: AppTheme.dividerColor),
         ),
         child: Column(

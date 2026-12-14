@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 
 /// iPhone-style expandable settings group (harmonijka).
 class IosSettingsAccordion extends StatelessWidget {
@@ -35,7 +36,7 @@ class IosSettingsAccordion extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BrandTokens.buttonBorderRadius,
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [

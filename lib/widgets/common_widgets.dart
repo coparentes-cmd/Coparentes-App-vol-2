@@ -14,7 +14,7 @@ class ImmutableBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: BrandTokens.acqua.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
         border: Border.all(
           color: BrandTokens.acqua.withValues(alpha: 0.3),
         ),
@@ -94,7 +94,7 @@ class StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
@@ -118,10 +118,10 @@ class HashIntegrityFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: BrandTokens.paper,
-        borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
-        border: Border.fromBorderSide(BrandTokens.hairline),
+        borderRadius: BrandTokens.buttonBorderRadius,
+        border: const Border.fromBorderSide(BrandTokens.hairline),
       ),
       child: Row(
         children: [
@@ -222,7 +222,7 @@ class _AiContextualTipState extends State<AiContextualTip>
         ),
         decoration: BoxDecoration(
           color: BrandTokens.solaceSoft,
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
           border: const Border.fromBorderSide(BrandTokens.hairline),
         ),
         child: Row(

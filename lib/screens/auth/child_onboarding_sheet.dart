@@ -11,6 +11,7 @@ import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
+import '../../theme/brand_tokens.dart';
 
 Future<void> showChildOnboardingSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -272,10 +273,10 @@ class _ChildOnboardingSheetState extends State<ChildOnboardingSheet> {
                         : () async {
                             await _submitChild();
                           },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
-                    ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
                     child: _submitting
                         ? const SizedBox(
                             width: 18,

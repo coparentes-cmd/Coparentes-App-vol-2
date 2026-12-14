@@ -27,6 +27,7 @@ import 'day_action_buttons.dart';
 import 'exception_request_sheet.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
+import '../../../theme/brand_tokens.dart';
 
 class SwapRejectSheet extends StatefulWidget {
   final SwapRequest swap;
@@ -199,7 +200,7 @@ class SwapRejectSheetState extends State<SwapRejectSheet> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppTheme.surfaceColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: Border.all(color: AppTheme.dividerColor),
             ),
             child: Column(
@@ -291,6 +292,9 @@ class SwapRejectSheetState extends State<SwapRejectSheet> {
                 foregroundColor: AppTheme.errorColor,
                 side: const BorderSide(color: AppTheme.errorColor),
                 minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
               ),
             ),
           ),

@@ -145,7 +145,9 @@ class _RenameWorkspaceDialogState extends State<_RenameWorkspaceDialog> {
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action),
+          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: Text(
             context.tr('Zapisz'),
             style: const TextStyle(color: BrandTokens.actionFg),
@@ -287,7 +289,9 @@ class _EditChildDialogState extends State<_EditChildDialog> {
               ),
             );
           },
-          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action),
+          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: Text(
             context.tr('Zapisz'),
             style: const TextStyle(color: BrandTokens.actionFg),
@@ -461,7 +465,9 @@ void showRodoExportDialog(BuildContext context) {
                   'E-mail konta: $email\n',
             );
           },
-          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action),
+          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: Text(
             context.tr('Wyślij e-mail'),
             style: const TextStyle(color: BrandTokens.actionFg),
@@ -491,7 +497,9 @@ void showLogoutDialog(BuildContext context) {
             }
             context.read<AppProvider>().logout();
           },
-          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.olive),
+          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.olive,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: Text(
             context.tr('Wyloguj'),
             style: const TextStyle(color: BrandTokens.creamLight),
@@ -527,9 +535,9 @@ void showDeleteAccountDialog(BuildContext context) {
                   const DeleteAccountSheet(color: BrandTokens.action),
             );
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.errorColor,
-          ),
+          style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor,
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
           child: Text(
             context.tr('Kontynuuj'),
             style: const TextStyle(color: Colors.white),

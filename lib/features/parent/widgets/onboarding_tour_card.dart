@@ -51,7 +51,7 @@ Future<void> presentParentInviteFromTour(
         isScrollControlled: true,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(BrandTokens.radius),
+            top: Radius.circular(BrandTokens.radiusButton),
           ),
         ),
         builder: (_) => EmailInviteSheet(
@@ -257,7 +257,7 @@ class _OnboardingTourDialog extends StatelessWidget {
           color: bannerColor,
           elevation: 12,
           shadowColor: Colors.black54,
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
@@ -312,9 +312,7 @@ class _OnboardingTourDialog extends StatelessWidget {
                               foregroundColor: bannerColor,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  BrandTokens.radius,
-                                ),
+                                borderRadius: BrandTokens.buttonBorderRadius,
                               ),
                               textStyle: const TextStyle(
                                 fontSize: 16,

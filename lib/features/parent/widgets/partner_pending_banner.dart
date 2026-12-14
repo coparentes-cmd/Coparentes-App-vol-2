@@ -96,9 +96,9 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         child: Material(
           color: BrandTokens.parentASoft,
-          borderRadius: BorderRadius.circular(BrandTokens.radius),
+          borderRadius: BrandTokens.buttonBorderRadius,
           child: InkWell(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            borderRadius: BrandTokens.buttonBorderRadius,
             onTap: () => _setCollapsed(ws.id, false),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -127,11 +127,11 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
       child: Material(
         color: BrandTokens.paper,
         elevation: 0,
-        borderRadius: BorderRadius.circular(BrandTokens.radius),
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(BrandTokens.radius),
+            borderRadius: BrandTokens.buttonBorderRadius,
             border: const Border.fromBorderSide(BrandTokens.hairline),
           ),
           child: Column(

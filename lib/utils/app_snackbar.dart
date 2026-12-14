@@ -48,8 +48,8 @@ extension AppTopSnackBar on ScaffoldMessengerState {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         // Brand radius 0 (Stage 8) — do not override theme with rounded corners.
         shape: snackBar.shape ??
-            const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(BrandTokens.radius)),
+            RoundedRectangleBorder(
+              borderRadius: BrandTokens.buttonBorderRadius,
             ),
         behavior: keyboardOpen
             ? SnackBarBehavior.fixed

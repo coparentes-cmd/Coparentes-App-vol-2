@@ -698,7 +698,7 @@ class CalendarPeriodNavRow extends StatelessWidget {
   }
 }
 
-/// Rząd legendy (lewo) i kwadratowego przycisku „Dziś” z obrysem (prawo).
+/// Rząd legendy (lewo) i przycisku „Dziś” z obrysem (prawo).
 class CalendarLegendTodayRow extends StatelessWidget {
   final Widget? legend;
   final VoidCallback? onTodayPressed;

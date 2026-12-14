@@ -229,7 +229,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,7 +296,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
               child: Column(
                 children: [
@@ -360,7 +360,7 @@ class _JoinParentFlowScreenState extends State<JoinParentFlowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(BrandTokens.radius),
+                borderRadius: BrandTokens.buttonBorderRadius,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -144,7 +144,7 @@ class _PostRegisterAddChildScreenState
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(BrandTokens.radius),
+                        borderRadius: BrandTokens.buttonBorderRadius,
                       ),
                       child: _added == null
                           ? _buildForm(context)

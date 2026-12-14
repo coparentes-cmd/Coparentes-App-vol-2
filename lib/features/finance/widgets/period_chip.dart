@@ -24,7 +24,9 @@ class PeriodChip extends StatelessWidget {
       selectedColor: BrandTokens.action.withValues(alpha: 0.15),
       checkmarkColor: BrandTokens.action,
       side: const BorderSide(color: BrandTokens.olive),
-      shape: const RoundedRectangleBorder(),
+      shape: RoundedRectangleBorder(
+        borderRadius: BrandTokens.buttonBorderRadius,
+      ),
     );
   }
 }

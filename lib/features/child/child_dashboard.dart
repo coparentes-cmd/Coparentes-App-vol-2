@@ -300,10 +300,10 @@ class _ChildDashboardState extends State<ChildDashboard> {
               Navigator.pop(context);
               context.read<AppProvider>().logout();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: BrandTokens.action,
+            style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
               foregroundColor: BrandTokens.actionFg,
-            ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
             child: Text(context.tr('Tak, zmień')),
           ),
         ],
@@ -1021,10 +1021,10 @@ class _ChildDashboardState extends State<ChildDashboard> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: BrandTokens.error,
+            style: FilledButton.styleFrom(backgroundColor: BrandTokens.error,
               foregroundColor: BrandTokens.onBrand,
-            ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
             child: Text(context.tr('Usuń')),
           ),
         ],
@@ -1371,18 +1371,18 @@ class _ChildTextPromptDialogState extends State<_ChildTextPromptDialog> {
     final confirm = widget.useFilledConfirm
         ? FilledButton(
             onPressed: _submit,
-            style: FilledButton.styleFrom(
-              backgroundColor: widget.confirmBackground,
+            style: FilledButton.styleFrom(backgroundColor: widget.confirmBackground,
               foregroundColor: widget.confirmForeground,
-            ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
             child: Text(widget.confirmLabel),
           )
         : ElevatedButton(
             onPressed: _submit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: widget.confirmBackground,
+            style: ElevatedButton.styleFrom(backgroundColor: widget.confirmBackground,
               foregroundColor: widget.confirmForeground,
-            ),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              ),
             child: Text(widget.confirmLabel),
           );
 

@@ -95,7 +95,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         decoration: BoxDecoration(
                           color: BrandTokens.paper,
                           borderRadius:
-                              BorderRadius.circular(BrandTokens.radius),
+                              BrandTokens.buttonBorderRadius,
                           border: Border.all(
                             color: BrandTokens.hair,
                             width: BrandTokens.hairlineWidth,

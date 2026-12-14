@@ -232,7 +232,7 @@ class _BrandBootSplashState extends State<BrandBootSplash>
                               width: widget.logoWidth * 0.72,
                               height: height * 0.28,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BrandTokens.buttonBorderRadius,
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,

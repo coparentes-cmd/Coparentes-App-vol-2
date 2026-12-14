@@ -281,9 +281,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                       counterText: '',
                                       contentPadding: EdgeInsets.zero,
                                       enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          BrandTokens.radius,
-                                        ),
+                                        borderRadius:
+                                            BrandTokens.buttonBorderRadius,
                                         borderSide: BorderSide(
                                           color: focused
                                               ? primary
@@ -292,9 +291,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          BrandTokens.radius,
-                                        ),
+                                        borderRadius:
+                                            BrandTokens.buttonBorderRadius,
                                         borderSide: BorderSide(
                                           color: primary,
                                           width: 1.8,
