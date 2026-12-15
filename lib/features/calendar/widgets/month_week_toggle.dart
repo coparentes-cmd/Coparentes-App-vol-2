@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../theme/brand_text.dart';
 import '../../../../theme/brand_tokens.dart';
+import '../../../../widgets/brand_segmented_control.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 
 enum CalendarViewMode { month, week }
@@ -10,8 +11,8 @@ class MonthWeekToggle extends StatelessWidget {
   final CalendarViewMode mode;
   final ValueChanged<CalendarViewMode> onChanged;
 
-  /// Jasne tło (kalendarz rodzica): obrys brand, wybrany = wypełnienie brand.
-  /// Domyślnie false — ciemny nagłówek panelu dziecka bez zmian.
+  /// Jasne tło (kalendarz rodzica): [BrandSegmentedControl].
+  /// Domyślnie false — tekstowy wariant w nagłówku dziecka.
   final bool onLightGround;
 
   const MonthWeekToggle({
@@ -23,26 +24,37 @@ class MonthWeekToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (onLightGround) {
+      return BrandSegmentedControl(
+        width: 216,
+        selectedIndex: mode == CalendarViewMode.week ? 1 : 0,
+        labels: [
+          context.tr('Miesiąc'),
+          context.tr('Tydzień'),
+        ],
+        onChanged: (i) => onChanged(
+          i == 0 ? CalendarViewMode.month : CalendarViewMode.week,
+        ),
+      );
+    }
+
     return Semantics(
       label: context.tr('Widok kalendarza'),
       child: Flex(
-        // Przy dużym tekście segmenty mogą przejść pod siebie (dziecko + rodzic).
         direction: MediaQuery.textScalerOf(context).scale(10) >= 13
             ? Axis.vertical
             : Axis.horizontal,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Segment(
+          _ChildTextSegment(
             label: context.tr('Miesiąc'),
             selected: mode == CalendarViewMode.month,
             onTap: () => onChanged(CalendarViewMode.month),
-            onLightGround: onLightGround,
           ),
-          _Segment(
+          _ChildTextSegment(
             label: context.tr('Tydzień'),
             selected: mode == CalendarViewMode.week,
             onTap: () => onChanged(CalendarViewMode.week),
-            onLightGround: onLightGround,
           ),
         ],
       ),
@@ -50,57 +62,19 @@ class MonthWeekToggle extends StatelessWidget {
   }
 }
 
-class _Segment extends StatelessWidget {
+class _ChildTextSegment extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final bool onLightGround;
 
-  const _Segment({
+  const _ChildTextSegment({
     required this.label,
     required this.selected,
     required this.onTap,
-    this.onLightGround = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (onLightGround) {
-      return SizedBox(
-        height: BrandTokens.tap,
-        child: Material(
-          color: selected ? BrandTokens.brand : BrandTokens.bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BrandTokens.buttonBorderRadius,
-            side: const BorderSide(
-              color: BrandTokens.brand,
-              width: BrandTokens.lineWidth,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BrandTokens.buttonBorderRadius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: BrandText.s.copyWith(
-                    color: selected ? BrandTokens.onBrand : BrandTokens.brand,
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
-                    height: 1.0,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    // Child calendar (mint header): text-only segments, dark green, no fill.
     return Material(
       color: Colors.transparent,
       child: InkWell(

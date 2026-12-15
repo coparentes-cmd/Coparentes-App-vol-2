@@ -139,142 +139,134 @@ class _WeekDayRow extends StatelessWidget {
     final parentSwatch =
         isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB;
 
-    final eventLabels = events.take(3).map((e) => e.title).toList();
-    if (events.length > 3) {
-      eventLabels.add('+${events.length - 3}');
-    }
+    final dayLabel = isToday
+        ? '${weekdayShortLabel(day)} · ${context.tr('Dziś')}'
+        : weekdayShortLabel(day);
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: [
         '${weekdayShortLabel(day)} ${day.day}',
+        if (isToday) context.tr('Dziś'),
         if (parentLabel != null) parentLabel,
         if (events.isNotEmpty) eventCountTagLabel(events.length),
       ].join(', '),
       child: Material(
-        color: BrandTokens.bg,
+        color: slot == null ? BrandTokens.bg : parentSwatch,
         child: InkWell(
           onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: isSelected
-                  ? Border.all(color: BrandTokens.brand, width: 2)
-                  : isToday
-                      ? Border.all(color: BrandTokens.ink, width: 1.5)
-                      : null,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BrandTokens.space12,
-                vertical: BrandTokens.space12,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BrandTokens.space12,
+                    vertical: BrandTokens.space12,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 72,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Dziś: numer w kolorze marki, pogrubiony (bez tła).
                             Text(
                               '${day.day}',
                               style: BrandText.hero.copyWith(
                                 color: isToday
                                     ? BrandTokens.brand
                                     : BrandTokens.ink,
-                                fontSize: 28,
-                                fontWeight:
-                                    isToday ? FontWeight.w700 : FontWeight.w400,
+                                fontSize: 26,
+                                fontWeight: isToday
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
                                 fontVariations: [
-                                  const FontVariation('opsz', 28),
+                                  const FontVariation('opsz', 26),
                                   FontVariation('wght', isToday ? 700 : 400),
                                 ],
-                                height: 1.15,
+                                height: 1.1,
                               ),
                             ),
-                            if (parentLabel != null)
-                              Flexible(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 10),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: BoxDecoration(
-                                          color: parentSwatch,
-                                          border: Border.all(
-                                            color: BrandTokens.brand,
-                                            width: 1,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          parentLabel.toUpperCase(),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: BrandText.small.copyWith(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            fontVariations: const [
-                                              FontVariation('wght', 600),
-                                            ],
-                                            letterSpacing: 0.6,
-                                            color: BrandTokens.ink,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                            Text(
+                              dayLabel.toUpperCase(),
+                              style: BrandText.xs.copyWith(
+                                color: BrandTokens.muted,
+                                letterSpacing: 0.08 * 13,
                               ),
+                            ),
                           ],
                         ),
-                        Text(
-                          weekdayShortLabel(day),
-                          style: BrandText.small.copyWith(
-                            fontSize: 12,
-                            color: BrandTokens.muted,
+                      ),
+                      const SizedBox(width: BrandTokens.space12),
+                      Expanded(
+                        child: events.isEmpty
+                            ? Text(
+                                context.tr('Brak wydarzeń na dziś'),
+                                style: BrandText.s.copyWith(
+                                  color: BrandTokens.muted,
+                                ),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final event in events.take(3))
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: BrandTokens.space4,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const ExcludeSemantics(
+                                            child: SizedBox(
+                                              width: 6,
+                                              height: 6,
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  color: BrandTokens.eventDot,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Text(
+                                              event.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: BrandText.m.copyWith(
+                                                color: BrandTokens.ink,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isSelected || isToday)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: isSelected
+                                ? BrandTokens.brand
+                                : BrandTokens.ink,
+                            width: isSelected ? 2 : 1.5,
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: BrandTokens.space16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (eventLabels.isNotEmpty) ...[
-                          const SizedBox(height: BrandTokens.space8),
-                          ...eventLabels.map(
-                            (label) => Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: BrandTokens.space4,
-                              ),
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: BrandText.small.copyWith(
-                                  color: BrandTokens.ink,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ),

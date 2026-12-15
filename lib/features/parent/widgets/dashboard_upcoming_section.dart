@@ -8,7 +8,7 @@ import '../../../utils/calendar_date_utils.dart';
 import '../../../widgets/animated_forward_arrow.dart';
 import '../../../widgets/brand_button.dart';
 
-/// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie →" (book §6 / §8.3).
+/// "NAJBLIŻSZE" block: up to 3 events + "Wszystkie →" (book §6 / §8.3 / v7).
 class DashboardUpcomingSection extends StatelessWidget {
   final List<CalendarEvent> events;
   final UserRole? Function(DateTime day) custodianForDay;
@@ -65,6 +65,22 @@ class DashboardUpcomingSection extends StatelessWidget {
               _UpcomingAllLink(onTap: onOpenAll),
             ],
           ),
+          const SizedBox(height: BrandTokens.space8),
+          // Legenda kolorów rodziców (v7) — stałe Mama/Tata, bez „Ty”.
+          Wrap(
+            spacing: BrandTokens.space16,
+            runSpacing: BrandTokens.space4,
+            children: [
+              _ParentLegendSwatch(
+                color: BrandTokens.calendarFillA,
+                label: context.tr('Mama'),
+              ),
+              _ParentLegendSwatch(
+                color: BrandTokens.calendarFillB,
+                label: context.tr('Tata'),
+              ),
+            ],
+          ),
           const SizedBox(height: BrandTokens.space12),
           if (items.isEmpty)
             Padding(
@@ -91,6 +107,39 @@ class DashboardUpcomingSection extends StatelessWidget {
             ],
         ],
       ),
+    );
+  }
+}
+
+class _ParentLegendSwatch extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _ParentLegendSwatch({
+    required this.color,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              border: Border.all(color: BrandTokens.brand, width: 1),
+            ),
+            child: const SizedBox(width: 12, height: 12),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: BrandText.s.copyWith(color: BrandTokens.muted),
+        ),
+      ],
     );
   }
 }
@@ -157,13 +206,20 @@ class _UpcomingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final local = event.startDate.toLocal();
-    final dd = local.day.toString().padLeft(2, '0');
     final mon = DashboardUpcomingSection._monthsPl[local.month - 1];
     final hh = local.hour.toString().padLeft(2, '0');
     final min = local.minute.toString().padLeft(2, '0');
-    final yours = viewerRole != null && custodian == viewerRole;
-    final dateColor = yours ? BrandTokens.brand : BrandTokens.muted;
     final place = event.location?.trim();
+    final isParentA = custodian == UserRole.parentA;
+    final tileColor = custodian == null
+        ? BrandTokens.bg
+        : (isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB);
+    // Osoba odpowiedzialna: tekst teal (bez plakietek). Viewer = „Ty”.
+    final whoLabel = custodian == null
+        ? null
+        : (viewerRole != null && custodian == viewerRole
+            ? context.tr('Ty')
+            : (isParentA ? context.tr('Mama') : context.tr('Tata')));
 
     return BrandListRowSurface(
       margin: const EdgeInsets.symmetric(vertical: 3),
@@ -176,18 +232,53 @@ class _UpcomingRow extends StatelessWidget {
             vertical: BrandTokens.space8,
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(
-                width: 64,
-                child: Text(
-                  '$dd $mon',
-                  style: BrandText.xs.copyWith(
-                    color: dateColor,
-                    letterSpacing: 0.04 * 13,
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: 36,
+                  height: 40,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tileColor,
+                      borderRadius:
+                          BorderRadius.circular(BrandTokens.radiusTile),
+                      border: Border.all(
+                        color: BrandTokens.ink,
+                        width: BrandTokens.hairlineWidth,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '${local.day}',
+                          style: BrandText.hero.copyWith(
+                            color: BrandTokens.ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w400,
+                            fontVariations: const [
+                              FontVariation('opsz', 17),
+                              FontVariation('wght', 400),
+                            ],
+                            height: 1.0,
+                          ),
+                        ),
+                        Text(
+                          mon,
+                          style: BrandText.xs.copyWith(
+                            color: BrandTokens.ink,
+                            fontSize: 10,
+                            letterSpacing: 0.06 * 10,
+                            height: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: BrandTokens.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,6 +298,16 @@ class _UpcomingRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (whoLabel != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        whoLabel,
+                        style: BrandText.s.copyWith(
+                          color: BrandTokens.brand,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

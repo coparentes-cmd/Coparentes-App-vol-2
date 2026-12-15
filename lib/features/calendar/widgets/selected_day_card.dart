@@ -36,6 +36,8 @@ class SelectedDayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inline „Dodaj termin” ukryte — dodawanie przez FAB (bez dublowania „+”).
+    final _ = onAddEvent;
     final sortedEvents = List<CalendarEvent>.from(events)
       ..sort((a, b) => compareEventTimes(a.startDate, b.startDate));
     final workspace = context.watch<AppProvider>().currentWorkspace;
@@ -49,6 +51,10 @@ class SelectedDayCard extends StatelessWidget {
         ? BrandTokens.muted
         : (isParentA ? BrandTokens.creamLight : BrandTokens.olive);
     final label = slot == null ? null : (isParentA ? 'U Mamy' : 'U Taty');
+    // Kafelek daty przy wydarzeniu — jak na Start (fill opieki + ramka ink).
+    final eventDateFill = slot == null
+        ? BrandTokens.bg
+        : (isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB);
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -169,105 +175,29 @@ class SelectedDayCard extends StatelessWidget {
             const Divider(height: 1, color: BrandTokens.hair),
             const SizedBox(height: BrandTokens.space12),
             if (sortedEvents.isNotEmpty)
-              ...sortedEvents.map((e) {
-                final timeLabel = formatEventTimeLabel(e.startDate);
-                String? childLabel;
-                if (e.childId != null) {
-                  for (final child in children) {
-                    if (child.id == e.childId) {
-                      childLabel = child.name.split(' ').first;
-                      break;
-                    }
-                  }
-                }
-                final titleCore =
-                    timeLabel == null ? e.title : '$timeLabel  ${e.title}';
-                final titleText =
-                    childLabel == null ? titleCore : '$titleCore · $childLabel';
-                final canModify = !isReadOnly &&
-                    userId != null &&
-                    e.createdBy == userId &&
-                    e.deletedAt == null;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: BrandTokens.space8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onDoubleTap: onEventDoubleTap == null
-                              ? null
-                              : () => onEventDoubleTap!(e),
-                          behavior: HitTestBehavior.opaque,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                titleText,
-                                style: BrandText.bodyStrong.copyWith(
-                                  color: BrandTokens.ink,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (e.description != null)
-                                Text(
-                                  e.description!,
-                                  style: BrandText.small.copyWith(
-                                    color: BrandTokens.muted,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (canModify)
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          color: BrandTokens.action,
-                          onPressed: () => _confirmDelete(context, e),
-                          constraints: const BoxConstraints(
-                            minWidth: BrandTokens.tap,
-                            minHeight: BrandTokens.tap,
-                          ),
-                        ),
-                    ],
+              for (var i = 0; i < sortedEvents.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: BrandTokens.brand,
                   ),
-                );
-              })
+                _SelectedDayEventRow(
+                  day: day,
+                  event: sortedEvents[i],
+                  eventDateFill: eventDateFill,
+                  children: children,
+                  userId: userId,
+                  isReadOnly: isReadOnly,
+                  onEventDoubleTap: onEventDoubleTap,
+                  onDelete: (e) => _confirmDelete(context, e),
+                ),
+              ]
             else
               Text(
                 context.tr('Brak zdarzeń tego dnia'),
                 style: BrandText.small.copyWith(color: BrandTokens.muted),
               ),
-            if (onAddEvent != null) ...[
-              const SizedBox(height: BrandTokens.space12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr('Dodaj termin'),
-                      style: BrandText.body.copyWith(color: BrandTokens.muted),
-                    ),
-                  ),
-                  SizedBox(
-                    width: BrandTokens.tap,
-                    height: BrandTokens.tap,
-                    child: Material(
-                      color: BrandTokens.action,
-                      child: InkWell(
-                        onTap: onAddEvent,
-                        child: const Icon(
-                          Icons.add,
-                          color: BrandTokens.creamLight,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
         ),
       ),
@@ -317,6 +247,132 @@ class SelectedDayCard extends StatelessWidget {
       return raw;
     }
     return '${raw[0].toUpperCase()}${raw.substring(1)}';
+  }
+}
+
+class _SelectedDayEventRow extends StatelessWidget {
+  final DateTime day;
+  final CalendarEvent event;
+  final Color eventDateFill;
+  final List<ChildProfile> children;
+  final String? userId;
+  final bool isReadOnly;
+  final ValueChanged<CalendarEvent>? onEventDoubleTap;
+  final ValueChanged<CalendarEvent> onDelete;
+
+  const _SelectedDayEventRow({
+    required this.day,
+    required this.event,
+    required this.eventDateFill,
+    required this.children,
+    required this.userId,
+    required this.isReadOnly,
+    required this.onEventDoubleTap,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final timeLabel = formatEventTimeLabel(event.startDate);
+    String? childLabel;
+    if (event.childId != null) {
+      for (final child in children) {
+        if (child.id == event.childId) {
+          childLabel = child.name.split(' ').first;
+          break;
+        }
+      }
+    }
+    final titleCore =
+        timeLabel == null ? event.title : '$timeLabel  ${event.title}';
+    final titleText =
+        childLabel == null ? titleCore : '$titleCore · $childLabel';
+    final canModify = !isReadOnly &&
+        userId != null &&
+        event.createdBy == userId &&
+        event.deletedAt == null;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: BrandTokens.space8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 36,
+              height: 40,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: eventDateFill,
+                  borderRadius:
+                      BorderRadius.circular(BrandTokens.radiusTile),
+                  border: Border.all(
+                    color: BrandTokens.ink,
+                    width: BrandTokens.hairlineWidth,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    '${day.day}',
+                    style: BrandText.hero.copyWith(
+                      color: BrandTokens.ink,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w400,
+                      fontVariations: const [
+                        FontVariation('opsz', 17),
+                        FontVariation('wght', 400),
+                      ],
+                      height: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: BrandTokens.space12),
+          Expanded(
+            child: GestureDetector(
+              onDoubleTap: onEventDoubleTap == null
+                  ? null
+                  : () => onEventDoubleTap!(event),
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titleText,
+                    style: BrandText.bodyStrong.copyWith(
+                      color: BrandTokens.ink,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (event.description != null)
+                    Text(
+                      event.description!,
+                      style: BrandText.small.copyWith(
+                        color: BrandTokens.muted,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (canModify)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              color: BrandTokens.action,
+              onPressed: () => onDelete(event),
+              constraints: const BoxConstraints(
+                minWidth: BrandTokens.tap,
+                minHeight: BrandTokens.tap,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

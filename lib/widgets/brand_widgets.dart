@@ -7,7 +7,8 @@ import '../theme/brand_tokens.dart';
 /// Start nie używa tej podłogi — wysokość wynika z treści.
 /// Podłoga ≈ ← + tytuł + linia + slot mety (bez akcji expand).
 /// Z akcjami [BrandExpandAddButton] wysokość rośnie z treści.
-const double kBrandTabHeaderMinHeight = 128;
+/// v7 belka is shorter (← + logo + rule); keep a modest floor for meta slot.
+const double kBrandTabHeaderMinHeight = 88;
 
 class BrandBackdrop extends StatelessWidget {
   final Widget child;
@@ -169,6 +170,38 @@ class BrandGradientPill extends StatelessWidget {
         borderRadius: BrandTokens.buttonBorderRadius,
       ),
       child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// Separator sekcji: trzy cienkie linie — brand / brzoskwinia / brand.
+class BrandTriLine extends StatelessWidget {
+  /// Odstęp między liniami (px).
+  final double gap;
+
+  const BrandTriLine({super.key, this.gap = 2});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ColoredBox(
+          color: BrandTokens.brand,
+          child: SizedBox(height: BrandTokens.hairlineWidth),
+        ),
+        SizedBox(height: gap),
+        const ColoredBox(
+          color: BrandTokens.calendarFillA,
+          child: SizedBox(height: BrandTokens.hairlineWidth),
+        ),
+        SizedBox(height: gap),
+        const ColoredBox(
+          color: BrandTokens.brand,
+          child: SizedBox(height: BrandTokens.hairlineWidth),
+        ),
+      ],
     );
   }
 }

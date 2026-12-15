@@ -51,7 +51,14 @@ class DocumentsScreen extends StatefulWidget {
   /// Strzałka ← w nagłówku (powrót do poprzedniej zakładki).
   final VoidCallback? onBack;
 
-  const DocumentsScreen({super.key, this.onBack});
+  /// Gdy false (IndexedStack), ukryj FAB — inaczej dubluje się z innymi zakładkami.
+  final bool isTabActive;
+
+  const DocumentsScreen({
+    super.key,
+    this.onBack,
+    this.isTabActive = true,
+  });
 
   @override
   State<DocumentsScreen> createState() => _DocumentsScreenState();
@@ -88,7 +95,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final onBack = widget.onBack;
 
     return ParentTabScaffold(
-      headerColor: BrandTokens.highlight,
+      headerColor: BrandTokens.bg,
       extraTopGap: kBrandPageHeaderTopGap,
       headerHeight: brandPageHeaderHeight(
         context,
@@ -101,13 +108,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         eyebrow: eyebrow,
         onBack: onBack,
       ),
-      floatingActionButton: BrandExpandAddButton.asFab(
-        label: context.tr('Dodaj dokument'),
-        onPressed: () {
-          if (documentsProvider.isLoading) return;
-          _showUploadSheet(context, workspace, viewerUserId);
-        },
-      ),
+      floatingActionButton: widget.isTabActive
+          ? BrandExpandAddButton.asFab(
+              label: context.tr('Dodaj dokument'),
+              onPressed: () {
+                if (documentsProvider.isLoading) return;
+                _showUploadSheet(context, workspace, viewerUserId);
+              },
+            )
+          : null,
       body: ColoredBox(
         color: BrandTokens.bg,
         child: RefreshIndicator(

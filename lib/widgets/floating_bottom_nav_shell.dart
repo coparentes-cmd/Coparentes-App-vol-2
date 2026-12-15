@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_tokens.dart';
 import '../theme/brand_tokens.dart';
 
-/// Floating translucent bar around the parent phone bottom nav (no frost blur).
+/// Opaque phone bottom bar (v7): solid `--bg`, top 1 px brand line, no glass.
 ///
 /// Keeps the bar widget type so tests and semantics stay stable.
 class FloatingBottomNavShell extends StatelessWidget {
@@ -14,7 +13,7 @@ class FloatingBottomNavShell extends StatelessWidget {
 
   const FloatingBottomNavShell({super.key, required this.child});
 
-  /// Space to clear the floating nav capsule (scroll / compose).
+  /// Space to clear the bottom nav (scroll / compose).
   ///
   /// Uses max(View padding, ambient MediaQuery.viewPadding): nested Scaffolds
   /// often zero MQ viewPadding, while tests override MediaQuery only.
@@ -23,8 +22,8 @@ class FloatingBottomNavShell extends StatelessWidget {
         MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
     final fromMq = MediaQuery.viewPaddingOf(context).bottom;
     final safe = fromView > fromMq ? fromView : fromMq;
-    // Capsule: bar + bottom margin under pill + home indicator + small gap.
-    return barHeight + AppSpace.navMargin + safe + 10;
+    // Solid bar sits on the bottom edge — bar + home indicator + small gap.
+    return barHeight + safe + 10;
   }
 
   /// Bottom padding under the chat compose / countdown bar.
@@ -43,24 +42,19 @@ class FloatingBottomNavShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpace.navMargin,
-        0,
-        AppSpace.navMargin,
-        AppSpace.navMargin + safeBottom,
-      ),
+    return Material(
+      color: BrandTokens.bg,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: BrandTokens.paper.withValues(alpha: 0.28),
-          borderRadius: BrandTokens.buttonBorderRadius,
-          border: Border.all(
-            color: BrandTokens.brand.withValues(alpha: 0.35),
-            width: BrandTokens.lineWidth,
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: BrandTokens.brand,
+              width: BrandTokens.lineWidth,
+            ),
           ),
         ),
-        child: Material(
-          color: Colors.transparent,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: safeBottom),
           child: SizedBox(
             height: barHeight,
             child: child,

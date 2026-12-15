@@ -619,7 +619,7 @@ class MessagingScreenState extends State<MessagingScreen>
         hasActionAboveRule: true,
       ),
       extraTopGap: kBrandPageHeaderTopGap,
-      headerColor: BrandTokens.highlight,
+      headerColor: BrandTokens.bg,
       header: BrandPageHeader(
         title: context.tr('Czat'),
         eyebrow: eyebrow,
@@ -627,7 +627,7 @@ class MessagingScreenState extends State<MessagingScreen>
         onBack: onBack,
         actionAboveRule: _buildCornerSearch(context, liftForFab: true),
       ),
-      floatingActionButton: showNewThread
+      floatingActionButton: showNewThread && widget.isTabActive
           ? BrandExpandAddButton.asFab(
               label: context.tr('Nowy wątek'),
               onPressed: () => _newThread(context),

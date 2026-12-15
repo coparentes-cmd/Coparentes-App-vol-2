@@ -25,6 +25,9 @@ class ParentTabScaffold extends StatelessWidget {
   /// Extra gap between the status bar and the header card (default none).
   final double extraTopGap;
 
+  /// Odstęp między belką nagłówka a body (domyślnie [AppSpace.sm]).
+  final double headerBodyGap;
+
   const ParentTabScaffold({
     super.key,
     this.header,
@@ -36,6 +39,7 @@ class ParentTabScaffold extends StatelessWidget {
     required this.body,
     this.floatingActionButton,
     this.extraTopGap = 0,
+    this.headerBodyGap = AppSpace.sm,
   }) : assert(header != null || title != null);
 
   @override
@@ -54,6 +58,8 @@ class ParentTabScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: BrandTokens.bg,
+      // Bez scale/slide przy zmianie zakładki (IndexedStack: null → FAB).
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButton == null
           ? null
@@ -122,7 +128,7 @@ class ParentTabScaffold extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpace.sm),
+            SizedBox(height: headerBodyGap),
             Expanded(child: body),
           ],
         ),

@@ -9,8 +9,9 @@ import '../../../theme/brand_tokens.dart';
 import '../../../utils/calendar_date_utils.dart';
 import '../../../utils/demo_time.dart';
 import '../../../utils/layout_utils.dart';
-import '../../../widgets/brand_button.dart';
+import '../../../widgets/brand_expand_add_button.dart';
 import '../../../widgets/brand_page_header.dart';
+import '../../../widgets/brand_segmented_control.dart';
 import '../../../widgets/parent_tab_scaffold.dart';
 import '../../../widgets/google_style_month_calendar.dart';
 import '../../../widgets/custody_schedule_wizard.dart';
@@ -20,9 +21,9 @@ import 'widgets/selected_day_card.dart';
 import 'widgets/add_event_sheet.dart';
 import 'widgets/swap_request_sheet.dart';
 import 'widgets/schedule_setup_banner.dart';
-import 'widgets/pending_schedule_banner.dart';
 import 'widgets/day_action_buttons.dart';
 import 'widgets/month_week_toggle.dart';
+import 'widgets/pending_schedule_banner.dart';
 import 'widgets/week_view.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
@@ -36,6 +37,8 @@ typedef ChildCalendarHeaderBuilder = Widget Function(
 );
 
 class CalendarScreen extends StatefulWidget {
+  /// Gdy false (IndexedStack), ukryj FAB — inaczej dubluje się z innymi zakładkami.
+  final bool isTabActive;
   final DateTime? focusDay;
   final int focusRequestId;
   final VoidCallback? onScheduleRejected;
@@ -49,6 +52,7 @@ class CalendarScreen extends StatefulWidget {
 
   const CalendarScreen({
     super.key,
+    this.isTabActive = true,
     this.focusDay,
     this.focusRequestId = 0,
     this.onScheduleRejected,
@@ -239,7 +243,7 @@ class CalendarScreenState extends State<CalendarScreen> {
                     '${context.tr('Mama')}: ${dayCounts.parentA} ${context.tr('dni')}',
                 labelColor: BrandTokens.ink,
                 fontSize: 13,
-                markerSize: 12,
+                markerSize: 14,
               ),
               LegendItem(
                 color: BrandTokens.calendarFillB,
@@ -248,7 +252,7 @@ class CalendarScreenState extends State<CalendarScreen> {
                     '${context.tr('Tata')}: ${dayCounts.parentB} ${context.tr('dni')}',
                 labelColor: BrandTokens.ink,
                 fontSize: 13,
-                markerSize: 12,
+                markerSize: 14,
               ),
             ],
           );
@@ -287,70 +291,62 @@ class CalendarScreenState extends State<CalendarScreen> {
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
     final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
     final onBack = widget.onBack == null ? null : () => handleBack();
-    // Pasek akcji pod nagłówkiem: Miesiąc/Tydzień + Zmiana grafiku / Dodaj.
-    final actionBar = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BrandTokens.gutter,
-        BrandTokens.space12,
-        BrandTokens.gutter,
-        BrandTokens.space4,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 6,
-        runSpacing: BrandTokens.space8,
+    // Switcher + „Zmiana grafiku” w belce pod linią (bez pustego slotu mety).
+    final actionBar = SizedBox(
+      height: kBrandSegmentHeight,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           MonthWeekToggle(
             mode: _viewMode,
             onChanged: _setViewMode,
             onLightGround: true,
           ),
+          const Spacer(),
           if (canEdit)
-            Wrap(
-              spacing: 6,
-              runSpacing: BrandTokens.space8,
-              children: [
-                _CalendarActionButton(
-                  label: context.tr('Zmiana grafiku'),
-                  filled: false,
-                  onPressed: () => _openScheduleWizard(context),
-                ),
-                _CalendarActionButton(
-                  label: context.tr('Dodaj'),
-                  leadingPlus: true,
-                  filled: true,
-                  onPressed: () => _addEvent(context),
-                ),
-              ],
+            BrandPillButton(
+              label: context.tr('Zmiana grafiku'),
+              onPressed: () => _openScheduleWizard(context),
+              badge: calendar.hasPendingScheduleApproval
+                  ? const ExcludeSemantics(
+                      child: SizedBox(
+                        width: 10,
+                        height: 10,
+                        child: ColoredBox(color: BrandTokens.accent),
+                      ),
+                    )
+                  : null,
             ),
         ],
       ),
     );
 
     return ParentTabScaffold(
-      headerColor: BrandTokens.highlight,
-      extraTopGap: kBrandPageHeaderTopGap,
+      headerColor: BrandTokens.bg,
+      extraTopGap: 0,
+      headerBodyGap: BrandTokens.space4,
       headerHeight: brandPageHeaderHeight(
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
         hasMeta: false,
+        hasActionBelowRule: true,
       ),
       header: BrandPageHeader(
         title: context.tr('Kalendarz'),
         eyebrow: eyebrow,
         onBack: onBack,
+        actionBelowRule: actionBar,
       ),
+      floatingActionButton: canEdit && widget.isTabActive
+          ? BrandExpandAddButton.asFab(
+              label: context.tr('Dodaj'),
+              onPressed: () => _addEvent(context),
+            )
+          : null,
       body: ColoredBox(
         color: BrandTokens.bg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            actionBar,
-            Expanded(child: calendarBody),
-          ],
-        ),
+        child: calendarBody,
       ),
     );
   }
@@ -387,14 +383,18 @@ class CalendarScreenState extends State<CalendarScreen> {
           ),
         if (!isReadOnly && calendar.shouldPromptScheduleSetup)
           ScheduleSetupBanner(onPressed: () => _openScheduleWizard(context)),
+        // v7: baner ukryty wizualnie (logika Accept/Reject zachowana).
         if (!isReadOnly && calendar.hasPendingScheduleApproval)
-          PendingScheduleBanner(
-            schedule: calendar.custodySchedule!,
-            canRespond: calendar.canRespondToPendingSchedule(userId),
-            keyboardAcceptAutofocus:
-                calendar.canRespondToPendingSchedule(userId),
-            onAccept: () => _respondToSchedule(context, approve: true),
-            onReject: () => _respondToSchedule(context, approve: false),
+          Visibility(
+            visible: false,
+            maintainState: true,
+            child: PendingScheduleBanner(
+              schedule: calendar.custodySchedule!,
+              canRespond: calendar.canRespondToPendingSchedule(userId),
+              keyboardAcceptAutofocus: false,
+              onAccept: () => _respondToSchedule(context, approve: true),
+              onReject: () => _respondToSchedule(context, approve: false),
+            ),
           ),
         Expanded(
           child: twoPane
@@ -550,14 +550,8 @@ class CalendarScreenState extends State<CalendarScreen> {
             _showSelectedDayCard = false;
           });
         },
-        onTodayPressed: () {
-          final today = DemoTime.now();
-          setState(() {
-            _focusedDay = today;
-            _selectedDay = today;
-          });
-          onDayPicked?.call();
-        },
+        // v7: przycisk „Dziś” ukryty — dzień wybiera się w siatce/liście.
+        onTodayPressed: null,
       );
     }
     return _buildMonthCalendar(
@@ -616,14 +610,8 @@ class CalendarScreenState extends State<CalendarScreen> {
       onMonthChanged: (month) {
         setState(() => _focusedDay = month);
       },
-      onTodayPressed: () {
-        final today = DemoTime.now();
-        setState(() {
-          _focusedDay = today;
-          _selectedDay = today;
-        });
-        onDayPicked?.call();
-      },
+      // v7: „Dziś” ukryty; skrót zostaje w kodzie jako no-op path via null.
+      onTodayPressed: null,
     );
   }
 
@@ -954,29 +942,3 @@ class CalendarScreenState extends State<CalendarScreen> {
   }
 }
 
-/// Kwadratowy przycisk akcji kalendarza (brand; obrys lub wypełnienie).
-class _CalendarActionButton extends StatelessWidget {
-  final String label;
-  final bool leadingPlus;
-  final bool filled;
-  final VoidCallback onPressed;
-
-  const _CalendarActionButton({
-    required this.label,
-    required this.filled,
-    required this.onPressed,
-    this.leadingPlus = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return BrandButton(
-      label: label,
-      onPressed: onPressed,
-      leadingPlus: leadingPlus,
-      horizontalPadding: 10,
-      variant:
-          filled ? BrandButtonVariant.primary : BrandButtonVariant.secondary,
-    );
-  }
-}

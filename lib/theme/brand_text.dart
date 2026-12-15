@@ -44,12 +44,12 @@ abstract final class BrandText {
         height: 1.4,
       );
 
-  /// `xs` — 13 / 1.3 Hanken 600, tracking 0.12em (eyebrows).
+  /// `xs` — 13 / 1.3 Hanken 600, tracking 0.08em (eyebrows / labels).
   static TextStyle get xs => _hanken(
         weight: 600,
         size: 13,
         height: 1.3,
-        letterSpacingEm: 0.12,
+        letterSpacingEm: 0.08,
       );
 
   // --- Palette-F aliases → five-size tokens ---

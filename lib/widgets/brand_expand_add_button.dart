@@ -18,8 +18,9 @@ import '../utils/layout_utils.dart';
 /// Na dotyku (brak hover): pierwsze tapnięcie tylko pokazuje napis,
 /// drugie — odpala akcję. Samo kliknięcie w spoczynku NIE otwiera flow.
 class BrandExpandAddButton extends StatefulWidget {
-  static const double diameter = 48;
-  static const double _labelPadLeft = 18;
+  /// Lekko mniejszy od dawnego 48 (v7 polish).
+  static const double diameter = 42;
+  static const double _labelPadLeft = 16;
   static const double _labelPadRight = 8;
 
   final String label;
@@ -54,9 +55,10 @@ class BrandExpandAddButton extends StatefulWidget {
     if (isExpandedBreakpoint(context)) {
       return BrandTokens.space8;
     }
+    // Solidny dolny pasek (v7): wysokość bara + safe + mały odstęp.
     final safe =
         MediaQueryData.fromView(View.of(context)).viewPadding.bottom;
-    return 72 + AppSpace.navMargin + safe;
+    return BrandTokens.tabHeight + safe + BrandTokens.space8;
   }
 
   static double listBottomPadding(BuildContext context) {
@@ -93,7 +95,9 @@ class BrandExpandAddButton extends StatefulWidget {
 class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
   bool _hover = false;
   bool _sticky = false;
+  bool _hoverReady = false;
   Timer? _stickyTimer;
+  Timer? _hoverReadyTimer;
 
   bool get _expanded => _hover || _sticky;
 
@@ -106,12 +110,25 @@ class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Po wejściu w zakładkę kursor często już stoi nad FAB — bez grace
+    // od razu rozwija „Dodaj”. Ignoruj hover przez chwilę po mount.
+    _hoverReadyTimer = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() => _hoverReady = true);
+    });
+  }
+
+  @override
   void dispose() {
     _stickyTimer?.cancel();
+    _hoverReadyTimer?.cancel();
     super.dispose();
   }
 
   void _setHover(bool value) {
+    if (!_hoverReady && value) return;
     if (_hover == value) return;
     setState(() => _hover = value);
     if (value) {
@@ -238,12 +255,12 @@ class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
                                 color: BrandTokens.onBrand,
                                 fontWeight: FontWeight.w700,
                                 height: 1,
-                                fontSize: 22,
+                                fontSize: 20,
                               ),
                             )
                           : Icon(
                               widget.icon,
-                              size: 22,
+                              size: 20,
                               color: BrandTokens.onBrand,
                             ),
                     ),

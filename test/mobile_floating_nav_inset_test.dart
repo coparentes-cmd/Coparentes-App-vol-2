@@ -1,13 +1,11 @@
-import 'package:coparentes/theme/app_tokens.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
 import 'package:coparentes/widgets/parent_tab_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Layout / scroll clearance under the floating phone nav.
-/// (Significantly different from cookie isolation tests.)
+/// Layout / scroll clearance under the solid phone nav (v7).
 void main() {
-  testWidgets('floating nav capsule height stays compact (not Material 80+)',
+  testWidgets('solid nav bar height stays compact (not Material 80+)',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -38,7 +36,7 @@ void main() {
 
     final shellSize = tester.getSize(find.byType(FloatingBottomNavShell));
     expect(FloatingBottomNavShell.barHeight, 56);
-    expect(shellSize.height, lessThan(90));
+    expect(shellSize.height, lessThan(100));
     expect(shellSize.height, greaterThanOrEqualTo(56));
   });
 
@@ -61,12 +59,10 @@ void main() {
       ),
     );
 
-    final expectedMin =
-        FloatingBottomNavShell.barHeight + AppSpace.navMargin + 34;
-    expect(inset, greaterThanOrEqualTo(expectedMin));
-    // Old formula was 80 + 14 + safe + 28 ≈ 156; keep new budget tighter.
-    expect(inset, lessThan(130));
-    expect(inset, lessThan(80 + AppSpace.navMargin + 34 + 28));
+    // v7 solid bar: bar + safe + 10 (no side margin).
+    final expected = FloatingBottomNavShell.barHeight + 34 + 10;
+    expect(inset, expected);
+    expect(inset, lessThan(120));
   });
 
   testWidgets('composeBottomClearance drops to 0 while keyboard is open',
@@ -111,7 +107,7 @@ void main() {
     );
     expect(
       withoutKeyboard,
-      FloatingBottomNavShell.barHeight + AppSpace.navMargin + 34 + 10,
+      FloatingBottomNavShell.barHeight + 34 + 10,
     );
   });
 

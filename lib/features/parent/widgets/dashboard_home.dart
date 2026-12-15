@@ -191,8 +191,8 @@ class _DashboardHomeState extends State<DashboardHome> {
                                     ),
                                     const BrandLogoTile(
                                       tileColor: logoTileColor,
-                                      size: 36,
-                                      padding: 5,
+                                      size: 40,
+                                      padding: 4,
                                       radius: 0,
                                     ),
                                     const Spacer(),
@@ -223,7 +223,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                                         child: Icon(
                                           Icons.settings_outlined,
                                           color: heroFg,
-                                          size: 24,
+                                          size: 28,
                                         ),
                                       ),
                                     ),
@@ -254,9 +254,10 @@ class _DashboardHomeState extends State<DashboardHome> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: kBrandHeaderTitleToLineGap),
+                        const SizedBox(height: BrandTokens.space8),
+                        // v7: coral 22×11 + line 3 px (turkus gdy „u Ciebie”, teal gdy u drugiego).
                         SizedBox(
-                          height: kBrandHeaderLineBlockHeight,
+                          height: 11,
                           child: Stack(
                             children: [
                               Positioned(

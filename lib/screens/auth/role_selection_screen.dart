@@ -16,6 +16,7 @@ import '../../theme/brand_tokens.dart';
 import '../../utils/client_platform.dart';
 import '../../utils/password_normalization.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/brand_segmented_control.dart';
 import '../../widgets/brand_widgets.dart';
 import '../../widgets/language_flag.dart';
 import '../../widgets/mobile_onboarding_chrome.dart';
@@ -245,48 +246,30 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                         _mode == _AuthMode.join ||
                                         _mode == _AuthMode.joinChild) ...[
                                       const SizedBox(height: 14),
-                                      Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: BrandTokens.creamLight,
-                                          borderRadius:
-                                              BrandTokens.buttonBorderRadius,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: _RoleChoiceChip(
-                                                label: context.tr('Dorosły'),
-                                                selected: _audience ==
-                                                    _Audience.adult,
-                                                onTap: () => setState(() {
-                                                  _audience = _Audience.adult;
-                                                  if (_mode ==
-                                                      _AuthMode.joinChild) {
-                                                    _mode = _AuthMode.join;
-                                                  }
-                                                  _childJoinPreview = null;
-                                                }),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: _RoleChoiceChip(
-                                                label: context.tr('Dziecko'),
-                                                selected: _audience ==
-                                                    _Audience.child,
-                                                onTap: () => setState(() {
-                                                  _audience = _Audience.child;
-                                                  if (_mode ==
-                                                      _AuthMode.join) {
-                                                    _mode =
-                                                        _AuthMode.joinChild;
-                                                  }
-                                                  _childJoinPreview = null;
-                                                }),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                      BrandSegmentedControl(
+                                        selectedIndex:
+                                            _audience == _Audience.child
+                                                ? 1
+                                                : 0,
+                                        labels: [
+                                          context.tr('Dorosły'),
+                                          context.tr('Dziecko'),
+                                        ],
+                                        onChanged: (i) => setState(() {
+                                          if (i == 0) {
+                                            _audience = _Audience.adult;
+                                            if (_mode ==
+                                                _AuthMode.joinChild) {
+                                              _mode = _AuthMode.join;
+                                            }
+                                          } else {
+                                            _audience = _Audience.child;
+                                            if (_mode == _AuthMode.join) {
+                                              _mode = _AuthMode.joinChild;
+                                            }
+                                          }
+                                          _childJoinPreview = null;
+                                        }),
                                       ),
                                     ],
                                     const SizedBox(height: 16),

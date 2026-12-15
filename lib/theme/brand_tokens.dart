@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 abstract final class BrandTokens {
   // --- Core Teal palette (book §3.1 / §3.5) ---
 
-  /// `--bg` (trial — near-white `#FCFDFE`)
-  static const Color bg = Color(0xFFFCFDFE);
+  /// `--bg` (v7 mock — warm paper `#F9F5EF`)
+  static const Color bg = Color(0xFFF9F5EF);
 
   /// `--card` (Variant A — zwykłe karty = muślin)
   static const Color card = Color(0xFFF5EEE4);
@@ -25,8 +25,14 @@ abstract final class BrandTokens {
   /// `--brand`
   static const Color brand = Color(0xFF115A51);
 
+  /// Primary button drop shadow (v7 — `#0B3F39`).
+  static const Color buttonShadow = Color(0xFF0B3F39);
+
+  /// Event / health dot in calendar (v7 — `#D12B07`).
+  static const Color eventDot = Color(0xFFD12B07);
+
   /// `--on-brand` (= `--bg`)
-  static const Color onBrand = Color(0xFFFCFDFE);
+  static const Color onBrand = Color(0xFFF9F5EF);
 
   /// `--on-brand-2`
   static const Color onBrand2 = Color(0xFF91E4E1);
@@ -62,17 +68,16 @@ abstract final class BrandTokens {
   static const Color parentBSoft = Color(0xFFD7F7F3);
 
   /// Wypełnienie dnia rodzica A w kalendarzu (siatka, legenda, tydzień).
-  /// Jasny odcień marki na tle; ink 9.6:1, kontrast A/B 1.36:1.
-  static const Color calendarFillA = Color(0xFFBCD5D0);
+  /// v7: brzoskwinia (stałe Mama/parentA — bez mapowania „Ty”).
+  static const Color calendarFillA = Color(0xFFFED2BF);
 
-  /// Wypełnienie dnia rodzica B w kalendarzu — bardzo jasny turkus;
-  /// ink 13.1:1, odcieniem odróżnia się od tła [bg].
-  static const Color calendarFillB = Color(0xFFDFF5F3);
+  /// Wypełnienie dnia rodzica B w kalendarzu — jasny turkus (v7).
+  static const Color calendarFillB = Color(0xFF91E4E1);
 
   // --- Dark ground (§3.2) ---
 
   static const Color darkGround = Color(0xFF115A51);
-  static const Color darkText = Color(0xFFFCFDFE);
+  static const Color darkText = Color(0xFFF9F5EF);
   static const Color darkText2 = Color(0xFF91E4E1);
   static const Color darkLine = Color(0xFF115A51);
 

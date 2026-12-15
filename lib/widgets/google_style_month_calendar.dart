@@ -59,7 +59,8 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
   final ValueChanged<DateTime>? onDayTap;
   final ValueChanged<CalendarEvent>? onEventDoubleTap;
   final ValueChanged<DateTime> onMonthChanged;
-  final VoidCallback onTodayPressed;
+  /// Null = ukryj przycisk „Dziś” (v7 — wybór dnia w siatce).
+  final VoidCallback? onTodayPressed;
 
   /// Opcjonalna legenda (Mama/Tata) w rzędzie z przyciskiem „Dziś”.
   final Widget? legend;
@@ -78,7 +79,7 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
     this.onDayTap,
     this.onEventDoubleTap,
     required this.onMonthChanged,
-    required this.onTodayPressed,
+    this.onTodayPressed,
   });
 
   @override
@@ -299,8 +300,8 @@ class _MonthGrid extends StatelessWidget {
               isOutside: true,
             ),
           ),
-          calendarStyle: CalendarStyle(
-            // Kafelki z odstępem 3 px zamiast linii siatki (plansza F-v3).
+          calendarStyle: const CalendarStyle(
+            // Linie siatki rysuje border komórki (ink) — bez dodatkowego gapu.
             cellMargin: EdgeInsets.zero,
             cellPadding: EdgeInsets.zero,
             tablePadding: EdgeInsets.zero,
@@ -338,6 +339,7 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CalendarPeriodNavRow(
+      fontSize: 24,
       label: _formatMonthYear(context, focusedDay),
       previousTooltip: context.tr('Poprzedni miesiąc'),
       nextTooltip: context.tr('Następny miesiąc'),
@@ -417,132 +419,163 @@ class _DayCell extends StatelessWidget {
       child: GestureDetector(
         onTap: _handleDayTap,
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.all(1.5),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: _cellBackground(),
-              border: isSelected
-                  ? Border.all(color: BrandTokens.brand, width: 2)
-                  : isToday
-                      ? Border.all(color: BrandTokens.ink, width: 1.5)
-                      : null,
-            ),
-            child: Opacity(
-              opacity: isOutside ? 0.4 : 1,
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [
+            // Stała siatka 0.5 — bez zmiany rozmiaru przy zaznaczeniu.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: _cellBackground(),
+                border: const Border(
+                  right: BorderSide(
+                    color: BrandTokens.ink,
+                    width: 0.5,
+                  ),
+                  bottom: BorderSide(
+                    color: BrandTokens.ink,
+                    width: 0.5,
+                  ),
+                ),
+              ),
               child: LayoutBuilder(
                 builder: (context, cellConstraints) {
-                  // Tight rows (tests / short viewports): day number only —
-                  // a Column+Expanded overflows when max height ≈ 16px.
                   final compact = cellConstraints.maxHeight < 32;
-                  final dayHeader = Align(
-                    alignment: Alignment.topLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _DayNumber(
-                            day: day.day,
-                            isToday: isToday,
-                            isOutside: isOutside,
-                          ),
-                          if (isException)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 2),
-                              child: Icon(
-                                Icons.star,
-                                size: 10,
-                                color: isOutside
-                                    ? BrandTokens.muted
-                                    : BrandTokens.warn,
-                              ),
-                            ),
-                          if (hasPending)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 2),
-                              child: Container(
-                                width: 6,
-                                height: 6,
-                                color: isOutside
-                                    ? BrandTokens.muted
-                                    : BrandTokens.warn,
-                              ),
-                            ),
-                        ],
+                  final showEventDot =
+                      sortedEvents.isNotEmpty && maxVisibleEvents == 0;
+                  final dayHeader = Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _DayNumber(
+                        day: day.day,
+                        isToday: isToday,
+                        isOutside: isOutside,
                       ),
-                    ),
-                  );
-                  if (compact) {
-                    return Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: dayHeader,
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        dayHeader,
-                        Expanded(
-                          child: ClipRect(
-                            child: ListView(
-                              padding: EdgeInsets.zero,
-                              physics: const NeverScrollableScrollPhysics(),
-                              children: [
-                                if (tagLabel != null)
-                                  _EventTag(label: tagLabel)
-                                else ...[
-                                  ...visibleEvents.map(
-                                    (event) => _EventChip(
-                                      event: event,
-                                      onDoubleTap: onEventDoubleTap == null
-                                          ? null
-                                          : () => onEventDoubleTap!(event),
-                                    ),
-                                  ),
-                                  if (hiddenCount > 0)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: 2,
-                                        top: 1,
-                                      ),
-                                      child: Text(
-                                        '+$hiddenCount',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: BrandText.tag.copyWith(
-                                          color: isOutside
-                                              ? BrandTokens.muted
-                                              : BrandTokens.ink,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ],
+                      if (showEventDot)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: ExcludeSemantics(
+                            child: SizedBox(
+                              width: 6,
+                              height: 6,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: BrandTokens.eventDot,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
                             ),
                           ),
                         ),
+                      if (isException)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Icon(
+                            Icons.star,
+                            size: 10,
+                            color: isOutside
+                                ? BrandTokens.muted
+                                : BrandTokens.warn,
+                          ),
+                        ),
+                    ],
+                  );
+                  if (compact) {
+                    return Center(child: dayHeader);
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        dayHeader,
+                        if (maxVisibleEvents > 0)
+                          Expanded(
+                            child: ClipRect(
+                              child: ListView(
+                                padding: EdgeInsets.zero,
+                                physics: const NeverScrollableScrollPhysics(),
+                                children: [
+                                  if (tagLabel != null)
+                                    _EventTag(label: tagLabel)
+                                  else ...[
+                                    ...visibleEvents.map(
+                                      (event) => _EventChip(
+                                        event: event,
+                                        onDoubleTap: onEventDoubleTap == null
+                                            ? null
+                                            : () => onEventDoubleTap!(event),
+                                      ),
+                                    ),
+                                    if (hiddenCount > 0)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 2,
+                                          top: 1,
+                                        ),
+                                        child: Text(
+                                          '+$hiddenCount',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: BrandText.tag.copyWith(
+                                            color: isOutside
+                                                ? BrandTokens.muted
+                                                : BrandTokens.ink,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          )
+                        else if (sortedEvents.isNotEmpty)
+                          const Spacer(),
                       ],
                     ),
                   );
                 },
               ),
             ),
-          ),
+            // Ramka zaznaczenia / dziś — overlay, zero wpływu na layout siatki.
+            if (isSelected || isToday)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: isSelected
+                            ? BrandTokens.brand
+                            : BrandTokens.ink,
+                        width: isSelected ? 2 : 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (hasPending)
+              const Positioned(
+                top: 2,
+                right: 2,
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    width: 8,
+                    height: 8,
+                    child: ColoredBox(color: BrandTokens.accent),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 
   Color _cellBackground() {
-    if (slots.isEmpty) {
+    if (isOutside || slots.isEmpty) {
       return BrandTokens.bg;
     }
     final isParentA = slots.first.custodian == UserRole.parentA;
-    // Parent B day fill = parentB (Variant A); soft kept for other chrome.
     return isParentA ? BrandTokens.calendarFillA : BrandTokens.calendarFillB;
   }
 }
@@ -560,16 +593,29 @@ class _DayNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isOutside ? BrandTokens.muted : BrandTokens.ink;
+    // v7: dziś = pogrubiona cyfra w teal; poza miesiącem = muted.
+    final textColor = isOutside
+        ? BrandTokens.muted
+        : (isToday ? BrandTokens.brand : BrandTokens.ink);
 
-    // Today = bold ink + cell border (above); no dark filled rectangle.
     final style = BrandText.small.copyWith(
       fontSize: 13,
-      fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
+      fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
       color: textColor,
     );
     return Text('$day', style: style);
   }
+}
+
+BoxDecoration _eventChipDecoration({Color fill = BrandTokens.paper}) {
+  return BoxDecoration(
+    color: fill,
+    borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
+    border: Border.all(
+      color: BrandTokens.ink,
+      width: BrandTokens.hairlineWidth,
+    ),
+  );
 }
 
 class _EventTag extends StatelessWidget {
@@ -582,7 +628,7 @@ class _EventTag extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      color: BrandTokens.paper,
+      decoration: _eventChipDecoration(),
       child: Text(
         label,
         maxLines: 1,
@@ -610,7 +656,7 @@ class _EventChip extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 2),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        color: BrandTokens.paper,
+        decoration: _eventChipDecoration(),
         child: Text(
           _label(event),
           maxLines: 1,

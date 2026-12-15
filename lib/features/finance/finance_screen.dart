@@ -18,6 +18,7 @@ import '../../utils/app_browser_back.dart';
 import '../../widgets/animated_forward_arrow.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/brand_expand_add_button.dart';
+import '../../widgets/brand_widgets.dart';
 import '../../widgets/parent_tab_scaffold.dart';
 import '../../widgets/brand_page_header.dart';
 import '../../widgets/google_style_month_calendar.dart'
@@ -35,11 +36,15 @@ class FinanceScreen extends StatefulWidget {
   final String? openExpenseId;
   final int openExpenseRequestId;
 
+  /// Gdy false (IndexedStack), ukryj FAB — inaczej dubluje się z innymi zakładkami.
+  final bool isTabActive;
+
   /// Powrót z zakładki (strzałka w nagłówku), gdy nie ma już panelu do cofnięcia.
   final VoidCallback? onBack;
 
   const FinanceScreen({
     super.key,
+    this.isTabActive = true,
     this.onBack,
     this.openExpenseId,
     this.openExpenseRequestId = 0,
@@ -246,7 +251,8 @@ class FinanceScreenState extends State<FinanceScreen> {
     final meta = toAccept > 0
         ? '$toAccept ${context.tr('do akceptacji')}'
         : context.tr('Wspólne wydatki · rozliczenia');
-    final showAdd = _pane == _FinancePane.overview && !isReadOnly;
+    final showAdd =
+        widget.isTabActive && _pane == _FinancePane.overview && !isReadOnly;
 
     final body = switch (_pane) {
       _FinancePane.overview => _buildOverview(context, finance, isReadOnly),
@@ -256,7 +262,7 @@ class FinanceScreenState extends State<FinanceScreen> {
     };
 
     return ParentTabScaffold(
-      headerColor: BrandTokens.highlight,
+      headerColor: BrandTokens.bg,
       extraTopGap: kBrandPageHeaderTopGap,
       headerHeight: brandPageHeaderHeight(
         context,
@@ -365,7 +371,10 @@ class FinanceScreenState extends State<FinanceScreen> {
           context.tr('Saldo rozliczeń').toUpperCase(),
           style: BrandText.eyebrow.copyWith(color: BrandTokens.ink),
         ),
-        const Divider(height: 24, thickness: 1, color: BrandTokens.brand),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: BrandTokens.space12),
+          child: BrandTriLine(),
+        ),
         Text(
           sentence,
           style: BrandText.hero.copyWith(
@@ -494,8 +503,8 @@ class FinanceScreenState extends State<FinanceScreen> {
           ),
         ],
         const SizedBox(height: BrandTokens.space32),
-        // Przełącznik miesiąca jak w Kalendarzu: ‹ tytuł ›, linia marki nad.
-        const Divider(height: 1, thickness: 1, color: BrandTokens.brand),
+        // Przełącznik miesiąca jak w Kalendarzu: ‹ tytuł ›, trójlinia nad.
+        const BrandTriLine(),
         Padding(
           padding: const EdgeInsets.only(top: BrandTokens.space8),
           child: CalendarPeriodNavRow(
@@ -1266,11 +1275,11 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Jak „Wybrany dzień” w Kalendarzu: linia marki 1 px nad tytułem Newsreader.
+    // Nad tytułem sekcji: zielona / brzoskwiniowa / zielona.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 1, thickness: 1, color: BrandTokens.brand),
+        const BrandTriLine(),
         const SizedBox(height: BrandTokens.space12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,

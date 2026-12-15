@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'dart:async';
 import '../../../providers/app_provider.dart';
 import '../../../providers/offline_sync_provider.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/brand_text.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../config/feature_flags.dart';
@@ -212,6 +211,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
       ),
       CalendarScreen(
         key: _calendarKey,
+        isTabActive: _selectedIndex == 2,
         focusDay: _calendarFocusDay,
         focusRequestId: _calendarFocusRequestId,
         onBack: () {
@@ -223,6 +223,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
       ),
       FinanceScreen(
         key: _financeScreenKey,
+        isTabActive: _selectedIndex == 3,
         onBack: () {
           final previous = _tabHistory.pop() ?? 0;
           setState(() => _selectedIndex = previous);
@@ -231,6 +232,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
         openExpenseRequestId: _openExpenseRequestId,
       ),
       DocumentsScreen(
+        isTabActive: _selectedIndex == 4,
         onBack: () {
           final previous = _tabHistory.pop() ?? 0;
           setState(() => _selectedIndex = previous);
@@ -283,7 +285,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
         label: context.tr('Czat'),
         icon: Icons.chat_bubble_outline,
         activeIcon: Icons.chat_bubble,
-        badge: const _ChatUnreadBadge(size: 10, bordered: true),
+        badge: const _ChatUnreadBadge(size: 8),
       ),
       ParentBottomNavDestination(
         label: context.tr('Kalendarz'),
@@ -386,9 +388,8 @@ class _ParentDashboardState extends State<ParentDashboard> {
 
 class _ChatUnreadBadge extends StatelessWidget {
   final double size;
-  final bool bordered;
 
-  const _ChatUnreadBadge({required this.size, this.bordered = false});
+  const _ChatUnreadBadge({required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -402,18 +403,12 @@ class _ChatUnreadBadge extends StatelessWidget {
         if (unread == 0) {
           return const SizedBox.shrink();
         }
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: AppTheme.errorColor,
-            shape: BoxShape.circle,
-            border: bordered
-                ? Border.all(
-                    color: BrandTokens.darkGround.withValues(alpha: 0.9),
-                    width: 2,
-                  )
-                : null,
+        // v7: koralowy kwadrat 8 px (nie kółko).
+        return ExcludeSemantics(
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: const ColoredBox(color: BrandTokens.accent),
           ),
         );
       },
@@ -432,6 +427,7 @@ class _ChatRailIcon extends StatelessWidget {
           right: -2,
           top: -2,
           child: _ChatUnreadBadge(size: 8),
+          // bordered retired — v7 square uses BrandTokens.accent only
         ),
       ],
     );

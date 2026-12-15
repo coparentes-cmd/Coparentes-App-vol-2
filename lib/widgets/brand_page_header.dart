@@ -5,26 +5,27 @@ import '../theme/brand_text.dart';
 import '../theme/brand_tokens.dart';
 import 'brand_button.dart';
 import 'brand_expand_add_button.dart';
+import 'brand_segmented_control.dart';
 import 'brand_widgets.dart';
 
-/// Odstęp między paskiem statusu a kartą nagłówka (Czat, Kalendarz, …).
-const double kBrandPageHeaderTopGap = BrandTokens.space16;
+/// Odstęp między paskiem statusu a belką nagłówka (Czat, Kalendarz, …).
+const double kBrandPageHeaderTopGap = BrandTokens.space8;
 
-/// Blok linii marki: 3 px `#115A51` + koralowy znacznik 22×11 (bez zmian).
-const double kBrandHeaderLineBlockHeight = 11;
+/// Blok linii marki pod belką: koralowy 16×8 + linia 2 px (v7).
+const double kBrandHeaderLineBlockHeight = 8;
 
 /// Odstęp tytuł → linia (Start + podstrony).
-const double kBrandHeaderTitleToLineGap = 8;
+const double kBrandHeaderTitleToLineGap = 0;
 
 /// Start: odstępy pod linią.
 const double kBrandHeaderLineToMetaGap = 8;
 const double kBrandHeaderBottomPad = 16;
 
-/// Podstrony: ciaśniejszy blok pod zieloną kreską.
+/// Podstrony: ciaśniejszy blok pod kreską.
 const double kBrandTabHeaderLineToMetaGap = 4;
 const double kBrandTabHeaderBottomPad = 8;
 
-/// Tytuł zakładki (Newsreader).
+/// Tytuł zakładki (Newsreader) — tylko dla czytnika; belka wizualna bez nazwy.
 const double kBrandTabHeaderTitleSize = 28;
 const double kBrandTabHeaderTitleLineHeight = 34;
 
@@ -32,9 +33,15 @@ const double kBrandTabHeaderTitleLineHeight = 34;
 const double kBrandTabHeaderMetaSize = 14;
 const double kBrandTabHeaderMetaLineHeight = 20;
 
-/// Komunikat na Start (Newsreader), max 2 linie przy skali 1.0.
-const double kBrandStartHeroSize = 30;
-const double kBrandStartHeroLineHeight = 36;
+/// Komunikat na Start (Newsreader), max 2 linie przy skali 1.0 (v7: 28).
+const double kBrandStartHeroSize = 28;
+const double kBrandStartHeroLineHeight = 28 * 1.15;
+
+/// Wysokość belki z ← + logo (± akcja).
+const double kBrandTabHeaderBarHeight = 52;
+
+/// Logo w belce zakładki (v7: 34).
+const double kBrandTabHeaderLogoSize = 34;
 
 /// Wysokość karty [BrandPageHeader]: treść × skala, nie mniej niż
 /// [kBrandTabHeaderMinHeight].
@@ -49,24 +56,19 @@ double brandPageHeaderHeight(
   bool hasActionAboveRule = false,
   bool hasActionBelowRule = false,
 }) {
-  final _ = (hasEyebrow, hasMeta);
+  final _ = (hasEyebrow, hasMeta, hasBack);
   final scaler = MediaQuery.textScalerOf(context);
-  // Akcje to zwykle BrandExpandAddButton (średnica 48).
   const actionH = BrandExpandAddButton.diameter;
-  // Lupa siedzi w rzędzie z tytułem (max title/action), nie jako osobny blok
-  // nad linią — dzięki temu brzoskwinia ≈ Kalendarz.
-  final titleBlock = hasActionAboveRule
-      ? (scaler.scale(kBrandTabHeaderTitleLineHeight) < actionH
-          ? actionH
-          : scaler.scale(kBrandTabHeaderTitleLineHeight))
-      : scaler.scale(kBrandTabHeaderTitleLineHeight);
+  final barH = hasActionAboveRule
+      ? (kBrandTabHeaderBarHeight < actionH ? actionH : kBrandTabHeaderBarHeight)
+      : kBrandTabHeaderBarHeight;
+  final belowActionH =
+      actionH > kBrandSegmentHeight ? actionH : kBrandSegmentHeight;
   final belowGap = hasActionBelowRule
-      ? kBrandTabHeaderLineToMetaGap + actionH
+      ? kBrandTabHeaderLineToMetaGap + belowActionH
       : kBrandTabHeaderLineToMetaGap +
           scaler.scale(kBrandTabHeaderMetaLineHeight);
-  final content = (hasBack ? BrandTokens.tap : 0) +
-      titleBlock +
-      kBrandHeaderTitleToLineGap +
+  final content = barH +
       kBrandHeaderLineBlockHeight +
       belowGap +
       kBrandTabHeaderBottomPad;
@@ -75,12 +77,11 @@ double brandPageHeaderHeight(
       : content;
 }
 
-/// Brzoskwiniowa karta nagłówka zakładki: opcjonalne ← / tytuł Newsreader /
-/// linia 3 px z koralowym znacznikiem 22×11 / meta.
+/// Belka zakładki v7: ← + logo (nazwa tylko Semantics) / linia 2 px + koral 16×8 /
+/// meta.
 ///
 /// Eyebrow („RODZINA …”) nie jest renderowany.
-/// Opcjonalnie [actionAboveRule] / [actionBelowRule] — akcje po prawej,
-/// tuż nad / pod zieloną linią marki (np. Szukaj / Nowy wątek na Czacie).
+/// Opcjonalnie [actionAboveRule] / [actionBelowRule] — akcje po prawej.
 class BrandPageHeader extends StatelessWidget {
   final String title;
   final String eyebrow;
@@ -110,67 +111,61 @@ class BrandPageHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (onBack != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Semantics(
-                  button: true,
-                  label: context.tr('Wróć'),
-                  child: InkWell(
-                    onTap: onBack,
-                    child: const SizedBox(
-                      width: BrandTokens.tap,
-                      height: BrandTokens.tap,
-                      child: Center(
-                        child: Text(
-                          '←',
-                          style: TextStyle(
-                            fontSize: 22,
-                            color: BrandTokens.ink,
-                            height: 1,
+          SizedBox(
+            height: kBrandTabHeaderBarHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  if (onBack != null)
+                    Semantics(
+                      button: true,
+                      label: context.tr('Wróć'),
+                      child: InkWell(
+                        onTap: onBack,
+                        child: const SizedBox(
+                          width: BrandTokens.tap,
+                          height: BrandTokens.tap,
+                          child: Center(
+                            child: Text(
+                              '←',
+                              style: TextStyle(
+                                fontSize: 22,
+                                color: BrandTokens.ink,
+                                height: 1,
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    )
+                  else
+                    const SizedBox(width: BrandTokens.space8),
+                  ExcludeSemantics(
+                    child: BrandLogoTile(
+                      tileColor: BrandTokens.bg,
+                      size: kBrandTabHeaderLogoSize,
+                      padding: 1,
+                      radius: 0,
                     ),
                   ),
-                ),
+                  // Visible title removed (v7); keep for screen readers.
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      label: title,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                  if (actionAboveRule != null) ...[
+                    const SizedBox(width: 8),
+                    actionAboveRule!,
+                  ],
+                ],
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: BrandText.hero.copyWith(
-                      color: BrandTokens.ink,
-                      fontSize: kBrandTabHeaderTitleSize,
-                      fontWeight: FontWeight.w400,
-                      fontVariations: const [
-                        FontVariation('opsz', kBrandTabHeaderTitleSize),
-                        FontVariation('wght', 400),
-                      ],
-                      height: kBrandTabHeaderTitleLineHeight /
-                          kBrandTabHeaderTitleSize,
-                      letterSpacing: -0.56,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (actionAboveRule != null) ...[
-                  const SizedBox(width: 8),
-                  actionAboveRule!,
-                ],
-              ],
-            ),
           ),
-          const SizedBox(height: kBrandHeaderTitleToLineGap),
-          // Linia marki (3 px) z koralowym znacznikiem 22×11 — bez zmian.
+          // Linia marki (2 px) z koralowym znacznikiem 16×8.
           const SizedBox(
             height: kBrandHeaderLineBlockHeight,
             child: Stack(
@@ -178,9 +173,9 @@ class BrandPageHeader extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: 4,
+                  top: 3,
                   child: SizedBox(
-                    height: 3,
+                    height: 2,
                     child: ColoredBox(color: BrandTokens.lineColor),
                   ),
                 ),
@@ -188,8 +183,8 @@ class BrandPageHeader extends StatelessWidget {
                   left: 0,
                   top: 0,
                   child: SizedBox(
-                    width: 22,
-                    height: 11,
+                    width: 16,
+                    height: 8,
                     child: ColoredBox(color: BrandTokens.accent),
                   ),
                 ),
@@ -199,9 +194,9 @@ class BrandPageHeader extends StatelessWidget {
           const SizedBox(height: kBrandTabHeaderLineToMetaGap),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              actionBelowRule != null ? 12 : 16,
+              actionBelowRule != null ? BrandTokens.gutter : 16,
               0,
-              actionBelowRule != null ? 12 : 16,
+              actionBelowRule != null ? BrandTokens.gutter : 16,
               kBrandTabHeaderBottomPad,
             ),
             child: Row(
@@ -221,9 +216,14 @@ class BrandPageHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   )
-                else
+                else if (actionBelowRule == null)
                   Expanded(child: SizedBox(height: metaLineHeight)),
-                if (actionBelowRule != null) actionBelowRule!,
+                // Bez mety: pełna szerokość (np. switcher + „Zmiana grafiku”).
+                if (actionBelowRule != null)
+                  if (metaText != null)
+                    actionBelowRule!
+                  else
+                    Expanded(child: actionBelowRule!),
               ],
             ),
           ),
