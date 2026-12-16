@@ -68,7 +68,6 @@ class MessageBubbleState extends State<MessageBubble> {
     final bubbleStyle = messageBubbleStyleForRole(
       senderRole,
       isMe: widget.isMe,
-      forChildViewer: app.currentUser?.role == UserRole.child,
     );
     final viewerUserId = app.currentUser?.id;
     final isSystemCard = widget.message.messageType == 'system' ||
@@ -311,6 +310,7 @@ class MessageBubbleState extends State<MessageBubble> {
                                   message: widget.message,
                                   isMe: widget.isMe,
                                   sentAt: widget.message.sentAt,
+                                  onColoredBubble: widget.isMe,
                                 ),
                               ),
                             ],

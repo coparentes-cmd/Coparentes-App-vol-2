@@ -465,6 +465,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     }
 
     final panelCategory = widget.category ?? thread.category;
+    final isChildViewer =
+        context.watch<AppProvider>().currentUser?.role == UserRole.child;
     final panelSubtitle = widget.threadId != null
         ? context.tr(threadListTitle(thread))
         : context.tr(categoryChannelSubtitle(panelCategory));
@@ -477,10 +479,12 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
           );
     final hasSearchFilter =
         widget.messageSearchQuery != null && !widget.messageSearchQuery!.isEmpty;
+    // Child chrome already has the Czat title — hide channel subtitle there.
+    final showPanelSubtitle = widget.threadId == null && !isChildViewer;
 
     return Column(
       children: [
-        if (widget.threadId == null)
+        if (showPanelSubtitle)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(

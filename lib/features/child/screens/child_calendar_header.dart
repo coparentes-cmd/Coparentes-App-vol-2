@@ -39,14 +39,15 @@ class ChildCalendarHeader extends StatelessWidget {
     final toggle = MonthWeekToggle(
       mode: viewMode,
       onChanged: onViewModeChanged,
+      onLightGround: true,
     );
     final legend = Wrap(
       spacing: 16,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _LegendDot(color: BrandTokens.parentA, label: labelA),
-        _LegendDot(color: BrandTokens.parentB, label: labelB),
+        _LegendDot(color: BrandTokens.calendarFillA, label: labelA),
+        _LegendDot(color: BrandTokens.calendarFillB, label: labelB),
       ],
     );
 

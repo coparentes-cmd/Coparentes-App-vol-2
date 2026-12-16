@@ -554,14 +554,19 @@ class _DayCell extends StatelessWidget {
                 ),
               ),
             if (hasPending)
-              const Positioned(
+              Positioned(
                 top: 2,
                 right: 2,
                 child: ExcludeSemantics(
                   child: SizedBox(
                     width: 8,
                     height: 8,
-                    child: ColoredBox(color: BrandTokens.accent),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: BrandTokens.accent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
                 ),
               ),

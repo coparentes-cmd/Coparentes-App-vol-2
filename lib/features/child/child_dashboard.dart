@@ -259,16 +259,13 @@ class _ChildDashboardState extends State<ChildDashboard> {
   }
 
   Widget _buildChatScreen(BuildContext context) {
-    final workspace = context.watch<AppProvider>().currentWorkspace;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ChildDestinationHeader(
           background: ChildStonePalette.chatFill,
           foreground: ChildStonePalette.chatText,
-          eyebrow: ChildParentNames.chatEyebrow(workspace),
           title: context.tr('Czat'),
-          subtitle: context.tr('Piszesz do obojga rodziców naraz.'),
           onBackToStart: _backToStart,
         ),
         Expanded(
@@ -903,25 +900,24 @@ class _ChildDashboardState extends State<ChildDashboard> {
               const Icon(
                 Icons.menu,
                 color: peach,
-                size: 28,
+                size: 22,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BrandTextChild.body.copyWith(
+                  style: BrandTextChild.bodyStrong.copyWith(
                     color: peach,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
                   ),
                 ),
               ),
               const Icon(
                 Icons.expand_more,
                 color: peach,
-                size: 28,
+                size: 22,
               ),
             ],
           ),

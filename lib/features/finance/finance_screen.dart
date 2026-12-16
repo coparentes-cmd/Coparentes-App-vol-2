@@ -242,15 +242,6 @@ class FinanceScreenState extends State<FinanceScreen> {
         : () {
             if (!handleBack()) widget.onBack?.call();
           };
-    // Meta tylko z danych, które już są: liczba wydatków do mojej akceptacji.
-    final toAccept = user == null || _pane != _FinancePane.overview
-        ? 0
-        : finance.expenses
-            .where((e) => finance.canRespondToExpense(e, user.id))
-            .length;
-    final meta = toAccept > 0
-        ? '$toAccept ${context.tr('do akceptacji')}'
-        : context.tr('Wspólne wydatki · rozliczenia');
     final showAdd =
         widget.isTabActive && _pane == _FinancePane.overview && !isReadOnly;
 
@@ -268,12 +259,11 @@ class FinanceScreenState extends State<FinanceScreen> {
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: true,
+        hasMeta: false,
       ),
       header: BrandPageHeader(
         title: title,
         eyebrow: eyebrow,
-        meta: meta,
         onBack: onBack,
       ),
       floatingActionButton: showAdd

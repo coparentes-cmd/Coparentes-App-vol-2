@@ -593,19 +593,10 @@ class MessagingScreenState extends State<MessagingScreen>
     required AppUser? user,
     required Widget body,
   }) {
-    final viewerId = user?.id;
     final isReadOnly = user?.role == UserRole.observer;
-    final unreadCount = viewerId == null
-        ? 0
-        : countUnreadMessagesForViewer(messaging.threads, viewerId);
-    final threadCount = messaging.threads.where(isAllTabThread).length;
     final workspaceName =
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
     final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
-    final meta = context
-        .tr('{n} rozmów · {m} nieprzeczytane')
-        .replaceAll('{n}', '$threadCount')
-        .replaceAll('{m}', '$unreadCount');
     final onBack = widget.onReturnTab;
     final showNewThread = !isReadOnly;
     return ParentTabScaffold(
@@ -613,7 +604,7 @@ class MessagingScreenState extends State<MessagingScreen>
         context,
         hasBack: onBack != null,
         hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: true,
+        hasMeta: false,
         // Lupa stays above the brand line; + is a bottom-right FAB so peach
         // card height matches Kalendarz (no actionBelow slot).
         hasActionAboveRule: true,
@@ -623,7 +614,6 @@ class MessagingScreenState extends State<MessagingScreen>
       header: BrandPageHeader(
         title: context.tr('Czat'),
         eyebrow: eyebrow,
-        meta: meta,
         onBack: onBack,
         actionAboveRule: _buildCornerSearch(context, liftForFab: true),
       ),

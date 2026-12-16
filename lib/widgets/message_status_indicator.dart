@@ -56,11 +56,13 @@ class MessageReceiptFooter extends StatelessWidget {
       );
     }
 
-    // Read = action teal ticks. Sent/delivered = muted ticks.
+    // Read ticks: teal on light bubbles; light on teal (mine) bubbles.
+    final readColor =
+        onColoredBubble ? BrandTokens.onBrand : BrandTokens.action;
     return Icon(
       Icons.done_all,
       size: 14,
-      color: message.isRead ? BrandTokens.action : sentColor,
+      color: message.isRead ? readColor : sentColor,
     );
   }
 

@@ -79,10 +79,15 @@ class _DashboardNavRowState extends State<DashboardNavRow> {
                       Row(
                         children: [
                           if (widget.metaEmphasized) ...[
-                            const SizedBox(
+                            SizedBox(
                               width: 8,
                               height: 8,
-                              child: ColoredBox(color: BrandTokens.accent),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: BrandTokens.accent,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
                             ),
                             const SizedBox(width: BrandTokens.space8),
                           ],

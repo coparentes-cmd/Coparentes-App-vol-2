@@ -176,8 +176,9 @@ BorderRadius imessageBubbleRadius({
   required bool isFirstInGroup,
   required bool isLastInGroup,
 }) {
-  // Stage 10: brand radius 0 (WhatsApp layout kept; iMessage radii removed).
-  return BorderRadius.zero;
+  // Chat bubbles: soft corners (Kinga, Dec 2026). Group flags kept for API.
+  final _ = (isMe, isFirstInGroup, isLastInGroup);
+  return BrandTokens.buttonBorderRadius;
 }
 
 /// Chat canvas background — brand paper/tint.
@@ -226,33 +227,23 @@ MessageBubbleStyle messageBubbleStyleForRole(
     UserRole.parentB => BrandTokens.muted,
     _ => BrandTokens.muted,
   };
-  // Child panel Czat: peach bubbles (Kinga, 3 Dec 2026).
-  if (forChildViewer) {
-    return MessageBubbleStyle(
-      backgroundColor: BrandTokens.highlight,
-      borderColor: Colors.transparent,
-      textColor: BrandTokens.ink,
-      secondaryTextColor: BrandTokens.muted,
-      senderNameColor: senderName,
-      attachmentBackground: BrandTokens.paper,
-      attachmentForeground: BrandTokens.olive,
-    );
-  }
-  // Parent: mine = parentASoft; other = parentB turquoise (Variant A).
+  // Same for parent and child panel: mine = teal + light text;
+  // other = muslin + brand border. [forChildViewer] kept for call-site API.
+  final _ = forChildViewer;
   if (isMe) {
     return MessageBubbleStyle(
-      backgroundColor: BrandTokens.parentASoft,
+      backgroundColor: BrandTokens.brand,
       borderColor: Colors.transparent,
-      textColor: BrandTokens.ink,
-      secondaryTextColor: BrandTokens.muted,
+      textColor: BrandTokens.onBrand,
+      secondaryTextColor: BrandTokens.onBrand.withValues(alpha: 0.78),
       senderNameColor: senderName,
-      attachmentBackground: BrandTokens.paper,
-      attachmentForeground: BrandTokens.olive,
+      attachmentBackground: BrandTokens.bg,
+      attachmentForeground: BrandTokens.ink,
     );
   }
   return MessageBubbleStyle(
-    backgroundColor: BrandTokens.parentB,
-    borderColor: Colors.transparent,
+    backgroundColor: BrandTokens.card,
+    borderColor: BrandTokens.brand,
     textColor: BrandTokens.ink,
     secondaryTextColor: BrandTokens.muted,
     senderNameColor: senderName,

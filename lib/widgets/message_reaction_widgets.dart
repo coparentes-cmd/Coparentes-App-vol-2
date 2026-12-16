@@ -64,7 +64,7 @@ class _ReactionEmojiButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           padding: const EdgeInsets.all(6),
@@ -72,6 +72,7 @@ class _ReactionEmojiButton extends StatelessWidget {
             color: selected
                 ? BrandTokens.action.withValues(alpha: 0.14)
                 : Colors.transparent,
+            borderRadius: BrandTokens.buttonBorderRadius,
           ),
           child: Text(emoji, style: const TextStyle(fontSize: 22)),
         ),
@@ -159,6 +160,7 @@ class _ReactionCountChip extends StatelessWidget {
         color: mine
             ? BrandTokens.action.withValues(alpha: 0.14)
             : BrandTokens.paper,
+        borderRadius: BrandTokens.buttonBorderRadius,
         border: Border.all(
           color: mine ? BrandTokens.action : BrandTokens.hair,
           width: BrandTokens.hairlineWidth,
@@ -191,6 +193,7 @@ class _ReactionCountChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: chip,
       ),
     );

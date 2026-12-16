@@ -121,10 +121,12 @@ class MessageThreadPreview extends StatelessWidget {
                   ),
                   if (_hasUnread) ...[
                     const SizedBox(width: BrandTokens.space8),
-                    Container(
-                      width: 8,
-                      height: 8,
-                      color: BrandTokens.action,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: BrandTokens.action,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: const SizedBox(width: 8, height: 8),
                     ),
                   ],
                 ],

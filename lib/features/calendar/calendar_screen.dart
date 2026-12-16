@@ -308,11 +308,16 @@ class CalendarScreenState extends State<CalendarScreen> {
               label: context.tr('Zmiana grafiku'),
               onPressed: () => _openScheduleWizard(context),
               badge: calendar.hasPendingScheduleApproval
-                  ? const ExcludeSemantics(
+                  ? ExcludeSemantics(
                       child: SizedBox(
                         width: 10,
                         height: 10,
-                        child: ColoredBox(color: BrandTokens.accent),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: BrandTokens.accent,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
                       ),
                     )
                   : null,

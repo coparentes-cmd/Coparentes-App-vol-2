@@ -34,8 +34,8 @@ class ChildDestinationHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          // Tighter than Stage 7b defaults — still readable, less vertical bulk.
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          // Compact header across child tabs (Czat / Plan / Lista / Kalendarz).
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -44,7 +44,7 @@ class ChildDestinationHeader extends StatelessWidget {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     foregroundColor: foreground,
-                    minimumSize: const Size(BrandTokens.tap, 40),
+                    minimumSize: const Size(BrandTokens.tap, 36),
                     padding: EdgeInsets.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     alignment: Alignment.centerLeft,
@@ -52,11 +52,15 @@ class ChildDestinationHeader extends StatelessWidget {
                   onPressed: onBackToStart,
                   child: Text(
                     context.tr('← Start'),
-                    style: BrandTextChild.bodyStrong.copyWith(color: foreground),
+                    style: BrandTextChild.small.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -70,14 +74,13 @@ class ChildDestinationHeader extends StatelessWidget {
                             style: BrandTextChild.eyebrow
                                 .copyWith(color: foreground),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                         ],
                         Text(
                           title,
                           style: TextStyle(
                             fontFamily: BrandText.sans,
-                            // Align with parent tab headers (28), was 34.
-                            fontSize: 28,
+                            fontSize: 22,
                             fontWeight: FontWeight.w700,
                             height: 1.1,
                             color: foreground,
@@ -87,14 +90,15 @@ class ChildDestinationHeader extends StatelessWidget {
                           ),
                         ),
                         if (subtitle != null && subtitle!.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             subtitle!,
-                            style: BrandTextChild.body.copyWith(color: foreground),
+                            style: BrandTextChild.small
+                                .copyWith(color: foreground),
                           ),
                         ],
                         if (belowTitle != null) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           belowTitle!,
                         ],
                       ],

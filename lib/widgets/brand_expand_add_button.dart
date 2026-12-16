@@ -255,12 +255,13 @@ class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
                                 color: BrandTokens.onBrand,
                                 fontWeight: FontWeight.w700,
                                 height: 1,
-                                fontSize: 20,
+                                // Larger glyph; circle diameter stays 42.
+                                fontSize: 28,
                               ),
                             )
                           : Icon(
                               widget.icon,
-                              size: 20,
+                              size: 26,
                               color: BrandTokens.onBrand,
                             ),
                     ),

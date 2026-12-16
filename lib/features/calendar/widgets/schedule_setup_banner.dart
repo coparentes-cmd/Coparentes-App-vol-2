@@ -20,7 +20,7 @@ class ScheduleSetupBanner extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: BrandTokens.parentASoft,
+          color: BrandTokens.card,
           border: Border.all(color: BrandTokens.lineColor),
         ),
         child: Padding(

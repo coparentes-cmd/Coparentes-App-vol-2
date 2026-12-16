@@ -403,12 +403,17 @@ class _ChatUnreadBadge extends StatelessWidget {
         if (unread == 0) {
           return const SizedBox.shrink();
         }
-        // v7: koralowy kwadrat 8 px (nie kółko).
+        // v7: koralowy kwadrat 8 px z miękkimi rogami (nie kółko).
         return ExcludeSemantics(
           child: SizedBox(
             width: size,
             height: size,
-            child: const ColoredBox(color: BrandTokens.accent),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: BrandTokens.accent,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
           ),
         );
       },
