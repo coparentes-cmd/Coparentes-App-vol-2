@@ -59,6 +59,7 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
   final ValueChanged<DateTime>? onDayTap;
   final ValueChanged<CalendarEvent>? onEventDoubleTap;
   final ValueChanged<DateTime> onMonthChanged;
+
   /// Null = ukryj przycisk „Dziś” (v7 — wybór dnia w siatce).
   final VoidCallback? onTodayPressed;
 
@@ -481,7 +482,12 @@ class _DayCell extends StatelessWidget {
                     ],
                   );
                   if (compact) {
-                    return Center(child: dayHeader);
+                    return Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: dayHeader,
+                      ),
+                    );
                   }
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
@@ -544,9 +550,7 @@ class _DayCell extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: isSelected
-                            ? BrandTokens.brand
-                            : BrandTokens.ink,
+                        color: isSelected ? BrandTokens.brand : BrandTokens.ink,
                         width: isSelected ? 2 : 1.5,
                       ),
                     ),

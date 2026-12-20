@@ -18,7 +18,7 @@ class OfflineSyncProvider extends ChangeNotifier {
   final FinanceRepository _financeRepository;
   final DocumentsRepository _documentsRepository;
   final OfflineStore _offlineStore;
-  final Future<void> Function()? _refreshMessaging;
+  final Future<bool> Function()? _refreshMessaging;
   final Future<void> Function()? _refreshFinance;
   final Future<void> Function()? _refreshData;
 
@@ -44,7 +44,7 @@ class OfflineSyncProvider extends ChangeNotifier {
     required FinanceRepository financeRepository,
     required DocumentsRepository documentsRepository,
     required OfflineStore offlineStore,
-    Future<void> Function()? refreshMessaging,
+    Future<bool> Function()? refreshMessaging,
     Future<void> Function()? refreshFinance,
     Future<void> Function()? refreshData,
   })  : _apiClient = apiClient,
@@ -125,14 +125,23 @@ class OfflineSyncProvider extends ChangeNotifier {
     }
 
     _isPollingMessaging = true;
+    final wasOnline = _isOnline;
     try {
-      await _refreshMessaging!.call();
-      _isOnline = true;
-      _lastSyncError = null;
-    } catch (_) {
-      _isOnline = false;
+      final fetched = await _refreshMessaging!.call();
+      if (fetched) {
+        _isOnline = true;
+        _lastSyncError = null;
+      }
+    } catch (error) {
+      // HTTP answers (including 401) mean the API is reachable.
+      if (_apiClient.isNetworkError(error)) {
+        _isOnline = false;
+      }
     } finally {
       _isPollingMessaging = false;
+      if (wasOnline != _isOnline) {
+        notifyListeners();
+      }
     }
   }
 

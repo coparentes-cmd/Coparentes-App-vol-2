@@ -29,12 +29,17 @@ class InlineCategoryChatPanel extends StatefulWidget {
   final bool allowPrivateTags;
   final MessageSearchQuery? messageSearchQuery;
 
+  /// Parent category chats already show the channel subtitle in the back
+  /// header. Keep the panel line only when that header is absent.
+  final bool showChannelSubtitle;
+
   const InlineCategoryChatPanel({
     super.key,
     this.category,
     this.threadId,
     this.allowPrivateTags = false,
     this.messageSearchQuery,
+    this.showChannelSubtitle = true,
   }) : assert(
           (category != null) ^ (threadId != null),
           'Provide either category or threadId',
@@ -199,12 +204,16 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
 
     final userId = context.read<AppProvider>().currentUser?.id;
     _threadId = thread.id;
-    if (userId != null && !appFresh.isDemoMode) {
-      await messagingFresh.markThreadRead(thread.id, viewerUserId: userId);
+    if (userId != null) {
+      await messagingFresh.markThreadRead(
+        thread.id,
+        viewerUserId: userId,
+        localOnly: appFresh.isDemoMode,
+      );
     }
 
     final category = widget.category ?? thread.category;
-    if (isSwapScheduleThread(category)) {
+    if (!appFresh.isDemoMode && isSwapScheduleThread(category)) {
       unawaited(context.read<CalendarProvider>().load(silent: true));
     }
 
@@ -228,10 +237,10 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final messaging = context.read<MessagingProvider>();
     messaging
         .loadThreads(
-          viewerUserId: appProvider.currentUser?.id,
-          notifyEnabled: false,
-          silent: true,
-        )
+      viewerUserId: appProvider.currentUser?.id,
+      notifyEnabled: false,
+      silent: true,
+    )
         .then((_) {
       if (!mounted || widget.category == null) {
         return;
@@ -343,7 +352,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     if (threadId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showTopSnackBar(
-          SnackBar(content: Text(context.tr('Nie udało się otworzyć rozmowy.'))),
+          SnackBar(
+              content: Text(context.tr('Nie udało się otworzyć rozmowy.'))),
         );
       }
       return;
@@ -353,15 +363,15 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final attachments =
         _pendingAttachments.map((item) => item.toApiPayload()).toList();
     final sent = await messaging.sendMessage(
-          threadId: threadId,
-          channelCategory: widget.category,
-          content: content,
-          tone: MessageTone.neutral,
-          attachments: attachments,
-          localOnly: appProvider.isDemoMode,
-          demoSender: appProvider.currentUser,
-          parentUserIds: appProvider.parentMemberIds,
-        );
+      threadId: threadId,
+      channelCategory: widget.category,
+      content: content,
+      tone: MessageTone.neutral,
+      attachments: attachments,
+      localOnly: appProvider.isDemoMode,
+      demoSender: appProvider.currentUser,
+      parentUserIds: appProvider.parentMemberIds,
+    );
     if (!mounted) {
       return;
     }
@@ -392,9 +402,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final isReadOnly = user?.role == UserRole.observer;
     final childPanelChrome = user?.role == UserRole.child;
     final messaging = context.watch<MessagingProvider>();
-    final thread = _threadId == null
-        ? null
-        : messaging.getThreadById(_threadId!);
+    final thread =
+        _threadId == null ? null : messaging.getThreadById(_threadId!);
 
     // Recover if demo hydrate finished after the first failed resolve.
     if (!_initializing &&
@@ -483,10 +492,11 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
             query: widget.messageSearchQuery!,
             tagsByMessageId: messaging.tagsByMessageId,
           );
-    final hasSearchFilter =
-        widget.messageSearchQuery != null && !widget.messageSearchQuery!.isEmpty;
+    final hasSearchFilter = widget.messageSearchQuery != null &&
+        !widget.messageSearchQuery!.isEmpty;
     // Child chrome already has the Czat title — hide channel subtitle there.
-    final showPanelSubtitle = widget.threadId == null && !isChildViewer;
+    final showPanelSubtitle =
+        widget.showChannelSubtitle && widget.threadId == null && !isChildViewer;
 
     return Column(
       children: [
@@ -524,14 +534,16 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                                     ? context.tr('Brak wiadomości w tym wątku')
                                     : context
                                         .tr('Brak wiadomości w „{category}”')
-                                        .replaceAll('{category}', panelCategory),
+                                        .replaceAll(
+                                            '{category}', panelCategory),
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               color: AppTheme.textPrimary,
                             ),
                           ),
                           SizedBox(height: 6),
-                          Text(context.tr('Napisz pierwszą wiadomość poniżej'),
+                          Text(
+                            context.tr('Napisz pierwszą wiadomość poniżej'),
                             style: TextStyle(
                               fontSize: 13,
                               color: AppTheme.textSecondary,
@@ -554,7 +566,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                                 color: AppTheme.textHint.withValues(alpha: 0.7),
                               ),
                               SizedBox(height: 12),
-                              Text(context.tr('Brak wyników'),
+                              Text(
+                                context.tr('Brak wyników'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.textPrimary,
@@ -563,7 +576,10 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                               SizedBox(height: 6),
                               Text(
                                 hasSearchFilter
-                                    ? context.tr('Spróbuj innej frazy lub tagu, np. tag:paragon') : context.tr('Brak wiadomości do wyświetlenia'),
+                                    ? context.tr(
+                                        'Spróbuj innej frazy lub tagu, np. tag:paragon')
+                                    : context
+                                        .tr('Brak wiadomości do wyświetlenia'),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 13,

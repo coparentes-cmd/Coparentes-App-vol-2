@@ -354,7 +354,7 @@ class FinanceScreenState extends State<FinanceScreen> {
         BrandTokens.gutter,
         BrandTokens.space16,
         BrandTokens.gutter,
-        MediaQuery.paddingOf(context).bottom + BrandTokens.space32,
+        BrandExpandAddButton.listBottomPadding(context),
       ),
       children: [
         Text(
@@ -864,7 +864,7 @@ class FinanceScreenState extends State<FinanceScreen> {
                     BrandTokens.gutter,
                     BrandTokens.space8,
                     BrandTokens.gutter,
-                    MediaQuery.paddingOf(context).bottom + BrandTokens.space8,
+                    BrandExpandAddButton.listBottomPadding(context),
                   ),
                   itemCount: list.length,
                   itemBuilder: (context, i) {

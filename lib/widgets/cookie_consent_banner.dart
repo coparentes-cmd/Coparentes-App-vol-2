@@ -34,8 +34,6 @@ class CookieConsentBanner extends StatelessWidget {
     }
 
     final size = MediaQuery.sizeOf(context);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final topInset = MediaQuery.paddingOf(context).top;
 
     // Same card chrome on mobile + desktop (collapsed = settings hidden).
     return Positioned.fill(
@@ -60,8 +58,7 @@ class CookieConsentBanner extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: 560,
-                        maxHeight:
-                            size.height - topInset - bottomInset - 32,
+                        maxHeight: size.height / 3,
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(18),
@@ -109,6 +106,7 @@ class CookieConsentBanner extends StatelessWidget {
                                     14,
                                   ),
                                   child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
@@ -124,7 +122,7 @@ class CookieConsentBanner extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      Expanded(
+                                      Flexible(
                                         child: SingleChildScrollView(
                                           child: Column(
                                             crossAxisAlignment:

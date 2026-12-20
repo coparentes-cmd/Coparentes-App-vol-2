@@ -29,6 +29,7 @@ class MessagingProvider extends ChangeNotifier {
   final Map<String, Set<String>> _knownMessageIds = {};
   String? _pendingNewMessageAlert;
   DateTime? _suppressRemoteLoadUntil;
+
   /// No-op: client E2E decrypt caches are retired.
   void clearDecryptCaches() {
     notifyListeners();
@@ -152,7 +153,8 @@ class MessagingProvider extends ChangeNotifier {
   }) {
     final keysToClear = _reactionsByMessageId.entries
         .where(
-          (entry) => entry.value.any((reaction) => reaction.threadId == threadId),
+          (entry) =>
+              entry.value.any((reaction) => reaction.threadId == threadId),
         )
         .map((entry) => entry.key)
         .toList();
@@ -165,6 +167,7 @@ class MessagingProvider extends ChangeNotifier {
           .add(reaction);
     }
   }
+
   List<MessageThread> get allTabThreads {
     final items = _threads.where(isAllTabThread).toList()
       ..sort((a, b) => b.lastActivity.compareTo(a.lastActivity));
@@ -284,7 +287,11 @@ class MessagingProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> markThreadRead(String threadId, {required String viewerUserId}) async {
+  Future<void> markThreadRead(
+    String threadId, {
+    required String viewerUserId,
+    bool localOnly = false,
+  }) async {
     // Optimistically clear unread so Nieprzeczytane updates immediately and
     // a concurrent poll cannot resurrect stale unread flags.
     final index = _threads.indexWhere((thread) => thread.id == threadId);
@@ -309,6 +316,10 @@ class MessagingProvider extends ChangeNotifier {
       );
       syncKnownMessageIds(_threads, _knownMessageIds);
       notifyListeners();
+    }
+
+    if (localOnly) {
+      return;
     }
 
     suppressRemoteLoad(const Duration(seconds: 2));
@@ -393,7 +404,8 @@ class MessagingProvider extends ChangeNotifier {
             threadId: 'thread_demo_001',
             senderId: 'user_demo_parent_b',
             senderName: 'Marek Kowalski',
-            content: 'Czy mozemy przeniesc angielski z wtorku na srode o 17:00?',
+            content:
+                'Czy mozemy przeniesc angielski z wtorku na srode o 17:00?',
             tone: MessageTone.neutral,
             attachments: const [],
             sentAt: now.subtract(const Duration(hours: 2)),
@@ -416,7 +428,8 @@ class MessagingProvider extends ChangeNotifier {
             threadId: 'thread_demo_002',
             senderId: 'user_demo_parent_a',
             senderName: 'Anna Kowalska',
-            content: 'Potwierdzam wizyte w piatek o 10:30. Dolozylam paragon do finansow.',
+            content:
+                'Potwierdzam wizyte w piatek o 10:30. Dolozylam paragon do finansow.',
             tone: MessageTone.positive,
             attachments: const [],
             sentAt: now.subtract(const Duration(days: 1)),
@@ -517,15 +530,16 @@ class MessagingProvider extends ChangeNotifier {
       final subject =
           DemoCopy.threadSubject(thread.id, languageCode) ?? thread.subject;
       final messages = thread.messages.map((message) {
-        final content =
-            DemoCopy.messageContent(message.id, languageCode) ?? message.content;
+        final content = DemoCopy.messageContent(message.id, languageCode) ??
+            message.content;
         if (content == message.content) {
           return message;
         }
         return message.copyWith(content: content);
       }).toList();
       final messagesChanged = messages.asMap().entries.any(
-            (entry) => entry.value.content != thread.messages[entry.key].content,
+            (entry) =>
+                entry.value.content != thread.messages[entry.key].content,
           );
       if (subject == thread.subject && !messagesChanged) {
         continue;
@@ -714,19 +728,18 @@ class MessagingProvider extends ChangeNotifier {
       if (threadId != sanitized.id) {
         _threads.removeWhere((thread) => thread.id == threadId);
       }
-      final index =
-          _threads.indexWhere((thread) => thread.id == sanitized.id);
+      final index = _threads.indexWhere((thread) => thread.id == sanitized.id);
       if (index >= 0) {
         _threads[index] = sanitized;
       } else {
         _threads.insert(0, sanitized);
       }
 
-      final lastMessage = sanitized.messages.isNotEmpty
-          ? sanitized.messages.last
-          : null;
+      final lastMessage =
+          sanitized.messages.isNotEmpty ? sanitized.messages.last : null;
       if (lastMessage != null &&
-          (lastMessage.id.startsWith('local_msg_') || !lastMessage.isDelivered)) {
+          (lastMessage.id.startsWith('local_msg_') ||
+              !lastMessage.isDelivered)) {
         _error =
             'Wiadomość zapisana tylko na tym urządzeniu. Użyj „Synchronizuj” u góry ekranu.';
       } else {
@@ -838,7 +851,8 @@ class MessagingProvider extends ChangeNotifier {
       hash: 'sha256_demo_${now.microsecondsSinceEpoch}',
     );
 
-    final index = _threads.indexWhere((thread) => thread.id == resolvedThreadId);
+    final index =
+        _threads.indexWhere((thread) => thread.id == resolvedThreadId);
     if (index < 0) {
       _error = 'Nie udało się wysłać wiadomości.';
       notifyListeners();

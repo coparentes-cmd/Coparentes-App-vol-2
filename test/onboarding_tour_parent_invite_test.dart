@@ -136,10 +136,9 @@ void main() {
     },
   );
 
-  test('registerWorkspace gates tour behind kIsWeb', () {
+  test('registerWorkspace does not start the dialog tour', () {
     final src = File('lib/providers/app_provider.dart').readAsStringSync();
-    expect(src.contains('if (kIsWeb)'), isTrue);
-    expect(src.contains('await setOnboardingTourStep(2);'), isTrue);
+    expect(src.contains('await setOnboardingTourStep(2);'), isFalse);
   });
 
   testWidgets(

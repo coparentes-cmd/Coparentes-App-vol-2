@@ -291,52 +291,74 @@ class CalendarScreenState extends State<CalendarScreen> {
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
     final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
     final onBack = widget.onBack == null ? null : () => handleBack();
-    // Switcher + „Zmiana grafiku” w belce pod linią (bez pustego slotu mety).
-    final actionBar = SizedBox(
-      height: kBrandSegmentHeight,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          MonthWeekToggle(
-            mode: _viewMode,
-            onChanged: _setViewMode,
-            onLightGround: true,
-          ),
-          const Spacer(),
-          if (canEdit)
-            BrandPillButton(
-              label: context.tr('Zmiana grafiku'),
-              onPressed: () => _openScheduleWizard(context),
-              badge: calendar.hasPendingScheduleApproval
-                  ? ExcludeSemantics(
-                      child: SizedBox(
-                        width: 10,
-                        height: 10,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: BrandTokens.accent,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
+    // Switcher + „Zmiana grafiku”. Na wąskim ekranie jeden wiersz się nie mieści.
+    final calendarActionsStacked = canEdit &&
+        MediaQuery.sizeOf(context).width < LayoutTokens.sideBySideCalendarMin;
+    final scheduleButton = canEdit
+        ? BrandPillButton(
+            label: context.tr('Zmiana grafiku'),
+            onPressed: () => _openScheduleWizard(context),
+            badge: calendar.hasPendingScheduleApproval
+                ? ExcludeSemantics(
+                    child: SizedBox(
+                      width: 10,
+                      height: 10,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: BrandTokens.accent,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
-                    )
-                  : null,
+                    ),
+                  )
+                : null,
+          )
+        : null;
+    final actionBar = calendarActionsStacked
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MonthWeekToggle(
+                mode: _viewMode,
+                onChanged: _setViewMode,
+                onLightGround: true,
+                width: null,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: scheduleButton,
+              ),
+            ],
+          )
+        : SizedBox(
+            height: brandSegmentHeightFor(context),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                MonthWeekToggle(
+                  mode: _viewMode,
+                  onChanged: _setViewMode,
+                  onLightGround: true,
+                ),
+                const Spacer(),
+                if (scheduleButton != null) scheduleButton,
+              ],
             ),
-        ],
-      ),
-    );
+          );
 
     return ParentTabScaffold(
       headerColor: BrandTokens.bg,
       extraTopGap: 0,
       headerBodyGap: BrandTokens.space4,
       headerHeight: brandPageHeaderHeight(
-        context,
-        hasBack: onBack != null,
-        hasEyebrow: eyebrow.isNotEmpty,
-        hasMeta: false,
-        hasActionBelowRule: true,
-      ),
+            context,
+            hasBack: onBack != null,
+            hasEyebrow: eyebrow.isNotEmpty,
+            hasMeta: false,
+            hasActionBelowRule: true,
+          ) +
+          (calendarActionsStacked ? brandSegmentHeightFor(context) + 8 : 0),
       header: BrandPageHeader(
         title: context.tr('Kalendarz'),
         eyebrow: eyebrow,
@@ -956,4 +978,3 @@ class CalendarScreenState extends State<CalendarScreen> {
         );
   }
 }
-

@@ -24,6 +24,8 @@ class ChildPuzzle extends StatelessWidget {
     required this.bottom,
     required this.left,
     this.size = 180,
+    this.labelDx = 0,
+    this.labelMaxLines = 2,
   });
 
   final String label;
@@ -40,6 +42,12 @@ class ChildPuzzle extends StatelessWidget {
   final PuzzleEdge left;
   /// Outer 1:1 box (body + knobs).
   final double size;
+
+  /// Horizontal shift of the label only. Positive moves the word right.
+  final double labelDx;
+
+  /// Puzzle labels stay on one line when [labelMaxLines] is 1.
+  final int labelMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +81,16 @@ class ChildPuzzle extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: _labelStyle(textColor),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      Transform.translate(
+                        offset: Offset(labelDx, 0),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: _labelStyle(textColor),
+                          maxLines: labelMaxLines,
+                          softWrap: labelMaxLines > 1,
+                          overflow: TextOverflow.visible,
+                        ),
                       ),
                       if (hint.isNotEmpty) ...[
                         const SizedBox(height: 4),

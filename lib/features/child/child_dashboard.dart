@@ -497,6 +497,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
                                 shadowTint: ChildStonePalette.calendarShadow,
                                 textColor: ChildStonePalette.calendarText,
                                 size: piece,
+                                // „Kalendarz” sits left of the piece; nudge right, keep one line.
+                                labelDx: piece * 0.055,
+                                labelMaxLines: 1,
                                 top: PuzzleEdge.blank,
                                 right: PuzzleEdge.blank,
                                 bottom: PuzzleEdge.tab,

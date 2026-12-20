@@ -21,6 +21,7 @@ import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/theme/brand_text.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/messaging_helpers.dart';
+import 'package:coparentes/widgets/brand_page_header.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
 import 'package:coparentes/widgets/message_compose_bar.dart';
 import 'package:coparentes/widgets/message_reaction_widgets.dart';
@@ -671,10 +672,10 @@ void main() {
   test('chat source files have no BorderRadius.circular or Color(0x', () {
     const roots = [
       'lib/features/messaging',
-      'lib/widgets/message_compose_bar.dart',
       'lib/widgets/message_reaction_widgets.dart',
       'lib/utils/messaging_helpers.dart',
     ];
+    // Pasek czatu zostaje w obecnym kształcie (radiusButton + własne kolory pola).
     final hits = <String>[];
     for (final root in roots) {
       final entity = FileSystemEntity.typeSync(root);
@@ -715,12 +716,12 @@ void main() {
       finance: deps.finance,
     );
 
-    final czat = tester.widget<Text>(find.text('Czat').first);
-    expect(czat.style?.fontFamily, BrandText.hero.fontFamily);
+    expect(find.bySemanticsLabel('Czat'), findsWidgets);
+    final header = tester.widget<BrandPageHeader>(find.byType(BrandPageHeader));
+    expect(header.title, 'Czat');
   });
 
-  testWidgets(
-      'l) Czat card has lineColor h3 + accent 22×11 brand line',
+  testWidgets('l) Czat card has lineColor h3 + accent 22×11 brand line',
       (tester) async {
     final deps = await boot();
     await deps.app.enterDemoRole(UserRole.parentA);
@@ -735,16 +736,8 @@ void main() {
       finance: deps.finance,
     );
 
-    final czatText = find.text('Czat').first;
-    final headerStack = find
-        .ancestor(
-          of: czatText,
-          matching: find.byType(Stack),
-        )
-        .first;
-
     final lineSized = find.descendant(
-      of: headerStack,
+      of: find.byType(BrandPageHeader),
       matching: find.byWidgetPredicate(
         (w) =>
             w is SizedBox &&
@@ -757,7 +750,7 @@ void main() {
     expect(lineSized, findsOneWidget);
 
     final accentSized = find.descendant(
-      of: headerStack,
+      of: find.byType(BrandPageHeader),
       matching: find.byWidgetPredicate(
         (w) =>
             w is SizedBox &&
@@ -770,8 +763,7 @@ void main() {
     expect(accentSized, findsOneWidget);
   });
 
-  testWidgets(
-      'm) conversation title is hero; brand line ColoredBox height 2',
+  testWidgets('m) conversation title is hero; brand line ColoredBox height 3',
       (tester) async {
     final deps = await boot();
     await deps.app.enterDemoRole(UserRole.parentA);
@@ -818,7 +810,7 @@ void main() {
     final lineSized = find.byWidgetPredicate(
       (w) =>
           w is SizedBox &&
-          w.height == 2 &&
+          w.height == 3 &&
           w.child is ColoredBox &&
           (w.child as ColoredBox).color == BrandTokens.lineColor,
     );

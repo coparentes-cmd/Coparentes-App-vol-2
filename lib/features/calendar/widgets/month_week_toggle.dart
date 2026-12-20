@@ -15,18 +15,22 @@ class MonthWeekToggle extends StatelessWidget {
   /// Domyślnie false — tekstowy wariant w nagłówku dziecka.
   final bool onLightGround;
 
+  /// Szerokość przełącznika na jasnym tle. Null = wypełnij dostępną szerokość.
+  final double? width;
+
   const MonthWeekToggle({
     super.key,
     required this.mode,
     required this.onChanged,
     this.onLightGround = false,
+    this.width = 216,
   });
 
   @override
   Widget build(BuildContext context) {
     if (onLightGround) {
       return BrandSegmentedControl(
-        width: 216,
+        width: width,
         selectedIndex: mode == CalendarViewMode.week ? 1 : 0,
         labels: [
           context.tr('Miesiąc'),

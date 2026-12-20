@@ -13,7 +13,6 @@ import '../../providers/offline_sync_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
-import '../../utils/client_platform.dart';
 import '../../utils/password_normalization.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/brand_segmented_control.dart';
@@ -25,7 +24,7 @@ import 'join_parent_flow_screen.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
-bool get _isMobileUi => !kIsWeb && isMobileClientPlatform;
+bool get _isMobileUi => true;
 
 /// Stage 6 login shell — brand tokens / typography (presentation only).
 TextStyle _loginSans({

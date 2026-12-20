@@ -285,8 +285,11 @@ class _SelectedDayEventRow extends StatelessWidget {
     }
     final titleCore =
         timeLabel == null ? event.title : '$timeLabel  ${event.title}';
-    final titleText =
-        childLabel == null ? titleCore : '$titleCore · $childLabel';
+    final titleAlreadyNamesChild = childLabel != null &&
+        event.title.toLowerCase().contains(childLabel.toLowerCase());
+    final titleText = childLabel == null || titleAlreadyNamesChild
+        ? titleCore
+        : '$titleCore · $childLabel';
     final canModify = !isReadOnly &&
         userId != null &&
         event.createdBy == userId &&
@@ -304,8 +307,7 @@ class _SelectedDayEventRow extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: eventDateFill,
-                  borderRadius:
-                      BorderRadius.circular(BrandTokens.radiusTile),
+                  borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
                   border: Border.all(
                     color: BrandTokens.ink,
                     width: BrandTokens.hairlineWidth,

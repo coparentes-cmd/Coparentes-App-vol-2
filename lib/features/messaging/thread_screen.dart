@@ -90,6 +90,9 @@ class ThreadScreenState extends State<ThreadScreen> {
 
   void _pollThreadMessages() {
     final appProvider = context.read<AppProvider>();
+    if (appProvider.isDemoMode) {
+      return;
+    }
     context.read<MessagingProvider>().loadThreads(
           viewerUserId: appProvider.currentUser?.id,
           notifyEnabled: false,
@@ -145,10 +148,15 @@ class ThreadScreenState extends State<ThreadScreen> {
     if (userId == null) {
       return;
     }
+    final app = context.read<AppProvider>();
     context.read<MessagingProvider>().markThreadRead(
           widget.threadId,
           viewerUserId: userId,
+          localOnly: app.isDemoMode,
         );
+    if (app.isDemoMode) {
+      return;
+    }
     final thread =
         context.read<MessagingProvider>().getThreadById(widget.threadId);
     if (isSwapScheduleThread(thread?.category)) {
@@ -189,7 +197,8 @@ class ThreadScreenState extends State<ThreadScreen> {
     final user = context.watch<AppProvider>().currentUser;
     final isReadOnly = user?.role == UserRole.observer;
     final childPanelChrome = user?.role == UserRole.child;
-    final thread = context.watch<MessagingProvider>().getThreadById(widget.threadId);
+    final thread =
+        context.watch<MessagingProvider>().getThreadById(widget.threadId);
 
     if (thread == null) {
       return Scaffold(
@@ -220,8 +229,7 @@ class ThreadScreenState extends State<ThreadScreen> {
       });
     }
 
-    final canPopRoute =
-        widget.onBack == null && Navigator.of(context).canPop();
+    final canPopRoute = widget.onBack == null && Navigator.of(context).canPop();
 
     return PopScope(
       canPop: canPopRoute,
@@ -293,8 +301,7 @@ class ThreadScreenState extends State<ThreadScreen> {
                                       : context.tr(
                                           categoryChannelSubtitle(
                                             isCategoryChannel(thread) ||
-                                                    isScheduleChannel(
-                                                        thread) ||
+                                                    isScheduleChannel(thread) ||
                                                     isFamilyChannel(thread)
                                                 ? (thread.category ==
                                                         'Finansowe'
@@ -336,9 +343,9 @@ class ThreadScreenState extends State<ThreadScreen> {
                       ),
                     ),
                     const ChatBrandLine(
-                      lineHeight: 2,
-                      markerWidth: 16,
-                      markerHeight: 8,
+                      lineHeight: 3,
+                      markerWidth: 22,
+                      markerHeight: 11,
                     ),
                   ],
                 ),
@@ -372,26 +379,26 @@ class ThreadScreenState extends State<ThreadScreen> {
               ),
             ),
 
-          // Input area
-          if (!isReadOnly)
-            _hcCountdownActive
-                ? MessageSendCountdownBar(
-                    secondsRemaining: _hcSecondsRemaining,
-                    onCancel: _cancelHcCountdown,
-                    childPanelChrome: childPanelChrome,
-                  )
-                : MessageComposeBar(
-                    controller: _controller,
-                    pendingAttachments: _pendingAttachments,
-                    onPickAttachment: _pickAttachment,
-                    onRemoveAttachment: _removeAttachment,
-                    onSend: _handleSendTap,
-                    sending: _sending,
-                    onChanged: (_) => setState(() {}),
-                    childPanelChrome: childPanelChrome,
-                  ),
-        ],
-      ),
+            // Input area
+            if (!isReadOnly)
+              _hcCountdownActive
+                  ? MessageSendCountdownBar(
+                      secondsRemaining: _hcSecondsRemaining,
+                      onCancel: _cancelHcCountdown,
+                      childPanelChrome: childPanelChrome,
+                    )
+                  : MessageComposeBar(
+                      controller: _controller,
+                      pendingAttachments: _pendingAttachments,
+                      onPickAttachment: _pickAttachment,
+                      onRemoveAttachment: _removeAttachment,
+                      onSend: _handleSendTap,
+                      sending: _sending,
+                      onChanged: (_) => setState(() {}),
+                      childPanelChrome: childPanelChrome,
+                    ),
+          ],
+        ),
       ),
     );
   }
@@ -459,19 +466,18 @@ class ThreadScreenState extends State<ThreadScreen> {
       } else if (isScheduleChannel(existing)) {
         channelCategory = scheduleCategoryChannel;
       } else if (isCategoryChannel(existing)) {
-        channelCategory = existing.category == 'Finansowe'
-            ? 'Finanse'
-            : existing.category;
+        channelCategory =
+            existing.category == 'Finansowe' ? 'Finanse' : existing.category;
       }
     }
     final sent = await messaging.sendMessage(
-          threadId: widget.threadId,
-          content: content,
-          tone: MessageTone.neutral,
-          attachments: attachments,
-          channelCategory: channelCategory,
-          parentUserIds: context.read<AppProvider>().parentMemberIds,
-        );
+      threadId: widget.threadId,
+      content: content,
+      tone: MessageTone.neutral,
+      attachments: attachments,
+      channelCategory: channelCategory,
+      parentUserIds: context.read<AppProvider>().parentMemberIds,
+    );
 
     if (!mounted) {
       return;
@@ -496,7 +502,8 @@ class ThreadScreenState extends State<ThreadScreen> {
   }
 
   void _exportThread(BuildContext context) {
-    final thread = context.read<MessagingProvider>().getThreadById(widget.threadId);
+    final thread =
+        context.read<MessagingProvider>().getThreadById(widget.threadId);
 
     showDialog(
       context: context,
@@ -531,31 +538,34 @@ class ThreadScreenState extends State<ThreadScreen> {
             ),
             onPressed: () async {
               Navigator.pop(context);
-              final thread = context.read<MessagingProvider>().getThreadById(widget.threadId);
+              final thread = context
+                  .read<MessagingProvider>()
+                  .getThreadById(widget.threadId);
               if (thread == null) {
                 return;
               }
 
-              final created = await context.read<ExportsProvider>().createExport(
-                type: ExportType.messages,
-                fromDate: thread.messages.isEmpty
-                    ? DateTime.now()
-                    : thread.messages.first.sentAt,
-                toDate: thread.messages.isEmpty
-                    ? DateTime.now()
-                    : thread.messages.last.sentAt,
-                threadId: thread.id,
-              );
+              final created =
+                  await context.read<ExportsProvider>().createExport(
+                        type: ExportType.messages,
+                        fromDate: thread.messages.isEmpty
+                            ? DateTime.now()
+                            : thread.messages.first.sentAt,
+                        toDate: thread.messages.isEmpty
+                            ? DateTime.now()
+                            : thread.messages.last.sentAt,
+                        threadId: thread.id,
+                      );
 
               if (!context.mounted || created == null) {
                 return;
               }
 
-              final saved =
-                  await context.read<ExportsProvider>().saveExportAsPdf(
+              final saved = await context
+                  .read<ExportsProvider>()
+                  .saveExportAsPdf(
                     created,
-                    languageCode:
-                        Localizations.localeOf(context).languageCode,
+                    languageCode: Localizations.localeOf(context).languageCode,
                   );
 
               if (!context.mounted) {
@@ -569,7 +579,8 @@ class ThreadScreenState extends State<ThreadScreen> {
                     saved
                         ? context.tr('Eksport wątku zapisany jako PDF.')
                         : provider.error ??
-                            context.tr('Eksport utworzony, ale nie udało się zapisać PDF.'),
+                            context.tr(
+                                'Eksport utworzony, ale nie udało się zapisać PDF.'),
                   ),
                   backgroundColor:
                       saved ? AppTheme.successColor : AppTheme.errorColor,

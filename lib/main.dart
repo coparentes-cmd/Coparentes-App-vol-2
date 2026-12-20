@@ -176,8 +176,7 @@ class CoparentesApp extends StatelessWidget {
               initialLocale: localeStore.read(),
               e2eSessionService: e2eSessionService,
             );
-            apiClient.onUnauthorizedSession =
-                appProvider.handleExpiredSession;
+            apiClient.onUnauthorizedSession = appProvider.handleExpiredSession;
             return appProvider;
           },
         ),
@@ -205,44 +204,45 @@ class CoparentesApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) {
             final offlineSync = OfflineSyncProvider(
-            apiClient: apiClient,
-            messagingRepository: messagingRepository,
-            exportRepository: exportRepository,
-            calendarRepository: calendarRepository,
-            financeRepository: financeRepository,
-            documentsRepository: documentsRepository,
-            offlineStore: offlineStore,
-            refreshMessaging: () async {
-              final appProvider = context.read<AppProvider>();
-              if (appProvider.isDemoMode) {
-                return;
-              }
-              await context.read<MessagingProvider>().loadThreads(
-                    viewerUserId: appProvider.currentUser?.id,
-                    notifyEnabled: appProvider.notifyMessages &&
-                        !appProvider.highConflictMode,
-                    silent: true,
-                  );
-            },
-            refreshFinance: () async {
-              final appProvider = context.read<AppProvider>();
-              if (appProvider.isDemoMode) {
-                return;
-              }
-              await context.read<FinanceProvider>().load(silent: true);
-            },
-            refreshData: () async {
-              final appProvider = context.read<AppProvider>();
-              if (appProvider.isDemoMode) {
-                return;
-              }
-              await context.read<ExportsProvider>().loadExports();
-              await context.read<CalendarProvider>().load(silent: true);
-              await context.read<FinanceProvider>().load(silent: true);
-              await context.read<DocumentsProvider>().load(
-                    viewerUserId: appProvider.currentUser?.id,
-                  );
-            },
+              apiClient: apiClient,
+              messagingRepository: messagingRepository,
+              exportRepository: exportRepository,
+              calendarRepository: calendarRepository,
+              financeRepository: financeRepository,
+              documentsRepository: documentsRepository,
+              offlineStore: offlineStore,
+              refreshMessaging: () async {
+                final appProvider = context.read<AppProvider>();
+                if (appProvider.isDemoMode || appProvider.currentUser == null) {
+                  return false;
+                }
+                await context.read<MessagingProvider>().loadThreads(
+                      viewerUserId: appProvider.currentUser?.id,
+                      notifyEnabled: appProvider.notifyMessages &&
+                          !appProvider.highConflictMode,
+                      silent: true,
+                    );
+                return true;
+              },
+              refreshFinance: () async {
+                final appProvider = context.read<AppProvider>();
+                if (appProvider.isDemoMode || appProvider.currentUser == null) {
+                  return;
+                }
+                await context.read<FinanceProvider>().load(silent: true);
+              },
+              refreshData: () async {
+                final appProvider = context.read<AppProvider>();
+                if (appProvider.isDemoMode || appProvider.currentUser == null) {
+                  return;
+                }
+                await context.read<ExportsProvider>().loadExports();
+                await context.read<CalendarProvider>().load(silent: true);
+                await context.read<FinanceProvider>().load(silent: true);
+                await context.read<DocumentsProvider>().load(
+                      viewerUserId: appProvider.currentUser?.id,
+                    );
+              },
             );
             final appProvider = context.read<AppProvider>();
             appProvider.onLoggedOut = offlineSync.pauseAfterLogout;
@@ -377,8 +377,10 @@ class _AppGate extends StatefulWidget {
 class _AppGateState extends State<_AppGate> {
   String? _hydratedUserId;
   bool _e2eCacheBridgeWired = false;
+
   /// Hold branded splash briefly so cold-start rotation is visible.
   bool _bootSplashMinElapsed = false;
+
   /// True after spin has finished front-facing and splash may leave.
   bool _bootSplashSettled = false;
 
@@ -458,8 +460,7 @@ class _AppGateState extends State<_AppGate> {
   @override
   Widget build(BuildContext context) {
     final appProvider = context.watch<AppProvider>();
-    final gateReady =
-        !appProvider.isInitializing && _bootSplashMinElapsed;
+    final gateReady = !appProvider.isInitializing && _bootSplashMinElapsed;
     final showBootSplash = !gateReady || !_bootSplashSettled;
 
     final Widget page = showBootSplash
@@ -579,7 +580,8 @@ class _AppGateState extends State<_AppGate> {
           await offlineProvider.refreshStatus();
           await calendarProvider.load();
           await financeProvider.load();
-          await documentsProvider.load(viewerUserId: appProvider.currentUser?.id);
+          await documentsProvider.load(
+              viewerUserId: appProvider.currentUser?.id);
         }
 
         // F2b: register FCM/sim stub token after session hydrate (mobile only).
@@ -589,7 +591,6 @@ class _AppGateState extends State<_AppGate> {
       }
     });
   }
-
 }
 
 /// Registers OFL texts for bundled brand faces (Newsreader, Hanken Grotesk).
@@ -602,7 +603,8 @@ void _registerBrandFontLicenses() {
     );
     yield LicenseEntryWithLineBreaks(
       const ['HankenGrotesk'],
-      await rootBundle.loadString('assets/fonts/licenses/OFL-HankenGrotesk.txt'),
+      await rootBundle
+          .loadString('assets/fonts/licenses/OFL-HankenGrotesk.txt'),
     );
   });
 }

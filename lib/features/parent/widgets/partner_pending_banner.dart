@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -12,12 +11,11 @@ import '../../../models/models.dart';
 import '../../../providers/app_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/brand_tokens.dart';
-import '../../../utils/client_platform.dart';
 import '../../../widgets/mobile_onboarding_chrome.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
-/// Mobile-only home card while only one adult is in the workspace.
+/// Home card while only one adult is in the workspace.
 class PartnerPendingBanner extends StatefulWidget {
   const PartnerPendingBanner({super.key});
 
@@ -65,10 +63,6 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || !isMobileClientPlatform) {
-      return const SizedBox.shrink();
-    }
-
     final ap = context.watch<AppProvider>();
     final user = ap.currentUser;
     final ws = ap.currentWorkspace;

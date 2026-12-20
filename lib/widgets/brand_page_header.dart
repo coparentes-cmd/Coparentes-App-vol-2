@@ -11,8 +11,8 @@ import 'brand_widgets.dart';
 /// Odstęp między paskiem statusu a belką nagłówka (Czat, Kalendarz, …).
 const double kBrandPageHeaderTopGap = BrandTokens.space8;
 
-/// Blok linii marki pod belką: koralowy 16×8 + linia 2 px (v7).
-const double kBrandHeaderLineBlockHeight = 8;
+/// Blok linii marki pod belką: koralowy 22×11 + linia 3 px (jak Start).
+const double kBrandHeaderLineBlockHeight = 11;
 
 /// Odstęp tytuł → linia (Start + podstrony).
 const double kBrandHeaderTitleToLineGap = 0;
@@ -62,8 +62,8 @@ double brandPageHeaderHeight(
   final barH = hasActionAboveRule
       ? (kBrandTabHeaderBarHeight < actionH ? actionH : kBrandTabHeaderBarHeight)
       : kBrandTabHeaderBarHeight;
-  final belowActionH =
-      actionH > kBrandSegmentHeight ? actionH : kBrandSegmentHeight;
+  final segmentH = brandSegmentHeightFor(context);
+  final belowActionH = actionH > segmentH ? actionH : segmentH;
   final belowGap = hasActionBelowRule
       ? kBrandTabHeaderLineToMetaGap + belowActionH
       : kBrandTabHeaderLineToMetaGap +
@@ -77,7 +77,7 @@ double brandPageHeaderHeight(
       : content;
 }
 
-/// Belka zakładki v7: ← + logo (nazwa tylko Semantics) / linia 2 px + koral 16×8 /
+/// Belka zakładki: ← + logo (nazwa tylko Semantics) / linia 3 px + koral 22×11 /
 /// meta.
 ///
 /// Eyebrow („RODZINA …”) nie jest renderowany.
@@ -165,7 +165,7 @@ class BrandPageHeader extends StatelessWidget {
               ),
             ),
           ),
-          // Linia marki (2 px) z koralowym znacznikiem 16×8.
+          // Linia marki (3 px) z koralowym znacznikiem 22×11 — jak na Starcie.
           const SizedBox(
             height: kBrandHeaderLineBlockHeight,
             child: Stack(
@@ -173,9 +173,9 @@ class BrandPageHeader extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: 3,
+                  top: 4,
                   child: SizedBox(
-                    height: 2,
+                    height: 3,
                     child: ColoredBox(color: BrandTokens.lineColor),
                   ),
                 ),
@@ -183,8 +183,8 @@ class BrandPageHeader extends StatelessWidget {
                   left: 0,
                   top: 0,
                   child: SizedBox(
-                    width: 16,
-                    height: 8,
+                    width: 22,
+                    height: 11,
                     child: ColoredBox(color: BrandTokens.accent),
                   ),
                 ),

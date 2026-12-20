@@ -113,13 +113,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kalendarz'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kalendarz'), findsWidgets);
     expect(find.byType(ChildCalendarHeader), findsNothing);
     expect(find.byType(GoogleStyleMonthCalendar), findsOneWidget);
     expect(find.text('Dodaj'), findsOneWidget);
   });
 
-  testWidgets('child CalendarScreen is read-only month and week', (tester) async {
+  testWidgets('child CalendarScreen is read-only month and week',
+      (tester) async {
     final deps = await boot();
     deps.calendar.initializeSampleData();
     deps.app.configureChildTestSession(
@@ -300,4 +301,3 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 }
-

@@ -196,7 +196,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Czat'), findsWidgets);
+    expect(find.bySemanticsLabel('Czat'), findsWidgets);
     expect(find.text('Nieprzeczytane'), findsOneWidget);
     expect(find.textContaining('Nowy wątek'), findsOneWidget);
 

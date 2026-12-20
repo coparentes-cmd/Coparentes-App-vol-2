@@ -204,8 +204,8 @@ class _OnboardingTourCardState extends State<OnboardingTourCard> {
 
   @override
   Widget build(BuildContext context) {
-    // Mobile uses InvitePartnerScreen / PartnerPendingBanner instead of popups.
-    if (!kIsWeb) {
+    // Same as mobile: InvitePartnerScreen / PartnerPendingBanner, no dialogs.
+    if (kIsWeb || !kIsWeb) {
       return const SizedBox.shrink();
     }
     final ap = context.watch<AppProvider>();

@@ -6,6 +6,12 @@ import '../theme/brand_tokens.dart';
 /// Wspólna wysokość paska akcji kalendarza (switcher + „Zmiana grafiku”).
 const double kBrandSegmentHeight = 36;
 
+/// Przy większej skali tekstu pasek rośnie, żeby etykieta nie była ucięta.
+double brandSegmentHeightFor(BuildContext context) {
+  final scaled = MediaQuery.textScalerOf(context).scale(15) * 1.4 + 12;
+  return scaled < kBrandSegmentHeight ? kBrandSegmentHeight : scaled;
+}
+
 BoxDecoration brandSegmentChrome({required Color fill}) {
   return BoxDecoration(
     color: fill,
@@ -56,7 +62,7 @@ class BrandSegmentedControl extends StatelessWidget {
 
     return SizedBox(
       width: width,
-      height: height,
+      height: brandSegmentHeightFor(context),
       child: DecoratedBox(
         decoration: brandSegmentChrome(fill: BrandTokens.card),
         child: Padding(
@@ -124,7 +130,7 @@ class BrandPillButton extends StatelessWidget {
     const radius = BorderRadius.all(Radius.circular(999));
     // Ten sam fill co track switchera (card) — bg zlewa się z tłem i wygląda na mniejszy.
     final chrome = SizedBox(
-      height: kBrandSegmentHeight,
+      height: brandSegmentHeightFor(context),
       child: DecoratedBox(
         decoration: brandSegmentChrome(fill: BrandTokens.card),
         child: Material(
@@ -137,6 +143,8 @@ class BrandPillButton extends StatelessWidget {
               child: Center(
                 child: Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: _segmentLabelStyle.copyWith(color: BrandTokens.brand),
                 ),
               ),

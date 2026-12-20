@@ -130,6 +130,7 @@ class AppProvider extends ChangeNotifier {
   bool _highConflictMode = false;
   bool _isInitializing = true;
   bool _isDemoMode = false;
+
   /// Post-registration dashboard tour step (1–3), or null when inactive.
   int? _onboardingTourStep;
   String? _authError;
@@ -174,7 +175,8 @@ class AppProvider extends ChangeNotifier {
   /// Opens Stripe Checkout via returned URL (caller launches browser).
   Future<String?> createCheckoutUrl() async {
     if (_billingRepository == null || kIsWeb || !isMobileClientPlatform) {
-      _authError = 'Płatności mobilne są dostępne tylko w aplikacji iOS/Android.';
+      _authError =
+          'Płatności mobilne są dostępne tylko w aplikacji iOS/Android.';
       notifyListeners();
       return null;
     }
@@ -194,7 +196,8 @@ class AppProvider extends ChangeNotifier {
   /// Stripe Customer Portal (manage / cancel). Mobile only.
   Future<String?> createPortalUrl() async {
     if (_billingRepository == null || kIsWeb || !isMobileClientPlatform) {
-      _authError = 'Portal subskrypcji jest dostępny tylko w aplikacji mobilnej.';
+      _authError =
+          'Portal subskrypcji jest dostępny tylko w aplikacji mobilnej.';
       notifyListeners();
       return null;
     }
@@ -210,6 +213,7 @@ class AppProvider extends ChangeNotifier {
       return null;
     }
   }
+
   Workspace? get currentWorkspace => _currentWorkspace;
   bool get highConflictMode => _highConflictMode;
   ThemeMode get themeMode => _themeMode;
@@ -234,6 +238,7 @@ class AppProvider extends ChangeNotifier {
       DemoTime.deactivate();
     }
   }
+
   /// 1–3 while the parent post-registration tour is active; otherwise null.
   int? get onboardingTourStep => _onboardingTourStep;
   String? get authError => _authError;
@@ -254,6 +259,7 @@ class AppProvider extends ChangeNotifier {
   bool get otpLocked => _otpLocked;
   Locale get locale => _locale;
   CountryProfile get countryProfile => _countryProfile;
+
   /// Demo EN always shows EUR (label only; amounts unchanged).
   String get currencyCode =>
       (_isDemoMode && _language == 'en') ? 'EUR' : _countryProfile.currencyCode;
@@ -514,10 +520,7 @@ class AppProvider extends ChangeNotifier {
       _setDemoMode(false);
       _applySession(session);
       await saveParentFamilyRole(isMama ? 'mama' : 'tata');
-      // Web keeps the dialog tour; mobile uses dedicated post-register screens.
-      if (kIsWeb) {
-        await setOnboardingTourStep(2);
-      }
+      // Post-register uses InvitePartnerScreen; no web dialog tour.
       await loadUserConsents();
       AnalyticsService.instance.logEvent('sign_up');
       notifyListeners();
@@ -553,8 +556,7 @@ class AppProvider extends ChangeNotifier {
       return 'dziecko';
     }
     if (user.role == UserRole.parentA || user.role == UserRole.parentB) {
-      final stored =
-          _preferences.getString(parentFamilyRolePrefsKey(user.id));
+      final stored = _preferences.getString(parentFamilyRolePrefsKey(user.id));
       if (stored == 'mama') {
         return 'mama';
       }
@@ -831,6 +833,7 @@ class AppProvider extends ChangeNotifier {
   Future<bool> changePassword({
     required String currentPassword,
     required String newPassword,
+
     /// Kept for call-site stability; client E2E rewrap is no longer used.
     bool replaceOrphanedE2eKeys = false,
   }) async {
@@ -848,10 +851,10 @@ class AppProvider extends ChangeNotifier {
       return true;
     } on ApiException catch (error) {
       // Wrong password is invalid_credentials — do not treat as session expiry.
-      _authError = error.message == 'invalid_credentials' ||
-              error.statusCode == 401
-          ? 'Aktualne hasło jest nieprawidłowe.'
-          : 'Nie udało się zmienić hasła.';
+      _authError =
+          error.message == 'invalid_credentials' || error.statusCode == 401
+              ? 'Aktualne hasło jest nieprawidłowe.'
+              : 'Nie udało się zmienić hasła.';
       notifyListeners();
       return false;
     } catch (_) {
@@ -863,7 +866,7 @@ class AppProvider extends ChangeNotifier {
 
   /// Session cookie/bearer is gone — logout once and stop pollers.
   void handleExpiredSession() {
-    if (_sessionLogoutStarted || _currentUser == null) {
+    if (_sessionLogoutStarted || _currentUser == null || _isDemoMode) {
       return;
     }
     _sessionLogoutStarted = true;
@@ -895,8 +898,7 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } on ApiException catch (error) {
-      if (error.statusCode == 401 ||
-          error.message == 'invalid_credentials') {
+      if (error.statusCode == 401 || error.message == 'invalid_credentials') {
         _authError = 'Nieprawidłowe aktualne hasło.';
       } else {
         _authError =
@@ -948,14 +950,12 @@ class AppProvider extends ChangeNotifier {
       if (error.statusCode == 401 || error.message == 'invalid_password') {
         _authError = 'Nieprawidłowe hasło';
       } else {
-        _authError =
-            'Nie udało się usunąć konta, spróbuj ponownie później';
+        _authError = 'Nie udało się usunąć konta, spróbuj ponownie później';
       }
       notifyListeners();
       return false;
     } catch (_) {
-      _authError =
-          'Nie udało się usunąć konta, spróbuj ponownie później';
+      _authError = 'Nie udało się usunąć konta, spróbuj ponownie później';
       notifyListeners();
       return false;
     }
@@ -970,12 +970,10 @@ class AppProvider extends ChangeNotifier {
       return true;
     } on ApiException catch (error) {
       _authError = switch (error.message) {
-        'otp_email_failed' =>
-          _passwordResetMailHint(error.data) ??
-              'Nie udało się wysłać e-maila z hasłem. Sprawdź folder Spam i spróbuj ponownie.',
-        'email_send_failed' =>
-          _passwordResetMailHint(error.data) ??
-              'Nie udało się wysłać e-maila z hasłem. Sprawdź folder Spam i spróbuj ponownie.',
+        'otp_email_failed' => _passwordResetMailHint(error.data) ??
+            'Nie udało się wysłać e-maila z hasłem. Sprawdź folder Spam i spróbuj ponownie.',
+        'email_send_failed' => _passwordResetMailHint(error.data) ??
+            'Nie udało się wysłać e-maila z hasłem. Sprawdź folder Spam i spróbuj ponownie.',
         'email_not_configured' =>
           'Wysyłka e-mail jest tymczasowo niedostępna. Spróbuj później lub skontaktuj się z supportem.',
         'email_send_timeout' =>
@@ -1003,13 +1001,11 @@ class AppProvider extends ChangeNotifier {
       return true;
     } on ApiException catch (error) {
       _authError = switch (error.message) {
-        'child_not_found' =>
-          'Nie znaleziono konta dziecka w tej przestrzeni.',
-        'forbidden' =>
-          'Tylko rodzice mogą resetować hasło logowania dziecka.',
-        'otp_email_failed' || 'email_send_failed' =>
-          _passwordResetMailHint(error.data) ??
-              'Nie udało się wysłać e-maila z linkiem. Sprawdź folder Spam i spróbuj ponownie.',
+        'child_not_found' => 'Nie znaleziono konta dziecka w tej przestrzeni.',
+        'forbidden' => 'Tylko rodzice mogą resetować hasło logowania dziecka.',
+        'otp_email_failed' || 'email_send_failed' => _passwordResetMailHint(
+                error.data) ??
+            'Nie udało się wysłać e-maila z linkiem. Sprawdź folder Spam i spróbuj ponownie.',
         'email_not_configured' =>
           'Wysyłka e-mail jest tymczasowo niedostępna. Spróbuj później lub skontaktuj się z supportem.',
         'email_send_timeout' =>
@@ -1546,7 +1542,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// F3: start one-time trial on first mobile parent session; never gate web.
-  Future<void> _syncMobileBilling({bool forceEntitlementRefresh = false}) async {
+  Future<void> _syncMobileBilling(
+      {bool forceEntitlementRefresh = false}) async {
     final user = _currentUser;
     if (user == null ||
         _isDemoMode ||
@@ -1748,4 +1745,3 @@ class AppProvider extends ChangeNotifier {
     }
   }
 }
-

@@ -84,7 +84,8 @@ class DashboardUpcomingSection extends StatelessWidget {
           const SizedBox(height: BrandTokens.space12),
           if (items.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: BrandTokens.space16),
+              padding:
+                  const EdgeInsets.symmetric(vertical: BrandTokens.space16),
               child: Text(
                 context.tr('Brak nadchodzących pozycji'),
                 style: BrandText.s.copyWith(color: BrandTokens.muted),
@@ -235,46 +236,47 @@ class _UpcomingRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               ExcludeSemantics(
-                child: SizedBox(
-                  width: 36,
-                  height: 40,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tileColor,
-                      borderRadius:
-                          BorderRadius.circular(BrandTokens.radiusTile),
-                      border: Border.all(
-                        color: BrandTokens.ink,
-                        width: BrandTokens.hairlineWidth,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 40,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tileColor,
+                    borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
+                    border: Border.all(
+                      color: BrandTokens.ink,
+                      width: BrandTokens.hairlineWidth,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${local.day}',
+                        style: BrandText.hero.copyWith(
+                          color: BrandTokens.ink,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w400,
+                          fontVariations: const [
+                            FontVariation('opsz', 17),
+                            FontVariation('wght', 400),
+                          ],
+                          height: 1.0,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${local.day}',
-                          style: BrandText.hero.copyWith(
-                            color: BrandTokens.ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w400,
-                            fontVariations: const [
-                              FontVariation('opsz', 17),
-                              FontVariation('wght', 400),
-                            ],
-                            height: 1.0,
-                          ),
+                      Text(
+                        mon,
+                        style: BrandText.xs.copyWith(
+                          color: BrandTokens.ink,
+                          fontSize: 10,
+                          letterSpacing: 0.06 * 10,
+                          height: 1.0,
                         ),
-                        Text(
-                          mon,
-                          style: BrandText.xs.copyWith(
-                            color: BrandTokens.ink,
-                            fontSize: 10,
-                            letterSpacing: 0.06 * 10,
-                            height: 1.0,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
