@@ -352,6 +352,10 @@ class _ParentDashboardState extends State<ParentDashboard> {
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: _navigateToTab,
                     backgroundColor: BrandTokens.paper,
+                    // Material 3 paints secondaryContainer behind the active
+                    // icon. That token falls back to olive (= ink), so the
+                    // selected menu icon sits on a near-black pill.
+                    useIndicator: false,
                     selectedIconTheme: const IconThemeData(
                       color: BrandTokens.brand,
                     ),

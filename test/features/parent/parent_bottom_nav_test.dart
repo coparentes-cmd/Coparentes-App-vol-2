@@ -125,6 +125,33 @@ void main() {
 
     offlineSync.dispose();
   });
+
+  testWidgets('wide parent rail shows icons without a filled indicator',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final offlineSync = await _pumpParentDashboard(tester);
+
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(rail.useIndicator, isFalse);
+    expect(find.byType(NavigationRail), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationRail),
+        matching: find.text('Czat'),
+      ),
+    );
+    await tester.pump();
+    expect(
+      tester.widget<IndexedStack>(find.byType(IndexedStack).first).index,
+      1,
+    );
+
+    offlineSync.dispose();
+  });
 }
 
 Future<OfflineSyncProvider> _pumpParentDashboard(WidgetTester tester) async {
