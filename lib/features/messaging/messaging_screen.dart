@@ -473,18 +473,36 @@ class MessagingScreenState extends State<MessagingScreen>
     MessagingProvider messaging,
     AppUser? user,
   ) {
+    final isReadOnly = user?.role == UserRole.observer;
+    final showNewThread = !isReadOnly && widget.isTabActive;
+    // Scaffold FAB is endFloat on the whole chat. In two-pane that corner is
+    // the compose bar, so the + sits on top of Wyślij. Keep + on the list.
     return _buildChatListScaffold(
       context: context,
       messaging: messaging,
       user: user,
+      showFab: false,
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             width: 360,
-            child: _wrapListCard(
-              context: context,
-              child: _buildListBody(context, messaging, user),
+            child: Stack(
+              children: [
+                _wrapListCard(
+                  context: context,
+                  child: _buildListBody(context, messaging, user),
+                ),
+                if (showNewThread)
+                  Positioned(
+                    right: 16,
+                    bottom: BrandExpandAddButton.overlayBottom(context),
+                    child: BrandExpandAddButton(
+                      label: context.tr('Nowy wątek'),
+                      onPressed: () => _newThread(context),
+                    ),
+                  ),
+              ],
             ),
           ),
           Expanded(child: _buildDetailPane(context, user)),
@@ -594,13 +612,14 @@ class MessagingScreenState extends State<MessagingScreen>
     required MessagingProvider messaging,
     required AppUser? user,
     required Widget body,
+    bool showFab = true,
   }) {
     final isReadOnly = user?.role == UserRole.observer;
     final workspaceName =
         context.watch<AppProvider>().currentWorkspace?.name.trim() ?? '';
     final eyebrow = workspaceName.isEmpty ? '' : workspaceName.toUpperCase();
     final onBack = widget.onReturnTab;
-    final showNewThread = !isReadOnly;
+    final showNewThread = showFab && !isReadOnly;
     return ParentTabScaffold(
       headerHeight: brandPageHeaderHeight(
         context,

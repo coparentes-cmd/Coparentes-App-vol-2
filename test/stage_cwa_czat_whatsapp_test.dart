@@ -21,6 +21,7 @@ import 'package:coparentes/theme/app_theme.dart';
 import 'package:coparentes/theme/brand_text.dart';
 import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/messaging_helpers.dart';
+import 'package:coparentes/widgets/brand_expand_add_button.dart';
 import 'package:coparentes/widgets/brand_page_header.dart';
 import 'package:coparentes/widgets/floating_bottom_nav_shell.dart';
 import 'package:coparentes/widgets/message_compose_bar.dart';
@@ -338,6 +339,40 @@ void main() {
       expect(tester.getRect(search).top, lessThan(size.height * 0.5));
       expect(tester.getRect(search).right, greaterThan(size.width * 0.7));
     }
+  });
+
+  testWidgets(
+      'two-pane chat keeps Wyślij clear of the Nowy wątek button',
+      (tester) async {
+    final deps = await boot();
+    await deps.app.enterDemoRole(UserRole.parentA);
+    deps.messaging.initializeSampleData();
+    deps.calendar.initializeSampleData();
+
+    await pumpMessaging(
+      tester,
+      app: deps.app,
+      calendar: deps.calendar,
+      messaging: deps.messaging,
+      finance: deps.finance,
+      size: const Size(1280, 800),
+    );
+
+    await tester.tap(find.text('Różne'));
+    await tester.pumpAndSettle();
+
+    final send = find.byKey(const Key('message_compose_send'));
+    final add = find.ancestor(
+      of: find.text('Nowy wątek'),
+      matching: find.byType(BrandExpandAddButton),
+    );
+    expect(send, findsOneWidget);
+    expect(add, findsOneWidget);
+
+    final sendRect = tester.getRect(send);
+    final addRect = tester.getRect(add);
+    expect(sendRect.overlaps(addRect), isFalse);
+    expect(addRect.right, lessThan(sendRect.left));
   });
 
   testWidgets('sender name only on family channel bubbles', (tester) async {
