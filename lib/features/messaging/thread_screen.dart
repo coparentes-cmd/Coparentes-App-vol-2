@@ -524,6 +524,11 @@ class ThreadScreenState extends State<ThreadScreen> {
             child: Text(context.tr('Anuluj')),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
+              ),
+            ),
             onPressed: () async {
               Navigator.pop(context);
               final thread = context.read<MessagingProvider>().getThreadById(widget.threadId);

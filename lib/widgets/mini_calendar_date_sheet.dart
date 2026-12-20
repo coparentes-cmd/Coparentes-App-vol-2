@@ -372,6 +372,11 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
+                    ),
                     child: Text(context.tr('Anuluj')),
                   ),
                   const Spacer(),
@@ -383,7 +388,7 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                           widget.accentColor.withValues(alpha: 0.35),
                       disabledForegroundColor: Colors.white70,
                       minimumSize: const Size(120, 40),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
                     child: Text(context.tr('Zatwierdź')),
                   ),

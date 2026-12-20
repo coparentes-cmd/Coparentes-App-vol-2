@@ -260,6 +260,11 @@ class _ExportJobCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 14),
                 label: Text(
                   context.tr('Pobierz PDF'),
@@ -491,7 +496,7 @@ class _ExportConfigSheetState extends State<_ExportConfigSheet> {
                   backgroundColor: BrandTokens.action,
                   foregroundColor: BrandTokens.actionFg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BrandTokens.buttonBorderRadius,
                   ),
                 ),
                 icon: _isGenerating

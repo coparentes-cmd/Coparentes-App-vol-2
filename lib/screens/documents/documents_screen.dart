@@ -748,6 +748,11 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () => _pickFile(DocumentCaptureSource.camera),
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
+                    ),
                     icon: const Icon(Icons.camera_alt),
                     label: Text(context.tr('Zrób zdjęcie aparatem')),
                   ),
@@ -757,6 +762,11 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => _pickFile(DocumentCaptureSource.file),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
+                    ),
                     icon: const Icon(Icons.attach_file),
                     label: Text(context.tr('Dodaj plik')),
                   ),
@@ -814,6 +824,11 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                 onPressed: _isSaving
                     ? null
                     : () => setState(() => _pendingFile = null),
+                style: TextButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 icon: const Icon(Icons.refresh),
                 label: Text(context.tr('Wybierz inny plik')),
               ),
@@ -875,6 +890,11 @@ class _AddDocumentSheetState extends State<_AddDocumentSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
+                  style: ElevatedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
+                  ),
                   child: _isSaving
                       ? SizedBox(
                           width: 20,

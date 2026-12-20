@@ -744,6 +744,11 @@ class CalendarScreenState extends State<CalendarScreen> {
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               child: Text(context.tr('Kontynuuj')),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
 class EditProfileSheet extends StatefulWidget {
@@ -90,7 +91,7 @@ class EditProfileSheetState extends State<EditProfileSheet> {
                       );
                     },
               style: ElevatedButton.styleFrom(backgroundColor: widget.color,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _submitting
                   ? SizedBox(

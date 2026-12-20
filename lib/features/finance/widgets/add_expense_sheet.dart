@@ -443,7 +443,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.actionFg,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BrandTokens.buttonBorderRadius,
                     ),
                   ),
                   child: Text(context.tr('Zapisz wydatek')),
@@ -642,7 +642,7 @@ class _ReceiptOcrDropZone extends StatelessWidget {
                     backgroundColor: BrandTokens.action,
                     foregroundColor: BrandTokens.actionFg,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BrandTokens.buttonBorderRadius,
                     ),
                   ),
                   child: Text(context.tr('Zrób zdjęcie aparatem')),
@@ -658,7 +658,7 @@ class _ReceiptOcrDropZone extends StatelessWidget {
                     foregroundColor: BrandTokens.olive,
                     side: const BorderSide(color: BrandTokens.olive),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BrandTokens.buttonBorderRadius,
                     ),
                   ),
                   child: Text(context.tr('Wybierz z galerii')),

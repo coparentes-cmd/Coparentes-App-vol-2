@@ -213,6 +213,11 @@ class _ChildOnboardingSheetState extends State<ChildOnboardingSheet> {
                             _showForm = true;
                             _lastAdded = null;
                           }),
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
+                  ),
                   icon: const Icon(Icons.add),
                   label: Text(context.tr('Dodaj kolejne dziecko')),
                 ),
@@ -296,6 +301,11 @@ class _ChildOnboardingSheetState extends State<ChildOnboardingSheet> {
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: _submitting ? null : _finish,
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(
                   children.isEmpty
                       ? context.tr('Pomiń na razie')

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 import 'package:coparentes/utils/password_normalization.dart';
 
@@ -124,7 +125,7 @@ class DeleteAccountSheetState extends State<DeleteAccountSheet> {
               style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor,
                 disabledBackgroundColor:
                     AppTheme.errorColor.withValues(alpha: 0.4),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _submitting
                   ? const SizedBox(
@@ -146,6 +147,11 @@ class DeleteAccountSheetState extends State<DeleteAccountSheet> {
             width: double.infinity,
             child: TextButton(
               onPressed: _submitting ? null : () => Navigator.pop(context),
+              style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               child: Text(context.tr('Anuluj')),
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:coparentes/l10n/app_strings.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/theme/app_theme.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
 import 'package:coparentes/utils/app_snackbar.dart';
 
 class SetupPinSheet extends StatefulWidget {
@@ -120,7 +121,7 @@ class SetupPinSheetState extends State<SetupPinSheet> {
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
               style: ElevatedButton.styleFrom(backgroundColor: widget.color,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: Text(
                 _saving ? 'Zapisywanie…' : context.tr('Zapisz PIN'),

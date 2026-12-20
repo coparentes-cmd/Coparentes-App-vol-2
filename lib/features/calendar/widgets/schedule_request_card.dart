@@ -6,6 +6,7 @@ import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
 import '../../../../providers/calendar_provider.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../utils/calendar_date_utils.dart';
 import '../../../../widgets/common_widgets.dart';
 import '../../../../widgets/parent_tab_scaffold.dart';
@@ -96,7 +97,7 @@ class ScheduleRequestCard extends StatelessWidget {
                         onPressed: onAccept,
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.successColor,
                           minimumSize: const Size.fromHeight(40),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
                         child: Text(context.tr('Akceptuj'), style: TextStyle(fontSize: 13)),
                       ),
@@ -106,7 +107,7 @@ class ScheduleRequestCard extends StatelessWidget {
                         style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
                           minimumSize: const Size.fromHeight(40),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
                         child: Text(context.tr('Odrzuć'), style: TextStyle(fontSize: 13)),
                       ),

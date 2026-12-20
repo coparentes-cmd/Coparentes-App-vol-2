@@ -79,6 +79,11 @@ class RecoveryCodeSheet extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _copy(context),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               icon: const Icon(Icons.copy_outlined, size: 18),
               label: Text(context.tr('Kopiuj')),
             ),
@@ -89,7 +94,7 @@ class RecoveryCodeSheet extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(backgroundColor: color,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: Text(
                 context.tr('Zamknij'),

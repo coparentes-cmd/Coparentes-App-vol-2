@@ -123,7 +123,7 @@ class DisputeExpenseSheetState extends State<DisputeExpenseSheet> {
                 backgroundColor: BrandTokens.action,
                 foregroundColor: BrandTokens.actionFg,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BrandTokens.buttonBorderRadius,
                 ),
               ),
               child: _submitting

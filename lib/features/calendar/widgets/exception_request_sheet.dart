@@ -6,6 +6,7 @@ import '../../../../models/models.dart';
 import '../../../../providers/app_provider.dart';
 import '../../../../providers/calendar_provider.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/brand_tokens.dart';
 import '../../../../utils/calendar_date_utils.dart';
 import '../../../../widgets/common_widgets.dart';
 import '../../../../widgets/parent_tab_scaffold.dart';
@@ -140,6 +141,11 @@ class ExceptionRequestSheetState extends State<ExceptionRequestSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               child: Text(_isSubmitting ? context.tr('Wysyłam...') : context.tr('Wyślij do akceptacji')),
             ),
           ),

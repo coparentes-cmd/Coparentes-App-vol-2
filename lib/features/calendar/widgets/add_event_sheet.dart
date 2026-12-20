@@ -416,7 +416,7 @@ class AddEventSheetState extends State<AddEventSheet> {
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _isSubmitting
                   ? const SizedBox(

@@ -10,6 +10,7 @@ import '../../../providers/app_provider.dart';
 import '../../../services/e2e_crypto_service.dart';
 import '../../../services/e2e_session_service.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/password_normalization.dart';
 import '../../../utils/app_snackbar.dart';
 
@@ -549,7 +550,7 @@ class _E2eUnlockSheetState extends State<_E2eUnlockSheet> {
               onPressed: canSubmit ? _submit : null,
               style: ElevatedButton.styleFrom(backgroundColor: color,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
               child: _submitting
                   ? const SizedBox(
@@ -573,6 +574,11 @@ class _E2eUnlockSheetState extends State<_E2eUnlockSheet> {
           ),
           TextButton(
             onPressed: _submitting ? null : () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
+              ),
+            ),
             child: Text(context.tr('Anuluj')),
           ),
         ],

@@ -89,6 +89,11 @@ class NewThreadSheetState extends State<NewThreadSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _creating ? null : _createThread,
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               child: _creating
                   ? SizedBox(
                       width: 18,

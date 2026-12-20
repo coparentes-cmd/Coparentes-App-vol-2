@@ -307,11 +307,21 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
             children: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(context.tr('Anuluj')),
               ),
               const Spacer(),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context, _tags),
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(context.tr('Zastosuj')),
               ),
             ],

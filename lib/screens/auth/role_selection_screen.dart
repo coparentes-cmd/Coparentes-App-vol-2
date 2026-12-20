@@ -2145,7 +2145,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
           onPressed: _sending ? null : _send,
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
             foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
           child: _sending
               ? const SizedBox(
