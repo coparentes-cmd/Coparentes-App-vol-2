@@ -748,6 +748,15 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                       Text(context.tr('W dniu')),
                       const Spacer(),
                       TextButton(
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BrandTokens.nestedButtonBorderRadius(
+                              outerRadius: BrandTokens.radiusButton,
+                              border: 1,
+                              padding: 12,
+                            ),
+                          ),
+                        ),
                         onPressed: _customEndRule == _CustomEndRule.onDate
                             ? () => _openSingleDatePicker(
                                   title: context.tr('Data końca'),

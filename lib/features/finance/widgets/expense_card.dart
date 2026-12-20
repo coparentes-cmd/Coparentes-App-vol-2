@@ -314,6 +314,14 @@ class ExpenseCardState extends State<ExpenseCard> {
                     context.tr('Zobacz paragon'),
                     style: const TextStyle(fontSize: 12),
                   ),
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: 24,
+                        padding: 16,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -364,7 +372,10 @@ class ExpenseCardState extends State<ExpenseCard> {
                         side: const BorderSide(color: AppTheme.errorColor),
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BrandTokens.buttonBorderRadius,
+                          borderRadius: BrandTokens.nestedButtonBorderRadius(
+                            outerRadius: 24,
+                            padding: 16,
+                          ),
                         ),
                       ),
                     ),
@@ -381,7 +392,10 @@ class ExpenseCardState extends State<ExpenseCard> {
                         backgroundColor: AppTheme.successColor,
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BrandTokens.buttonBorderRadius,
+                          borderRadius: BrandTokens.nestedButtonBorderRadius(
+                            outerRadius: 24,
+                            padding: 16,
+                          ),
                         ),
                       ),
                     ),
@@ -408,7 +422,10 @@ class ExpenseCardState extends State<ExpenseCard> {
                     foregroundColor: AppTheme.textSecondary,
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BrandTokens.buttonBorderRadius,
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: 24,
+                        padding: 16,
+                      ),
                     ),
                   ),
                 ),

@@ -159,7 +159,15 @@ class _PrivacyConsentsSectionState extends State<PrivacyConsentsSection> {
               ),
             ),
             SizedBox(height: 12),
-            TextButton(onPressed: _loadConsents, child: Text(context.tr('Spróbuj ponownie'))),
+            TextButton(
+              onPressed: _loadConsents,
+              style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
+              child: Text(context.tr('Spróbuj ponownie')),
+            ),
           ],
         ),
       );

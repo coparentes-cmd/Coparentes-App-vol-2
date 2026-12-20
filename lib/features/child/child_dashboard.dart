@@ -299,7 +299,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             },
             style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
               foregroundColor: BrandTokens.actionFg,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
             child: Text(context.tr('Tak, zmień')),
           ),
@@ -761,6 +761,9 @@ class _ChildDashboardState extends State<ChildDashboard> {
                             foregroundColor: BrandTokens.acqua,
                             minimumSize:
                                 const Size(BrandTokens.tap, BrandTokens.tap),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BrandTokens.buttonBorderRadius,
+                            ),
                           ),
                           child: Text(
                             context.tr('Dodaj'),
@@ -1019,7 +1022,7 @@ class _ChildDashboardState extends State<ChildDashboard> {
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(backgroundColor: BrandTokens.error,
               foregroundColor: BrandTokens.onBrand,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
             child: Text(context.tr('Usuń')),
           ),
@@ -1369,7 +1372,7 @@ class _ChildTextPromptDialogState extends State<_ChildTextPromptDialog> {
             onPressed: _submit,
             style: FilledButton.styleFrom(backgroundColor: widget.confirmBackground,
               foregroundColor: widget.confirmForeground,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
             child: Text(widget.confirmLabel),
           )
@@ -1377,7 +1380,7 @@ class _ChildTextPromptDialogState extends State<_ChildTextPromptDialog> {
             onPressed: _submit,
             style: ElevatedButton.styleFrom(backgroundColor: widget.confirmBackground,
               foregroundColor: widget.confirmForeground,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
             child: Text(widget.confirmLabel),
           );

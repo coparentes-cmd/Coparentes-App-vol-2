@@ -491,7 +491,7 @@ class _ExportConfigSheetState extends State<_ExportConfigSheet> {
                   backgroundColor: BrandTokens.action,
                   foregroundColor: BrandTokens.actionFg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BrandTokens.buttonBorderRadius,
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 icon: _isGenerating
@@ -816,13 +816,16 @@ class _PeriodChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? BrandTokens.action : BrandTokens.paper,
+      borderRadius: BrandTokens.buttonBorderRadius,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
+              borderRadius: BrandTokens.buttonBorderRadius,
               border: Border.all(
                 color: selected ? BrandTokens.action : BrandTokens.hair,
               ),

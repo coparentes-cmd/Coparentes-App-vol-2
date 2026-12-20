@@ -275,7 +275,7 @@ class _ChildOnboardingSheetState extends State<ChildOnboardingSheet> {
                           },
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
               ),
                     child: _submitting
                         ? const SizedBox(
@@ -373,11 +373,29 @@ class _ChildInviteCard extends StatelessWidget {
                   onPressed: onCopy,
                   icon: const Icon(Icons.copy, size: 16),
                   label: Text(context.tr('Kopiuj')),
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: 16,
+                        border: 1,
+                        padding: 14,
+                      ),
+                    ),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: onSend,
                   icon: const Icon(Icons.send_outlined, size: 16),
                   label: Text(context.tr('Wyślij')),
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: 16,
+                        border: 1,
+                        padding: 14,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

@@ -312,7 +312,10 @@ class _OnboardingTourDialog extends StatelessWidget {
                               foregroundColor: bannerColor,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BrandTokens.buttonBorderRadius,
+                                borderRadius: BrandTokens.nestedButtonBorderRadius(
+                                  outerRadius: BrandTokens.radiusButton,
+                                  padding: 22,
+                                ),
                               ),
                               textStyle: const TextStyle(
                                 fontSize: 16,

@@ -67,6 +67,11 @@ class SectionHeader extends StatelessWidget {
           if (actionLabel != null)
             TextButton(
               onPressed: onAction,
+              style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.buttonBorderRadius,
+                ),
+              ),
               child: Text(
                 actionLabel!,
                 style: const TextStyle(
@@ -496,6 +501,11 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: onAction,
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(actionLabel!),
               ),
             ],

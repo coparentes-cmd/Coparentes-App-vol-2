@@ -27,6 +27,7 @@ class MessageTagChip extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: BrandTokens.paper,
+        borderRadius: BrandTokens.buttonBorderRadius,
         border: Border.all(
           color: BrandTokens.hair,
           width: BrandTokens.hairlineWidth,
@@ -50,6 +51,7 @@ class MessageTagChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BrandTokens.buttonBorderRadius,
         child: chip,
       ),
     );

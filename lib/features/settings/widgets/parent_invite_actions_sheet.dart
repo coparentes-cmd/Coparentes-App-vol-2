@@ -77,8 +77,10 @@ class ParentInviteActionsSheet extends StatelessWidget {
                     foregroundColor: BrandTokens.olive,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BrandTokens.buttonBorderRadius,
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                            outerRadius: BrandTokens.radiusButton,
+                            padding: 20,
+                          ),
                     ),
                   ),
                   icon: const Icon(Icons.copy_outlined),
@@ -100,8 +102,10 @@ class ParentInviteActionsSheet extends StatelessWidget {
                     foregroundColor: BrandTokens.actionFg,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BrandTokens.buttonBorderRadius,
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                            outerRadius: BrandTokens.radiusButton,
+                            padding: 20,
+                          ),
                     ),
                   ),
                   icon: const Icon(Icons.email_outlined),

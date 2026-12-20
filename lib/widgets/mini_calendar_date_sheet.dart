@@ -383,7 +383,7 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                           widget.accentColor.withValues(alpha: 0.35),
                       disabledForegroundColor: Colors.white70,
                       minimumSize: const Size(120, 40),
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
                     child: Text(context.tr('Zatwierdź')),
                   ),

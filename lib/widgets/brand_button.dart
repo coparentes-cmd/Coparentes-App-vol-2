@@ -71,11 +71,23 @@ abstract final class BrandButtonStyles {
         }
         return Colors.transparent;
       }),
-      backgroundBuilder: (context, states, child) => _BrandButtonLayer(
-        variant: variant,
-        states: states,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      backgroundBuilder: (context, states, child) {
+        final shape = base.shape?.resolve(states);
+        final BorderRadius radius;
+        if (shape is RoundedRectangleBorder) {
+          radius = shape.borderRadius.resolve(Directionality.of(context));
+        } else if (shape is StadiumBorder) {
+          radius = BorderRadius.circular(999);
+        } else {
+          radius = BorderRadius.circular(BrandButtonScope.radiusOf(context));
+        }
+        return _BrandButtonLayer(
+          variant: variant,
+          states: states,
+          radius: radius,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 
@@ -135,11 +147,13 @@ abstract final class BrandButtonStyles {
 class _BrandButtonLayer extends StatefulWidget {
   final BrandButtonVariant variant;
   final Set<WidgetState> states;
+  final BorderRadius radius;
   final Widget child;
 
   const _BrandButtonLayer({
     required this.variant,
     required this.states,
+    required this.radius,
     required this.child,
   });
 
@@ -168,8 +182,8 @@ class _BrandButtonLayerState extends State<_BrandButtonLayer> {
     final raised = BrandButtonStyles._raised(variant);
     final primary = variant == BrandButtonVariant.primary;
 
-    // Match [BrandButtonStyles.surface]: 0 only under ListRow scope.
-    final radius = BorderRadius.circular(BrandButtonScope.radiusOf(context));
+    // Clip to the button's own shape (nested formula / ListRow zero).
+    final radius = widget.radius;
     return ClipRRect(
       borderRadius: radius,
       child: Stack(

@@ -167,6 +167,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: _submitting ? null : widget.onDone,
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
+                  ),
                   child: Text(context.tr('Wróć do logowania')),
                 ),
               ),

@@ -153,6 +153,13 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
                     onPressed: () => _setCollapsed(ws.id, true),
                     style: TextButton.styleFrom(
                       foregroundColor: BrandTokens.action,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.nestedButtonBorderRadius(
+                          outerRadius: BrandTokens.radiusButton,
+                          border: BrandTokens.lineWidth,
+                          padding: 16,
+                        ),
+                      ),
                     ),
                     child: Text(context.tr('Zwiń')),
                   ),
@@ -175,7 +182,18 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
                             ),
                           );
                         },
-                        style: MobileOnboarding.outlineButton(),
+                        style: MobileOnboarding.outlineButton().copyWith(
+                          shape: WidgetStatePropertyAll(
+                            RoundedRectangleBorder(
+                              borderRadius:
+                                  BrandTokens.nestedButtonBorderRadius(
+                                outerRadius: BrandTokens.radiusButton,
+                                border: BrandTokens.lineWidth,
+                                padding: 16,
+                              ),
+                            ),
+                          ),
+                        ),
                         child: Text(context.tr('Kopiuj')),
                       ),
                     ),
@@ -205,7 +223,18 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
                                 .catchError((_) => false),
                           );
                         },
-                        style: MobileOnboarding.primaryButton(),
+                        style: MobileOnboarding.primaryButton().copyWith(
+                          shape: WidgetStatePropertyAll(
+                            RoundedRectangleBorder(
+                              borderRadius:
+                                  BrandTokens.nestedButtonBorderRadius(
+                                outerRadius: BrandTokens.radiusButton,
+                                border: BrandTokens.lineWidth,
+                                padding: 16,
+                              ),
+                            ),
+                          ),
+                        ),
                         child: Text(context.tr('Wyślij')),
                       ),
                     ),

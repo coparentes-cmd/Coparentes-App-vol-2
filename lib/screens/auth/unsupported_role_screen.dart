@@ -53,6 +53,11 @@ class UnsupportedRoleScreen extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () => context.read<AppProvider>().logout(),
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.buttonBorderRadius,
+                        ),
+                      ),
                       child: Text(context.tr('Wyloguj')),
                     ),
                   ),

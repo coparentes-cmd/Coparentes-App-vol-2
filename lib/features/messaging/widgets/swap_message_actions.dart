@@ -13,6 +13,7 @@ class SwapMessageActions extends StatelessWidget {
   final bool autofocus;
   final VoidCallback onAccept;
   final VoidCallback onReject;
+  final BorderRadius borderRadius;
 
   const SwapMessageActions({
     super.key,
@@ -22,6 +23,9 @@ class SwapMessageActions extends StatelessWidget {
     this.autofocus = false,
     required this.onAccept,
     required this.onReject,
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(BrandTokens.radiusButton),
+    ),
   });
 
   @override
@@ -42,7 +46,7 @@ class SwapMessageActions extends StatelessWidget {
                 backgroundColor: BrandTokens.action,
                 foregroundColor: BrandTokens.actionFg,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BrandTokens.buttonBorderRadius,
+                  borderRadius: borderRadius,
                 ),
                 textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
               ),
@@ -68,7 +72,7 @@ class SwapMessageActions extends StatelessWidget {
                 foregroundColor: BrandTokens.olive,
                 side: const BorderSide(color: BrandTokens.olive),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BrandTokens.buttonBorderRadius,
+                  borderRadius: borderRadius,
                 ),
                 textStyle: BrandText.s.copyWith(fontWeight: FontWeight.w600),
               ),

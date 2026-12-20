@@ -382,6 +382,11 @@ class CalendarScreenState extends State<CalendarScreen> {
             actions: [
               TextButton(
                 onPressed: () => context.read<CalendarProvider>().load(),
+                style: TextButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(context.tr('Odśwież')),
               ),
             ],

@@ -217,52 +217,64 @@ class MessageBubbleState extends State<MessageBubble> {
                             if (widget.message.content.isNotEmpty)
                               const SizedBox(height: 8),
                             ...widget.message.attachments.map(
-                              (att) => Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: InkWell(
-                                  onTap: _downloadingAttachment
-                                      ? null
-                                      : () => _downloadAttachment(att),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: bubbleStyle.attachmentBackground,
-                                      border: Border.all(
-                                        color: BrandTokens.hair,
-                                        width: BrandTokens.hairlineWidth,
+                              (att) {
+                                final attachmentRadius =
+                                    BrandTokens.nestedButtonBorderRadius(
+                                  outerRadius: BrandTokens.radiusButton,
+                                  border: widget.isMe
+                                      ? 0
+                                      : BrandTokens.lineWidth,
+                                  padding: 10,
+                                );
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: InkWell(
+                                    onTap: _downloadingAttachment
+                                        ? null
+                                        : () => _downloadAttachment(att),
+                                    borderRadius: attachmentRadius,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: bubbleStyle.attachmentBackground,
+                                        borderRadius: attachmentRadius,
+                                        border: Border.all(
+                                          color: BrandTokens.hair,
+                                          width: BrandTokens.hairlineWidth,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            _downloadingAttachment
+                                                ? Icons.hourglass_top
+                                                : Icons.attach_file,
+                                            size: 14,
+                                            color: bubbleStyle
+                                                .attachmentForeground,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              '${att.name} (${formatAttachmentSize(att.sizeBytes)})',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: bubbleStyle
+                                                    .attachmentForeground,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          _downloadingAttachment
-                                              ? Icons.hourglass_top
-                                              : Icons.attach_file,
-                                          size: 14,
-                                          color:
-                                              bubbleStyle.attachmentForeground,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            '${att.name} (${formatAttachmentSize(att.sizeBytes)})',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: bubbleStyle
-                                                  .attachmentForeground,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                             ),
                           ],
                           const SizedBox(height: 2),
@@ -474,6 +486,7 @@ class MessageBubbleState extends State<MessageBubble> {
                 alignEnd: false,
                 isLoading: _respondingToSwap,
                 autofocus: widget.keyboardAcceptAutofocus,
+                borderRadius: BorderRadius.zero,
                 onAccept: () => _respondToSwap(swap, SwapStatus.accepted),
                 onReject: () => _respondToSwap(swap, SwapStatus.rejected),
               ),
@@ -484,6 +497,7 @@ class MessageBubbleState extends State<MessageBubble> {
                 alignEnd: false,
                 isLoading: _respondingToSchedule,
                 autofocus: widget.keyboardAcceptAutofocus,
+                borderRadius: BorderRadius.zero,
                 onAccept: () => _respondToSchedule(schedule!, approve: true),
                 onReject: () => _respondToSchedule(schedule!, approve: false),
               ),
@@ -494,6 +508,7 @@ class MessageBubbleState extends State<MessageBubble> {
                 alignEnd: false,
                 isLoading: _respondingToException,
                 autofocus: widget.keyboardAcceptAutofocus,
+                borderRadius: BorderRadius.zero,
                 onAccept: () => _respondToException(exception!, approve: true),
                 onReject: () => _respondToException(exception!, approve: false),
               ),

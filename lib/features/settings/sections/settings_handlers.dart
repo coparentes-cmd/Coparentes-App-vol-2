@@ -146,7 +146,7 @@ class _RenameWorkspaceDialogState extends State<_RenameWorkspaceDialog> {
         ElevatedButton(
           onPressed: () => Navigator.pop(context, _controller.text.trim()),
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Zapisz'),
@@ -290,7 +290,7 @@ class _EditChildDialogState extends State<_EditChildDialog> {
             );
           },
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Zapisz'),
@@ -466,7 +466,7 @@ void showRodoExportDialog(BuildContext context) {
             );
           },
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Wyślij e-mail'),
@@ -498,7 +498,7 @@ void showLogoutDialog(BuildContext context) {
             context.read<AppProvider>().logout();
           },
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.olive,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Wyloguj'),
@@ -536,7 +536,7 @@ void showDeleteAccountDialog(BuildContext context) {
             );
           },
           style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Kontynuuj'),

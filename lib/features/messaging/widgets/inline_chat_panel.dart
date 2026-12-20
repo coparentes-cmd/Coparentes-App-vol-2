@@ -11,6 +11,7 @@ import '../../../providers/messaging_provider.dart';
 import '../../../providers/offline_sync_provider.dart';
 import '../../../services/message_attachment_service.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/brand_tokens.dart';
 import '../../../utils/message_tag_search.dart';
 import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
@@ -439,6 +440,11 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                   });
                   unawaited(_ensureThread());
                 },
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
+                ),
                 child: Text(context.tr('Odblokuj')),
               ),
             ],

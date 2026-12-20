@@ -64,7 +64,10 @@ class _ReactionEmojiButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BrandTokens.buttonBorderRadius,
+        borderRadius: BrandTokens.nestedButtonBorderRadius(
+          outerRadius: BrandTokens.radius,
+          padding: 6,
+        ),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           padding: const EdgeInsets.all(6),
@@ -72,7 +75,10 @@ class _ReactionEmojiButton extends StatelessWidget {
             color: selected
                 ? BrandTokens.action.withValues(alpha: 0.14)
                 : Colors.transparent,
-            borderRadius: BrandTokens.buttonBorderRadius,
+            borderRadius: BrandTokens.nestedButtonBorderRadius(
+              outerRadius: BrandTokens.radius,
+              padding: 6,
+            ),
           ),
           child: Text(emoji, style: const TextStyle(fontSize: 22)),
         ),

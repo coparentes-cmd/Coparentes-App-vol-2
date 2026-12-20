@@ -361,13 +361,25 @@ class _CookieButton extends StatelessWidget {
       height: 42,
       child: Material(
         color: bg,
-        borderRadius: BrandTokens.buttonBorderRadius,
+        borderRadius: BrandTokens.nestedButtonBorderRadius(
+          outerRadius: 18,
+          border: 1,
+          padding: 16,
+        ),
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BrandTokens.buttonBorderRadius,
+          borderRadius: BrandTokens.nestedButtonBorderRadius(
+            outerRadius: 18,
+            border: 1,
+            padding: 16,
+          ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BrandTokens.buttonBorderRadius,
+              borderRadius: BrandTokens.nestedButtonBorderRadius(
+                outerRadius: 18,
+                border: 1,
+                padding: 16,
+              ),
               border: border == null ? null : Border.fromBorderSide(border),
             ),
             child: Center(

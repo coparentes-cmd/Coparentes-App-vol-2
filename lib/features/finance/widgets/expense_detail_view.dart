@@ -92,6 +92,9 @@ class ExpenseDetailView extends StatelessWidget {
             style: TextButton.styleFrom(
               minimumSize: const Size(44, 44),
               foregroundColor: BrandTokens.ink,
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
+              ),
             ),
           ),
         ),

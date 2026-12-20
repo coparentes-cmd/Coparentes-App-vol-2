@@ -48,6 +48,9 @@ class ChildDestinationHeader extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     alignment: Alignment.centerLeft,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                   onPressed: onBackToStart,
                   child: Text(

@@ -173,6 +173,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             foregroundColor: BrandTokens.brand,
                             minimumSize:
                                 const Size(BrandTokens.tap, BrandTokens.tap),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BrandTokens.buttonBorderRadius,
+                            ),
                           ),
                           child: Text(
                             context.tr(
@@ -192,6 +195,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             foregroundColor: BrandTokens.error,
                             minimumSize:
                                 const Size(BrandTokens.tap, BrandTokens.tap),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BrandTokens.buttonBorderRadius,
+                            ),
                           ),
                           child: Text(
                             context.tr('Wyloguj'),

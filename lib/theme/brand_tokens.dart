@@ -170,6 +170,33 @@ abstract final class BrandTokens {
   static BorderRadius get buttonBorderRadius =>
       BorderRadius.circular(radiusButton);
 
+  /// Nested button radius = card radius − border − padding.
+  /// With a lot of padding, never below half the card radius.
+  /// Square card (`outerRadius` 0) → 0.
+  static double nestedRadius({
+    required double outerRadius,
+    double border = 0,
+    required double padding,
+  }) {
+    if (outerRadius <= 0) return 0;
+    final inner = outerRadius - border - padding;
+    final floor = outerRadius / 2;
+    return inner < floor ? floor : inner;
+  }
+
+  static BorderRadius nestedButtonBorderRadius({
+    required double outerRadius,
+    double border = 0,
+    required double padding,
+  }) =>
+      BorderRadius.circular(
+        nestedRadius(
+          outerRadius: outerRadius,
+          border: border,
+          padding: padding,
+        ),
+      );
+
   /// Logo tile radius (§7 `--radius-tile`).
   static const double radiusTile = 10;
 

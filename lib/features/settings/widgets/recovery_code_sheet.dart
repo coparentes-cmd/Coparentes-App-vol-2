@@ -89,7 +89,7 @@ class RecoveryCodeSheet extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(backgroundColor: color,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               child: Text(
                 context.tr('Zamknij'),

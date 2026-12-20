@@ -293,7 +293,7 @@ class SwapRejectSheetState extends State<SwapRejectSheet> {
                 side: const BorderSide(color: AppTheme.errorColor),
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BrandTokens.buttonBorderRadius,
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
             ),

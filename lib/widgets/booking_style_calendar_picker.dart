@@ -238,6 +238,15 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: widget.onConfirm,
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: BrandTokens.radius,
+                        border: BrandTokens.lineWidth,
+                        padding: 12,
+                      ),
+                    ),
+                  ),
                   icon: Icon(Icons.check, size: 18, color: widget.accentColor),
                   label: Text(context.tr('Zapisz (Enter)'),
                     style: TextStyle(

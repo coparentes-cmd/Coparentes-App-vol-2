@@ -624,6 +624,11 @@ class FinanceScreenState extends State<FinanceScreen> {
               });
               _pushPane(_FinancePane.list);
             },
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius,
+              ),
+            ),
             child: Text(
               context.tr('Wszystkie'),
               style: BrandText.item.copyWith(color: BrandTokens.brand),
@@ -734,6 +739,9 @@ class FinanceScreenState extends State<FinanceScreen> {
                 style: TextButton.styleFrom(
                   foregroundColor: BrandTokens.ink,
                   minimumSize: const Size(44, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
                 ),
               ),
               Row(
@@ -903,6 +911,11 @@ class FinanceScreenState extends State<FinanceScreen> {
       return Center(
         child: TextButton(
           onPressed: () => handleBack(),
+          style: TextButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BrandTokens.buttonBorderRadius,
+            ),
+          ),
           child: Text(context.tr('Wróć')),
         ),
       );
@@ -964,6 +977,9 @@ class FinanceScreenState extends State<FinanceScreen> {
           style: TextButton.styleFrom(
             foregroundColor: BrandTokens.ink,
             minimumSize: const Size(44, 44),
+            shape: RoundedRectangleBorder(
+              borderRadius: BrandTokens.buttonBorderRadius,
+            ),
           ),
         ),
         Text(
@@ -1375,6 +1391,9 @@ class _SettlementUndoRowState extends State<_SettlementUndoRow> {
                 style: TextButton.styleFrom(
                   foregroundColor: BrandTokens.action,
                   minimumSize: const Size(44, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
                 ),
                 child: Text(undoLabel, style: BrandText.small),
               ),

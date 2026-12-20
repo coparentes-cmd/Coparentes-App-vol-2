@@ -686,6 +686,12 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 selected: _registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = true),
+                                borderRadius:
+                                    BrandTokens.nestedButtonBorderRadius(
+                                  outerRadius: BrandTokens.radiusButton,
+                                  border: BrandTokens.lineWidth,
+                                  padding: 20,
+                                ),
                               ),
                       ),
                       SizedBox(width: 10),
@@ -702,6 +708,12 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                                 selected: !_registerIsMama,
                                 onTap: () =>
                                     setState(() => _registerIsMama = false),
+                                borderRadius:
+                                    BrandTokens.nestedButtonBorderRadius(
+                                  outerRadius: BrandTokens.radiusButton,
+                                  border: BrandTokens.lineWidth,
+                                  padding: 20,
+                                ),
                               ),
                       ),
                     ],
@@ -800,6 +812,15 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _loadingChildPreview ? null : _loadChildPreview,
+              style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BrandTokens.nestedButtonBorderRadius(
+                    outerRadius: BrandTokens.radiusButton,
+                    border: BrandTokens.lineWidth,
+                    padding: 20,
+                  ),
+                ),
+              ),
               child: _loadingChildPreview
                   ? SizedBox(
                       width: 18,
@@ -1437,10 +1458,13 @@ class _RoleChoiceChip extends StatefulWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  final BorderRadius? borderRadius;
+
   const _RoleChoiceChip({
     required this.label,
     required this.selected,
     required this.onTap,
+    this.borderRadius,
   });
 
   @override
@@ -1465,6 +1489,11 @@ class _RoleChoiceChipState extends State<_RoleChoiceChip> {
         variant: selected
             ? BrandButtonVariant.primary
             : BrandButtonVariant.secondary,
+        borderRadius: widget.borderRadius ??
+            BrandTokens.nestedButtonBorderRadius(
+              outerRadius: BrandTokens.radiusButton,
+              padding: 4,
+            ),
         onTap: widget.onTap,
         child: SizedBox(
           height: 44,
@@ -1508,6 +1537,11 @@ class _DemoRoleButton extends StatelessWidget {
         width: BrandTokens.lineWidth,
       ),
       variant: BrandButtonVariant.secondary,
+      borderRadius: BrandTokens.nestedButtonBorderRadius(
+        outerRadius: BrandTokens.radiusButton,
+        border: BrandTokens.lineWidth,
+        padding: 18,
+      ),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1938,7 +1972,11 @@ class _LoginPrimaryButton extends StatelessWidget {
           background: BrandTokens.action,
           foreground: BrandTokens.actionFg,
           variant: BrandButtonVariant.primary,
-          borderRadius: BrandTokens.buttonBorderRadius,
+          borderRadius: BrandTokens.nestedButtonBorderRadius(
+            outerRadius: BrandTokens.radiusButton,
+            border: BrandTokens.lineWidth,
+            padding: 20,
+          ),
           padding: const EdgeInsets.symmetric(vertical: 12),
           minimumSize: Size(double.infinity, height),
           textStyle: BrandText.button.copyWith(fontSize: 16),
@@ -1983,6 +2021,11 @@ class _DemoLaunchButton extends StatelessWidget {
           ),
           // Peach fill — same matte clay bevel as primary actions.
           variant: BrandButtonVariant.primary,
+          borderRadius: BrandTokens.nestedButtonBorderRadius(
+            outerRadius: BrandTokens.radiusButton,
+            border: BrandTokens.lineWidth,
+            padding: 18,
+          ),
           padding: EdgeInsets.zero,
           minimumSize: const Size(double.infinity, 48),
           textStyle: BrandText.button,
@@ -2102,7 +2145,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
           onPressed: _sending ? null : _send,
           style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
             foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: _sending
               ? const SizedBox(
@@ -2143,7 +2186,11 @@ class _ForgotPasswordButton extends StatelessWidget {
         splashColor: BrandTokens.brand.withValues(alpha: 0.28),
         highlightColor: BrandTokens.brand.withValues(alpha: 0.14),
         hoverColor: BrandTokens.brand.withValues(alpha: 0.08),
-        radius: 56,
+        borderRadius: BrandTokens.nestedButtonBorderRadius(
+          outerRadius: BrandTokens.radiusButton,
+          border: BrandTokens.lineWidth,
+          padding: 20,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: BrandTokens.tap,

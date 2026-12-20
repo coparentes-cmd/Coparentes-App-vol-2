@@ -12,7 +12,6 @@ import '../../../services/e2e_session_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/password_normalization.dart';
 import '../../../utils/app_snackbar.dart';
-import '../../../theme/brand_tokens.dart';
 
 /// Bottom sheet: ask for login password to unlock messages after process restart.
 ///
@@ -550,7 +549,7 @@ class _E2eUnlockSheetState extends State<_E2eUnlockSheet> {
               onPressed: canSubmit ? _submit : null,
               style: ElevatedButton.styleFrom(backgroundColor: color,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               child: _submitting
                   ? const SizedBox(

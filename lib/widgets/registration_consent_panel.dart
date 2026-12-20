@@ -103,17 +103,21 @@ class _ConsentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BrandTokens.nestedButtonBorderRadius(
+      outerRadius: BrandTokens.radiusButton,
+      padding: 16,
+    );
     return Material(
       color: filled ? BrandTokens.action : BrandTokens.paper,
-      borderRadius: BrandTokens.buttonBorderRadius,
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BrandTokens.buttonBorderRadius,
+        borderRadius: radius,
         child: Container(
           constraints: const BoxConstraints(minHeight: BrandTokens.tap),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BrandTokens.buttonBorderRadius,
+            borderRadius: radius,
             border: Border.all(
               color: filled ? BrandTokens.action : BrandTokens.olive,
             ),
@@ -219,6 +223,12 @@ class _ConsentCheckboxRow extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         alignment: Alignment.centerLeft,
                         foregroundColor: BrandTokens.action,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.nestedButtonBorderRadius(
+                            outerRadius: BrandTokens.radiusButton,
+                            padding: 16,
+                          ),
+                        ),
                       ),
                       child: Text(
                         context.tr(block.linkLabel ?? 'Czytaj więcej'),

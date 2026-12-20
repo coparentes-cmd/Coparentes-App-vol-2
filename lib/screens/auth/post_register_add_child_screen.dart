@@ -173,6 +173,9 @@ class _PostRegisterAddChildScreenState
                     onPressed: _submitting ? null : _finish,
                     style: TextButton.styleFrom(
                       foregroundColor: MobileOnboarding.blue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
                     ),
                     child: Text(
                       context.tr('Zrobię to później'),
@@ -221,6 +224,12 @@ class _PostRegisterAddChildScreenState
           style: TextButton.styleFrom(
             foregroundColor: MobileOnboarding.blue,
             alignment: Alignment.centerLeft,
+            shape: RoundedRectangleBorder(
+              borderRadius: BrandTokens.nestedButtonBorderRadius(
+                outerRadius: BrandTokens.radiusButton,
+                padding: 18,
+              ),
+            ),
           ),
           child: Text(
             context.tr(
@@ -270,7 +279,16 @@ class _PostRegisterAddChildScreenState
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: code == null || code.isEmpty ? null : _copyChildCode,
-          style: MobileOnboarding.outlineButton(),
+          style: MobileOnboarding.outlineButton().copyWith(
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(
+                borderRadius: BrandTokens.nestedButtonBorderRadius(
+                  outerRadius: BrandTokens.radiusButton,
+                  padding: 18,
+                ),
+              ),
+            ),
+          ),
           child: Text(context.tr('Kopiuj')),
         ),
       ],

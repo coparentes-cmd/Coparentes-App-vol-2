@@ -112,7 +112,15 @@ class AppTheme {
     );
 
     const zero = BorderRadius.all(Radius.circular(BrandTokens.radius));
-    final buttonRadius = BrandTokens.buttonBorderRadius;
+    // Default cards/dialogs/sheets are square → nested buttons are square.
+    // Standalone page buttons keep [BrandTokens.buttonBorderRadius] at call site.
+    final buttonRadius = BorderRadius.circular(
+      BrandTokens.nestedRadius(
+        outerRadius: BrandTokens.radius,
+        border: BrandTokens.lineWidth,
+        padding: BrandTokens.space16,
+      ),
+    );
     const fieldBorder = OutlineInputBorder(
       borderRadius: zero,
       borderSide: BorderSide(color: BrandTokens.brand, width: 1),
@@ -249,7 +257,7 @@ class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         showCheckmark: false,
         shape: RoundedRectangleBorder(
-          borderRadius: buttonRadius,
+          borderRadius: BrandTokens.buttonBorderRadius,
           side: BrandTokens.hairline,
         ),
         side: BrandTokens.hairline,
@@ -417,8 +425,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BrandTokens.buttonBorderRadius,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
           ),
         ),
       ),
@@ -427,8 +435,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           side: BorderSide(color: primary.withValues(alpha: 0.35), width: 1.2),
           minimumSize: const Size.fromHeight(56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BrandTokens.buttonBorderRadius,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
           ),
           backgroundColor: const Color(0xFF161C28),
         ),

@@ -71,7 +71,7 @@ class PendingScheduleBanner extends StatelessWidget {
                               foregroundColor: BrandTokens.olive,
                               side: BrandTokens.line,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BrandTokens.buttonBorderRadius,
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                             child: Text(context.tr('Odrzuć')),
@@ -88,7 +88,7 @@ class PendingScheduleBanner extends StatelessWidget {
                               backgroundColor: BrandTokens.action,
                               foregroundColor: BrandTokens.creamLight,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BrandTokens.buttonBorderRadius,
+                                borderRadius: BorderRadius.zero,
                               ),
                             ),
                             child: Text(context.tr('Akceptuj')),

@@ -57,6 +57,13 @@ class OfflineStatusBanner extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: foreground,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.nestedButtonBorderRadius(
+                        outerRadius: BrandTokens.radiusButton,
+                        border: BrandTokens.lineWidth,
+                        padding: 10,
+                      ),
+                    ),
                   ),
                   child: Text(offline.isSyncing ? 'Trwa…' : 'Synchronizuj'),
                 ),

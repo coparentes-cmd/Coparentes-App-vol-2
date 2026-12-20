@@ -156,6 +156,9 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: BrandTokens.action,
                     minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                    ),
                   ),
                   child: Text(
                     context.tr(

@@ -206,6 +206,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: TextButton(
                     key: const Key('settings_delete_account'),
                     onPressed: () => showDeleteAccountDialog(context),
+                    style: TextButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                      ),
+                    ),
                     child: Text(
                       context.tr('Usuń konto'),
                       style: BrandText.s.copyWith(

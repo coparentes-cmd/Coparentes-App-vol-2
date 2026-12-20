@@ -380,9 +380,14 @@ class _ConsentRegistrationScreenState extends State<ConsentRegistrationScreen> {
                           ),
                           const SizedBox(height: 8),
                           Center(
-                            child: TextButton(
+                              child: TextButton(
                               key: const Key('consent_cancel_button'),
                               onPressed: _submitting ? null : _cancel,
+                              style: TextButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BrandTokens.buttonBorderRadius,
+                                ),
+                              ),
                               child: Text(
                                 context.tr('Anuluj rejestrację'),
                                 style: const TextStyle(

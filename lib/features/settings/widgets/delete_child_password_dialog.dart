@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/password_normalization.dart';
 import 'package:coparentes/l10n/app_strings.dart';
-import '../../../theme/brand_tokens.dart';
 
 /// Asks for the parent's password before deleting a child profile.
 /// Returns normalized password, or null if cancelled.
@@ -94,7 +93,7 @@ class _DeleteChildPasswordDialogState extends State<_DeleteChildPasswordDialog> 
           key: const Key('delete_child_confirm_button'),
           onPressed: _submit,
           style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
           child: Text(
             context.tr('Usuń'),

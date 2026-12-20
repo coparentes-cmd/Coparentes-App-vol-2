@@ -339,6 +339,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       BrandGradientPill(
                         child: ElevatedButton(
                           onPressed: _canSubmit ? _submit : null,
+                          style: ElevatedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BrandTokens.nestedButtonBorderRadius(
+                                outerRadius: BrandTokens.radiusButton,
+                                padding: 8,
+                              ),
+                            ),
+                          ),
                           child: _submitting
                               ? SizedBox(
                                   width: 20,
@@ -352,6 +360,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       Center(
                         child: TextButton(
                           onPressed: _canResend ? _resend : null,
+                          style: TextButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BrandTokens.nestedButtonBorderRadius(
+                                outerRadius: BrandTokens.radius,
+                                border: BrandTokens.hairlineWidth,
+                                padding: 26,
+                              ),
+                            ),
+                          ),
                           child: Text(context.tr('Nie otrzymałeś kodu? Wyślij ponownie'),
                             style: TextStyle(
                               color: _canResend
@@ -375,6 +392,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       ),
                       TextButton(
                         onPressed: _submitting ? null : widget.onCancel,
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BrandTokens.nestedButtonBorderRadius(
+                              outerRadius: BrandTokens.radius,
+                              border: BrandTokens.hairlineWidth,
+                              padding: 26,
+                            ),
+                          ),
+                        ),
                         child: Text(context.tr('Wróć do logowania')),
                       ),
                     ],

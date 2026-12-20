@@ -69,6 +69,9 @@ class OnboardingProgressHeader extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: BrandTokens.muted,
                   padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BrandTokens.buttonBorderRadius,
+                  ),
                 ),
               )
             else
@@ -247,17 +250,22 @@ class OnboardingRoleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BrandTokens.nestedButtonBorderRadius(
+      outerRadius: BrandTokens.radiusButton,
+      border: BrandTokens.lineWidth,
+      padding: 20,
+    );
     return Material(
       color: selected ? BrandTokens.brand : BrandTokens.paper,
-      borderRadius: BrandTokens.buttonBorderRadius,
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BrandTokens.buttonBorderRadius,
+        borderRadius: radius,
         child: Container(
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BrandTokens.buttonBorderRadius,
+            borderRadius: radius,
             border: Border.all(
               color: selected ? BrandTokens.brand : BrandTokens.hair,
               width: selected ? 1.6 : 1,

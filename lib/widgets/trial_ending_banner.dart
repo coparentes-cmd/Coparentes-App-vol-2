@@ -151,8 +151,11 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                       elevation: 0,
                       minimumSize: const Size(96, BrandTokens.tap),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BrandTokens.buttonBorderRadius,
+                        borderRadius: BrandTokens.nestedButtonBorderRadius(
+                          outerRadius: BrandTokens.radiusButton,
+                          border: BrandTokens.lineWidth,
+                          padding: 10,
+                        ),
                       ),
                       textStyle: BrandText.button,
                     ),
@@ -179,6 +182,13 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                       foregroundColor: BrandTokens.warn,
                       minimumSize:
                           const Size(BrandTokens.tap, BrandTokens.tap),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BrandTokens.nestedButtonBorderRadius(
+                          outerRadius: BrandTokens.radiusButton,
+                          border: BrandTokens.lineWidth,
+                          padding: 10,
+                        ),
+                      ),
                     ),
                     child: Text(
                       context.tr('Zobacz szczegóły'),
