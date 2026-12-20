@@ -319,7 +319,7 @@ class _DashboardHomeState extends State<DashboardHome> {
                       languageCode: languageCode,
                     ),
                     metaEmphasized: messagesCount > 0,
-                    onTap: () => _openParentChat(parentThreads),
+                    onTap: () => _openParentChat(parentThreads, viewerId),
                   ),
                   DashboardNavRow(
                     title: context.tr('Kalendarz'),
@@ -371,9 +371,13 @@ class _DashboardHomeState extends State<DashboardHome> {
     );
   }
 
-  void _openParentChat(List<MessageThread> parentThreads) {
-    if (parentThreads.isNotEmpty) {
-      widget.onOpenChatThread(parentThreads.first.id);
+  void _openParentChat(List<MessageThread> parentThreads, String? viewerUserId) {
+    final threadId = dashboardParentChatThreadId(
+      parentThreads: parentThreads,
+      viewerUserId: viewerUserId,
+    );
+    if (threadId != null) {
+      widget.onOpenChatThread(threadId);
       return;
     }
     widget.onOpenMessagingTab();

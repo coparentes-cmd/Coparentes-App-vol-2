@@ -52,7 +52,7 @@ class GeneralInboxTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.tr(allTabDisplayLabel),
+                        context.tr(allThreadDisplayLabel),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,

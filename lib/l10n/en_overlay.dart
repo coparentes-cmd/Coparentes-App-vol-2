@@ -126,6 +126,7 @@ const enOverlay = <String, String>{
   'Ustaw PIN': 'Set a PIN',
   'Wiadomość': 'Message',
   'Wszystkie': 'All',
+  'Różne': 'Various',
   'NAJBLIŻSZE': 'UPCOMING',
   'Czat z': 'Chat with',
   'Z dziećmi': 'With kids',

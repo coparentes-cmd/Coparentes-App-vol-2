@@ -182,7 +182,8 @@ void main() {
       size: const Size(320, 667),
     );
 
-    expect(find.text('Wszystkie'), findsWidgets);
+    expect(find.text('Wszystkie'), findsOneWidget);
+    expect(find.text('Różne'), findsOneWidget);
     expect(find.text('Nieprzeczytane'), findsOneWidget);
     expect(find.text('Z dziećmi'), findsWidgets);
     expect(find.text('Zmiana grafiku'), findsWidgets);

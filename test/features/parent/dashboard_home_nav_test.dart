@@ -64,7 +64,9 @@ void main() {
 
     await tester.tap(rows.at(0));
     await tester.pump();
-    expect(openedThread, isNotNull);
+    // Demo seed: newest parent thread is the empty „Wszystkie” inbox.
+    // Start must open the unread conversation instead.
+    expect(openedThread, 'thread_demo_001');
     expect(openedMessagingTab, isFalse);
 
     await tester.tap(rows.at(1));

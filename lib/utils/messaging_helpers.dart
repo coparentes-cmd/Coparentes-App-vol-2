@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/messaging_categories.dart';
 import '../models/models.dart';
 import '../theme/brand_tokens.dart';
 
@@ -67,6 +68,39 @@ List<({MessageThread thread, Message message})> collectUnreadMessagesForViewer(
   }
   items.sort((a, b) => b.message.sentAt.compareTo(a.message.sentAt));
   return items;
+}
+
+/// Start „Czat z …” opens a real conversation. The empty parents inbox
+/// channel can be the most recently touched thread and must not win.
+String? dashboardParentChatThreadId({
+  required List<MessageThread> parentThreads,
+  required String? viewerUserId,
+}) {
+  if (parentThreads.isEmpty) {
+    return null;
+  }
+
+  if (viewerUserId != null) {
+    final unread = collectUnreadMessagesForViewer(parentThreads, viewerUserId);
+    for (final item in unread) {
+      if (!isParentsInboxChannel(item.thread)) {
+        return item.thread.id;
+      }
+    }
+  }
+
+  for (final thread in parentThreads) {
+    if (isParentsInboxChannel(thread)) {
+      continue;
+    }
+    if (thread.messages.isEmpty &&
+        (isScheduleChannel(thread) || isCategoryChannel(thread))) {
+      continue;
+    }
+    return thread.id;
+  }
+
+  return parentThreads.first.id;
 }
 
 /// Keeps locally-read incoming messages as read when a stale poll returns

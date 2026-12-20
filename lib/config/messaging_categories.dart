@@ -12,8 +12,10 @@ const String familyCategoryDisplayLabel = 'Z dziećmi';
 const String scheduleCategoryChannel = 'Zmiana grafiku';
 /// Channel id / API value — keep stable for backend compatibility.
 const String allTabLabel = 'Wszystkie';
-/// UI label for [allTabLabel].
+/// Filter button label for [allTabLabel]. Stays „Wszystkie”.
 const String allTabDisplayLabel = 'Wszystkie';
+/// Visible name of the parents inbox thread. Channel id stays [allTabLabel].
+const String allThreadDisplayLabel = 'Różne';
 
 /// Visible label for messaging category chips and titles.
 String messagingCategoryLabel(String category) {
@@ -21,7 +23,7 @@ String messagingCategoryLabel(String category) {
     return familyCategoryDisplayLabel;
   }
   if (category == allTabLabel) {
-    return allTabDisplayLabel;
+    return allThreadDisplayLabel;
   }
   return category;
 }
@@ -208,7 +210,7 @@ String categoryChannelSubtitle(String category) {
 
 String threadListTitle(MessageThread thread) {
   if (isParentsInboxChannel(thread)) {
-    return allTabDisplayLabel;
+    return allThreadDisplayLabel;
   }
   if (isFamilyChannel(thread)) {
     return familyCategoryDisplayLabel;

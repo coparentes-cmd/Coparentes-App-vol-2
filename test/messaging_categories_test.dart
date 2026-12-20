@@ -37,6 +37,19 @@ void main() {
       );
       expect(isParentsInboxChannel(thread), isFalse);
     });
+
+    test('inbox thread is shown as Różne; filter button stays Wszystkie', () {
+      final thread = _thread(
+        id: '1',
+        subject: allTabLabel,
+        category: allTabLabel,
+      );
+      expect(allTabLabel, 'Wszystkie');
+      expect(allTabDisplayLabel, 'Wszystkie');
+      expect(allThreadDisplayLabel, 'Różne');
+      expect(threadListTitle(thread), allThreadDisplayLabel);
+      expect(messagingCategoryLabel(allTabLabel), allThreadDisplayLabel);
+    });
   });
 
   group('isCustomUserThread', () {

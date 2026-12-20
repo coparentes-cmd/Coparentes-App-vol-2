@@ -243,6 +243,13 @@ void main() {
     );
     expect(family.category, 'Rodzina');
     expect(AppStrings.translate('en', threadListTitle(family)), 'With kids');
+    final inbox = messaging.threads.firstWhere(
+      (thread) => thread.id == 'thread_demo_all',
+    );
+    expect(inbox.subject, 'Wszystkie');
+    expect(threadListTitle(inbox), 'Różne');
+    expect(AppStrings.translate('en', threadListTitle(inbox)), 'Various');
+    expect(AppStrings.translate('en', allTabDisplayLabel), 'All');
     expect(
       messaging.threads
           .firstWhere((thread) => thread.id == 'thread_demo_001')
