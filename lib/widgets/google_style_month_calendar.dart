@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -59,6 +61,7 @@ class GoogleStyleMonthCalendar extends StatefulWidget {
   final ValueChanged<DateTime>? onDayTap;
   final ValueChanged<CalendarEvent>? onEventDoubleTap;
   final ValueChanged<DateTime> onMonthChanged;
+
   /// Null = ukryj przycisk „Dziś” (v7 — wybór dnia w siatce).
   final VoidCallback? onTodayPressed;
 
@@ -164,33 +167,40 @@ class _GoogleStyleMonthCalendarState extends State<GoogleStyleMonthCalendar> {
             onTodayPressed: widget.onTodayPressed,
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BrandTokens.gutter - 1.5,
-              ),
-              child: PageView.builder(
-                controller: _pageController,
-                // Parent ListView owns vertical scroll; month changes via arrows.
-                physics: const NeverScrollableScrollPhysics(),
-                scrollDirection: Axis.horizontal,
-                onPageChanged: _onVerticalPageChanged,
-                itemCount: _monthCount,
-                itemBuilder: (context, index) {
-                  final month = _monthByIndex(_firstMonth, index);
-                  return _MonthGrid(
-                    month: month,
-                    selectedDay: widget.selectedDay,
-                    accentColor: widget.accentColor,
-                    getSlotsForDay: widget.getSlotsForDay,
-                    getEventsForDay: widget.getEventsForDay,
-                    isExceptionDay: widget.isExceptionDay,
-                    hasPendingException: widget.hasPendingException,
-                    onDaySelected: widget.onDaySelected,
-                    onDayTap: widget.onDayTap,
-                    onEventDoubleTap: widget.onEventDoubleTap,
-                  );
-                },
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final maxPad = BrandTokens.gutter - 1.5;
+                final needed = 7 * BrandTokens.tap;
+                final pad = constraints.maxWidth >= needed
+                    ? math.min(maxPad, (constraints.maxWidth - needed) / 2)
+                    : 0.0;
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: pad),
+                  child: PageView.builder(
+                    controller: _pageController,
+                    // Parent ListView owns vertical scroll; month changes via arrows.
+                    physics: const NeverScrollableScrollPhysics(),
+                    scrollDirection: Axis.horizontal,
+                    onPageChanged: _onVerticalPageChanged,
+                    itemCount: _monthCount,
+                    itemBuilder: (context, index) {
+                      final month = _monthByIndex(_firstMonth, index);
+                      return _MonthGrid(
+                        month: month,
+                        selectedDay: widget.selectedDay,
+                        accentColor: widget.accentColor,
+                        getSlotsForDay: widget.getSlotsForDay,
+                        getEventsForDay: widget.getEventsForDay,
+                        isExceptionDay: widget.isExceptionDay,
+                        hasPendingException: widget.hasPendingException,
+                        onDaySelected: widget.onDaySelected,
+                        onDayTap: widget.onDayTap,
+                        onEventDoubleTap: widget.onEventDoubleTap,
+                      );
+                    },
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -235,9 +245,12 @@ class _MonthGrid extends StatelessWidget {
         // Never force a min taller than the parent — that caused
         // "BOTTOM OVERFLOWED BY … PIXELS" when the selected-day card
         // left the month grid with less vertical space.
-        final rawRow = (availableHeight - daysOfWeekHeight) / 6;
-        final rowHeight =
-            rawRow.isFinite && rawRow > 0 ? rawRow.clamp(1.0, 96.0) : 48.0;
+        final minGridHeight = daysOfWeekHeight + 6 * BrandTokens.tap;
+        final gridHeight = math.max(availableHeight, minGridHeight);
+        final rawRow = (gridHeight - daysOfWeekHeight) / 6;
+        final rowHeight = rawRow.isFinite && rawRow > 0
+            ? rawRow.clamp(BrandTokens.tap, 96.0)
+            : BrandTokens.tap;
         final maxVisibleEvents = _maxVisibleEventsForRowHeight(rowHeight);
 
         Widget dayCell({
@@ -262,7 +275,7 @@ class _MonthGrid extends StatelessWidget {
           );
         }
 
-        return TableCalendar<void>(
+        final calendar = TableCalendar<void>(
           firstDay: DateTime.now().subtract(const Duration(days: 365)),
           lastDay: DateTime.now().add(const Duration(days: 730)),
           focusedDay: month,
@@ -320,6 +333,12 @@ class _MonthGrid extends StatelessWidget {
             ),
           ),
         );
+        if (availableHeight + 0.5 < minGridHeight) {
+          return SingleChildScrollView(
+            child: SizedBox(height: minGridHeight, child: calendar),
+          );
+        }
+        return calendar;
       },
     );
   }
@@ -418,6 +437,9 @@ class _DayCell extends StatelessWidget {
       ].join(', '),
       child: GestureDetector(
         onTap: _handleDayTap,
+        onDoubleTap: onEventDoubleTap == null || sortedEvents.isEmpty
+            ? null
+            : () => onEventDoubleTap!(sortedEvents.first),
         behavior: HitTestBehavior.opaque,
         child: Stack(
           fit: StackFit.expand,
@@ -500,12 +522,7 @@ class _DayCell extends StatelessWidget {
                                     _EventTag(label: tagLabel)
                                   else ...[
                                     ...visibleEvents.map(
-                                      (event) => _EventChip(
-                                        event: event,
-                                        onDoubleTap: onEventDoubleTap == null
-                                            ? null
-                                            : () => onEventDoubleTap!(event),
-                                      ),
+                                      (event) => _EventChip(event: event),
                                     ),
                                     if (hiddenCount > 0)
                                       Padding(
@@ -544,9 +561,7 @@ class _DayCell extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: isSelected
-                            ? BrandTokens.brand
-                            : BrandTokens.ink,
+                        color: isSelected ? BrandTokens.brand : BrandTokens.ink,
                         width: isSelected ? 2 : 1.5,
                       ),
                     ),
@@ -646,28 +661,22 @@ class _EventTag extends StatelessWidget {
 
 class _EventChip extends StatelessWidget {
   final CalendarEvent event;
-  final VoidCallback? onDoubleTap;
 
   const _EventChip({
     required this.event,
-    this.onDoubleTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onDoubleTap: onDoubleTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: _eventChipDecoration(),
-        child: Text(
-          _label(event),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: BrandText.tag.copyWith(color: BrandTokens.ink),
-        ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      decoration: _eventChipDecoration(),
+      child: Text(
+        _label(event),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: BrandText.tag.copyWith(color: BrandTokens.ink),
       ),
     );
   }
@@ -786,7 +795,7 @@ class CalendarLegendTodayRow extends StatelessWidget {
                 ),
                 variant: BrandButtonVariant.secondary,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                minimumSize: const Size(BrandTokens.tap, 36),
+                minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
               ),
               child: Text(
                 context.tr('Dziś'),

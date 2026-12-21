@@ -82,8 +82,7 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
     }
 
     final code = ws.inviteCode;
-    final childName =
-        ws.children.isNotEmpty ? ws.children.first.name : null;
+    final childName = ws.children.isNotEmpty ? ws.children.first.name : null;
     if (!_loaded) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _load(ws.id);
@@ -100,21 +99,25 @@ class _PartnerPendingBannerState extends State<PartnerPendingBanner> {
           child: InkWell(
             borderRadius: BrandTokens.buttonBorderRadius,
             onTap: () => _setCollapsed(ws.id, false),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.tr('Zaproś drugiego rodzica'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: BrandTokens.parentA,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.tr('Zaproś drugiego rodzica'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: BrandTokens.parentA,
+                        ),
                       ),
                     ),
-                  ),
-                  const Icon(Icons.expand_more, color: BrandTokens.parentA),
-                ],
+                    const Icon(Icons.expand_more, color: BrandTokens.parentA),
+                  ],
+                ),
               ),
             ),
           ),

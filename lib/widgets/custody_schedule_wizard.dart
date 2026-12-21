@@ -67,8 +67,7 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
   bool get _usesCustomRecurrence =>
       _pattern == CustodySchedulePattern.customWeek;
 
-  bool get _showsDateSection =>
-      _usesTemplateDateRange || _usesCustomRecurrence;
+  bool get _showsDateSection => _usesTemplateDateRange || _usesCustomRecurrence;
 
   DateTime get _normalizedStartDate =>
       DateTime(_startDate.year, _startDate.month, _startDate.day);
@@ -76,8 +75,7 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
   DateTime get _normalizedEndDate =>
       DateTime(_endDate.year, _endDate.month, _endDate.day);
 
-  String _formatDate(DateTime date) =>
-      '${date.day}.${date.month}.${date.year}';
+  String _formatDate(DateTime date) => '${date.day}.${date.month}.${date.year}';
 
   TimeOfDay _parseHandoverTime() {
     final raw = _handoverTimeController.text.trim();
@@ -264,14 +262,17 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
       if (_usesTemplateDateRange) {
         ScaffoldMessenger.of(context).showTopSnackBar(
           SnackBar(
-            content: Text(context.tr('Data końca musi być taka sama lub późniejsza niż data startu.'),
+            content: Text(
+              context.tr(
+                  'Data końca musi być taka sama lub późniejsza niż data startu.'),
             ),
             backgroundColor: AppTheme.errorColor,
           ),
         );
       } else if (_usesCustomRecurrence) {
         final message = _customWeekdays.isEmpty
-            ? context.tr('Wybierz co najmniej jeden dzień tygodnia.') : context.tr('Sprawdź datę końca grafiku.');
+            ? context.tr('Wybierz co najmniej jeden dzień tygodnia.')
+            : context.tr('Sprawdź datę końca grafiku.');
         ScaffoldMessenger.of(context).showTopSnackBar(
           SnackBar(
             content: Text(context.tr(message)),
@@ -295,9 +296,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
     CustodySchedulePattern pattern,
     UserRole creatorRole,
   ) {
-    final other = creatorRole == UserRole.parentA
-        ? UserRole.parentB
-        : UserRole.parentA;
+    final other =
+        creatorRole == UserRole.parentA ? UserRole.parentB : UserRole.parentA;
     switch (pattern) {
       case CustodySchedulePattern.weekAlternating:
         _weekA = {for (final key in _dayKeys) key: UserRole.parentA};
@@ -347,7 +347,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.tr('Szablon, kalendarz i przekazanie'),
+              Text(
+                context.tr('Szablon, kalendarz i przekazanie'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -364,7 +365,9 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                 ),
               ),
               SizedBox(height: 12),
-              Text(context.tr('Po wysłaniu drugi rodzic dostanie wiadomość z prośbą o akceptację. Po zatwierdzeniu kolory opieki pojawią się automatycznie w obu kalendarzach.'),
+              Text(
+                context.tr(
+                    'Po wysłaniu drugi rodzic dostanie wiadomość z prośbą o akceptację. Po zatwierdzeniu kolory opieki pojawią się automatycznie w obu kalendarzach.'),
                 style: TextStyle(
                   fontSize: 13,
                   color: AppTheme.textSecondary,
@@ -430,11 +433,9 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
       final handoverLocation = _handoverLocationController.text.trim().isEmpty
           ? null
           : _handoverLocationController.text.trim();
-      final endDate = _usesTemplateDateRange
-          ? _normalizedEndDate
-          : _resolveCustomEndDate();
-      final weekInterval =
-          _usesCustomRecurrence ? _customIntervalWeeks : null;
+      final endDate =
+          _usesTemplateDateRange ? _normalizedEndDate : _resolveCustomEndDate();
+      final weekInterval = _usesCustomRecurrence ? _customIntervalWeeks : null;
 
       if (app.isDemoMode) {
         final schedule = calendar.proposeScheduleDemo(
@@ -496,7 +497,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
       children: [
         _PatternOption(
           title: context.tr('Co tydzień na zmianę'),
-          subtitle: context.tr('Cały tydzień u jednego rodzica, potem u drugiego'),
+          subtitle:
+              context.tr('Cały tydzień u jednego rodzica, potem u drugiego'),
           value: CustodySchedulePattern.weekAlternating,
           groupValue: _pattern,
           accentColor: creatorColor,
@@ -512,7 +514,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
         ),
         _PatternOption(
           title: context.tr('Własny tydzień'),
-          subtitle: context.tr('Wybierz dni tygodnia, co ile się powtarza i kiedy kończy'),
+          subtitle: context
+              .tr('Wybierz dni tygodnia, co ile się powtarza i kiedy kończy'),
           value: CustodySchedulePattern.customWeek,
           groupValue: _pattern,
           accentColor: creatorColor,
@@ -700,8 +703,9 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
                         children: [
                           for (var i = 0; i < 7; i++)
                             _WeekdayChip(
@@ -720,7 +724,8 @@ class _CustodyScheduleWizardState extends State<CustodyScheduleWizard> {
                   padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(context.tr('Kończy się'),
+                    child: Text(
+                      context.tr('Kończy się'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -846,28 +851,34 @@ class _WeekdayChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? color : Colors.transparent,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected ? color : AppTheme.dividerColor,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: selected ? Colors.white : AppTheme.textPrimary,
+    return SizedBox(
+      width: BrandTokens.tap,
+      height: BrandTokens.tap,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? color : Colors.transparent,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? color : AppTheme.dividerColor,
+                ),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: selected ? Colors.white : AppTheme.textPrimary,
+                ),
+              ),
             ),
           ),
         ),
@@ -905,10 +916,12 @@ class _StepperChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              visualDensity: VisualDensity.compact,
-              onPressed: !enabled || value <= min
-                  ? null
-                  : () => onChanged(value - 1),
+              constraints: const BoxConstraints(
+                minWidth: BrandTokens.tap,
+                minHeight: BrandTokens.tap,
+              ),
+              onPressed:
+                  !enabled || value <= min ? null : () => onChanged(value - 1),
               icon: const Icon(Icons.remove, size: 18),
             ),
             SizedBox(
@@ -920,10 +933,12 @@ class _StepperChip extends StatelessWidget {
               ),
             ),
             IconButton(
-              visualDensity: VisualDensity.compact,
-              onPressed: !enabled || value >= max
-                  ? null
-                  : () => onChanged(value + 1),
+              constraints: const BoxConstraints(
+                minWidth: BrandTokens.tap,
+                minHeight: BrandTokens.tap,
+              ),
+              onPressed:
+                  !enabled || value >= max ? null : () => onChanged(value + 1),
               icon: const Icon(Icons.add, size: 18),
             ),
           ],
@@ -957,9 +972,7 @@ class _PatternOption extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: selected
-            ? accentColor.withValues(alpha: 0.08)
-            : Colors.white,
+        color: selected ? accentColor.withValues(alpha: 0.08) : Colors.white,
         borderRadius: BrandTokens.buttonBorderRadius,
         child: InkWell(
           borderRadius: BrandTokens.buttonBorderRadius,

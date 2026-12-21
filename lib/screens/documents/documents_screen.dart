@@ -188,7 +188,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               ],
               const SizedBox(height: BrandTokens.space16),
               SizedBox(
-                height: 36,
+                height: BrandTokens.tap,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -483,17 +483,20 @@ class _DocumentFilterChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BrandTokens.buttonBorderRadius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                style: BrandText.s.copyWith(
-                  color: fg,
-                  fontSize: 14,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  height: 1.0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: BrandTokens.tap),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: BrandText.s.copyWith(
+                    color: fg,
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    height: 1.0,
+                  ),
                 ),
               ),
             ),

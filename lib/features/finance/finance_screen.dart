@@ -1597,28 +1597,38 @@ class _FilterDropdown<T> extends StatelessWidget {
     return Semantics(
       label: label,
       child: Container(
+        constraints: const BoxConstraints(
+          minHeight: BrandTokens.tap,
+          minWidth: BrandTokens.tap,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
           border: Border.all(color: BrandTokens.olive),
           color: BrandTokens.paper,
           borderRadius: BrandTokens.buttonBorderRadius,
         ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
-            value: value,
-            isDense: true,
-            items: [
-              for (final item in items)
-                DropdownMenuItem<T>(
-                  value: item.$1,
-                  child: Text(item.$2, style: BrandText.small),
-                ),
-            ],
-            onChanged: (v) {
-              if (v != null || items.any((e) => e.$1 == null)) {
-                onChanged(v as T);
-              }
-            },
+        child: IntrinsicWidth(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: BrandTokens.tap),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<T>(
+                value: value,
+                isDense: false,
+                isExpanded: true,
+                items: [
+                  for (final item in items)
+                    DropdownMenuItem<T>(
+                      value: item.$1,
+                      child: Text(item.$2, style: BrandText.small),
+                    ),
+                ],
+                onChanged: (v) {
+                  if (v != null || items.any((e) => e.$1 == null)) {
+                    onChanged(v as T);
+                  }
+                },
+              ),
+            ),
           ),
         ),
       ),

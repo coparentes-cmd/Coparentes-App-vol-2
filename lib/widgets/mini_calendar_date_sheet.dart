@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -43,31 +45,34 @@ class IosDateFieldRow extends StatelessWidget {
       color: isDark ? const Color(0xFF1C1C1E) : BrandTokens.paper,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: valueColor,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: valueColor,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppTheme.accentColor,
-                  fontWeight: FontWeight.w500,
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.accentColor,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right, size: 20, color: labelColor),
-            ],
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, size: 20, color: labelColor),
+              ],
+            ),
           ),
         ),
       ),
@@ -87,6 +92,7 @@ Future<MiniCalendarResult?> showMiniCalendarSheet({
   DateTime? rangeEnd,
   Set<String> selectedDates = const {},
   Color? Function(DateTime day)? colorForDay,
+
   /// When true (default), range mode requires start and end before confirm.
   /// Set false for single-day pickers that only need one tap.
   bool requireCompleteRange = true,
@@ -125,8 +131,7 @@ Future<MiniCalendarResult?> showMiniCalendarSheet({
   required DateTime day,
 }) {
   final normalized = bookingNormalizeDate(day);
-  final start =
-      rangeStart == null ? null : bookingNormalizeDate(rangeStart);
+  final start = rangeStart == null ? null : bookingNormalizeDate(rangeStart);
   final end = rangeEnd == null ? null : bookingNormalizeDate(rangeEnd);
 
   if (start == null || end != null) {
@@ -190,9 +195,8 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
     _rangeStart = widget.rangeStart == null
         ? null
         : bookingNormalizeDate(widget.rangeStart!);
-    _rangeEnd = widget.rangeEnd == null
-        ? null
-        : bookingNormalizeDate(widget.rangeEnd!);
+    _rangeEnd =
+        widget.rangeEnd == null ? null : bookingNormalizeDate(widget.rangeEnd!);
     _selectedDates = Set<String>.from(widget.selectedDates);
   }
 
@@ -242,9 +246,8 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
       return;
     }
     final start = _rangeStart;
-    final end = widget.requireCompleteRange
-        ? _rangeEnd
-        : (_rangeEnd ?? _rangeStart);
+    final end =
+        widget.requireCompleteRange ? _rangeEnd : (_rangeEnd ?? _rangeStart);
     Navigator.pop(
       context,
       MiniCalendarResult(
@@ -282,13 +285,18 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
-    final title = _capitalize(DateFormat('LLLL yyyy', _dateLocale).format(_month));
+    final title =
+        _capitalize(DateFormat('LLLL yyyy', _dateLocale).format(_month));
 
+    final sheetWidth = MediaQuery.sizeOf(context).width;
+    final hPad = sheetWidth >= 7 * BrandTokens.tap + 32
+        ? 16.0
+        : math.max(0.0, (sheetWidth - 7 * BrandTokens.tap) / 2);
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -326,7 +334,10 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
               Row(
                 children: [
                   IconButton(
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
                     onPressed: () => _shiftMonth(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -341,7 +352,10 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                     ),
                   ),
                   IconButton(
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
                     onPressed: () => _shiftMonth(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
@@ -382,14 +396,16 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
                   const Spacer(),
                   FilledButton(
                     onPressed: _canConfirm() ? _confirm : null,
-                    style: FilledButton.styleFrom(backgroundColor: widget.accentColor,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: widget.accentColor,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor:
                           widget.accentColor.withValues(alpha: 0.35),
                       disabledForegroundColor: Colors.white70,
-                      minimumSize: const Size(120, 40),
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
-              ),
+                      minimumSize: const Size(120, BrandTokens.tap),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BrandTokens.buttonBorderRadius),
+                    ),
                     child: Text(context.tr('Zatwierdź')),
                   ),
                 ],
@@ -422,12 +438,11 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
 
   Widget _buildDayCell(DateTime? day) {
     if (day == null || day.month != _month.month) {
-      return const SizedBox(height: 40);
+      return const SizedBox(height: BrandTokens.tap);
     }
 
     final selected = _isSelected(day);
-    final inRange =
-        widget.mode == BookingCalendarMode.range && _isInRange(day);
+    final inRange = widget.mode == BookingCalendarMode.range && _isInRange(day);
     final isEndpoint = _isRangeStart(day) || _isRangeEnd(day);
     final isToday =
         bookingNormalizeDate(day) == bookingNormalizeDate(DateTime.now());
@@ -453,7 +468,7 @@ class _MiniCalendarSheetState extends State<_MiniCalendarSheet> {
         onTap: () => _handleDayTap(day),
         borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
-          height: 40,
+          height: BrandTokens.tap,
           margin: const EdgeInsets.symmetric(horizontal: 1),
           decoration: BoxDecoration(
             color: background,

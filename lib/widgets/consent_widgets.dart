@@ -49,7 +49,8 @@ class _ConsentRowState extends State<ConsentRow> {
             padding: const EdgeInsets.only(top: 2),
             child: isLocked
                 ? Tooltip(
-                    message: 'Ta zgoda jest wymagana do korzystania z aplikacji',
+                    message:
+                        'Ta zgoda jest wymagana do korzystania z aplikacji',
                     child: Opacity(opacity: 0.45, child: switchWidget),
                   )
                 : switchWidget,
@@ -104,14 +105,26 @@ class _ConsentRowState extends State<ConsentRow> {
                 ),
                 SizedBox(height: 6),
                 GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _expanded = !_expanded),
-                  child: Text(
-                    _expanded ? context.tr('Zwiń') : context.tr('Czytaj więcej'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: BrandTokens.olive,
-                      decoration: TextDecoration.underline,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: BrandTokens.tap,
+                      minWidth: BrandTokens.tap,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _expanded
+                            ? context.tr('Zwiń')
+                            : context.tr('Czytaj więcej'),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: BrandTokens.olive,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -142,14 +155,24 @@ class _ConsentRowState extends State<ConsentRow> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => openExternalUrl(block.linkUrl!),
-          child: Text(
-            block.linkLabel ?? block.linkUrl!,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: BrandTokens.olive,
-              decoration: TextDecoration.underline,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: BrandTokens.tap,
+              minWidth: BrandTokens.tap,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                block.linkLabel ?? block.linkUrl!,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: BrandTokens.olive,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
             ),
           ),
         ),

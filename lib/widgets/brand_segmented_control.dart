@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../theme/brand_text.dart';
 import '../theme/brand_tokens.dart';
 
-/// Wspólna wysokość paska akcji kalendarza (switcher + „Zmiana grafiku”).
+/// Wizualna wysokość paska akcji kalendarza (switcher + „Zmiana grafiku”).
 const double kBrandSegmentHeight = 36;
+
+/// Pole kliknięcia nie mniejsze niż 44 px; wygląd paska zostaje [kBrandSegmentHeight].
+const double kBrandSegmentTapHeight = BrandTokens.tap;
 
 BoxDecoration brandSegmentChrome({required Color fill}) {
   return BoxDecoration(
@@ -56,51 +59,65 @@ class BrandSegmentedControl extends StatelessWidget {
 
     return SizedBox(
       width: width,
-      height: height,
-      child: DecoratedBox(
-        decoration: brandSegmentChrome(fill: BrandTokens.card),
-        child: Padding(
-          padding: const EdgeInsets.all(_inset),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final thumbW = constraints.maxWidth / count;
-              final left = thumbW * clamped;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  AnimatedPositioned(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    left: left,
-                    top: 0,
-                    bottom: 0,
-                    width: thumbW,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: BrandTokens.brand,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+      height: kBrandSegmentTapHeight,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: width,
+            height: height,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: brandSegmentChrome(fill: BrandTokens.card),
+                child: Padding(
+                  padding: const EdgeInsets.all(_inset),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final thumbW = constraints.maxWidth / count;
+                      final left = thumbW * clamped;
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          AnimatedPositioned(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            left: left,
+                            top: 0,
+                            bottom: 0,
+                            width: thumbW,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: BrandTokens.brand,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Row(
+              children: [
+                for (var i = 0; i < count; i++)
+                  Expanded(
+                    child: _SegmentLabel(
+                      label: labels[i],
+                      selected: i == clamped,
+                      reduceMotion: reduceMotion,
+                      onTap: () => onChanged(i),
                     ),
                   ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < count; i++)
-                        Expanded(
-                          child: _SegmentLabel(
-                            label: labels[i],
-                            selected: i == clamped,
-                            onTap: () => onChanged(i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -121,23 +138,27 @@ class BrandPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(999));
     // Ten sam fill co track switchera (card) — bg zlewa się z tłem i wygląda na mniejszy.
-    final chrome = SizedBox(
-      height: kBrandSegmentHeight,
-      child: DecoratedBox(
-        decoration: brandSegmentChrome(fill: BrandTokens.card),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: radius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Center(
-                child: Text(
-                  label,
-                  style: _segmentLabelStyle.copyWith(color: BrandTokens.brand),
+    final chrome = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        child: SizedBox(
+          height: kBrandSegmentTapHeight,
+          child: Center(
+            child: SizedBox(
+              height: kBrandSegmentHeight,
+              child: DecoratedBox(
+                decoration: brandSegmentChrome(fill: BrandTokens.card),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(
+                    child: Text(
+                      label,
+                      style:
+                          _segmentLabelStyle.copyWith(color: BrandTokens.brand),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -172,11 +193,13 @@ class BrandPillButton extends StatelessWidget {
 class _SegmentLabel extends StatelessWidget {
   final String label;
   final bool selected;
+  final bool reduceMotion;
   final VoidCallback onTap;
 
   const _SegmentLabel({
     required this.label,
     required this.selected,
+    required this.reduceMotion,
     required this.onTap,
   });
 
@@ -196,7 +219,7 @@ class _SegmentLabel extends StatelessWidget {
           highlightColor: Colors.transparent,
           child: Center(
             child: AnimatedDefaultTextStyle(
-              duration: MediaQuery.disableAnimationsOf(context)
+              duration: reduceMotion
                   ? Duration.zero
                   : const Duration(milliseconds: 180),
               style: _segmentLabelStyle.copyWith(

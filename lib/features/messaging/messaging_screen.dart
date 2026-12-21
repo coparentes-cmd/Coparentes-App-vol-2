@@ -755,7 +755,7 @@ class MessagingScreenState extends State<MessagingScreen>
       (_ChatListTab.schedule, context.tr(scheduleCategoryChannel)),
     ];
     return SizedBox(
-      height: 36,
+      height: BrandTokens.tap,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: BrandTokens.gutter),
@@ -1030,31 +1030,36 @@ class _ChatFilterChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BrandTokens.buttonBorderRadius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: BrandText.s.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    height: 1.0,
-                  ),
-                ),
-                if (badge != null) ...[
-                  const SizedBox(width: 6),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: BrandTokens.tap),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   Text(
-                    badge!,
-                    style: BrandText.xs.copyWith(
-                      color: selected ? BrandTokens.onBrand : BrandTokens.brand,
-                      letterSpacing: 0,
+                    label,
+                    style: BrandText.s.copyWith(
+                      color: fg,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                       height: 1.0,
                     ),
                   ),
+                  if (badge != null) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      badge!,
+                      style: BrandText.xs.copyWith(
+                        color:
+                            selected ? BrandTokens.onBrand : BrandTokens.brand,
+                        letterSpacing: 0,
+                        height: 1.0,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

@@ -151,8 +151,7 @@ class ExpenseCardState extends State<ExpenseCard> {
     final currencyCode = context.watch<AppProvider>().currencyCode;
     final payerName = context.tr(_memberName(expense.paidBy));
     final childNames = _childNames(expense.childIds);
-    final childLabel =
-        childNames.isEmpty ? '' : ' · ${childNames.join(', ')}';
+    final childLabel = childNames.isEmpty ? '' : ' · ${childNames.join(', ')}';
     final otherShare = expense.amountDue;
     final userId = widget.currentUserId;
     final canRespond = !widget.isReadOnly &&
@@ -266,14 +265,18 @@ class ExpenseCardState extends State<ExpenseCard> {
                     color: AppTheme.textHint,
                   ),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+                  constraints: const BoxConstraints(
+                    minWidth: BrandTokens.tap,
+                    minHeight: BrandTokens.tap,
+                  ),
                   onPressed: () => setState(() => _showDetails = !_showDetails),
                 ),
               ],
             ),
             if (expense.status == ExpenseStatus.settled) ...[
               SizedBox(height: 6),
-              Text(context.tr('Uregulowane poza aplikacją'),
+              Text(
+                context.tr('Uregulowane poza aplikacją'),
                 style: TextStyle(
                   fontSize: 11,
                   color: AppTheme.textSecondary,
@@ -329,7 +332,8 @@ class ExpenseCardState extends State<ExpenseCard> {
               SizedBox(height: 10),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppTheme.warningColor.withValues(alpha: 0.08),
                   borderRadius: BrandTokens.buttonBorderRadius,
@@ -365,7 +369,8 @@ class ExpenseCardState extends State<ExpenseCard> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.close, size: 14),
-                      label: Text(context.tr('Spór'), style: TextStyle(fontSize: 12)),
+                      label: Text(context.tr('Spór'),
+                          style: TextStyle(fontSize: 12)),
                       onPressed: widget.onDispute,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.errorColor,
@@ -384,7 +389,8 @@ class ExpenseCardState extends State<ExpenseCard> {
                   Expanded(
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.check, size: 14),
-                      label: Text(context.tr('Akceptuj'),
+                      label: Text(
+                        context.tr('Akceptuj'),
                         style: TextStyle(fontSize: 12),
                       ),
                       onPressed: () => widget.onAccept(),

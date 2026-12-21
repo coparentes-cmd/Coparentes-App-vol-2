@@ -18,7 +18,8 @@ import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
 import '../ai_assist_flow.dart';
-import 'chat_scroll_to_bottom_button.dart';
+import '../chat_follow_scroll.dart';
+import 'chat_ai_assist_button.dart';
 import 'e2e_chat_gate.dart';
 import 'thread_messages_list.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -49,6 +50,8 @@ class InlineCategoryChatPanel extends StatefulWidget {
 class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late final ChatFollowScroll _followScroll =
+      ChatFollowScroll(_scrollController);
   Timer? _livePollTimer;
   Timer? _hcCountdownTimer;
   int _hcSecondsRemaining = 0;
@@ -95,6 +98,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
   @override
   void initState() {
     super.initState();
+    _followScroll.attach();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_ensureThread());
     });
@@ -117,6 +121,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
   void dispose() {
     _livePollTimer?.cancel();
     _hcCountdownTimer?.cancel();
+    _followScroll.detach();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -210,7 +215,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     }
 
     setState(() => _initializing = false);
-    _scrollToBottom();
+    _followScroll.followLatest(animate: false);
     if (!appFresh.isDemoMode) {
       context.read<OfflineSyncProvider>().pollMessagingNow();
     }
@@ -229,10 +234,10 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final messaging = context.read<MessagingProvider>();
     messaging
         .loadThreads(
-          viewerUserId: appProvider.currentUser?.id,
-          notifyEnabled: false,
-          silent: true,
-        )
+      viewerUserId: appProvider.currentUser?.id,
+      notifyEnabled: false,
+      silent: true,
+    )
         .then((_) {
       if (!mounted || widget.category == null) {
         return;
@@ -274,19 +279,6 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
       return thread.id;
     }
     return null;
-  }
-
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) {
-        return;
-      }
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
   }
 
   Future<void> _handleSendTap() async {
@@ -344,7 +336,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     if (threadId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showTopSnackBar(
-          SnackBar(content: Text(context.tr('Nie udało się otworzyć rozmowy.'))),
+          SnackBar(
+              content: Text(context.tr('Nie udało się otworzyć rozmowy.'))),
         );
       }
       return;
@@ -354,15 +347,15 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final attachments =
         _pendingAttachments.map((item) => item.toApiPayload()).toList();
     final sent = await messaging.sendMessage(
-          threadId: threadId,
-          channelCategory: widget.category,
-          content: content,
-          tone: MessageTone.neutral,
-          attachments: attachments,
-          localOnly: appProvider.isDemoMode,
-          demoSender: appProvider.currentUser,
-          parentUserIds: appProvider.parentMemberIds,
-        );
+      threadId: threadId,
+      channelCategory: widget.category,
+      content: content,
+      tone: MessageTone.neutral,
+      attachments: attachments,
+      localOnly: appProvider.isDemoMode,
+      demoSender: appProvider.currentUser,
+      parentUserIds: appProvider.parentMemberIds,
+    );
     if (!mounted) {
       return;
     }
@@ -384,7 +377,7 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
         ),
       );
     }
-    _scrollToBottom();
+    _followScroll.followLatest();
   }
 
   @override
@@ -395,9 +388,8 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
     final childPanelChrome = user?.role == UserRole.child;
     final showAiAssist = !childPanelChrome && app.aiAssistantAvailable;
     final messaging = context.watch<MessagingProvider>();
-    final thread = _threadId == null
-        ? null
-        : messaging.getThreadById(_threadId!);
+    final thread =
+        _threadId == null ? null : messaging.getThreadById(_threadId!);
 
     // Recover if demo hydrate finished after the first failed resolve.
     if (!_initializing &&
@@ -486,8 +478,14 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
             query: widget.messageSearchQuery!,
             tagsByMessageId: messaging.tagsByMessageId,
           );
-    final hasSearchFilter =
-        widget.messageSearchQuery != null && !widget.messageSearchQuery!.isEmpty;
+    final hasSearchFilter = widget.messageSearchQuery != null &&
+        !widget.messageSearchQuery!.isEmpty;
+    if (!hasSearchFilter) {
+      _followScroll.syncMessages(
+        count: thread.messages.length,
+        lastMessageId: thread.messages.isEmpty ? null : thread.messages.last.id,
+      );
+    }
     // Child chrome already has the Czat title — hide channel subtitle there.
     final showPanelSubtitle = widget.threadId == null && !isChildViewer;
 
@@ -507,99 +505,122 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
         Expanded(
           child: ColoredBox(
             color: imessageChatBackground,
-            child: thread.messages.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            thread.categoryIcon,
-                            size: 48,
-                            color: thread.categoryColor.withValues(alpha: 0.5),
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            panelCategory == allTabLabel
-                                ? context.tr('Brak wiadomości')
-                                : widget.threadId != null
-                                    ? context.tr('Brak wiadomości w tym wątku')
-                                    : context
-                                        .tr('Brak wiadomości w „{category}”')
-                                        .replaceAll('{category}', panelCategory),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textPrimary,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: thread.messages.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  thread.categoryIcon,
+                                  size: 48,
+                                  color: thread.categoryColor
+                                      .withValues(alpha: 0.5),
+                                ),
+                                SizedBox(height: 12),
+                                Text(
+                                  panelCategory == allTabLabel
+                                      ? context.tr('Brak wiadomości')
+                                      : widget.threadId != null
+                                          ? context
+                                              .tr('Brak wiadomości w tym wątku')
+                                          : context
+                                              .tr(
+                                                  'Brak wiadomości w „{category}”')
+                                              .replaceAll(
+                                                  '{category}', panelCategory),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                                SizedBox(height: 6),
+                                Text(
+                                  context
+                                      .tr('Napisz pierwszą wiadomość poniżej'),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          SizedBox(height: 6),
-                          Text(context.tr('Napisz pierwszą wiadomość poniżej'),
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textSecondary,
+                        )
+                      : visibleMessages.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.search_off,
+                                      size: 48,
+                                      color: AppTheme.textHint
+                                          .withValues(alpha: 0.7),
+                                    ),
+                                    SizedBox(height: 12),
+                                    Text(
+                                      context.tr('Brak wyników'),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      hasSearchFilter
+                                          ? context.tr(
+                                              'Spróbuj innej frazy lub tagu, np. tag:paragon')
+                                          : context.tr(
+                                              'Brak wiadomości do wyświetlenia'),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: ThreadMessagesList(
+                                    messages: visibleMessages,
+                                    threadId: thread.id,
+                                    threadCategory: panelCategory,
+                                    viewerUserId: user?.id,
+                                    allowPrivateTags: widget.allowPrivateTags,
+                                    scrollController: _scrollController,
+                                    showSenderNames:
+                                        panelCategory == familyCategoryChannel,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                ),
+                if (showAiAssist && !isReadOnly && !_hcCountdownActive)
+                  Positioned(
+                    right: ChatAiAssistButton.rightInset,
+                    bottom: ChatAiAssistButton.bottomInset,
+                    child: ChatAiAssistButton(
+                      enabled: !_sending && _controller.text.trim().isNotEmpty,
+                      onPressed: () => runAiAssistFlow(
+                        context: context,
+                        app: app,
+                        controller: _controller,
                       ),
                     ),
-                  )
-                : visibleMessages.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.search_off,
-                                size: 48,
-                                color: AppTheme.textHint.withValues(alpha: 0.7),
-                              ),
-                              SizedBox(height: 12),
-                              Text(context.tr('Brak wyników'),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
-                              SizedBox(height: 6),
-                              Text(
-                                hasSearchFilter
-                                    ? context.tr('Spróbuj innej frazy lub tagu, np. tag:paragon') : context.tr('Brak wiadomości do wyświetlenia'),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : Stack(
-                        children: [
-                          Positioned.fill(
-                            child: ThreadMessagesList(
-                              messages: visibleMessages,
-                              threadId: thread.id,
-                              threadCategory: panelCategory,
-                              viewerUserId: user?.id,
-                              allowPrivateTags: widget.allowPrivateTags,
-                              scrollController: _scrollController,
-                              showSenderNames:
-                                  panelCategory == familyCategoryChannel,
-                            ),
-                          ),
-                          Positioned(
-                            right: 12,
-                            bottom: 12,
-                            child: ChatScrollToBottomButton(
-                              controller: _scrollController,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ),
+              ],
+            ),
           ),
         ),
         if (!isReadOnly)
@@ -618,12 +639,6 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                   sending: _sending,
                   onChanged: (_) => setState(() {}),
                   childPanelChrome: childPanelChrome,
-                  showAiAssist: showAiAssist,
-                  onAiAssist: () => runAiAssistFlow(
-                    context: context,
-                    app: app,
-                    controller: _controller,
-                  ),
                 ),
       ],
     );

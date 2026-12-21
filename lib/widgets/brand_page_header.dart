@@ -60,18 +60,18 @@ double brandPageHeaderHeight(
   final scaler = MediaQuery.textScalerOf(context);
   const actionH = BrandExpandAddButton.diameter;
   final barH = hasActionAboveRule
-      ? (kBrandTabHeaderBarHeight < actionH ? actionH : kBrandTabHeaderBarHeight)
+      ? (kBrandTabHeaderBarHeight < actionH
+          ? actionH
+          : kBrandTabHeaderBarHeight)
       : kBrandTabHeaderBarHeight;
   final belowActionH =
-      actionH > kBrandSegmentHeight ? actionH : kBrandSegmentHeight;
+      actionH > kBrandSegmentTapHeight ? actionH : kBrandSegmentTapHeight;
   final belowGap = hasActionBelowRule
       ? kBrandTabHeaderLineToMetaGap + belowActionH
       : kBrandTabHeaderLineToMetaGap +
           scaler.scale(kBrandTabHeaderMetaLineHeight);
-  final content = barH +
-      kBrandHeaderLineBlockHeight +
-      belowGap +
-      kBrandTabHeaderBottomPad;
+  final content =
+      barH + kBrandHeaderLineBlockHeight + belowGap + kBrandTabHeaderBottomPad;
   return content < kBrandTabHeaderMinHeight
       ? kBrandTabHeaderMinHeight
       : content;

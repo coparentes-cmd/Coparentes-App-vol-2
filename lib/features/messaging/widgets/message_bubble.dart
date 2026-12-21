@@ -221,9 +221,8 @@ class MessageBubbleState extends State<MessageBubble> {
                                 final attachmentRadius =
                                     BrandTokens.nestedButtonBorderRadius(
                                   outerRadius: BrandTokens.radiusButton,
-                                  border: widget.isMe
-                                      ? 0
-                                      : BrandTokens.lineWidth,
+                                  border:
+                                      widget.isMe ? 0 : BrandTokens.lineWidth,
                                   padding: 10,
                                 );
                                 return Padding(
@@ -234,6 +233,9 @@ class MessageBubbleState extends State<MessageBubble> {
                                         : () => _downloadAttachment(att),
                                     borderRadius: attachmentRadius,
                                     child: Container(
+                                      constraints: const BoxConstraints(
+                                        minHeight: BrandTokens.tap,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 6,
@@ -289,21 +291,24 @@ class MessageBubbleState extends State<MessageBubble> {
                                       context,
                                       messageTags,
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(2),
-                                      child: Semantics(
-                                        button: true,
-                                        label: context.tr('Etykiety'),
-                                        child: Icon(
-                                          messageTags.isEmpty
-                                              ? Icons.label_outline
-                                              : Icons.label,
-                                          size: 14,
-                                          color: messageTags.isEmpty
-                                              ? bubbleStyle.secondaryTextColor
-                                              : messageTagColor(
-                                                  messageTags.first,
-                                                ),
+                                    child: SizedBox(
+                                      width: BrandTokens.tap,
+                                      height: BrandTokens.tap,
+                                      child: Center(
+                                        child: Semantics(
+                                          button: true,
+                                          label: context.tr('Etykiety'),
+                                          child: Icon(
+                                            messageTags.isEmpty
+                                                ? Icons.label_outline
+                                                : Icons.label,
+                                            size: 14,
+                                            color: messageTags.isEmpty
+                                                ? bubbleStyle.secondaryTextColor
+                                                : messageTagColor(
+                                                    messageTags.first,
+                                                  ),
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -425,7 +430,8 @@ class MessageBubbleState extends State<MessageBubble> {
         .toList();
     final nonEmpty = lines.where((line) => line.trim().isNotEmpty).toList();
     final title = nonEmpty.isNotEmpty ? nonEmpty.first : '';
-    final bodyLines = nonEmpty.length > 1 ? nonEmpty.sublist(1) : const <String>[];
+    final bodyLines =
+        nonEmpty.length > 1 ? nonEmpty.sublist(1) : const <String>[];
     final firstName = widget.message.senderName.split(' ').first;
 
     return Padding(
@@ -635,7 +641,8 @@ class MessageBubbleState extends State<MessageBubble> {
         SnackBar(
           content: Text(
             approve
-                ? context.tr('Grafik zaakceptowany — kalendarz zaktualizowany.') : context.tr('Propozycja grafiku odrzucona.'),
+                ? context.tr('Grafik zaakceptowany — kalendarz zaktualizowany.')
+                : context.tr('Propozycja grafiku odrzucona.'),
           ),
           backgroundColor: AppTheme.successColor,
         ),
@@ -644,7 +651,8 @@ class MessageBubbleState extends State<MessageBubble> {
       if (!mounted) return;
       messenger.showTopSnackBar(
         SnackBar(
-          content: Text(context.tr('Nie udało się zapisać odpowiedzi na grafik.')),
+          content:
+              Text(context.tr('Nie udało się zapisać odpowiedzi na grafik.')),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -683,7 +691,9 @@ class MessageBubbleState extends State<MessageBubble> {
         SnackBar(
           content: Text(
             approve
-                ? context.tr('Wyjątek zaakceptowany — kalendarz zaktualizowany.') : context.tr('Wniosek o wyjątek odrzucony.'),
+                ? context
+                    .tr('Wyjątek zaakceptowany — kalendarz zaktualizowany.')
+                : context.tr('Wniosek o wyjątek odrzucony.'),
           ),
           backgroundColor: AppTheme.successColor,
         ),
@@ -692,7 +702,8 @@ class MessageBubbleState extends State<MessageBubble> {
       if (!mounted) return;
       messenger.showTopSnackBar(
         SnackBar(
-          content: Text(context.tr('Nie udało się zapisać odpowiedzi na wyjątek.')),
+          content:
+              Text(context.tr('Nie udało się zapisać odpowiedzi na wyjątek.')),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -746,12 +757,12 @@ class MessageBubbleState extends State<MessageBubble> {
       if (!mounted) {
         return;
       }
-      final message = error is ApiException &&
-              error.message == 'reactions_unavailable'
-          ? context.tr(
-              'Reakcje nie są jeszcze dostępne na serwerze. Spróbuj później.',
-            )
-          : context.tr('Nie udało się zapisać reakcji.');
+      final message =
+          error is ApiException && error.message == 'reactions_unavailable'
+              ? context.tr(
+                  'Reakcje nie są jeszcze dostępne na serwerze. Spróbuj później.',
+                )
+              : context.tr('Nie udało się zapisać reakcji.');
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(
           content: Text(message),
@@ -794,8 +805,11 @@ class MessageBubbleState extends State<MessageBubble> {
       if (!mounted) {
         return;
       }
-      final message = error is ApiException && error.message == 'message_not_found'
-          ? context.tr('Nie udało się zapisać etykiet — odśwież wiadomości i spróbuj ponownie.') : context.tr('Nie udało się zapisać etykiet.');
+      final message = error is ApiException &&
+              error.message == 'message_not_found'
+          ? context.tr(
+              'Nie udało się zapisać etykiet — odśwież wiadomości i spróbuj ponownie.')
+          : context.tr('Nie udało się zapisać etykiet.');
       ScaffoldMessenger.of(context).showTopSnackBar(
         SnackBar(
           content: Text(context.tr(message)),
@@ -840,7 +854,8 @@ class MessageBubbleState extends State<MessageBubble> {
         SnackBar(
           content: Text(
             status == SwapStatus.accepted
-                ? context.tr('Zamiana zaakceptowana — kalendarz zaktualizowany.')
+                ? context
+                    .tr('Zamiana zaakceptowana — kalendarz zaktualizowany.')
                 : context.tr('Wniosek o zamianę odrzucony.'),
           ),
           backgroundColor: AppTheme.successColor,
@@ -852,7 +867,8 @@ class MessageBubbleState extends State<MessageBubble> {
       }
       messenger.showTopSnackBar(
         SnackBar(
-          content: Text(context.tr('Nie udało się zapisać odpowiedzi na wniosek.')),
+          content:
+              Text(context.tr('Nie udało się zapisać odpowiedzi na wniosek.')),
           backgroundColor: AppTheme.errorColor,
         ),
       );
@@ -865,11 +881,12 @@ class MessageBubbleState extends State<MessageBubble> {
 
   Future<void> _downloadAttachment(MessageAttachment attachment) async {
     setState(() => _downloadingAttachment = true);
-    final payload = await context.read<MessagingProvider>().downloadMessageAttachment(
-          threadId: widget.threadId,
-          messageId: widget.message.id,
-          attachmentId: attachment.id,
-        );
+    final payload =
+        await context.read<MessagingProvider>().downloadMessageAttachment(
+              threadId: widget.threadId,
+              messageId: widget.message.id,
+              attachmentId: attachment.id,
+            );
     if (!mounted) {
       return;
     }

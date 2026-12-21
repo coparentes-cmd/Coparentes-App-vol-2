@@ -44,7 +44,7 @@ class ChildDestinationHeader extends StatelessWidget {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     foregroundColor: foreground,
-                    minimumSize: const Size(BrandTokens.tap, 36),
+                    minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
                     padding: EdgeInsets.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     alignment: Alignment.centerLeft,

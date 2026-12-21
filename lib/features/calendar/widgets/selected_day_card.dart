@@ -93,12 +93,16 @@ class SelectedDayCard extends StatelessWidget {
                     onPressed: onClose,
                     icon: const Icon(Icons.close),
                     color: BrandTokens.olive,
-                    constraints: const BoxConstraints(
-                      minWidth: BrandTokens.tap,
-                      minHeight: BrandTokens.tap,
-                    ),
                     padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: BrandTokens.tap,
+                      height: BrandTokens.tap,
+                    ),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.standard,
+                    ),
                   ),
               ],
             ),
@@ -304,8 +308,7 @@ class _SelectedDayEventRow extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: eventDateFill,
-                  borderRadius:
-                      BorderRadius.circular(BrandTokens.radiusTile),
+                  borderRadius: BorderRadius.circular(BrandTokens.radiusTile),
                   border: Border.all(
                     color: BrandTokens.ink,
                     width: BrandTokens.hairlineWidth,
@@ -336,27 +339,30 @@ class _SelectedDayEventRow extends StatelessWidget {
                   ? null
                   : () => onEventDoubleTap!(event),
               behavior: HitTestBehavior.opaque,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    titleText,
-                    style: BrandText.bodyStrong.copyWith(
-                      color: BrandTokens.ink,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (event.description != null)
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      event.description!,
-                      style: BrandText.small.copyWith(
-                        color: BrandTokens.muted,
+                      titleText,
+                      style: BrandText.bodyStrong.copyWith(
+                        color: BrandTokens.ink,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                ],
+                    if (event.description != null)
+                      Text(
+                        event.description!,
+                        style: BrandText.small.copyWith(
+                          color: BrandTokens.muted,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

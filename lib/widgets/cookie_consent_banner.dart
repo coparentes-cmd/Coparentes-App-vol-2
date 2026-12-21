@@ -60,8 +60,7 @@ class CookieConsentBanner extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: 560,
-                        maxHeight:
-                            size.height - topInset - bottomInset - 32,
+                        maxHeight: size.height - topInset - bottomInset - 32,
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(18),
@@ -71,7 +70,8 @@ class CookieConsentBanner extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xF7FFFFFF),
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0x14111111)),
+                              border:
+                                  Border.all(color: const Color(0x14111111)),
                               boxShadow: const [
                                 BoxShadow(
                                   color: Color(0x4D001932),
@@ -358,7 +358,7 @@ class _CookieButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 42,
+      height: 44,
       child: Material(
         color: bg,
         borderRadius: BrandTokens.nestedButtonBorderRadius(
@@ -496,12 +496,21 @@ class _TextLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: CookieConsentBanner._linkBlue,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: 44,
+          minWidth: 44,
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: CookieConsentBanner._linkBlue,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
         ),
       ),
     );

@@ -203,311 +203,292 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 onDemoRoleSelected: _submitting ? null : _enterDemoRole,
               );
               final form = BrandCard(
-                            padding: EdgeInsets.fromLTRB(
-                              narrow ? 20 : 40,
-                              narrow ? 24 : 40,
-                              narrow ? 20 : 40,
-                              narrow ? 24 : 36,
-                            ),
-                            borderRadius: BrandTokens.radiusButton,
-                            border: const Border.fromBorderSide(BrandTokens.line),
-                            boxShadow: const [],
-                            child: CallbackShortcuts(
-                              bindings: {
-                                const SingleActivator(LogicalKeyboardKey.enter):
-                                    _submitIfIdle,
-                                const SingleActivator(
-                                  LogicalKeyboardKey.numpadEnter,
-                                ): _submitIfIdle,
-                              },
-                              child: Focus(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _ModeSelector(
-                                      mode: _mode == _AuthMode.joinChild
-                                          ? _AuthMode.join
-                                          : _mode,
-                                      onChanged: (mode) => setState(() {
-                                        _childJoinPreview = null;
-                                        if (mode == _AuthMode.register) {
-                                          _audience = _Audience.adult;
-                                          _mode = mode;
-                                        } else if (mode == _AuthMode.join &&
-                                            _audience == _Audience.child) {
-                                          _mode = _AuthMode.joinChild;
-                                        } else {
-                                          _mode = mode;
-                                        }
-                                      }),
-                                    ),
-                                    if (_mode == _AuthMode.login ||
-                                        _mode == _AuthMode.join ||
-                                        _mode == _AuthMode.joinChild) ...[
-                                      const SizedBox(height: 14),
-                                      BrandSegmentedControl(
-                                        selectedIndex:
-                                            _audience == _Audience.child
-                                                ? 1
-                                                : 0,
-                                        labels: [
-                                          context.tr('Dorosły'),
-                                          context.tr('Dziecko'),
-                                        ],
-                                        onChanged: (i) => setState(() {
-                                          if (i == 0) {
-                                            _audience = _Audience.adult;
-                                            if (_mode ==
-                                                _AuthMode.joinChild) {
-                                              _mode = _AuthMode.join;
-                                            }
-                                          } else {
-                                            _audience = _Audience.child;
-                                            if (_mode == _AuthMode.join) {
-                                              _mode = _AuthMode.joinChild;
-                                            }
-                                          }
-                                          _childJoinPreview = null;
-                                        }),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 16),
-                                    if (_backendReachable == false) ...[
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 10,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppTheme.warningColor
-                                              .withValues(alpha: 0.12),
-                                          borderRadius:
-                                              BrandTokens.buttonBorderRadius,
-                                          border: Border.all(
-                                            color: AppTheme.warningColor
-                                                .withValues(alpha: 0.35),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Serwer API niedostępny (${AppEnvironment.apiBaseUrl}). Rejestracja i logowanie nie zadziałają, dopóki backend nie odpowiada.',
-                                          style: _loginSans(
-                                            color: AppTheme.warningColor,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.35,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ],
-                                    if (!kReleaseMode &&
-                                        _isLocalSmokeApi(
-                                            AppEnvironment.apiBaseUrl)) ...[
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 10,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: BrandTokens.plus
-                                              .withValues(alpha: 0.12),
-                                          borderRadius:
-                                              BrandTokens.buttonBorderRadius,
-                                          border: Border.all(
-                                            color: BrandTokens.plus
-                                                .withValues(alpha: 0.35),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'F3 smoke (lokalne API):\nf3smoke@example.com / Test1234!\n${AppEnvironment.apiBaseUrl}',
-                                          style: _loginSans(
-                                            color: BrandTokens.plus,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.35,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ],
-                                    ..._buildModeFields(),
-                                    if (authError != null) ...[
-                                      const SizedBox(height: 6),
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.all(14),
-                                        decoration: BoxDecoration(
-                                          color: AppTheme.coralColor
-                                              .withValues(alpha: 0.1),
-                                          borderRadius:
-                                              BrandTokens.buttonBorderRadius,
-                                          border: Border.all(
-                                            color: AppTheme.coralColor
-                                                .withValues(alpha: 0.18),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          authError,
-                                          style: _loginSans(
-                                            color: AppTheme.errorColor,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 16),
-                                    _LoginPrimaryButton(
-                                      onPressed:
-                                          _submitting ? null : _submit,
-                                      child: _submitting
-                                          ? Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const SizedBox(
-                                                  width: 18,
-                                                  height: 18,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                                if (_showSubmittingHint) ...[
-                                                  const SizedBox(height: 8),
-                                                  Text(
-                                                    context.tr(
-                                                      'To może potrwać chwilę...',
-                                                    ),
-                                                    style: _loginSans(
-                                                      color: Colors.white,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            )
-                                          : Text(
-                                              _buttonLabel(_mode),
-                                              style: _loginSans(
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 17,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-
-                    final showDebugBanner = kDebugMode &&
-                        !const bool.fromEnvironment(
-                          'COPARENTES_HIDE_DEBUG_BANNER',
-                        );
-                    final debugBanner = showDebugBanner
-                        ? Container(
+                padding: EdgeInsets.fromLTRB(
+                  narrow ? 20 : 40,
+                  narrow ? 24 : 40,
+                  narrow ? 20 : 40,
+                  narrow ? 24 : 36,
+                ),
+                borderRadius: BrandTokens.radiusButton,
+                border: const Border.fromBorderSide(BrandTokens.line),
+                boxShadow: const [],
+                child: CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.enter):
+                        _submitIfIdle,
+                    const SingleActivator(
+                      LogicalKeyboardKey.numpadEnter,
+                    ): _submitIfIdle,
+                  },
+                  child: Focus(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _ModeSelector(
+                          mode: _mode == _AuthMode.joinChild
+                              ? _AuthMode.join
+                              : _mode,
+                          onChanged: (mode) => setState(() {
+                            _childJoinPreview = null;
+                            if (mode == _AuthMode.register) {
+                              _audience = _Audience.adult;
+                              _mode = mode;
+                            } else if (mode == _AuthMode.join &&
+                                _audience == _Audience.child) {
+                              _mode = _AuthMode.joinChild;
+                            } else {
+                              _mode = mode;
+                            }
+                          }),
+                        ),
+                        if (_mode == _AuthMode.login ||
+                            _mode == _AuthMode.join ||
+                            _mode == _AuthMode.joinChild) ...[
+                          const SizedBox(height: 14),
+                          BrandSegmentedControl(
+                            selectedIndex: _audience == _Audience.child ? 1 : 0,
+                            labels: [
+                              context.tr('Dorosły'),
+                              context.tr('Dziecko'),
+                            ],
+                            onChanged: (i) => setState(() {
+                              if (i == 0) {
+                                _audience = _Audience.adult;
+                                if (_mode == _AuthMode.joinChild) {
+                                  _mode = _AuthMode.join;
+                                }
+                              } else {
+                                _audience = _Audience.child;
+                                if (_mode == _AuthMode.join) {
+                                  _mode = _AuthMode.joinChild;
+                                }
+                              }
+                              _childJoinPreview = null;
+                            }),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        if (_backendReachable == false) ...[
+                          Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppTheme.yellowColor
-                                  .withValues(alpha: 0.18),
+                              color:
+                                  AppTheme.warningColor.withValues(alpha: 0.12),
                               borderRadius: BrandTokens.buttonBorderRadius,
                               border: Border.all(
-                                color: AppTheme.yellowColor
-                                    .withValues(alpha: 0.45),
+                                color: AppTheme.warningColor
+                                    .withValues(alpha: 0.35),
                               ),
                             ),
                             child: Text(
-                              context.tr(
-                                'Lokalny tryb debug jest aktywny. Użyj własnych danych seed skonfigurowanych po stronie backendu deweloperskiego.',
-                              ),
+                              'Serwer API niedostępny (${AppEnvironment.apiBaseUrl}). Rejestracja i logowanie nie zadziałają, dopóki backend nie odpowiada.',
                               style: _loginSans(
-                                fontSize: 12,
-                                color: AppTheme.textPrimary,
+                                color: AppTheme.warningColor,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          )
-                        : null;
-
-                    final pageBody = narrow
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              intro,
-                              const SizedBox(height: 16),
-                              form,
-                              if (debugBanner != null) ...[
-                                const SizedBox(height: 16),
-                                debugBanner,
-                              ],
-                            ],
-                          )
-                        : Row(
-                            // wzor: grid 560 / 690
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(flex: 560, child: intro),
-                              SizedBox(
-                                width: contentWidth < 1100 ? 22 : 36,
-                              ),
-                              Expanded(
-                                flex: 690,
-                                child: Align(
-                                  alignment: Alignment.center,
-                                  child: form,
-                                ),
-                              ),
-                            ],
-                          );
-
-                    final minBodyHeight = (viewport.maxHeight -
-                            topPad -
-                            bottomPad)
-                        .clamp(0.0, double.infinity);
-
-                    return Stack(
-                      children: [
-                        Positioned.fill(
-                          child: SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(
-                              sidePad,
-                              topPad,
-                              sidePad,
-                              bottomPad,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: minBodyHeight,
-                                maxWidth: contentWidth,
-                              ),
-                              child: Center(
-                                child: SizedBox(
-                                  width: contentWidth,
-                                  child: pageBody,
-                                ),
+                                height: 1.35,
                               ),
                             ),
                           ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (!kReleaseMode &&
+                            _isLocalSmokeApi(AppEnvironment.apiBaseUrl)) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: BrandTokens.plus.withValues(alpha: 0.12),
+                              borderRadius: BrandTokens.buttonBorderRadius,
+                              border: Border.all(
+                                color: BrandTokens.plus.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              'F3 smoke (lokalne API):\nf3smoke@example.com / Test1234!\n${AppEnvironment.apiBaseUrl}',
+                              style: _loginSans(
+                                color: BrandTokens.plus,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        ..._buildModeFields(),
+                        if (authError != null) ...[
+                          const SizedBox(height: 6),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppTheme.coralColor.withValues(alpha: 0.1),
+                              borderRadius: BrandTokens.buttonBorderRadius,
+                              border: Border.all(
+                                color:
+                                    AppTheme.coralColor.withValues(alpha: 0.18),
+                              ),
+                            ),
+                            child: Text(
+                              authError,
+                              style: _loginSans(
+                                color: AppTheme.errorColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _LoginPrimaryButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    if (_showSubmittingHint) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        context.tr(
+                                          'To może potrwać chwilę...',
+                                        ),
+                                        style: _loginSans(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                )
+                              : Text(
+                                  _buttonLabel(_mode),
+                                  style: _loginSans(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 17,
+                                    color: Colors.white,
+                                  ),
+                                ),
                         ),
-                        Positioned(
-                          top: offlineBanner ? 52 : 8,
-                          right: 12,
-                          child: _StartLanguageButton(
-                            languageCode: appProvider.language,
-                            onPick: () =>
-                                _pickLanguage(context, appProvider),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+
+              final showDebugBanner = kDebugMode &&
+                  !const bool.fromEnvironment(
+                    'COPARENTES_HIDE_DEBUG_BANNER',
+                  );
+              final debugBanner = showDebugBanner
+                  ? Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.yellowColor.withValues(alpha: 0.18),
+                        borderRadius: BrandTokens.buttonBorderRadius,
+                        border: Border.all(
+                          color: AppTheme.yellowColor.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        context.tr(
+                          'Lokalny tryb debug jest aktywny. Użyj własnych danych seed skonfigurowanych po stronie backendu deweloperskiego.',
+                        ),
+                        style: _loginSans(
+                          fontSize: 12,
+                          color: AppTheme.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  : null;
+
+              final pageBody = narrow
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        intro,
+                        const SizedBox(height: 16),
+                        form,
+                        if (debugBanner != null) ...[
+                          const SizedBox(height: 16),
+                          debugBanner,
+                        ],
+                      ],
+                    )
+                  : Row(
+                      // wzor: grid 560 / 690
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(flex: 560, child: intro),
+                        SizedBox(
+                          width: contentWidth < 1100 ? 22 : 36,
+                        ),
+                        Expanded(
+                          flex: 690,
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: form,
                           ),
                         ),
                       ],
                     );
+
+              final minBodyHeight = (viewport.maxHeight - topPad - bottomPad)
+                  .clamp(0.0, double.infinity);
+
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        sidePad,
+                        topPad,
+                        sidePad,
+                        bottomPad,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: minBodyHeight,
+                          maxWidth: contentWidth,
+                        ),
+                        child: Center(
+                          child: SizedBox(
+                            width: contentWidth,
+                            child: pageBody,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: offlineBanner ? 52 : 8,
+                    right: 12,
+                    child: _StartLanguageButton(
+                      languageCode: appProvider.language,
+                      onPick: () => _pickLanguage(context, appProvider),
+                    ),
+                  ),
+                ],
+              );
             },
           ),
         ),
@@ -850,7 +831,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               ),
             ),
             SizedBox(height: 8),
-            Text(context.tr('Podaj datę urodzenia z profilu dodanego przez rodzica.'),
+            Text(
+              context
+                  .tr('Podaj datę urodzenia z profilu dodanego przez rodzica.'),
               style: _loginSans(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
@@ -1021,9 +1004,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         _showMessage('Imię i nazwisko musi mieć co najmniej 2 znaki.');
         return;
       }
-      final workspaceName = _isMobileUi
-          ? 'Nasza przestrzeń'
-          : _workspaceController.text.trim();
+      final workspaceName =
+          _isMobileUi ? 'Nasza przestrzeń' : _workspaceController.text.trim();
       if (workspaceName.length < 2) {
         _showMessage('Nazwa przestrzeni musi mieć co najmniej 2 znaki.');
         return;
@@ -1168,7 +1150,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   }
 }
 
-
 class _BrandIntroCard extends StatelessWidget {
   final bool compact;
   final bool short;
@@ -1214,8 +1195,7 @@ class _BrandIntroCard extends StatelessWidget {
                 const FontVariation('wght', 400),
               ],
               height: 1.05,
-              letterSpacing:
-                  compact ? -0.42 : (short ? -0.48 : -0.54),
+              letterSpacing: compact ? -0.42 : (short ? -0.48 : -0.54),
             ),
           ),
           SizedBox(height: compact ? 14 : (short ? 16 : 20)),
@@ -1286,7 +1266,8 @@ class _BrandIntroCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: BrandTokens.paper,
               borderRadius: BrandTokens.buttonBorderRadius,
-              border: Border.all(color: BrandTokens.olive, width: BrandTokens.lineWidth),
+              border: Border.all(
+                  color: BrandTokens.olive, width: BrandTokens.lineWidth),
               boxShadow: const [],
             ),
             child: Column(
@@ -1543,27 +1524,30 @@ class _DemoRoleButton extends StatelessWidget {
         padding: 18,
       ),
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, color: BrandTokens.action, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: _loginSans(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(icon, color: BrandTokens.action, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: _loginSans(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: BrandTokens.muted,
-              size: 18,
-            ),
-          ],
+              const Icon(
+                Icons.chevron_right,
+                color: BrandTokens.muted,
+                size: 18,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1651,63 +1635,74 @@ class _FieldState extends State<_Field> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              TextField(
-                controller: widget.controller,
-                focusNode: _focusNode,
-                obscureText: widget.obscureText,
-                keyboardType: widget.keyboardType,
-                textInputAction: widget.textInputAction,
-                autofillHints: widget.autofillHints,
-                onSubmitted: widget.onSubmitted,
-                autocorrect: false,
-                enableSuggestions: false,
-                cursorColor: BrandTokens.brand,
-                style: _loginSans(
-                  fontSize: 16,
-                  height: 1.2,
-                  fontWeight: FontWeight.w400,
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  labelText: widget.label,
-                  labelStyle: const TextStyle(
-                    fontSize: 0,
-                    height: 0,
-                    color: Colors.transparent,
-                  ),
-                  hintText: _focused && !_hasValue ? widget.hint : null,
-                  hintStyle: _loginSans(
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+                child: TextField(
+                  controller: widget.controller,
+                  focusNode: _focusNode,
+                  obscureText: widget.obscureText,
+                  keyboardType: widget.keyboardType,
+                  textInputAction: widget.textInputAction,
+                  autofillHints: widget.autofillHints,
+                  onSubmitted: widget.onSubmitted,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  cursorColor: BrandTokens.brand,
+                  style: _loginSans(
                     fontSize: 16,
                     height: 1.2,
                     fontWeight: FontWeight.w400,
-                    color: BrandTokens.muted,
                   ),
-                  floatingLabelBehavior: FloatingLabelBehavior.never,
-                  contentPadding: EdgeInsets.fromLTRB(
-                    5,
-                    10,
-                    widget.onToggleObscure == null ? 5 : 48,
-                    10,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  suffixIcon: widget.onToggleObscure == null
-                      ? null
-                      : IconButton(
-                          tooltip: widget.obscureText
-                              ? context.tr('Pokaż hasło')
-                              : context.tr('Ukryj hasło'),
-                          onPressed: widget.onToggleObscure,
-                          icon: Icon(
-                            widget.obscureText
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            size: 22,
-                            color: BrandTokens.muted,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: widget.label,
+                    labelStyle: const TextStyle(
+                      fontSize: 0,
+                      height: 0,
+                      color: Colors.transparent,
+                    ),
+                    hintText: _focused && !_hasValue ? widget.hint : null,
+                    hintStyle: _loginSans(
+                      fontSize: 16,
+                      height: 1.2,
+                      fontWeight: FontWeight.w400,
+                      color: BrandTokens.muted,
+                    ),
+                    floatingLabelBehavior: FloatingLabelBehavior.never,
+                    contentPadding: EdgeInsets.fromLTRB(
+                      5,
+                      10,
+                      widget.onToggleObscure == null ? 5 : 48,
+                      10,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    suffixIconConstraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
+                    suffixIcon: widget.onToggleObscure == null
+                        ? null
+                        : IconButton(
+                            tooltip: widget.obscureText
+                                ? context.tr('Pokaż hasło')
+                                : context.tr('Ukryj hasło'),
+                            onPressed: widget.onToggleObscure,
+                            constraints: const BoxConstraints(
+                              minWidth: BrandTokens.tap,
+                              minHeight: BrandTokens.tap,
+                            ),
+                            icon: Icon(
+                              widget.obscureText
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 22,
+                              color: BrandTokens.muted,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
               Positioned(
@@ -1857,9 +1852,8 @@ class _WaveBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
+    final duration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
     return SizedBox(
       height: 2,
       width: double.infinity,
@@ -2143,10 +2137,12 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
         ),
         ElevatedButton(
           onPressed: _sending ? null : _send,
-          style: ElevatedButton.styleFrom(backgroundColor: BrandTokens.action,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: BrandTokens.action,
             foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
-              ),
+            shape: RoundedRectangleBorder(
+                borderRadius: BrandTokens.buttonBorderRadius),
+          ),
           child: _sending
               ? const SizedBox(
                   width: 16,

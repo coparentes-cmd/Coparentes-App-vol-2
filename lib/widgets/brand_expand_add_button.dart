@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_tokens.dart';
 import '../theme/brand_text.dart';
 import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
@@ -29,11 +28,23 @@ class BrandExpandAddButton extends StatefulWidget {
   /// Gdy null — znak „+”. Np. [Icons.search] dla Szukaj.
   final IconData? icon;
 
+  /// Domyślnie [BrandTokens.brand], jak „+ Dodaj”.
+  final Color? color;
+
+  /// Matowa głębia i wciśnięcie 1 px, jak [BrandButton].
+  final bool pressEffect;
+
+  /// Minimalne pole kliknięcia. Kółko zostaje [diameter].
+  final double? minTapSize;
+
   const BrandExpandAddButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
+    this.color,
+    this.pressEffect = false,
+    this.minTapSize,
   });
 
   static TextStyle get _labelStyle => BrandText.button.copyWith(
@@ -96,6 +107,7 @@ class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
   bool _hover = false;
   bool _sticky = false;
   bool _hoverReady = false;
+  bool _pressed = false;
   Timer? _stickyTimer;
   Timer? _hoverReadyTimer;
 
@@ -164,110 +176,143 @@ class _BrandExpandAddButtonState extends State<BrandExpandAddButton> {
     final expanded = _expanded;
     final fullWidth =
         BrandExpandAddButton.measureExpandedWidth(widget.label);
+    final fill = widget.color ?? BrandTokens.brand;
+    final pressed = widget.pressEffect && _pressed;
+    final minTap = widget.minTapSize ?? BrandTokens.tap;
+    final tapWidth = fullWidth < minTap ? minTap : fullWidth;
+    final tapHeight = BrandExpandAddButton.diameter < minTap
+        ? minTap
+        : BrandExpandAddButton.diameter;
 
     return Semantics(
       button: true,
       label: widget.label,
       child: SizedBox(
-        width: fullWidth,
-        height: BrandExpandAddButton.diameter,
-        child: MouseRegion(
-          opaque: true,
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => _setHover(true),
-          onExit: (_) => _setHover(false),
-          onHover: (_) => _setHover(true),
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerHover: (_) => _setHover(true),
-            child: Stack(
-              alignment: Alignment.centerRight,
-              clipBehavior: Clip.none,
-              children: [
-                Align(
+        width: tapWidth,
+        height: tapHeight,
+        child: Listener(
+          onPointerDown: widget.pressEffect
+              ? (_) => setState(() => _pressed = true)
+              : null,
+          onPointerUp: widget.pressEffect
+              ? (_) => setState(() => _pressed = false)
+              : null,
+          onPointerCancel: widget.pressEffect
+              ? (_) => setState(() => _pressed = false)
+              : null,
+          child: Transform.translate(
+            offset: Offset(0, pressed ? 1 : 0),
+            child: MouseRegion(
+              opaque: true,
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => _setHover(true),
+              onExit: (_) => _setHover(false),
+              onHover: (_) => _setHover(true),
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerHover: (_) => _setHover(true),
+                child: Stack(
+                  fit: StackFit.expand,
                   alignment: Alignment.centerRight,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    curve: _curve,
-                    width: expanded
-                        ? fullWidth
-                        : BrandExpandAddButton.diameter,
-                    height: BrandExpandAddButton.diameter,
-                    decoration: BoxDecoration(
-                      color: BrandTokens.brand,
-                      borderRadius: BorderRadius.circular(
-                        BrandExpandAddButton.diameter / 2,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: BrandExpandAddButton._labelPadLeft,
-                  right: BrandExpandAddButton.diameter,
-                  top: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: duration,
-                      curve: _curve,
-                      opacity: expanded ? 1 : 0,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          widget.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.visible,
-                          style: BrandExpandAddButton._labelStyle,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: _curve,
+                        width: expanded
+                            ? fullWidth
+                            : BrandExpandAddButton.diameter,
+                        height: BrandExpandAddButton.diameter,
+                        decoration: BoxDecoration(
+                          color: fill,
+                          borderRadius: BorderRadius.circular(
+                            BrandExpandAddButton.diameter / 2,
+                          ),
+                          boxShadow: widget.pressEffect && !pressed
+                              ? [
+                                  BoxShadow(
+                                    color: BrandTokens.ink.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    offset: const Offset(0, 1),
+                                    blurRadius: 0,
+                                  ),
+                                ]
+                              : null,
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      // InkWell.onHover jest najpewniejszy na web + desktop.
-                      onHover: (h) => _setHover(h),
-                      onTap: _onTap,
-                      borderRadius: BorderRadius.circular(
-                        BrandExpandAddButton.diameter / 2,
-                      ),
-                      splashFactory: kIsWeb
-                          ? InkSplash.splashFactory
-                          : NoSplash.splashFactory,
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: BrandExpandAddButton.diameter,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: widget.icon == null
-                          ? Text(
-                              '+',
-                              style: BrandText.l.copyWith(
-                                color: BrandTokens.onBrand,
-                                fontWeight: FontWeight.w700,
-                                height: 1,
-                                // Larger glyph; circle diameter stays 42.
-                                fontSize: 28,
-                              ),
-                            )
-                          : Icon(
-                              widget.icon,
-                              size: 26,
-                              color: BrandTokens.onBrand,
+                    Positioned(
+                      left: BrandExpandAddButton._labelPadLeft,
+                      right: BrandExpandAddButton.diameter,
+                      top: 0,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          duration: duration,
+                          curve: _curve,
+                          opacity: expanded ? 1 : 0,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              widget.label,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.visible,
+                              style: BrandExpandAddButton._labelStyle,
                             ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    Positioned.fill(
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          // InkWell.onHover jest najpewniejszy na web + desktop.
+                          onHover: (h) => _setHover(h),
+                          onTap: _onTap,
+                          borderRadius: BorderRadius.circular(
+                            BrandExpandAddButton.diameter / 2,
+                          ),
+                          splashFactory: kIsWeb
+                              ? InkSplash.splashFactory
+                              : NoSplash.splashFactory,
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: BrandExpandAddButton.diameter,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: widget.icon == null
+                              ? Text(
+                                  '+',
+                                  style: BrandText.l.copyWith(
+                                    color: BrandTokens.onBrand,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1,
+                                    // Larger glyph; circle diameter stays 42.
+                                    fontSize: 28,
+                                  ),
+                                )
+                              : Icon(
+                                  widget.icon,
+                                  size: 26,
+                                  color: BrandTokens.onBrand,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

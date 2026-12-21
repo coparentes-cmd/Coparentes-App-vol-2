@@ -219,7 +219,7 @@ class _ConsentCheckboxRow extends StatelessWidget {
                       onPressed: () => openExternalUrl(block.linkUrl!),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
-                        minimumSize: const Size(48, 40),
+                        minimumSize: const Size(48, BrandTokens.tap),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         alignment: Alignment.centerLeft,
                         foregroundColor: BrandTokens.action,

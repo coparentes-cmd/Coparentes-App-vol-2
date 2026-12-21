@@ -41,7 +41,10 @@ class SettingsOliveHeader extends StatelessWidget {
               InkWell(
                 onTap: onBack,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(
+                    minHeight: 44,
+                    minWidth: 44,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -94,5 +97,4 @@ class SettingsOliveHeader extends StatelessWidget {
 String settingsBackToSettingsLabel(BuildContext context) =>
     '← ${context.tr('Ustawienia')}';
 
-String settingsBackLabel(BuildContext context) =>
-    '← ${context.tr('Wróć')}';
+String settingsBackLabel(BuildContext context) => '← ${context.tr('Wróć')}';

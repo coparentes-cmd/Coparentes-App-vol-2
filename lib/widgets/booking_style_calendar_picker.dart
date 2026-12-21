@@ -50,7 +50,8 @@ class BookingStyleCalendarPicker extends StatefulWidget {
       _BookingStyleCalendarPickerState();
 }
 
-class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker> {
+class _BookingStyleCalendarPickerState
+    extends State<BookingStyleCalendarPicker> {
   List<String> _weekdayLabels(BuildContext context) {
     if (Localizations.localeOf(context).languageCode == 'en') {
       return const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -86,9 +87,8 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
     final start = widget.rangeStart == null
         ? null
         : bookingNormalizeDate(widget.rangeStart!);
-    final end = widget.rangeEnd == null
-        ? null
-        : bookingNormalizeDate(widget.rangeEnd!);
+    final end =
+        widget.rangeEnd == null ? null : bookingNormalizeDate(widget.rangeEnd!);
 
     if (start == null || end != null) {
       widget.onRangeChanged(normalized, null);
@@ -115,12 +115,14 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
 
   bool _isRangeStart(DateTime day) {
     final start = widget.rangeStart;
-    return start != null && bookingNormalizeDate(start) == bookingNormalizeDate(day);
+    return start != null &&
+        bookingNormalizeDate(start) == bookingNormalizeDate(day);
   }
 
   bool _isRangeEnd(DateTime day) {
     final end = widget.rangeEnd;
-    return end != null && bookingNormalizeDate(end) == bookingNormalizeDate(day);
+    return end != null &&
+        bookingNormalizeDate(end) == bookingNormalizeDate(day);
   }
 
   bool _isInRange(DateTime day) {
@@ -146,7 +148,8 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
   Widget build(BuildContext context) {
     return CallbackShortcuts(
       bindings: {
-        SingleActivator(LogicalKeyboardKey.enter): () => widget.onConfirm?.call(),
+        SingleActivator(LogicalKeyboardKey.enter): () =>
+            widget.onConfirm?.call(),
       },
       child: Focus(
         autofocus: true,
@@ -156,13 +159,23 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
             borderRadius: BorderRadius.circular(BrandTokens.radius),
             border: Border.all(color: BrandTokens.olive),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          padding: EdgeInsets.fromLTRB(
+            MediaQuery.sizeOf(context).width >= 7 * BrandTokens.tap + 32
+                ? 16
+                : 0,
+            16,
+            MediaQuery.sizeOf(context).width >= 7 * BrandTokens.tap + 32
+                ? 16
+                : 0,
+            12,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(Icons.calendar_month, color: widget.accentColor, size: 20),
+                  Icon(Icons.calendar_month,
+                      color: widget.accentColor, size: 20),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -181,7 +194,10 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
               SizedBox(height: 4),
               Text(
                 widget.mode == BookingCalendarMode.range
-                    ? context.tr('Kliknij datę początkową i końcową. Enter — zapisz.') : context.tr('Kliknij dni pojedynczo. Enter — zapisz zaznaczenie.'),
+                    ? context.tr(
+                        'Kliknij datę początkową i końcową. Enter — zapisz.')
+                    : context.tr(
+                        'Kliknij dni pojedynczo. Enter — zapisz zaznaczenie.'),
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppTheme.textSecondary,
@@ -191,17 +207,19 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    _LegendChip(color: BrandTokens.parentA, label: context.tr('Mama')),
+                    _LegendChip(
+                        color: BrandTokens.parentA, label: context.tr('Mama')),
                     SizedBox(width: 12),
-                    _LegendChip(color: BrandTokens.parentB, label: context.tr('Tata')),
+                    _LegendChip(
+                        color: BrandTokens.parentB, label: context.tr('Tata')),
                   ],
                 ),
               ],
               const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final sideBySide =
-                      constraints.maxWidth >= LayoutTokens.sideBySideCalendarMin;
+                  final sideBySide = constraints.maxWidth >=
+                      LayoutTokens.sideBySideCalendarMin;
                   if (sideBySide) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,9 +244,11 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
                   }
                   return Column(
                     children: [
-                      _buildMonth(widget.leftMonth, showPrev: true, showNext: false),
+                      _buildMonth(widget.leftMonth,
+                          showPrev: true, showNext: false),
                       const SizedBox(height: 16),
-                      _buildMonth(_secondMonth, showPrev: false, showNext: true),
+                      _buildMonth(_secondMonth,
+                          showPrev: false, showNext: true),
                     ],
                   );
                 },
@@ -248,7 +268,8 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
                     ),
                   ),
                   icon: Icon(Icons.check, size: 18, color: widget.accentColor),
-                  label: Text(context.tr('Zapisz (Enter)'),
+                  label: Text(
+                    context.tr('Zapisz (Enter)'),
                     style: TextStyle(
                       color: widget.accentColor,
                       fontWeight: FontWeight.w600,
@@ -263,8 +284,10 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
     );
   }
 
-  Widget _buildMonth(DateTime month, {required bool showPrev, required bool showNext}) {
-    final title = _capitalize(DateFormat('LLLL yyyy', _dateLocale).format(month));
+  Widget _buildMonth(DateTime month,
+      {required bool showPrev, required bool showNext}) {
+    final title =
+        _capitalize(DateFormat('LLLL yyyy', _dateLocale).format(month));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -343,19 +366,19 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
 
   Widget _buildDayCell(DateTime? day, DateTime month) {
     if (day == null) {
-      return const SizedBox(height: 40);
+      return const SizedBox(height: BrandTokens.tap);
     }
 
     final isOutside = day.month != month.month;
     if (isOutside) {
-      return const SizedBox(height: 40);
+      return const SizedBox(height: BrandTokens.tap);
     }
 
     final selected = _isSelected(day);
     final inRange = widget.mode == BookingCalendarMode.range && _isInRange(day);
     final isEndpoint = _isRangeStart(day) || _isRangeEnd(day);
-    final isToday = bookingNormalizeDate(day) ==
-        bookingNormalizeDate(DateTime.now());
+    final isToday =
+        bookingNormalizeDate(day) == bookingNormalizeDate(DateTime.now());
 
     Color? background;
     Color textColor = AppTheme.textPrimary;
@@ -382,7 +405,7 @@ class _BookingStyleCalendarPickerState extends State<BookingStyleCalendarPicker>
         onTap: () => _handleDayTap(day),
         borderRadius: BorderRadius.circular(BrandTokens.radius),
         child: Container(
-          height: 40,
+          height: BrandTokens.tap,
           margin: const EdgeInsets.symmetric(horizontal: 1),
           decoration: BoxDecoration(
             color: background,
@@ -440,7 +463,10 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(
+        minWidth: BrandTokens.tap,
+        minHeight: BrandTokens.tap,
+      ),
       icon: Icon(icon, color: AppTheme.textPrimary),
       onPressed: onPressed,
     );

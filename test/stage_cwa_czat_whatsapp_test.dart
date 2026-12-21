@@ -633,7 +633,7 @@ void main() {
     );
   });
 
-  testWidgets('compose: emoji left, attach right, send on 320 width',
+  testWidgets('compose: attach left, emoji right, send on 320 width',
       (tester) async {
     final controller = TextEditingController(text: 'hej');
     addTearDown(controller.dispose);
@@ -660,7 +660,15 @@ void main() {
     final attach = find.byIcon(Icons.attach_file);
     expect(emoji, findsOneWidget);
     expect(attach, findsOneWidget);
-    expect(tester.getTopLeft(emoji).dx, lessThan(tester.getTopLeft(attach).dx));
+    expect(tester.getTopLeft(attach).dx, lessThan(tester.getTopLeft(emoji).dx));
+    final fieldRect =
+        tester.getRect(find.byKey(const Key('message_compose_field')));
+    final attachRect = tester.getRect(attach);
+    final emojiRect = tester.getRect(emoji);
+    expect(attachRect.top, greaterThanOrEqualTo(fieldRect.top - 0.5));
+    expect(attachRect.bottom, lessThanOrEqualTo(fieldRect.bottom + 0.5));
+    expect(emojiRect.top, greaterThanOrEqualTo(fieldRect.top - 0.5));
+    expect(emojiRect.bottom, lessThanOrEqualTo(fieldRect.bottom + 0.5));
 
     final send = find.byKey(const Key('message_compose_send'));
     expect(send, findsOneWidget);

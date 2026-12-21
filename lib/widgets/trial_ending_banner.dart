@@ -129,10 +129,14 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                     onPressed: () => setState(() => _dismissed = true),
                     icon: const Icon(Icons.close, size: 18),
                     color: BrandTokens.muted,
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(
-                      minWidth: BrandTokens.tap,
-                      minHeight: BrandTokens.tap,
+                    constraints: const BoxConstraints.tightFor(
+                      width: BrandTokens.tap,
+                      height: BrandTokens.tap,
+                    ),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.standard,
                     ),
                   ),
                 ],
@@ -180,8 +184,7 @@ class _TrialEndingBannerState extends State<TrialEndingBanner> {
                     },
                     style: TextButton.styleFrom(
                       foregroundColor: BrandTokens.warn,
-                      minimumSize:
-                          const Size(BrandTokens.tap, BrandTokens.tap),
+                      minimumSize: const Size(BrandTokens.tap, BrandTokens.tap),
                       shape: RoundedRectangleBorder(
                         borderRadius: BrandTokens.nestedButtonBorderRadius(
                           outerRadius: BrandTokens.radiusButton,

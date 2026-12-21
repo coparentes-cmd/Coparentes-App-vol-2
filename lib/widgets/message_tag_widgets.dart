@@ -52,7 +52,13 @@ class MessageTagChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BrandTokens.buttonBorderRadius,
-        child: chip,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BrandTokens.tap,
+            minHeight: BrandTokens.tap,
+          ),
+          child: Center(child: chip),
+        ),
       ),
     );
   }
@@ -82,10 +88,10 @@ class MessageTagFilterBar extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 36,
+      height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
         itemCount: tags.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
@@ -108,11 +114,11 @@ class MessageTagFilterBar extends StatelessWidget {
             selectedColor: color.withValues(alpha: 0.14),
             backgroundColor: Colors.white,
             side: BorderSide(
-              color: selected ? color.withValues(alpha: 0.45) : AppTheme.dividerColor,
+              color: selected
+                  ? color.withValues(alpha: 0.45)
+                  : AppTheme.dividerColor,
             ),
             onSelected: (_) => onTagTap(tag),
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            visualDensity: VisualDensity.compact,
           );
         },
       ),
@@ -202,11 +208,14 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
             ),
           ),
           SizedBox(height: 6),
-          Text(context.tr('Prywatne — widzisz je tylko Ty. Inni rodzice mogą mieć własne etykiety na tej samej wiadomości. Szukaj: tag:paragon'),
+          Text(
+            context.tr(
+                'Prywatne — widzisz je tylko Ty. Inni rodzice mogą mieć własne etykiety na tej samej wiadomości. Szukaj: tag:paragon'),
             style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
           SizedBox(height: 16),
-          Text(context.tr('Sugerowane'),
+          Text(
+            context.tr('Sugerowane'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -224,18 +233,16 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
                     selected: _tags.contains(tag),
                     showCheckmark: true,
                     checkmarkColor: messageTagColor(tag),
-                    selectedColor:
-                        messageTagColor(tag).withValues(alpha: 0.14),
+                    selectedColor: messageTagColor(tag).withValues(alpha: 0.14),
                     onSelected: (_) => _toggleTag(tag),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
                   ),
                 )
                 .toList(),
           ),
           if (_tags.isNotEmpty) ...[
             SizedBox(height: 16),
-            Text(context.tr('Twoje etykiety na tej wiadomości'),
+            Text(
+              context.tr('Twoje etykiety na tej wiadomości'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -248,16 +255,19 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
               runSpacing: 8,
               children: _tags
                   .map(
-                    (tag) => InputChip(
-                      label: Text(messageTagDisplayLabel(tag)),
-                      deleteIconColor: messageTagColor(tag),
-                      labelStyle: TextStyle(
-                        color: messageTagColor(tag),
-                        fontWeight: FontWeight.w600,
-                      ),
-                      backgroundColor:
-                          messageTagColor(tag).withValues(alpha: 0.1),
+                    (tag) => _ChipDeleteTapTarget(
                       onDeleted: () => _toggleTag(tag),
+                      child: InputChip(
+                        label: Text(messageTagDisplayLabel(tag)),
+                        deleteIconColor: messageTagColor(tag),
+                        labelStyle: TextStyle(
+                          color: messageTagColor(tag),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        backgroundColor:
+                            messageTagColor(tag).withValues(alpha: 0.1),
+                        onDeleted: () => _toggleTag(tag),
+                      ),
                     ),
                   )
                   .toList(),
@@ -265,7 +275,8 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
           ],
           if (customSuggestions.isNotEmpty) ...[
             SizedBox(height: 16),
-            Text(context.tr('Twoje wcześniejsze etykiety'),
+            Text(
+              context.tr('Twoje wcześniejsze etykiety'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -328,6 +339,38 @@ class _MessageTagEditorSheetState extends State<MessageTagEditorSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// InputChip delete hit is capped near half the chip. Keep the chip look and
+/// give the delete side a 44 px field.
+class _ChipDeleteTapTarget extends StatelessWidget {
+  final VoidCallback onDeleted;
+  final Widget child;
+
+  const _ChipDeleteTapTarget({
+    required this.onDeleted,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.centerRight,
+      children: [
+        child,
+        Positioned(
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: BrandTokens.tap,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onDeleted,
+          ),
+        ),
+      ],
     );
   }
 }

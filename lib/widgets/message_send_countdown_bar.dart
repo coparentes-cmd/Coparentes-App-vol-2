@@ -74,7 +74,7 @@ class MessageSendCountdownBar extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 40,
+            height: BrandTokens.tap,
             child: OutlinedButton(
               onPressed: onCancel,
               style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,

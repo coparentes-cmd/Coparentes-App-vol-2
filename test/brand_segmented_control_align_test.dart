@@ -9,7 +9,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
-            height: kBrandSegmentHeight,
+            height: kBrandSegmentTapHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -34,8 +34,8 @@ void main() {
 
     final segSize = tester.getSize(find.byType(BrandSegmentedControl));
     final pillSize = tester.getSize(find.byType(BrandPillButton));
-    expect(segSize.height, kBrandSegmentHeight);
-    expect(pillSize.height, kBrandSegmentHeight);
+    expect(segSize.height, kBrandSegmentTapHeight);
+    expect(pillSize.height, kBrandSegmentTapHeight);
 
     final segTop = tester.getTopLeft(find.byType(BrandSegmentedControl)).dy;
     final pillTop = tester.getTopLeft(find.byType(BrandPillButton)).dy;

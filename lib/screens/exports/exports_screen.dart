@@ -115,9 +115,9 @@ class _ExportsScreenState extends State<ExportsScreen> {
     if (!context.mounted || created == null) return;
 
     final saved = await context.read<ExportsProvider>().saveExportAsPdf(
-      created,
-      languageCode: Localizations.localeOf(context).languageCode,
-    );
+          created,
+          languageCode: Localizations.localeOf(context).languageCode,
+        );
 
     if (!context.mounted) return;
 
@@ -127,7 +127,8 @@ class _ExportsScreenState extends State<ExportsScreen> {
           saved
               ? 'Pakiet "${created.typeLabel}" zapisany jako PDF.'
               : context.read<ExportsProvider>().error ??
-                  context.tr('Eksport utworzony, ale nie udało się zapisać PDF.'),
+                  context
+                      .tr('Eksport utworzony, ale nie udało się zapisać PDF.'),
         ),
         backgroundColor: saved ? AppTheme.successColor : AppTheme.errorColor,
       ),
@@ -275,10 +276,10 @@ class _ExportJobCard extends StatelessWidget {
                         final saved = await context
                             .read<ExportsProvider>()
                             .saveExportAsPdf(
-                          job,
-                          languageCode:
-                              Localizations.localeOf(context).languageCode,
-                        );
+                              job,
+                              languageCode:
+                                  Localizations.localeOf(context).languageCode,
+                            );
                         if (!context.mounted) {
                           return;
                         }
@@ -567,9 +568,7 @@ class _ExportConfigSheetState extends State<_ExportConfigSheet> {
         created,
         languageCode: Localizations.localeOf(context).languageCode,
         financeOptions: options,
-        fetchReceipt: finance == null
-            ? null
-            : (id) => finance!.getReceipt(id),
+        fetchReceipt: finance == null ? null : (id) => finance!.getReceipt(id),
       );
 
       if (!mounted) return;
@@ -826,7 +825,10 @@ class _PeriodChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BrandTokens.buttonBorderRadius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: BrandTokens.tap),
+          constraints: const BoxConstraints(
+            minHeight: BrandTokens.tap,
+            minWidth: BrandTokens.tap,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(

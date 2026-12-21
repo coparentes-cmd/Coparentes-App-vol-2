@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../models/models.dart';
@@ -293,7 +294,7 @@ class CalendarScreenState extends State<CalendarScreen> {
     final onBack = widget.onBack == null ? null : () => handleBack();
     // Switcher + „Zmiana grafiku” w belce pod linią (bez pustego slotu mety).
     final actionBar = SizedBox(
-      height: kBrandSegmentHeight,
+      height: kBrandSegmentTapHeight,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -464,12 +465,30 @@ class CalendarScreenState extends State<CalendarScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final avail = constraints.maxHeight;
-        final bodyH = (avail - bottomPad).clamp(280.0, 560.0);
-        final calendarHeight = (!showDayCard || textScale >= 1.5)
+        final cappedScale = textScale.clamp(1.0, 1.25);
+        final daysHeader = (30.0 * cappedScale).clamp(30.0, 56.0);
+        // Period nav + legend/Dziś + 6 day rows of at least 44 px.
+        final minMonthHeight = 4.0 +
+            48.0 +
+            4.0 +
+            8.0 +
+            BrandTokens.tap +
+            daysHeader +
+            6 * BrandTokens.tap;
+        final bodyH = (avail - bottomPad)
+            .clamp(
+              _viewMode == CalendarViewMode.month ? minMonthHeight : 280.0,
+              math.max(560.0, minMonthHeight),
+            )
+            .toDouble();
+        final double calendarHeight = (!showDayCard || textScale >= 1.5)
             ? bodyH
             : (_viewMode == CalendarViewMode.week
-                ? (bodyH * 0.62).clamp(280.0, 400.0)
-                : (bodyH * 0.58).clamp(280.0, 420.0));
+                ? (bodyH * 0.62).clamp(280.0, 400.0).toDouble()
+                : math.max(
+                    minMonthHeight,
+                    (bodyH * 0.58).clamp(minMonthHeight, 420.0),
+                  ).toDouble());
 
         return ListView(
           controller: _mobileScrollController,
@@ -956,4 +975,3 @@ class CalendarScreenState extends State<CalendarScreen> {
         );
   }
 }
-

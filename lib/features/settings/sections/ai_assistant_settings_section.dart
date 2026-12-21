@@ -7,7 +7,6 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/brand_tokens.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/brand_button.dart';
-import '../widgets/switch_tile.dart';
 import 'settings_section_scaffold.dart';
 
 const aiAssistantConsentText =
@@ -25,19 +24,51 @@ class AiAssistantSettingsSection extends StatelessWidget {
       body: ListView(
         children: [
           const SizedBox(height: BrandTokens.space8),
-          SwitchTile(
-            key: const Key('ai_assistant_switch'),
-            icon: Icons.auto_awesome_outlined,
-            label: context.tr('Asystent AI'),
-            subtitle: context.tr(
-              'Propozycja treści tylko po naciśnięciu przycisku AI',
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BrandTokens.gutter,
+              vertical: 12,
             ),
-            value: ap.aiAssistantEnabled,
-            activeColor: BrandTokens.action,
-            isDark: false,
-            onChanged: ap.aiAssistantSettingsVisible
-                ? (next) => _onToggle(context, ap, next)
-                : null,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.tr('Asystent AI'),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: BrandTokens.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.tr(
+                          'Propozycja treści tylko po naciśnięciu przycisku AI',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.45,
+                          color: BrandTokens.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Switch.adaptive(
+                  key: const Key('ai_assistant_switch'),
+                  value: ap.aiAssistantEnabled,
+                  onChanged: ap.aiAssistantSettingsVisible
+                      ? (next) => _onToggle(context, ap, next)
+                      : null,
+                  activeThumbColor: BrandTokens.action,
+                ),
+              ],
+            ),
           ),
         ],
       ),

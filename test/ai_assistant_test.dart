@@ -8,10 +8,11 @@ import 'package:coparentes/features/messaging/ai_assist_flow.dart';
 import 'package:coparentes/features/messaging/widgets/ai_assist_sheet.dart';
 import 'package:coparentes/features/settings/sections/ai_assistant_settings_section.dart';
 import 'package:coparentes/features/settings/settings_screen.dart';
-import 'package:coparentes/features/settings/widgets/settings_square_switch.dart';
 import 'package:coparentes/models/models.dart';
 import 'package:coparentes/providers/app_provider.dart';
 import 'package:coparentes/services/message_attachment_service.dart';
+import 'package:coparentes/theme/brand_tokens.dart';
+import 'package:coparentes/features/messaging/widgets/chat_ai_assist_button.dart';
 import 'package:coparentes/widgets/message_compose_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -125,12 +126,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: MessageComposeBar(
+          body: _chatWithAi(
             controller: controller,
-            pendingAttachments: const <PendingMessageAttachment>[],
-            onPickAttachment: () {},
-            onRemoveAttachment: (_) {},
-            onSend: () {},
+            showAiAssist: false,
+            onAiAssist: () {},
           ),
         ),
       ),
@@ -147,12 +146,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: MessageComposeBar(
+          body: _chatWithAi(
             controller: controller,
-            pendingAttachments: const <PendingMessageAttachment>[],
-            onPickAttachment: () {},
-            onRemoveAttachment: (_) {},
-            onSend: () {},
             showAiAssist: true,
             onAiAssist: () => tapped += 1,
           ),
@@ -161,12 +156,36 @@ void main() {
     );
     await tester.pump();
     expect(find.byKey(const Key('message_compose_ai')), findsOneWidget);
+    final aiRect = tester.getRect(find.byKey(const Key('message_compose_ai')));
+    final fieldRect =
+        tester.getRect(find.byKey(const Key('message_compose_field')));
+    expect(aiRect.height, BrandTokens.tap);
+    expect(aiRect.width, greaterThanOrEqualTo(BrandTokens.tap));
+    expect(
+      fieldRect.top - aiRect.bottom,
+      greaterThanOrEqualTo(ChatAiAssistButton.bottomInset - 0.5),
+    );
+    expect(aiRect.right, greaterThan(fieldRect.center.dx));
+    final aiIcon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(const Key('message_compose_ai')),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(aiIcon.size, 26);
+    expect(aiIcon.color, BrandTokens.actionFg);
+    await tester.tap(find.byKey(const Key('message_compose_ai')));
+    await tester.pump();
+    expect(tapped, 0);
     await tester.tap(find.byKey(const Key('message_compose_ai')));
     await tester.pump();
     expect(tapped, 0);
 
     controller.text = 'Możemy przesunąć odbiór?';
     await tester.pump();
+    await tester.tap(find.byKey(const Key('message_compose_ai')));
+    await tester.pump();
+    expect(tapped, 0);
     await tester.tap(find.byKey(const Key('message_compose_ai')));
     await tester.pump();
     expect(tapped, 1);
@@ -191,7 +210,7 @@ void main() {
     await tester.pumpWidget(_wrap(app, const AiAssistantSettingsSection()));
     await tester.pump();
 
-    await tester.tap(find.byType(SettingsSquareSwitch));
+    await tester.tap(find.byKey(const Key('ai_assistant_switch')));
     await tester.pump();
     expect(find.textContaining('Anthropic'), findsOneWidget);
 
@@ -211,7 +230,7 @@ void main() {
     await tester.pumpWidget(_wrap(app, const AiAssistantSettingsSection()));
     await tester.pump();
 
-    await tester.tap(find.byType(SettingsSquareSwitch));
+    await tester.tap(find.byKey(const Key('ai_assistant_switch')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('ai_consent_agree')));
     await tester.pump();
@@ -238,28 +257,23 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) {
-              return Column(
-                children: [
-                  MessageComposeBar(
-                    controller: controller,
-                    pendingAttachments: const <PendingMessageAttachment>[],
-                    onPickAttachment: () {},
-                    onRemoveAttachment: (_) {},
-                    onSend: () => sent += 1,
-                    showAiAssist: app.aiAssistantAvailable,
-                    onAiAssist: () => runAiAssistFlow(
-                      context: context,
-                      app: app,
-                      controller: controller,
-                    ),
-                  ),
-                ],
+              return _chatWithAi(
+                controller: controller,
+                showAiAssist: app.aiAssistantAvailable,
+                onSend: () => sent += 1,
+                onAiAssist: () => runAiAssistFlow(
+                  context: context,
+                  app: app,
+                  controller: controller,
+                ),
               );
             },
           ),
         ),
       ),
     );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('message_compose_ai')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('message_compose_ai')));
     await tester.pump();
@@ -305,7 +319,8 @@ void main() {
     expect(find.text('Nowa wersja'), findsNothing);
   });
 
-  testWidgets('rewrite error shows unavailable and keeps draft', (tester) async {
+  testWidgets('rewrite error shows unavailable and keeps draft',
+      (tester) async {
     final repo = _FakeAiAssistantRepository()
       ..enabled = true
       ..failRewrite = true;
@@ -324,12 +339,8 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) {
-              return MessageComposeBar(
+              return _chatWithAi(
                 controller: controller,
-                pendingAttachments: const <PendingMessageAttachment>[],
-                onPickAttachment: () {},
-                onRemoveAttachment: (_) {},
-                onSend: () {},
                 showAiAssist: true,
                 onAiAssist: () => runAiAssistFlow(
                   context: context,
@@ -345,8 +356,92 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('message_compose_ai')));
     await tester.pump();
+    await tester.tap(find.byKey(const Key('message_compose_ai')));
+    await tester.pump();
     await tester.pump();
     expect(find.text('Asystent jest teraz niedostępny'), findsOneWidget);
     expect(controller.text, 'Oddaj dziecko');
   });
+}
+
+Widget _chatWithAi({
+  required TextEditingController controller,
+  required bool showAiAssist,
+  required VoidCallback onAiAssist,
+  VoidCallback? onSend,
+}) {
+  return _ChatAiHarness(
+    controller: controller,
+    showAiAssist: showAiAssist,
+    onAiAssist: onAiAssist,
+    onSend: onSend,
+  );
+}
+
+class _ChatAiHarness extends StatefulWidget {
+  final TextEditingController controller;
+  final bool showAiAssist;
+  final VoidCallback onAiAssist;
+  final VoidCallback? onSend;
+
+  const _ChatAiHarness({
+    required this.controller,
+    required this.showAiAssist,
+    required this.onAiAssist,
+    this.onSend,
+  });
+
+  @override
+  State<_ChatAiHarness> createState() => _ChatAiHarnessState();
+}
+
+class _ChatAiHarnessState extends State<_ChatAiHarness> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onDraftChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onDraftChanged);
+    super.dispose();
+  }
+
+  void _onDraftChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              const SizedBox.expand(),
+              if (widget.showAiAssist)
+                Positioned(
+                  right: ChatAiAssistButton.rightInset,
+                  bottom: ChatAiAssistButton.bottomInset,
+                  child: ChatAiAssistButton(
+                    enabled: widget.controller.text.trim().isNotEmpty,
+                    onPressed: widget.onAiAssist,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        MessageComposeBar(
+          controller: widget.controller,
+          pendingAttachments: const <PendingMessageAttachment>[],
+          onPickAttachment: () {},
+          onRemoveAttachment: (_) {},
+          onSend: widget.onSend ?? () {},
+        ),
+      ],
+    );
+  }
 }

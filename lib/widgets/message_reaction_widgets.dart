@@ -68,19 +68,25 @@ class _ReactionEmojiButton extends StatelessWidget {
           outerRadius: BrandTokens.radius,
           padding: 6,
         ),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: selected
-                ? BrandTokens.action.withValues(alpha: 0.14)
-                : Colors.transparent,
-            borderRadius: BrandTokens.nestedButtonBorderRadius(
-              outerRadius: BrandTokens.radius,
-              padding: 6,
-            ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BrandTokens.tap,
+            minHeight: BrandTokens.tap,
           ),
-          child: Text(emoji, style: const TextStyle(fontSize: 22)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: selected
+                  ? BrandTokens.action.withValues(alpha: 0.14)
+                  : Colors.transparent,
+              borderRadius: BrandTokens.nestedButtonBorderRadius(
+                outerRadius: BrandTokens.radius,
+                padding: 6,
+              ),
+            ),
+            child: Text(emoji, style: const TextStyle(fontSize: 22)),
+          ),
         ),
       ),
     );
@@ -200,7 +206,13 @@ class _ReactionCountChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BrandTokens.buttonBorderRadius,
-        child: chip,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: BrandTokens.tap,
+            minHeight: BrandTokens.tap,
+          ),
+          child: Center(child: chip),
+        ),
       ),
     );
   }
@@ -213,7 +225,7 @@ Future<String?> showMessageReactionPicker({
 }) {
   final overlay = Overlay.of(context);
   final screen = MediaQuery.sizeOf(context);
-  const pickerWidth = 280.0;
+  const pickerWidth = 6 * BrandTokens.tap + 16;
   final left = (globalPosition.dx - pickerWidth / 2)
       .clamp(12.0, screen.width - pickerWidth - 12);
   final top = (globalPosition.dy - 64).clamp(48.0, screen.height - 80);

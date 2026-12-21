@@ -96,7 +96,7 @@ class ScheduleRequestCard extends StatelessWidget {
                       ElevatedButton(
                         onPressed: onAccept,
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.successColor,
-                          minimumSize: const Size.fromHeight(40),
+                          minimumSize: const Size.fromHeight(BrandTokens.tap),
               shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
                         child: Text(context.tr('Akceptuj'), style: TextStyle(fontSize: 13)),
@@ -106,7 +106,7 @@ class ScheduleRequestCard extends StatelessWidget {
                         onPressed: onReject,
                         style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
-                          minimumSize: const Size.fromHeight(40),
+                          minimumSize: const Size.fromHeight(BrandTokens.tap),
               shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
                         child: Text(context.tr('Odrzuć'), style: TextStyle(fontSize: 13)),

@@ -137,7 +137,7 @@ class SwapCard extends StatelessWidget {
                       ElevatedButton(
                         onPressed: onAccept,
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.successColor,
-                          minimumSize: const Size.fromHeight(40),
+                          minimumSize: const Size.fromHeight(BrandTokens.tap),
                           padding: const EdgeInsets.symmetric(horizontal: 8),
               shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),
@@ -150,7 +150,7 @@ class SwapCard extends StatelessWidget {
                         onPressed: onReject,
                         style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor,
                           side: const BorderSide(color: AppTheme.errorColor),
-                          minimumSize: const Size.fromHeight(40),
+                          minimumSize: const Size.fromHeight(BrandTokens.tap),
                           padding: const EdgeInsets.symmetric(horizontal: 8),
               shape: RoundedRectangleBorder(borderRadius: BrandTokens.buttonBorderRadius),
               ),

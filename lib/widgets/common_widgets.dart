@@ -24,7 +24,8 @@ class ImmutableBadge extends StatelessWidget {
         children: [
           Icon(Icons.lock, size: 10, color: BrandTokens.acqua),
           SizedBox(width: 3),
-          Text(context.tr('Niezmienialny'),
+          Text(
+            context.tr('Niezmienialny'),
             style: TextStyle(
               fontSize: 9,
               color: BrandTokens.acqua,
@@ -265,8 +266,7 @@ class _AiContextualTipState extends State<AiContextualTip>
                           children: List.generate(widget.tips.length, (i) {
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 2),
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
                               width: i == _index ? (compact ? 12 : 14) : 5,
                               height: 5,
                               decoration: BoxDecoration(
@@ -283,7 +283,8 @@ class _AiContextualTipState extends State<AiContextualTip>
                     ],
                   ),
                   SizedBox(height: compact ? 2 : 3),
-                  Text(context.tr(tip['title'] ?? ''),
+                  Text(
+                    context.tr(tip['title'] ?? ''),
                     style: TextStyle(
                       color: BrandTokens.ink,
                       fontSize: compact ? 11 : 12,
@@ -291,7 +292,8 @@ class _AiContextualTipState extends State<AiContextualTip>
                     ),
                   ),
                   SizedBox(height: compact ? 1 : 2),
-                  Text(context.tr(tip['body'] ?? ''),
+                  Text(
+                    context.tr(tip['body'] ?? ''),
                     style: TextStyle(
                       color: BrandTokens.muted,
                       fontSize: compact ? 10 : 11,
@@ -305,9 +307,11 @@ class _AiContextualTipState extends State<AiContextualTip>
             ),
             if (widget.dismissible)
               GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _dismissed = true),
-                child: Padding(
-                  padding: EdgeInsets.only(left: compact ? 4 : 6, top: 2),
+                child: SizedBox(
+                  width: BrandTokens.tap,
+                  height: BrandTokens.tap,
                   child: Icon(
                     Icons.close,
                     color: BrandTokens.muted,

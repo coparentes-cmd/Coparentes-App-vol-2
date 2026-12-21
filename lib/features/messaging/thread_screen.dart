@@ -19,8 +19,9 @@ import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
 import 'ai_assist_flow.dart';
+import 'chat_follow_scroll.dart';
+import 'widgets/chat_ai_assist_button.dart';
 import 'widgets/chat_brand_line.dart';
-import 'widgets/chat_scroll_to_bottom_button.dart';
 import 'widgets/e2e_chat_gate.dart';
 import 'widgets/thread_messages_list.dart';
 import 'package:coparentes/l10n/app_strings.dart';
@@ -45,11 +46,12 @@ class ThreadScreen extends StatefulWidget {
 class ThreadScreenState extends State<ThreadScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late final ChatFollowScroll _followScroll =
+      ChatFollowScroll(_scrollController);
   Timer? _livePollTimer;
   Timer? _hcCountdownTimer;
   int _hcSecondsRemaining = 0;
   bool _sending = false;
-  bool _initialScrollDone = false;
   final List<PendingMessageAttachment> _pendingAttachments = [];
 
   bool get _hcCountdownActive => _hcCountdownTimer != null;
@@ -98,14 +100,6 @@ class ThreadScreenState extends State<ThreadScreen> {
         );
   }
 
-  void _scrollToLatestMessage() {
-    if (_initialScrollDone || !_scrollController.hasClients) {
-      return;
-    }
-    _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
-    _initialScrollDone = true;
-  }
-
   void _handleBack() {
     if (widget.onBack != null) {
       widget.onBack!();
@@ -119,6 +113,7 @@ class ThreadScreenState extends State<ThreadScreen> {
   @override
   void initState() {
     super.initState();
+    _followScroll.attach();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_gateE2eThenStart());
     });
@@ -174,6 +169,7 @@ class ThreadScreenState extends State<ThreadScreen> {
   void dispose() {
     _livePollTimer?.cancel();
     _hcCountdownTimer?.cancel();
+    _followScroll.detach();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -192,7 +188,8 @@ class ThreadScreenState extends State<ThreadScreen> {
     final isReadOnly = user?.role == UserRole.observer;
     final childPanelChrome = user?.role == UserRole.child;
     final showAiAssist = !childPanelChrome && app.aiAssistantAvailable;
-    final thread = context.watch<MessagingProvider>().getThreadById(widget.threadId);
+    final thread =
+        context.watch<MessagingProvider>().getThreadById(widget.threadId);
 
     if (thread == null) {
       return Scaffold(
@@ -215,16 +212,12 @@ class ThreadScreenState extends State<ThreadScreen> {
       });
     }
 
-    if (!_initialScrollDone && thread.messages.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _scrollToLatestMessage();
-        }
-      });
-    }
+    _followScroll.syncMessages(
+      count: thread.messages.length,
+      lastMessageId: thread.messages.isEmpty ? null : thread.messages.last.id,
+    );
 
-    final canPopRoute =
-        widget.onBack == null && Navigator.of(context).canPop();
+    final canPopRoute = widget.onBack == null && Navigator.of(context).canPop();
 
     return PopScope(
       canPop: canPopRoute,
@@ -296,8 +289,7 @@ class ThreadScreenState extends State<ThreadScreen> {
                                       : context.tr(
                                           categoryChannelSubtitle(
                                             isCategoryChannel(thread) ||
-                                                    isScheduleChannel(
-                                                        thread) ||
+                                                    isScheduleChannel(thread) ||
                                                     isFamilyChannel(thread)
                                                 ? (thread.category ==
                                                         'Finansowe'
@@ -363,44 +355,45 @@ class ThreadScreenState extends State<ThreadScreen> {
                         showSenderNames: isFamilyChannel(thread),
                       ),
                     ),
-                    Positioned(
-                      right: 12,
-                      bottom: 12,
-                      child: ChatScrollToBottomButton(
-                        controller: _scrollController,
+                    if (showAiAssist && !isReadOnly && !_hcCountdownActive)
+                      Positioned(
+                        right: ChatAiAssistButton.rightInset,
+                        bottom: ChatAiAssistButton.bottomInset,
+                        child: ChatAiAssistButton(
+                          enabled:
+                              !_sending && _controller.text.trim().isNotEmpty,
+                          onPressed: () => runAiAssistFlow(
+                            context: context,
+                            app: app,
+                            controller: _controller,
+                          ),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
             ),
 
-          // Input area
-          if (!isReadOnly)
-            _hcCountdownActive
-                ? MessageSendCountdownBar(
-                    secondsRemaining: _hcSecondsRemaining,
-                    onCancel: _cancelHcCountdown,
-                    childPanelChrome: childPanelChrome,
-                  )
-                : MessageComposeBar(
-                    controller: _controller,
-                    pendingAttachments: _pendingAttachments,
-                    onPickAttachment: _pickAttachment,
-                    onRemoveAttachment: _removeAttachment,
-                    onSend: _handleSendTap,
-                    sending: _sending,
-                    onChanged: (_) => setState(() {}),
-                    childPanelChrome: childPanelChrome,
-                    showAiAssist: showAiAssist,
-                    onAiAssist: () => runAiAssistFlow(
-                      context: context,
-                      app: app,
+            // Input area
+            if (!isReadOnly)
+              _hcCountdownActive
+                  ? MessageSendCountdownBar(
+                      secondsRemaining: _hcSecondsRemaining,
+                      onCancel: _cancelHcCountdown,
+                      childPanelChrome: childPanelChrome,
+                    )
+                  : MessageComposeBar(
                       controller: _controller,
+                      pendingAttachments: _pendingAttachments,
+                      onPickAttachment: _pickAttachment,
+                      onRemoveAttachment: _removeAttachment,
+                      onSend: _handleSendTap,
+                      sending: _sending,
+                      onChanged: (_) => setState(() {}),
+                      childPanelChrome: childPanelChrome,
                     ),
-                  ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -468,19 +461,18 @@ class ThreadScreenState extends State<ThreadScreen> {
       } else if (isScheduleChannel(existing)) {
         channelCategory = scheduleCategoryChannel;
       } else if (isCategoryChannel(existing)) {
-        channelCategory = existing.category == 'Finansowe'
-            ? 'Finanse'
-            : existing.category;
+        channelCategory =
+            existing.category == 'Finansowe' ? 'Finanse' : existing.category;
       }
     }
     final sent = await messaging.sendMessage(
-          threadId: widget.threadId,
-          content: content,
-          tone: MessageTone.neutral,
-          attachments: attachments,
-          channelCategory: channelCategory,
-          parentUserIds: context.read<AppProvider>().parentMemberIds,
-        );
+      threadId: widget.threadId,
+      content: content,
+      tone: MessageTone.neutral,
+      attachments: attachments,
+      channelCategory: channelCategory,
+      parentUserIds: context.read<AppProvider>().parentMemberIds,
+    );
 
     if (!mounted) {
       return;
@@ -502,10 +494,12 @@ class ThreadScreenState extends State<ThreadScreen> {
     setState(() {
       _pendingAttachments.clear();
     });
+    _followScroll.followLatest();
   }
 
   void _exportThread(BuildContext context) {
-    final thread = context.read<MessagingProvider>().getThreadById(widget.threadId);
+    final thread =
+        context.read<MessagingProvider>().getThreadById(widget.threadId);
 
     showDialog(
       context: context,
@@ -540,31 +534,34 @@ class ThreadScreenState extends State<ThreadScreen> {
             ),
             onPressed: () async {
               Navigator.pop(context);
-              final thread = context.read<MessagingProvider>().getThreadById(widget.threadId);
+              final thread = context
+                  .read<MessagingProvider>()
+                  .getThreadById(widget.threadId);
               if (thread == null) {
                 return;
               }
 
-              final created = await context.read<ExportsProvider>().createExport(
-                type: ExportType.messages,
-                fromDate: thread.messages.isEmpty
-                    ? DateTime.now()
-                    : thread.messages.first.sentAt,
-                toDate: thread.messages.isEmpty
-                    ? DateTime.now()
-                    : thread.messages.last.sentAt,
-                threadId: thread.id,
-              );
+              final created =
+                  await context.read<ExportsProvider>().createExport(
+                        type: ExportType.messages,
+                        fromDate: thread.messages.isEmpty
+                            ? DateTime.now()
+                            : thread.messages.first.sentAt,
+                        toDate: thread.messages.isEmpty
+                            ? DateTime.now()
+                            : thread.messages.last.sentAt,
+                        threadId: thread.id,
+                      );
 
               if (!context.mounted || created == null) {
                 return;
               }
 
-              final saved =
-                  await context.read<ExportsProvider>().saveExportAsPdf(
+              final saved = await context
+                  .read<ExportsProvider>()
+                  .saveExportAsPdf(
                     created,
-                    languageCode:
-                        Localizations.localeOf(context).languageCode,
+                    languageCode: Localizations.localeOf(context).languageCode,
                   );
 
               if (!context.mounted) {
@@ -578,7 +575,8 @@ class ThreadScreenState extends State<ThreadScreen> {
                     saved
                         ? context.tr('Eksport wątku zapisany jako PDF.')
                         : provider.error ??
-                            context.tr('Eksport utworzony, ale nie udało się zapisać PDF.'),
+                            context.tr(
+                                'Eksport utworzony, ale nie udało się zapisać PDF.'),
                   ),
                   backgroundColor:
                       saved ? AppTheme.successColor : AppTheme.errorColor,
