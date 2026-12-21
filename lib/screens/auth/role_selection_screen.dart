@@ -1374,11 +1374,11 @@ class _FeatureBullet extends StatelessWidget {
           width: tile,
           height: tile,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.16),
+            color: BrandTokens.card,
             borderRadius: BorderRadius.circular(dense ? 14 : 18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+            border: Border.all(color: BrandTokens.lineColor),
           ),
-          child: Icon(icon, color: Colors.white, size: dense ? 24 : 28),
+          child: Icon(icon, color: BrandTokens.brand, size: dense ? 24 : 28),
         ),
         SizedBox(width: dense ? 14 : 20),
         Expanded(
@@ -1388,7 +1388,7 @@ class _FeatureBullet extends StatelessWidget {
               Text(
                 title,
                 style: _loginSans(
-                  color: Colors.white,
+                  color: BrandTokens.ink,
                   fontSize: dense ? 20 : 24,
                   fontWeight: FontWeight.w500,
                   height: 1.2,
@@ -1398,7 +1398,7 @@ class _FeatureBullet extends StatelessWidget {
               Text(
                 subtitle,
                 style: _loginSans(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: BrandTokens.muted,
                   fontSize: dense ? 15 : 18,
                   fontWeight: FontWeight.w400,
                   height: 1.45,
