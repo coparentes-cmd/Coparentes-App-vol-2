@@ -37,6 +37,8 @@ class MessageComposeBar extends StatefulWidget {
   final VoidCallback onPickAttachment;
   final ValueChanged<String> onRemoveAttachment;
   final VoidCallback? onSend;
+  final VoidCallback? onAiAssist;
+  final bool showAiAssist;
   final bool sending;
   final ValueChanged<String>? onChanged;
   final List<String>? cyclingPlaceholderHints;
@@ -53,6 +55,8 @@ class MessageComposeBar extends StatefulWidget {
     required this.onPickAttachment,
     required this.onRemoveAttachment,
     required this.onSend,
+    this.onAiAssist,
+    this.showAiAssist = false,
     this.sending = false,
     this.onChanged,
     this.cyclingPlaceholderHints,
@@ -78,6 +82,11 @@ class _MessageComposeBarState extends State<MessageComposeBar>
       !widget.sending &&
       (widget.controller.text.trim().isNotEmpty ||
           widget.pendingAttachments.isNotEmpty);
+
+  bool get _canAiAssist =>
+      widget.showAiAssist &&
+      !widget.sending &&
+      widget.controller.text.trim().isNotEmpty;
 
   bool get _showCyclingPlaceholder =>
       widget.cyclingPlaceholderHints != null &&
@@ -397,6 +406,19 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                           ),
                         ),
                       ),
+                      if (widget.showAiAssist) ...[
+                        const SizedBox(width: 8),
+                        _ComposeTapIcon(
+                          key: const Key('message_compose_ai'),
+                          tooltip: context.tr('AI'),
+                          icon: Icons.auto_awesome_outlined,
+                          color: _canAiAssist
+                              ? BrandTokens.brand
+                              : BrandTokens.muted,
+                          iconSize: 22,
+                          onPressed: _canAiAssist ? widget.onAiAssist : null,
+                        ),
+                      ],
                       const SizedBox(width: 8),
                       // Keep the plane mounted while [sending] so the fly
                       // animation is not replaced by a spinner mid-flight
@@ -703,6 +725,7 @@ class _ComposeTapIcon extends StatelessWidget {
   final double tapSize;
 
   const _ComposeTapIcon({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.color,

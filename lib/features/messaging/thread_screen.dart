@@ -18,6 +18,7 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
+import 'ai_assist_flow.dart';
 import 'widgets/chat_brand_line.dart';
 import 'widgets/chat_scroll_to_bottom_button.dart';
 import 'widgets/e2e_chat_gate.dart';
@@ -186,9 +187,11 @@ class ThreadScreenState extends State<ThreadScreen> {
       );
     }
 
-    final user = context.watch<AppProvider>().currentUser;
+    final app = context.watch<AppProvider>();
+    final user = app.currentUser;
     final isReadOnly = user?.role == UserRole.observer;
     final childPanelChrome = user?.role == UserRole.child;
+    final showAiAssist = !childPanelChrome && app.aiAssistantAvailable;
     final thread = context.watch<MessagingProvider>().getThreadById(widget.threadId);
 
     if (thread == null) {
@@ -389,6 +392,12 @@ class ThreadScreenState extends State<ThreadScreen> {
                     sending: _sending,
                     onChanged: (_) => setState(() {}),
                     childPanelChrome: childPanelChrome,
+                    showAiAssist: showAiAssist,
+                    onAiAssist: () => runAiAssistFlow(
+                      context: context,
+                      app: app,
+                      controller: _controller,
+                    ),
                   ),
         ],
       ),

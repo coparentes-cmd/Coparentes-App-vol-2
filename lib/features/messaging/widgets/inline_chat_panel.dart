@@ -17,6 +17,7 @@ import '../../../utils/messaging_helpers.dart';
 import '../../../utils/swap_message_utils.dart';
 import '../../../widgets/message_compose_bar.dart';
 import '../../../widgets/message_send_countdown_bar.dart';
+import '../ai_assist_flow.dart';
 import 'chat_scroll_to_bottom_button.dart';
 import 'e2e_chat_gate.dart';
 import 'thread_messages_list.dart';
@@ -388,9 +389,11 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AppProvider>().currentUser;
+    final app = context.watch<AppProvider>();
+    final user = app.currentUser;
     final isReadOnly = user?.role == UserRole.observer;
     final childPanelChrome = user?.role == UserRole.child;
+    final showAiAssist = !childPanelChrome && app.aiAssistantAvailable;
     final messaging = context.watch<MessagingProvider>();
     final thread = _threadId == null
         ? null
@@ -615,6 +618,12 @@ class InlineCategoryChatPanelState extends State<InlineCategoryChatPanel> {
                   sending: _sending,
                   onChanged: (_) => setState(() {}),
                   childPanelChrome: childPanelChrome,
+                  showAiAssist: showAiAssist,
+                  onAiAssist: () => runAiAssistFlow(
+                    context: context,
+                    app: app,
+                    controller: _controller,
+                  ),
                 ),
       ],
     );

@@ -12,6 +12,7 @@ import 'config/app_environment.dart';
 import 'data/api/app_api_client.dart';
 import 'data/local/pin_lock_store.dart';
 import 'data/local/offline_store.dart';
+import 'data/repositories/ai_assistant_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/billing_repository.dart';
 import 'data/repositories/consent_repository.dart';
@@ -88,6 +89,7 @@ Future<void> main() async {
   );
   final consentRepository = ConsentRepository(apiClient: apiClient);
   final billingRepository = BillingRepository(apiClient: apiClient);
+  final aiAssistantRepository = AiAssistantRepository(apiClient: apiClient);
   final pushRegistrationService = PushRegistrationService(apiClient: apiClient);
 
   runApp(
@@ -99,6 +101,7 @@ Future<void> main() async {
       ),
       consentRepository: consentRepository,
       billingRepository: billingRepository,
+      aiAssistantRepository: aiAssistantRepository,
       messagingRepository: messagingRepository,
       exportRepository: exportRepository,
       calendarRepository: calendarRepository,
@@ -120,6 +123,7 @@ class CoparentesApp extends StatelessWidget {
   final AuthRepository authRepository;
   final ConsentRepository consentRepository;
   final BillingRepository billingRepository;
+  final AiAssistantRepository aiAssistantRepository;
   final MessagingRepository messagingRepository;
   final ExportRepository exportRepository;
   final CalendarRepository calendarRepository;
@@ -139,6 +143,7 @@ class CoparentesApp extends StatelessWidget {
     required this.authRepository,
     required this.consentRepository,
     required this.billingRepository,
+    required this.aiAssistantRepository,
     required this.messagingRepository,
     required this.exportRepository,
     required this.calendarRepository,
@@ -170,6 +175,7 @@ class CoparentesApp extends StatelessWidget {
               authRepository: authRepository,
               consentRepository: consentRepository,
               billingRepository: billingRepository,
+              aiAssistantRepository: aiAssistantRepository,
               pinLockStore: pinLockStore,
               preferences: preferences,
               localeStore: localeStore,

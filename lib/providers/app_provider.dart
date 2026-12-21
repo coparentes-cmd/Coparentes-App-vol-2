@@ -15,6 +15,7 @@ import '../l10n/locale_policy.dart';
 import '../data/models/auth_session.dart';
 import '../data/models/login_challenge.dart';
 import '../data/local/pin_lock_store.dart';
+import '../data/repositories/ai_assistant_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/billing_repository.dart';
 import '../data/repositories/consent_repository.dart';
@@ -75,6 +76,7 @@ class AppProvider extends ChangeNotifier {
   final AuthRepository _authRepository;
   final ConsentRepository _consentRepository;
   final BillingRepository? _billingRepository;
+  final AiAssistantRepository? _aiAssistantRepository;
   final PinLockStore _pinLockStore;
   final SharedPreferences _preferences;
   final LocaleStore? _localeStore;
@@ -111,9 +113,11 @@ class AppProvider extends ChangeNotifier {
     Locale? initialLocale,
     E2eSessionService? e2eSessionService,
     BillingRepository? billingRepository,
+    AiAssistantRepository? aiAssistantRepository,
   })  : _authRepository = authRepository,
         _consentRepository = consentRepository,
         _billingRepository = billingRepository,
+        _aiAssistantRepository = aiAssistantRepository,
         _pinLockStore = pinLockStore,
         _preferences = preferences,
         _localeStore = localeStore,
@@ -137,6 +141,8 @@ class AppProvider extends ChangeNotifier {
   int? _otpAttemptsRemaining;
   bool _otpLocked = false;
   List<UserConsentRecord>? _userConsents;
+  bool _aiAssistantFeatureAvailable = false;
+  bool _aiAssistantEnabled = false;
   Locale _locale = const Locale('pl');
   CountryProfile _countryProfile = CountryProfiles.poland;
 
@@ -368,6 +374,7 @@ class AppProvider extends ChangeNotifier {
         } else {
           _applySession(session);
           unawaited(_refreshAnalyticsFromServer());
+          unawaited(loadAiAssistantState());
         }
       }
     } finally {
@@ -568,6 +575,79 @@ class AppProvider extends ChangeNotifier {
   }
 
   List<UserConsentRecord>? get userConsents => _userConsents;
+
+  bool get _aiAssistantClientEligible {
+    final user = _currentUser;
+    if (_isDemoMode ||
+        kIsWeb ||
+        !isMobileClientPlatform ||
+        _aiAssistantRepository == null ||
+        user == null) {
+      return false;
+    }
+    return user.role == UserRole.parentA || user.role == UserRole.parentB;
+  }
+
+  /// Settings row: mobile parent, flag ON, not demo.
+  bool get aiAssistantSettingsVisible =>
+      _aiAssistantClientEligible && _aiAssistantFeatureAvailable;
+
+  bool get aiAssistantEnabled => _aiAssistantEnabled;
+
+  /// Compose AI button: settings visible and consent granted.
+  bool get aiAssistantAvailable =>
+      aiAssistantSettingsVisible && _aiAssistantEnabled;
+
+  void _clearAiAssistantState() {
+    _aiAssistantFeatureAvailable = false;
+    _aiAssistantEnabled = false;
+  }
+
+  Future<void> loadAiAssistantState() async {
+    if (!_aiAssistantClientEligible) {
+      _clearAiAssistantState();
+      notifyListeners();
+      return;
+    }
+    try {
+      final state = await _aiAssistantRepository!.fetchState();
+      _aiAssistantFeatureAvailable = state.available;
+      _aiAssistantEnabled = state.available && state.enabled;
+    } catch (_) {
+      _clearAiAssistantState();
+    }
+    notifyListeners();
+  }
+
+  Future<bool> setAiAssistantEnabled(bool granted) async {
+    if (!_aiAssistantClientEligible || !_aiAssistantFeatureAvailable) {
+      return false;
+    }
+    try {
+      _authError = null;
+      final state = await _aiAssistantRepository!.setEnabled(granted);
+      _aiAssistantFeatureAvailable = state.available;
+      _aiAssistantEnabled = state.available && state.enabled;
+      notifyListeners();
+      return true;
+    } catch (error) {
+      _authError = _mapAuthError(
+        error,
+        fallback: granted
+            ? 'Nie udało się włączyć Asystenta AI.'
+            : 'Nie udało się wyłączyć Asystenta AI.',
+      );
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<String> rewriteDraftWithAi(String text) async {
+    if (!aiAssistantAvailable) {
+      throw const ApiException(403, 'ai_unavailable');
+    }
+    return _aiAssistantRepository!.rewrite(text);
+  }
 
   Future<bool> loadUserConsents() async {
     if (_currentUser == null || _isDemoMode) {
@@ -1206,6 +1286,7 @@ class AppProvider extends ChangeNotifier {
       'role': role.name,
     });
     _setDemoMode(true);
+    _clearAiAssistantState();
     _isPinLocked = false;
     _isInitializing = false;
 
@@ -1230,6 +1311,25 @@ class AppProvider extends ChangeNotifier {
     _isInitializing = false;
     _currentUser = childUser;
     _currentWorkspace = workspace ?? _buildDemoWorkspace();
+    _clearAiAssistantState();
+    notifyListeners();
+  }
+
+  /// Parent session for widget tests without HTTP login.
+  @visibleForTesting
+  void configureParentTestSession({
+    required AppUser parentUser,
+    Workspace? workspace,
+    bool aiFeatureAvailable = false,
+    bool aiEnabled = false,
+  }) {
+    _authError = null;
+    _setDemoMode(false);
+    _isInitializing = false;
+    _currentUser = parentUser;
+    _currentWorkspace = workspace ?? _buildDemoWorkspace();
+    _aiAssistantFeatureAvailable = aiFeatureAvailable;
+    _aiAssistantEnabled = aiEnabled;
     notifyListeners();
   }
 
@@ -1511,6 +1611,7 @@ class AppProvider extends ChangeNotifier {
     _currentUser = null;
     _currentWorkspace = null;
     _userConsents = null;
+    _clearAiAssistantState();
     _authError = null;
     _pendingE2ePassword = null;
     _pendingLoginPassword = null;
@@ -1542,6 +1643,7 @@ class AppProvider extends ChangeNotifier {
     unawaited(_loadNotifyMessages());
     unawaited(_loadPinSettings());
     unawaited(_syncMobileBilling());
+    unawaited(loadAiAssistantState());
     onLoggedIn?.call();
   }
 

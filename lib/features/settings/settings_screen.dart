@@ -8,6 +8,7 @@ import '../../providers/app_provider.dart';
 import '../../theme/brand_text.dart';
 import '../../theme/brand_tokens.dart';
 import 'sections/account_settings_section.dart';
+import 'sections/ai_assistant_settings_section.dart';
 import 'sections/app_settings_section.dart';
 import 'sections/family_settings_section.dart';
 import 'sections/notifications_settings_section.dart';
@@ -167,6 +168,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   summary: context.tr('Zgody, Twoje dane, regulamin'),
                   onTap: () => _open(const PrivacySettingsSection()),
                 ),
+                if (ap.aiAssistantSettingsVisible)
+                  SettingsGroupRow(
+                    key: const Key('settings_group_ai'),
+                    title: context.tr('Asystent AI'),
+                    summary: ap.aiAssistantEnabled
+                        ? context.tr('Włączony')
+                        : context.tr('Wyłączony'),
+                    onTap: () => _open(const AiAssistantSettingsSection()),
+                  ),
                 SettingsGroupRow(
                   key: const Key('settings_group_app'),
                   title: context.tr('Aplikacja'),
