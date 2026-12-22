@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart' as foundation;
@@ -10,26 +11,6 @@ import '../theme/brand_tokens.dart';
 import '../utils/layout_utils.dart';
 import 'floating_bottom_nav_shell.dart';
 import 'package:coparentes/l10n/app_strings.dart';
-
-// From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/ordinary-impala-4
-// MIT License, Copyright (c) adamgiebl (Adam Giebl)
-//
-// Adapted for chat compose: shorter than the original 1rem padding, green
-// brand border. Scoped names so styles do not collide with other inputs.
-abstract final class _UiverseComposeInputChrome {
-  static const Color fill = Color(0xFFEEEEEE);
-  /// Same ink as body text elsewhere (never coral on light — brand §14).
-  static const Color text = BrandTokens.ink;
-  static const Color shadow = Color(0xFFDFD9D9);
-  static const Color border = BrandTokens.brand; // green frame
-  static const double radius = BrandTokens.radiusButton;
-  static const double shadowDy = 3;
-  static const Offset shadowOffset = Offset(0, shadowDy);
-  static const EdgeInsets fieldPadding = EdgeInsets.fromLTRB(10, 8, 0, 8);
-  /// Matches the shorter compose frame (minHeight 40 + padding).
-  static const double emojiIconSize = 30;
-  static const double emojiTap = 44;
-}
 
 class MessageComposeBar extends StatefulWidget {
   final TextEditingController controller;
@@ -87,7 +68,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
   String get _currentPlaceholder {
     final hints = widget.cyclingPlaceholderHints;
     if (hints == null || hints.isEmpty) {
-      return 'Wiadomość';
+      return '';
     }
     return hints[_hintIndex % hints.length];
   }
@@ -167,8 +148,7 @@ class _MessageComposeBarState extends State<MessageComposeBar>
       return;
     }
     setState(() {
-      _hintIndex =
-          (_hintIndex + 1) % widget.cyclingPlaceholderHints!.length;
+      _hintIndex = (_hintIndex + 1) % widget.cyclingPlaceholderHints!.length;
     });
     _fadeCtrl.forward();
   }
@@ -195,8 +175,8 @@ class _MessageComposeBarState extends State<MessageComposeBar>
         ? safe.bottom
         : FloatingBottomNavShell.composeBottomClearance(context);
 
-    final attachEnabled = widget.pendingAttachments.length <
-        maxMessageAttachmentsPerMessage;
+    final attachEnabled =
+        widget.pendingAttachments.length < maxMessageAttachmentsPerMessage;
 
     return ColoredBox(
       color: BrandTokens.paper,
@@ -214,9 +194,9 @@ class _MessageComposeBarState extends State<MessageComposeBar>
             Padding(
               padding: EdgeInsets.fromLTRB(
                 8 + safe.left,
-                8,
+                2,
                 8 + safe.right,
-                10,
+                2,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,185 +210,169 @@ class _MessageComposeBarState extends State<MessageComposeBar>
                         runSpacing: 8,
                         children: widget.pendingAttachments
                             .map(
-                              (attachment) => InputChip(
-                                avatar: const Icon(
-                                  Icons.attach_file,
-                                  size: 16,
-                                  color: BrandTokens.olive,
-                                ),
-                                label: Text(
-                                  '${attachment.name} (${formatAttachmentSize(attachment.sizeBytes)})',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BrandTokens.buttonBorderRadius,
-                                  side: const BorderSide(color: BrandTokens.hair),
-                                ),
-                                backgroundColor: BrandTokens.paper,
+                              (attachment) => _ChipDeleteTapTarget(
                                 onDeleted: () =>
                                     widget.onRemoveAttachment(attachment.id),
+                                child: InputChip(
+                                  avatar: const Icon(
+                                    Icons.attach_file,
+                                    size: 16,
+                                    color: BrandTokens.olive,
+                                  ),
+                                  label: Text(
+                                    '${attachment.name} (${formatAttachmentSize(attachment.sizeBytes)})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius:
+                                        BrandTokens.buttonBorderRadius,
+                                    side: const BorderSide(
+                                      color: BrandTokens.hair,
+                                    ),
+                                  ),
+                                  backgroundColor: BrandTokens.paper,
+                                  onDeleted: () =>
+                                      widget.onRemoveAttachment(attachment.id),
+                                ),
                               ),
                             )
                             .toList(),
                       ),
                     ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Emoji outside the field; size matches the green frame.
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: _UiverseComposeInputChrome.shadowDy,
-                        ),
-                        child: _ComposeTapIcon(
-                          tooltip: context.tr('Emoji'),
-                          icon: _emojiShowing
-                              ? Icons.keyboard_outlined
-                              : Icons.emoji_emotions_outlined,
-                          color: _emojiShowing
-                              ? BrandTokens.action
-                              : BrandTokens.olive,
-                          iconSize: _UiverseComposeInputChrome.emojiIconSize,
-                          tapSize: _UiverseComposeInputChrome.emojiTap,
-                          onPressed: _toggleEmojiPicker,
-                        ),
+                  AnimatedContainer(
+                    key: const Key('message_compose_field'),
+                    duration: const Duration(milliseconds: 120),
+                    curve: Curves.easeOut,
+                    constraints: const BoxConstraints(minHeight: 52),
+                    decoration: BoxDecoration(
+                      color: BrandTokens.paper,
+                      borderRadius: BrandTokens.buttonBorderRadius,
+                      border: Border.all(
+                        color: _focusNode.hasFocus
+                            ? BrandTokens.brand
+                            : BrandTokens.hair,
+                        width: _focusNode.hasFocus ? 2 : 1,
                       ),
-                      Expanded(
-                        // Leave room under the field for the solid offset shadow
-                        // (CSS box-shadow: 0 0.4rem) without changing field size.
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: _UiverseComposeInputChrome.shadowDy,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        TextField(
+                          controller: widget.controller,
+                          focusNode: _focusNode,
+                          maxLines: 4,
+                          minLines: 1,
+                          textAlignVertical: TextAlignVertical.center,
+                          textInputAction: TextInputAction.send,
+                          cursorColor: BrandTokens.brand,
+                          onSubmitted: (_) {
+                            if (_canSend) {
+                              widget.onSend?.call();
+                            }
+                          },
+                          style: BrandText.s.copyWith(
+                            color: BrandTokens.ink,
                           ),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 120),
-                            curve: Curves.easeOut,
-                            constraints: const BoxConstraints(minHeight: 40),
-                            decoration: BoxDecoration(
-                              color: _UiverseComposeInputChrome.fill,
-                              borderRadius: BorderRadius.circular(
-                                _UiverseComposeInputChrome.radius,
-                              ),
-                              border: Border.all(
-                                color: _UiverseComposeInputChrome.border,
-                                width: _focusNode.hasFocus ? 2 : 1.5,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: _UiverseComposeInputChrome.shadow,
-                                  offset:
-                                      _UiverseComposeInputChrome.shadowOffset,
-                                  blurRadius: 0,
-                                  spreadRadius: 0,
-                                ),
-                              ],
+                          decoration: InputDecoration(
+                            hintText: _showCyclingPlaceholder ? null : '',
+                            hintStyle: BrandText.s.copyWith(
+                              color: BrandTokens.muted.withValues(alpha: 0.7),
                             ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: Stack(
-                                    children: [
-                                      TextField(
-                                        controller: widget.controller,
-                                        focusNode: _focusNode,
-                                        maxLines: 4,
-                                        minLines: 1,
-                                        textAlignVertical:
-                                            TextAlignVertical.center,
-                                        textInputAction: TextInputAction.send,
-                                        cursorColor: BrandTokens.brand,
-                                        onSubmitted: (_) {
-                                          if (_canSend) {
-                                            widget.onSend?.call();
-                                          }
-                                        },
-                                        style: BrandText.s.copyWith(
-                                          color: _UiverseComposeInputChrome.text,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText: _showCyclingPlaceholder
-                                              ? null
-                                              : context.tr('Wiadomość'),
-                                          hintStyle: BrandText.s.copyWith(
-                                            color: _UiverseComposeInputChrome
-                                                .text
-                                                .withValues(alpha: 0.55),
-                                          ),
-                                          filled: false,
-                                          isDense: true,
-                                          contentPadding:
-                                              _UiverseComposeInputChrome
-                                                  .fieldPadding,
-                                          border: InputBorder.none,
-                                          enabledBorder: InputBorder.none,
-                                          focusedBorder: InputBorder.none,
-                                        ),
-                                        onChanged: widget.onChanged,
+                            filled: false,
+                            isDense: true,
+                            contentPadding: EdgeInsets.fromLTRB(
+                              92,
+                              12,
+                              52,
+                              12,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                          ),
+                          onChanged: widget.onChanged,
+                        ),
+                        if (_showCyclingPlaceholder)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  92,
+                                  12,
+                                  52,
+                                  12,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: FadeTransition(
+                                    opacity: _fadeAnim,
+                                    child: Text(
+                                      _currentPlaceholder,
+                                      style: BrandText.s.copyWith(
+                                        color: BrandTokens.muted
+                                            .withValues(alpha: 0.7),
                                       ),
-                                      if (_showCyclingPlaceholder)
-                                        Positioned.fill(
-                                          child: IgnorePointer(
-                                            child: Padding(
-                                              padding:
-                                                  _UiverseComposeInputChrome
-                                                      .fieldPadding,
-                                              child: Align(
-                                                alignment:
-                                                    Alignment.centerLeft,
-                                                child: FadeTransition(
-                                                  opacity: _fadeAnim,
-                                                  child: Text(
-                                                    _currentPlaceholder,
-                                                    style:
-                                                        BrandText.s.copyWith(
-                                                      color:
-                                                          _UiverseComposeInputChrome
-                                                              .text
-                                                              .withValues(
-                                                        alpha: 0.55,
-                                                      ),
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ),
-                                _ComposeTapIcon(
-                                  tooltip: context.tr('Dodaj załącznik'),
-                                  icon: Icons.attach_file,
-                                  color: attachEnabled
-                                      ? BrandTokens.olive
-                                      : BrandTokens.muted,
-                                  iconSize: 22,
-                                  onPressed: attachEnabled
-                                      ? widget.onPickAttachment
-                                      : null,
+                              ),
+                            ),
+                          ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ComposeTapIcon(
+                                tooltip: context.tr('Dodaj załącznik'),
+                                icon: Icons.attach_file,
+                                color: attachEnabled
+                                    ? BrandTokens.olive
+                                    : BrandTokens.muted,
+                                iconSize: 22,
+                                onPressed: attachEnabled
+                                    ? widget.onPickAttachment
+                                    : null,
+                              ),
+                              _ComposeTapIcon(
+                                tooltip: context.tr('Emoji'),
+                                icon: _emojiShowing
+                                    ? Icons.keyboard_outlined
+                                    : Icons.emoji_emotions_outlined,
+                                color: _emojiShowing
+                                    ? BrandTokens.action
+                                    : BrandTokens.olive,
+                                iconSize: 24,
+                                onPressed: _toggleEmojiPicker,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Keep the plane mounted while [sending] so the fly
+                                // animation is not replaced by a spinner mid-flight
+                                // (parents set sending synchronously in ThreadScreen).
+                                _SendPlaneButton(
+                                  key: const Key('message_compose_send'),
+                                  enabled: _canSend,
+                                  sending: widget.sending,
+                                  onPressed: widget.onSend,
+                                  tooltip: context.tr('Wyślij'),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Keep the plane mounted while [sending] so the fly
-                      // animation is not replaced by a spinner mid-flight
-                      // (parents set sending synchronously in ThreadScreen).
-                      _SendPlaneButton(
-                        key: const Key('message_compose_send'),
-                        enabled: _canSend,
-                        sending: widget.sending,
-                        onPressed: widget.onSend,
-                        tooltip: context.tr('Wyślij'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -416,46 +380,201 @@ class _MessageComposeBarState extends State<MessageComposeBar>
             if (_emojiShowing)
               SizedBox(
                 height: _emojiPickerHeight,
-                child: EmojiPicker(
-                  textEditingController: widget.controller,
-                  onBackspacePressed: () {
-                    setState(() {});
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = math.max(
+                      1,
+                      (constraints.maxWidth / BrandTokens.tap).floor(),
+                    );
+                    return EmojiPicker(
+                      textEditingController: widget.controller,
+                      onBackspacePressed: () {
+                        setState(() {});
+                      },
+                      config: Config(
+                        height: _emojiPickerHeight,
+                        checkPlatformCompatibility: true,
+                        locale: const Locale('en'),
+                        emojiViewConfig: EmojiViewConfig(
+                          columns: columns,
+                          backgroundColor: BrandTokens.paper,
+                          emojiSizeMax: 28 *
+                              (foundation.defaultTargetPlatform ==
+                                      TargetPlatform.iOS
+                                  ? 1.20
+                                  : 1.0),
+                        ),
+                        categoryViewConfig: CategoryViewConfig(
+                          initCategory: Category.SMILEYS,
+                          tabBarHeight: BrandTokens.tap,
+                          backgroundColor: BrandTokens.paper,
+                          indicatorColor: BrandTokens.action,
+                          iconColorSelected: BrandTokens.action,
+                          backspaceColor: BrandTokens.action,
+                          customCategoryView: (
+                            config,
+                            state,
+                            tabController,
+                            pageController,
+                          ) {
+                            return _EmojiCategoryTapBar(
+                              config: config,
+                              state: state,
+                              tabController: tabController,
+                              pageController: pageController,
+                            );
+                          },
+                        ),
+                        bottomActionBarConfig: BottomActionBarConfig(
+                          backgroundColor: BrandTokens.action,
+                          buttonIconColor: BrandTokens.actionFg,
+                          customBottomActionBar: (
+                            config,
+                            state,
+                            showSearchView,
+                          ) {
+                            return _EmojiBottomActionBar(
+                              config: config,
+                              state: state,
+                              showSearchView: showSearchView,
+                            );
+                          },
+                        ),
+                        searchViewConfig: const SearchViewConfig(
+                          backgroundColor: BrandTokens.paper,
+                          buttonIconColor: BrandTokens.muted,
+                          hintText: 'Search emoji',
+                        ),
+                        skinToneConfig: const SkinToneConfig(
+                          indicatorColor: BrandTokens.action,
+                        ),
+                      ),
+                    );
                   },
-                  config: Config(
-                    height: _emojiPickerHeight,
-                    checkPlatformCompatibility: true,
-                    locale: const Locale('en'),
-                    emojiViewConfig: EmojiViewConfig(
-                      backgroundColor: BrandTokens.paper,
-                      emojiSizeMax: 28 *
-                          (foundation.defaultTargetPlatform ==
-                                  TargetPlatform.iOS
-                              ? 1.20
-                              : 1.0),
-                    ),
-                    categoryViewConfig: const CategoryViewConfig(
-                      initCategory: Category.SMILEYS,
-                      backgroundColor: BrandTokens.paper,
-                      indicatorColor: BrandTokens.action,
-                      iconColorSelected: BrandTokens.action,
-                      backspaceColor: BrandTokens.action,
-                    ),
-                    bottomActionBarConfig: const BottomActionBarConfig(
-                      backgroundColor: BrandTokens.action,
-                      buttonIconColor: BrandTokens.actionFg,
-                    ),
-                    searchViewConfig: const SearchViewConfig(
-                      backgroundColor: BrandTokens.paper,
-                      buttonIconColor: BrandTokens.muted,
-                      hintText: 'Search emoji',
-                    ),
-                    skinToneConfig: const SkinToneConfig(
-                      indicatorColor: BrandTokens.action,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Default emoji search sits in a 40 px CircleAvatar. Keep that look and
+/// give the search control a 44 px field.
+class _EmojiBottomActionBar extends StatelessWidget {
+  final Config config;
+  final EmojiViewState state;
+  final VoidCallback showSearchView;
+
+  const _EmojiBottomActionBar({
+    required this.config,
+    required this.state,
+    required this.showSearchView,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = config.bottomActionBarConfig;
+    return Container(
+      color: bar.backgroundColor,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          if (bar.showSearchViewButton)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: showSearchView,
+              child: SizedBox(
+                width: BrandTokens.tap,
+                height: BrandTokens.tap,
+                child: Center(
+                  child: IgnorePointer(
+                    child: CircleAvatar(
+                      backgroundColor: bar.buttonColor,
+                      child: SearchButton(
+                        config,
+                        showSearchView,
+                        bar.buttonIconColor,
+                      ),
                     ),
                   ),
                 ),
               ),
-          ],
+            )
+          else
+            const SizedBox.shrink(),
+          if (bar.showBackspaceButton)
+            BackspaceButton(
+              config,
+              state.onBackspacePressed,
+              state.onBackspaceLongPressed,
+              bar.buttonIconColor,
+            )
+          else
+            const SizedBox.shrink(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Category tabs stay at least 44×44 even when the bar is narrow.
+class _EmojiCategoryTapBar extends StatelessWidget {
+  final Config config;
+  final EmojiViewState state;
+  final TabController tabController;
+  final PageController pageController;
+
+  const _EmojiCategoryTapBar({
+    required this.config,
+    required this.state,
+    required this.tabController,
+    required this.pageController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = state.categoryEmoji;
+    return ColoredBox(
+      color: config.categoryViewConfig.backgroundColor,
+      child: SizedBox(
+        height: BrandTokens.tap,
+        child: AnimatedBuilder(
+          animation: tabController,
+          builder: (context, _) {
+            return ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final selected = tabController.index == index;
+                return SizedBox(
+                  width: BrandTokens.tap,
+                  height: BrandTokens.tap,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: BrandTokens.tap,
+                      minHeight: BrandTokens.tap,
+                    ),
+                    onPressed: () {
+                      tabController.animateTo(index);
+                      pageController.jumpToPage(index);
+                    },
+                    icon: Icon(
+                      getIconForCategory(
+                        config.categoryViewConfig.categoryIcons,
+                        categories[index].category,
+                      ),
+                      color: selected
+                          ? config.categoryViewConfig.iconColorSelected
+                          : config.categoryViewConfig.iconColor,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );
@@ -515,7 +634,8 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
         weight: 20,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: const Offset(-0.12, 0.12), end: const Offset(1.4, -1.4)),
+        tween: Tween(
+            begin: const Offset(-0.12, 0.12), end: const Offset(1.4, -1.4)),
         weight: 80,
       ),
     ]).animate(CurvedAnimation(parent: _fly, curve: Curves.easeIn));
@@ -552,7 +672,10 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
   }
 
   Future<void> _handleTap() async {
-    if (_busy || widget.sending || !widget.enabled || widget.onPressed == null) {
+    if (_busy ||
+        widget.sending ||
+        !widget.enabled ||
+        widget.onPressed == null) {
       return;
     }
     _busy = true;
@@ -606,8 +729,10 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
   Widget build(BuildContext context) {
     final canTap = widget.enabled && !_busy && !widget.sending;
     final activeLook = widget.enabled || _busy || widget.sending;
-    final showSpinner =
-        widget.sending && !_isFlying && !_fly.isAnimating && !_return.isAnimating;
+    final showSpinner = widget.sending &&
+        !_isFlying &&
+        !_fly.isAnimating &&
+        !_return.isAnimating;
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
@@ -615,10 +740,8 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
         enabled: canTap,
         label: widget.tooltip,
         child: Material(
-          color: activeLook ? BrandTokens.action : BrandTokens.parentASoft,
-          borderRadius: BrandTokens.buttonBorderRadius,
+          type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BrandTokens.buttonBorderRadius,
             onTap: canTap ? _handleTap : null,
             child: SizedBox(
               width: 44,
@@ -634,7 +757,7 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: BrandTokens.actionFg,
+                          color: BrandTokens.action,
                         ),
                       )
                     : AnimatedBuilder(
@@ -678,9 +801,9 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
                         },
                         child: Icon(
                           Icons.send_rounded,
-                          size: 22,
+                          size: 28,
                           color: activeLook
-                              ? BrandTokens.actionFg
+                              ? BrandTokens.action
                               : BrandTokens.muted,
                         ),
                       ),
@@ -693,6 +816,38 @@ class _SendPlaneButtonState extends State<_SendPlaneButton>
   }
 }
 
+/// InputChip delete hit is capped near half the chip (~38 px on a short label).
+/// Overlay a 44 px delete field without changing the chip look.
+class _ChipDeleteTapTarget extends StatelessWidget {
+  final VoidCallback onDeleted;
+  final Widget child;
+
+  const _ChipDeleteTapTarget({
+    required this.onDeleted,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.centerRight,
+      children: [
+        child,
+        Positioned(
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: BrandTokens.tap,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onDeleted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Tap target for emoji / attachment (default 44×44).
 class _ComposeTapIcon extends StatelessWidget {
   final String tooltip;
@@ -700,7 +855,6 @@ class _ComposeTapIcon extends StatelessWidget {
   final Color color;
   final VoidCallback? onPressed;
   final double iconSize;
-  final double tapSize;
 
   const _ComposeTapIcon({
     required this.tooltip,
@@ -708,7 +862,6 @@ class _ComposeTapIcon extends StatelessWidget {
     required this.color,
     required this.onPressed,
     this.iconSize = 24,
-    this.tapSize = 44,
   });
 
   @override
@@ -719,8 +872,8 @@ class _ComposeTapIcon extends StatelessWidget {
         button: true,
         label: tooltip,
         child: SizedBox(
-          width: tapSize,
-          height: tapSize,
+          width: 44,
+          height: 44,
           child: InkWell(
             onTap: onPressed,
             child: Icon(icon, size: iconSize, color: color),
